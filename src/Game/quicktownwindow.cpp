@@ -1,8 +1,8 @@
+#include "messages.h"
 #include "text.h"
 #include "includes.h"
 
 #include <stdio.h>
-#include <sstream>
 #include <string>
 
 #include "quicktownwindow.h"
@@ -22,6 +22,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     : heroWindow(200, 200, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT,
                  SAVEBACK | DROP_SHADOW)
 {
+    utf8::Text text;
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -44,7 +45,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     i32 level;
     // Never read.
     // The hall icon shows the level. The size name is never displayed.
-    std::string town_size_name;
+    utf8::Text town_size_name;
     if (thisTown->HasBuilding(HALL_TOWN_ID, false))
         level = HALL_FRAME_TOWN;
     else if (thisTown->HasBuilding(HALL_CITY_ID, false))
@@ -96,9 +97,9 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             }
         }
 
-        sprintf(gText, "%d", thisTown->get_gold_income(true));
+        text = utf8::Text::number(thisTown->get_gold_income(true));
         Widgets.push_back(new textWidget(
-            153, 65, 27, 11, gText, "tiny.fnt", font::WHITE,
+            153, 65, 27, 11, text, "tiny.fnt", font::WHITE,
             GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED));
     }
 
@@ -172,27 +173,22 @@ void TQuickTownWindow::initialize_army_display(
 
             if (view_level >= ViewArmySizes) {
                 i32 count = army_group.numTroops[slot];
-                std::ostringstream quantity_text;
                 if (view_level >= ViewAll) {
-                    if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                        quantity_text << count;
-                    else
-                        quantity_text << count / 1000 << "k";
+                    const auto quantity_text = armyGroup::stackCount(count);
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 13,
-                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
+                        quantity_text, "tiny.fnt", font::WHITE,
                         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
                 } else {
-                    quantity_text << armyGroup::GetArmySizeName(
-                                      count, ARMY_SIZE_STACK);
+                    auto quantity_text = armyGroup::GetArmySizeName(count, ARMY_SIZE_STACK);
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 13,
-                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
+                        quantity_text, "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }
             }

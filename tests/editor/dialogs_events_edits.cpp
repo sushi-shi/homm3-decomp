@@ -31,7 +31,7 @@ bool isUsable(Dialog& dialog, i32 id)
 
 std::string textOf(Dialog& dialog, i32 id)
 {
-    return dialog.control(id).text();
+    return dialog.control(id).text().bytes();
 }
 
 bool isChecked(Dialog& dialog, i32 id)
@@ -48,7 +48,7 @@ intptr_t chosen(Dialog& dialog, i32 id)
 bool cannotType(Dialog& dialog, i32 id, const std::string& text)
 {
     try {
-        type(dialog, id, text);
+        type(dialog, id, utf8::Text::fromBytes(text));
     } catch (const std::logic_error&) {
         return true;
     }
@@ -395,7 +395,7 @@ const EntryList kCreatureList = {
     IDC_CREATURES_REMOVE_ALL_BUTTON,
     [](Dialog& front, i32 number) {
         choose(front, IDC_TYPE_COMBO, number);
-        type(front, IDC_STACK_QUANTITY_EDIT, std::to_string(100 * number + 1));
+        type(front, IDC_STACK_QUANTITY_EDIT, utf8::Text::number(100 * number + 1));
         return Entry{ chosen(front, IDC_TYPE_COMBO), 100 * number + 1 };
     },
     [](Dialog& front) {
@@ -749,7 +749,7 @@ void quantityZero(Script& script)
                   && isChecked(page, IDC_NEVER_FLEES_CHECK) == kFixesBugs,
               "the other changes");
     });
-    check(monster.object<TMonster>().getQuantity() == 0 && monster.object<TMonster>().getMessage() == kept,
+    check(monster.object<TMonster>().getQuantity() == 0 && monster.object<TMonster>().getMessage().bytes() == kept,
           "the number and the message");
     monster.change([&change](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
@@ -809,7 +809,7 @@ void monsterTreasure(Script& script)
                               IDC_RESOURCE5_EDIT, IDC_RESOURCE6_EDIT, IDC_RESOURCE7_EDIT };
         i32 quantity = 0;
         for (const i32 id : edits)
-            type(page, id, std::to_string(++quantity));
+            type(page, id, utf8::Text::number(++quantity));
         check(cannotType(page, IDC_RESOURCE1_EDIT, "100000"), "five digits");
         step(page, IDC_RESOURCE7_SPIN, 1);
         choose(page, IDC_ARTIFACT_COMBO, 30);

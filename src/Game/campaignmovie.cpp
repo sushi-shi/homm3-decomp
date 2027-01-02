@@ -5,7 +5,6 @@
 
 #include "campaignmovie.h"
 
-#include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -126,22 +125,7 @@ bool InitializeCampaignMovieTraitsTable()
     if (!textResource.get())
         return false;
 
-    u32 strSize = 0;
-    u32 movie;
-    for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie)
-        strSize += strlen(textResource->GetText(movie)) + 1;
-
-    static TAutoArrayPtr<char> pAutoTextBuf(new char[strSize]);
-    if (!pAutoTextBuf.get())
-        return false;
-
-    char* destination = pAutoTextBuf.get();
-    for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie) {
-        const char* source = textResource->GetText(movie);
-        u32 length = strlen(source) + 1;
-        memcpy(destination, source, length);
-        g_campaignMovieTraitsImp[movie].m_name = destination;
-        destination += length;
-    }
+    for (u32 movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie)
+        g_campaignMovieTraitsImp[movie].m_name = ResourceManager::KeepText(textResource->GetText(movie));
     return true;
 }

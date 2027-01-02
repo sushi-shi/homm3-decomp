@@ -53,7 +53,7 @@ void TResourcePropsGeneralPage::onInit()
     _m_quantityEdit.setLimit(TDigits<TGameResource::s_kMaxQuantity>::getDigits());
     _m_quantitySpin.setRange(1, kMaxSpinQuantity);
     if (_m_quantityChoice) {
-        _m_quantityEdit.setText(to_string(i32(_m_quantity)));
+        _m_quantityEdit.setText(utf8::Text::number(i32(_m_quantity)));
     } else {
         _m_quantityEdit.setText("");
         _m_quantitySpin.enable(false);
@@ -69,8 +69,7 @@ void TResourcePropsGeneralPage::onOK()
     Page::onOK();
     replaceAll(_m_message, "\r\n", "\n");
     if (_m_quantityChoice) {
-        i32 value = 0;
-        sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
+        i32 value = utf8::integer(_m_quantityEdit.text());
         _m_quantity = ::clamp(0U, u32(value), u32(TGameResource::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
@@ -84,8 +83,7 @@ void TResourcePropsGeneralPage::onOK()
 // page.
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {
-    i32 value = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
+    i32 value = utf8::integer(_m_quantityEdit.text());
     if (value == 0) {
 #if HOMM3_FIX_BUGS
         // The other fields keep what was typed.
@@ -97,7 +95,7 @@ void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
         _m_quantitySpin.enable(false);
         _m_quantityEdit.enable(false);
     } else if (value > TGameResource::s_kMaxQuantity) {
-        _m_quantityEdit.setText(to_string(TGameResource::s_kMaxQuantity));
+        _m_quantityEdit.setText(utf8::Text::number(TGameResource::s_kMaxQuantity));
     }
 }
 

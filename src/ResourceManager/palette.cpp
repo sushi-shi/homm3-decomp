@@ -57,7 +57,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad, i32 rbits, i32 rshift,
     ConvertRGBQUADto16(quad, rbits, rshift, gbits, gshift, bbits, bshift);
 }
 
-TPalette16::TPalette16(const char* name, const TPalette24& p24,
+TPalette16::TPalette16(utf8::View name, const TPalette24& p24,
                        i32 rbits, i32 rshift, i32 gbits, i32 gshift,
                        i32 bbits, i32 bshift)
     : resource(name, RType_palette)
@@ -121,7 +121,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
     }
 }
 
-TPalette16::TPalette16(const char* name, const TPalette24& p24)
+TPalette16::TPalette16(utf8::View name, const TPalette24& p24)
     : resource(name, RType_palette)
 {
     u16* p16 = Palette;

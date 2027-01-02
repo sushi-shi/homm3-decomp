@@ -1,12 +1,13 @@
 #ifndef HOMM3_SSKILLTRAITS_H
 #define HOMM3_SSKILLTRAITS_H
 
+#include "Platform/Utf8.h"
 #include "secondaryskill.h"
 
 // SSTRAITS lists the Basic, Advanced and Expert descriptions in that order.
 struct TSSkillTraits {
-    const char* m_name;
-    const char* m_levelDescriptions[kNumMasteries];
+    utf8::View m_name;
+    utf8::View m_levelDescriptions[kNumMasteries];
 };
 
 bool InitializeSSkillTraitsTable();

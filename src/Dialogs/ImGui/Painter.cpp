@@ -65,7 +65,7 @@ ImVec4 colorOf(ImU32 value)
 
 class ImGuiPainter final : public WindowPainter {
 public:
-    ImGuiPainter(const std::string& title, const WindowSize& size, const Rect& room)
+    ImGuiPainter(const utf8::Text& title, const WindowSize& size, const Rect& room)
     {
         // As near to each other as the clicks of a double click are on Windows.
         SDL_SetHint(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4");
@@ -164,20 +164,20 @@ public:
         return m_controls->takeActions();
     }
 
-    i32 textWidth(const std::string& text) override
+    i32 textWidth(const utf8::Text& text) override
     {
         return static_cast<i32>(std::ceil(widthOf(text) / g_scale));
     }
 
-    void setClipboard(const std::string& text) override
+    void setClipboard(const utf8::Text& text) override
     {
         m_clipboard = text;
-        SDL_SetClipboardText(withLF(text).c_str());
+        SDL_SetClipboardText(withLF(text.bytes()).c_str());
     }
 
     // The system is asked only after it has told of a change, as other programs
     // may take their time to answer.
-    const std::string& clipboard() override
+    const utf8::Text& clipboard() override
     {
         if (m_isClipboardOld) {
             m_isClipboardOld = false;
@@ -199,10 +199,10 @@ public:
         }
         for (size_t place = 0; place < asked->words.size(); place += 2)
             asked->filters.push_back({ asked->words[place].c_str(), asked->words[place + 1].c_str() });
-        const std::string title = question.title;
+        const utf8::Text title = question.title;
         // Without a name the path ends with a separator: SDL takes the last
         // part for the name of the file. Windows wants its own separators.
-        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(question.name))
+        const auto start = (std::filesystem::u8path(question.folder.bytes()) / std::filesystem::u8path(question.name.bytes()))
                                       .make_preferred().u8string();
         m_askedFile = asked;
         m_onFile = std::move(answer);
@@ -220,10 +220,10 @@ public:
     }
 
     bool isInPage() const override { return m_browser != nullptr; }
-    void askComputer(const std::string& extension) override { m_browser->askForFile(extension); }
-    void sendToComputer(const std::string& path) override { m_browser->download(path); }
+    void askComputer(const utf8::Text& extension) override { m_browser->askForFile(extension); }
+    void sendToComputer(const utf8::Text& path) override { m_browser->download(path); }
 
-    bool savePicture(const std::string& path, const Dialog* dialog) override
+    bool savePicture(const utf8::Text& path, const Dialog* dialog) override
     {
         // The picture is drawn again: what was shown is not to be read.
         show();
@@ -406,7 +406,7 @@ private:
     // SDL's own drivers show nothing to anybody.
     static bool isOnScreen()
     {
-        const std::string driver = SDL_GetCurrentVideoDriver();
+        const auto driver = utf8::View::parse(SDL_GetCurrentVideoDriver());
         return driver != "dummy" && driver != "offscreen";
     }
 
@@ -450,7 +450,7 @@ private:
                 m_browser->copyClipboard();
         }
         if (event.type == SDL_EVENT_DROP_FILE)
-            m_controls->act(desktop.front(), [&desktop, path = std::string(event.drop.data)] { desktop.dropFile(path); });
+            m_controls->act(desktop.front(), [&desktop, path = utf8::Text::fromBytes(event.drop.data)] { desktop.dropFile(path); });
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             m_clicks.push_back(event.button.clicks);
         // Dear ImGui forgets the buttons that are down, and nobody hears of their
@@ -486,10 +486,10 @@ private:
         return ImGui::GetIO().ConfigMacOSXBehaviors ? SDL_KMOD_CTRL | SDL_KMOD_GUI : SDL_KMOD_CTRL;
     }
 
-    static std::string shortcutText(std::string text)
+    static utf8::Text shortcutText(utf8::Text text)
     {
-        const std::string control = "Ctrl";
-        if (ImGui::GetIO().ConfigMacOSXBehaviors && text.compare(0, control.size(), control) == 0)
+        const utf8::Text control = "Ctrl";
+        if (ImGui::GetIO().ConfigMacOSXBehaviors && utf8::View(text).startsWith(control))
             text.replace(0, control.size(), "Cmd");
         return text;
     }
@@ -700,7 +700,7 @@ private:
         }
         // The command under the pointer, or else what the program says.
         const i32 pointed = m_pointedCommand ? m_pointedCommand : m_controls->pointed();
-        const std::string prompt = pointed ? main.prompt(pointed) : std::string();
+        const utf8::Text prompt = pointed ? main.prompt(pointed) : utf8::Text();
         drawLine({ { area.from.x + scaled(2 * kPadding), area.from.y }, { right, area.to.y } },
                  prompt.empty() ? panes.front().text : prompt, {});
     }
@@ -718,10 +718,10 @@ private:
             const CommandState state = main && item.command ? main->state(item.command) : CommandState();
             if (state.hidden)
                 continue;
-            const std::string& text = state.text.empty() ? item.text : state.text;
+            const utf8::Text& text = state.text.empty() ? item.text : state.text;
             const size_t tab = std::min(text.find('\t'), text.size());
             const Caption caption = captionOf(text.substr(0, tab));
-            const std::string label = caption.text + "###" + std::to_string(place);
+            const utf8::Text label = caption.text + "###" + utf8::Text::number(place);
             if (item.submenu) {
                 // Alt and a letter open a menu of the bar.
                 if (isBar && desktop.isUsable(nullptr) && !desktop.captured() && (m_keyModifiers & kAlt) && isMnemonicPressed(text))
@@ -736,7 +736,7 @@ private:
                 }
                 continue;
             }
-            const std::string shortcut = tab < text.size() ? shortcutText(text.substr(tab + 1)) : std::string();
+            const utf8::Text shortcut = tab < text.size() ? shortcutText(text.substr(tab + 1)) : utf8::Text();
             ImGui::PushStyleColor(ImGuiCol_Text, state.enabled ? ImU32{ color::Text } : ImU32{ color::TextOff });
             if (ImGui::MenuItem(label.c_str(), shortcut.c_str(), state.checked, state.enabled))
                 m_controls->act(nullptr, [&desktop, command = item.command] {
@@ -752,7 +752,7 @@ private:
         }
     }
 
-    static bool isMnemonicPressed(const std::string& text)
+    static bool isMnemonicPressed(const utf8::Text& text)
     {
         const i32 letter = mnemonicOf(text);
         return letter >= 'A' && letter <= 'Z' && ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_A + letter - 'A'), false);
@@ -770,7 +770,7 @@ private:
         // bar all of it.
         const float left = from.x + ImGui::GetStyle().ItemSpacing.x / (isBar ? 1 : 2) + widthOf(caption.text.substr(0, place));
         const float y = std::floor((from.y + to.y + scaled(kFontHeight)) / 2 - scaled(2));
-        ImGui::GetWindowDrawList()->AddLine({ left, y }, { left + widthOf(caption.text.substr(place, utf8::length(caption.text.c_str() + place))), y },
+        ImGui::GetWindowDrawList()->AddLine({ left, y }, { left + widthOf(caption.text.substr(place, caption.text.nextIndex(place) - place)), y },
                                             ImGui::GetColorU32(ImGuiCol_Text), g_scale);
     }
 
@@ -801,7 +801,7 @@ private:
     // gone.
     struct AskedFile {
         // The filters' texts and extensions, one after the other.
-        std::vector<std::string> words;
+        std::vector<utf8::Text> words;
         std::vector<SDL_DialogFileFilter> filters;
         std::mutex guard;
         std::optional<FileAnswer> answer;
@@ -816,7 +816,7 @@ private:
         else if (!*files)
             (*asked)->answer = { FileAnswer::Result::Cancelled, {} };
         else
-            (*asked)->answer = { FileAnswer::Result::Chosen, *files };
+            (*asked)->answer = { FileAnswer::Result::Chosen, utf8::Text::fromBytes(*files) };
     }
 
     void takeFileAnswer(Desktop& desktop)
@@ -885,7 +885,7 @@ private:
     std::unique_ptr<ControlPainter> m_controls;
     // nullptr outside a browser.
     std::unique_ptr<Browser> m_browser;
-    std::string m_title;
+    utf8::Text m_title;
     // Pictures still to come without waiting.
     i32 m_restless = 4;
     size_t m_lastShown = 0;
@@ -918,7 +918,7 @@ private:
 
 }
 
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size, const Rect& room)
+std::unique_ptr<WindowPainter> openWindow(const utf8::Text& title, const WindowSize& size, const Rect& room)
 {
     return std::make_unique<ImGuiPainter>(title, size, room);
 }

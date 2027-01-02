@@ -1,6 +1,7 @@
 #ifndef HOMM3_RESOURCEDISPLAY_H
 #define HOMM3_RESOURCEDISPLAY_H
 
+#include "Platform/Utf8.h"
 #include "armygrp.h"
 #include "subwindow.h"
 
@@ -55,7 +56,7 @@ private:
     border* ResourceIconWidgets[NUM_RESOURCES];
     bitmapBorder* BackgroundWidget;
     textWidget* DayWidget;
-    static const char* const BackgroundPalettes[];
+    static const utf8::View BackgroundPalettes[];
 
 public:
     void Update(bool draw, bool update);

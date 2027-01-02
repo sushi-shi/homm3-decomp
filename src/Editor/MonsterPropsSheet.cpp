@@ -3,13 +3,13 @@
 #include "Editor/common.h"
 
 #include "objnames.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
 #include "Editor/MonsterPropsSheet.h"
 
 TMonsterPropsSheet::TMonsterPropsSheet(TMonster* pMonster, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[MONSTER].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[MONSTER].m_name)),
       _m_pMonster(pMonster),
       _m_generalPage(_m_pMonster, mapVersion),
       _m_treasurePage(_m_pMonster, mapVersion)

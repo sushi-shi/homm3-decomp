@@ -1,6 +1,7 @@
 #ifndef HOMM3_MULTIPLAYERWINDOW_H
 #define HOMM3_MULTIPLAYERWINDOW_H
 
+#include "Platform/Utf8.h"
 #include <string.h>
 #include <vector>
 
@@ -40,10 +41,10 @@ public:
 
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
-    bool InitRemote(eNetGameType netGameType, const char* address);
+    bool InitRemote(eNetGameType netGameType, utf8::View address);
     platform::JoinResult JoinSession(const platform::NetworkSession& session,
-                                     const char* password);
-    bool HostSession(const char* sessName, const char* password);
+                                     utf8::View password);
+    bool HostSession(utf8::View sessName, utf8::View password);
     void RefreshSessions();
     void CheckSessions();
     bool OnJoin();

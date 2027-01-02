@@ -12,7 +12,7 @@
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 #include "Editor/EditorData.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapFile.h"
@@ -50,7 +50,7 @@ void CAboutDlg::onInit()
     setText(kAboutBoxCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDC_ABOUT_TITLE_STATIC).setText(kAppTitleStr);
-    control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kVersion));
+    control(IDC_ABOUT_VERSION_STATIC).setText(language::FormatText(kVersionFmtStr, kVersion));
     control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
     control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
     showIcon(static_cast<dialogs::Picture&>(*children().front()), getProgramIcon());
@@ -114,7 +114,7 @@ TMapEditorApp::TMapEditorApp()
     onStates(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1, &TMapEditorApp::OnUpdateFileRecent);
 }
 
-void TMapEditorApp::InitInstance(const std::string& pathName)
+void TMapEditorApp::InitInstance(const utf8::Text& pathName)
 {
     if (!pathName.empty())
         _loadDocument(pathName);
@@ -126,7 +126,7 @@ void TMapEditorApp::InitInstance(const std::string& pathName)
 }
 
 // Read a map into the document. False if the file cannot be opened.
-bool TMapEditorApp::_loadDocument(const std::string& pathName)
+bool TMapEditorApp::_loadDocument(const utf8::Text& pathName)
 {
     try {
         _m_document.OnOpenDocument(pathName);
@@ -134,7 +134,7 @@ bool TMapEditorApp::_loadDocument(const std::string& pathName)
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);
     } catch (const TRuntimeError& e) {
-        showMapEditorError(e.what());
+        showMapEditorError(utf8::Text::fromBytes(e.what()));
     }
     return false;
 }
@@ -146,7 +146,7 @@ bool TMapEditorApp::_loadDocument(const std::string& pathName)
 // Retail bug: Cancel at the question whether to save the open map does not end
 // it, nor does a file that cannot be opened. The editor then opens a new map.
 // It asks a second time if there are changes, and only Cancel keeps the map.
-bool TMapEditorApp::_openDocument(const std::string& pathName)
+bool TMapEditorApp::_openDocument(const utf8::Text& pathName)
 {
     const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
     if (platform::isSameFile(pathName.c_str(), _m_document.getPathName().c_str()) && !bReplaced)
@@ -217,9 +217,9 @@ void TMapEditorApp::_autosave(u32 time)
     }
 }
 
-void TMapEditorApp::OnFileDropped(const std::string& name)
+void TMapEditorApp::OnFileDropped(const utf8::Text& name)
 {
-    if (const std::optional<std::string> pathName = dialogs::ownFile(name, platform::playersFolder("Maps")))
+    if (const std::optional<utf8::Text> pathName = dialogs::ownFile(name, platform::playersFolder("Maps")))
         _openDocument(platform::gamePathOf(*pathName));
 }
 
@@ -245,10 +245,10 @@ void TMapEditorApp::OnFileNew()
 
 void TMapEditorApp::OnFileOpen()
 {
-    std::string lastPathName = _m_document.getPathName();
+    utf8::Text lastPathName = _m_document.getPathName();
     if (lastPathName.empty() && !_m_recentFiles.getFiles().empty())
         lastPathName = _m_recentFiles.getFiles().front();
-    const std::string pathName = promptForMapToOpen(lastPathName);
+    const utf8::Text pathName = promptForMapToOpen(lastPathName);
     if (!pathName.empty())
         _openDocument(pathName);
 }
@@ -257,7 +257,7 @@ void TMapEditorApp::OnFileOpen()
 // and then decided not to open leaves it.
 void TMapEditorApp::OnFileRecent(i32 id)
 {
-    const std::string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
+    const utf8::Text pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
     bool bRemove = !_openDocument(pathName);
 #if HOMM3_FIX_BUGS
     bRemove = !platform::fileExists(pathName.c_str());
@@ -269,8 +269,8 @@ void TMapEditorApp::OnFileRecent(i32 id)
 // The maps beside the open one have their names alone.
 void TMapEditorApp::OnUpdateFileRecent(i32 id, dialogs::CommandState& state)
 {
-    const std::string& pathName = _m_document.getPathName();
-    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, pathName.substr(0, pathName.find_last_of("/\\") + 1), state);
+    const utf8::Text& pathName = _m_document.getPathName();
+    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, pathName.substr(0, pathName.findLastOf("/\\") + 1), state);
 }
 
 void TMapEditorApp::OnFileSave()

@@ -29,7 +29,7 @@ Bitmap24Bit::Bitmap24Bit()
 {
 }
 
-Bitmap24Bit::Bitmap24Bit(const char* name, i32 w, i32 h,
+Bitmap24Bit::Bitmap24Bit(utf8::View name, i32 w, i32 h,
                          const u8* data, i32 size)
     : resource(name, RType_bitmap24),
       ImageSize(w * h * 3), Width(w), Height(h)
@@ -40,11 +40,11 @@ Bitmap24Bit::Bitmap24Bit(const char* name, i32 w, i32 h,
         memcpy(map, data, DataSize);
 }
 
-Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
+Bitmap24Bit::Bitmap24Bit(utf8::View name, utf8::View path)
     : resource(name, RType_bitmap24),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    importPCXFile((std::string(path) + name).c_str());
+    importPCXFile((utf8::Text(path) + name));
 }
 
 Bitmap24Bit::~Bitmap24Bit()
@@ -77,13 +77,13 @@ void Bitmap24Bit::clear()
     }
 }
 
-i32 Bitmap24Bit::importPCXFile(const char* filename)
+i32 Bitmap24Bit::importPCXFile(utf8::View filename)
 {
     imgdes pcxfile;
     i32 result;
     PcxData pdat;
 
-    result = pcxinfo(filename, &pdat);
+    result = pcxinfo(filename.c_str(), &pdat);
     if (result)
         return 1;
 
@@ -97,7 +97,7 @@ i32 Bitmap24Bit::importPCXFile(const char* filename)
 
     result = allocimage(&pcxfile, pdat.width, pdat.length,
                         pdat.BPPixel * pdat.Nplanes);
-    result = loadpcx(filename, &pcxfile);
+    result = loadpcx(filename.c_str(), &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
 
     for (i32 y = 0; y < Height; ++y) {

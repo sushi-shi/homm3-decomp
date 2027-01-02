@@ -4,15 +4,42 @@ No localized release or language packs are needed.
 import gzip
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import zlib
 
-from maps import in_place
+from maps import LOAD, SAVE, in_place
 import language_pack
 import map_catalog
 import map_text
+
+
+HERO = 'Александр'
+LONG_HERO = 'Александровна'
+RUMOUR = 'Я' * 200
+
+
+def named_heroes(plain, encoding):
+    # This Armageddon's Blade scenario has two hero objects with
+    # their default names. The custom-name flag follows the object id,
+    # owner and hero id. Insert the names from the last object backwards.
+    names = []
+
+    class Positions(map_text.MapReader):
+        def hero(self, code):
+            if code.endswith('.hero'):
+                names.append(self.at + 6)
+            super().hero(code)
+
+    Positions(plain, map_text.Document('map')).read()
+    assert len(names) == 2
+    for offset, name in reversed(list(zip(names, (HERO, LONG_HERO)))):
+        assert plain[offset] == 0
+        data = name.encode(encoding)
+        plain = plain[:offset] + struct.pack('<BI', 1, len(data)) + data + plain[offset + 1:]
+    return plain
 
 
 def scenario(plain, encoding, translate):
@@ -20,8 +47,9 @@ def scenario(plain, encoding, translate):
     # Catalogs and game strings both end at the first NUL in a padded field.
     if encoding == 'cp1251':
         name += b'\0\0'
-    fields = {'map.name': name, 'map.description': 'Café 夏の地図 😃'.encode()}
-    changed = in_place(plain, lambda field: fields.get(field.code))
+    fields = {'map.name': name, 'map.description': 'Описание карты'.encode(encoding)}
+    fields['rumour.1'] = RUMOUR.encode(encoding)
+    changed = in_place(named_heroes(plain, encoding), lambda field: fields.get(field.code))
     catalog = map_catalog.Catalog('ru', 1251 if encoding == 'cp1251' else 65001)
     if translate:
         catalog.languages['en'] = {'map.name': (map_text.fingerprint(name), 'Translated title')}
@@ -30,6 +58,18 @@ def scenario(plain, encoding, translate):
 
 def typed(text):
     return ''.join(f'+100 key-down A U+{ord(letter):04X}\n+100 key-up A\n' for letter in text)
+
+
+def check_save(path):
+    # The game's own gzip trailer has no usable checksum.
+    plain = zlib.decompressobj(-15).decompress(path.read_bytes()[10:])
+    assert 'Русская карта'.encode() in plain and 'Русская карта'.encode('cp1251') not in plain
+    assert 'Описание карты'.encode() in plain
+    for name in (HERO, LONG_HERO[:12]):
+        data = name.encode()
+        assert struct.pack('<I', len(data)) + data in plain, name
+    rumour = RUMOUR.encode()
+    assert struct.pack('<I', len(rumour)) + rumour in plain
 
 
 def play(program, folder, data, content):
@@ -72,18 +112,25 @@ def play(program, folder, data, content):
 +700 exit 0
 '''
     replay = folder / 'keys.replay'
-    replay.write_text(steps, encoding='utf-8')
     env = dict(os.environ, HOMM3_USER_DATA=str(folder), HOMM3_DATA=str(data),
                HOMM3_INPUT_REPLAY=str(replay), HOMM3_INPUT_RECORD='off', HOMM3_SCREENSHOT=str(folder) + '/',
                SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
-    subprocess.run([program, '/s0', '/i0'], cwd=folder, env=env, check=True, timeout=90)
+
+    def run(script):
+        replay.write_text(script, encoding='utf-8')
+        subprocess.run([program, '/s0', '/i0'], cwd=folder, env=env.copy(), check=True, timeout=90)
+
+    run(steps)
     saved, = folder.glob('*/*.GM1')
     assert saved.name == 'A壱🍎Ź.GM1', saved
-    # The game's own gzip trailer has no usable checksum.
-    plain = zlib.decompressobj(-15).decompress(saved.read_bytes()[10:])
-    assert 'Русская карта'.encode() in plain and 'Русская карта'.encode('cp1251') not in plain
-    assert 'Café 夏の地図 😃'.encode() in plain
-    return (folder / 'list.bmp').read_bytes()
+    check_save(saved)
+    listing = (folder / 'list.bmp').read_bytes()
+
+    # Start another process so the second save exercises the save reader.
+    run(LOAD + SAVE + '+2000 exit 0\n')
+    second, = (path for path in folder.glob('*/*.GM1') if path != saved)
+    check_save(second)
+    return listing
 
 
 def main(program, install):

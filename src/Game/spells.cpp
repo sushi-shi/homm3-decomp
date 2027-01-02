@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 #include "misc.h"
 
@@ -73,10 +74,9 @@ SpellID combatManager::ViewSpells() const
         if (Heroes[i]
             && Heroes[i]->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
             NormalDialog(
-                format_string(
+                language::FormatText(
                     (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->get_name(),
-                    akArtifactTraits[eArtifactOrbOfInhibition].m_name)
-                    .c_str(),
+                    akArtifactTraits[eArtifactOrbOfInhibition].m_name),
                 NORMAL_DIALOG_DEFAULT);
             return eSpellNone;
         }
@@ -107,11 +107,11 @@ SpellID combatManager::ViewSpells() const
         for (i32 j = 0; j < NUM_SIDES; ++j) {
             if (Heroes[j]
                 && Heroes[j]->IsWieldingArtifact(eArtifactRecantersCloak)) {
-                std::string msg = format_string(
+                utf8::Text msg = language::FormatText(
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
                     Heroes[currControl]->get_name());
-                NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
+                NormalDialog(msg, NORMAL_DIALOG_DEFAULT);
                 return eSpellNone;
             }
         }
@@ -185,6 +185,7 @@ static i32 updateSpellTargetFromMouse()
 // before the donor. Teleport selects the stack before the destination.
 void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell)
 {
+    utf8::Text text;
     // Retail bug: this also refuses a Faerie Dragon's spell from the F key
     // or the Cast button once the hero has cast one. A click on the enemy
     // works.
@@ -404,9 +405,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         // can be made, although AddArmy could reuse the slot of a dead
         // summoned stack.
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             return;
         }
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
@@ -427,13 +428,13 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
         } else {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
                     Heroes[currControl]->get_name(),
                     GetArmyName(SummonedElemental[currControl]),
                     Heroes[currControl]->IsMale()
                         ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
                         : (*GameText)[GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN]);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -583,7 +584,7 @@ bool combatManager::check_fire_wall(i32 hex, army* current_army,
 
 void combatManager::shoot_magic_arrow(i32 x, i32 y, const army* target)
 {
-    static const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
+    static const utf8::View bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
     static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
     if (IsQuickCombat())
         return;
@@ -599,6 +600,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                               i32 secondaryIndex, TSkillMastery monster_skill,
                               i32 monster_power)
 {
+    utf8::Text text;
     const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
@@ -617,8 +619,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     i32 mana_cost = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->get_name());
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             return;
         }
 
@@ -910,7 +912,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     }
 
     case eSpellIceRay: {
-        static const char* const iceray_files[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
+        static const utf8::View iceray_files[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
         static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
         if (!IsQuickCombat()) {
             ShootAnimatedMissile(castX, castY, target->MidX(), target->MidY(),
@@ -1012,13 +1014,13 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         }
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT],
                         ComputeSpellDamage(eSpellDeathRipple, power, mastery,
                                            castingHero, NULL, NULL, false));
             } else {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
+                text = language::FormatText((*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
             }
-            mainWindow->combat_message(gText, true, false);
+            mainWindow->combat_message(text, true, false);
         }
         if (bAnyEffects)
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
@@ -1054,13 +1056,13 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name,
+                text = language::FormatText((*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name,
                         ComputeSpellDamage(eSpellSacredBreath, power, mastery,
                                            castingHero, NULL, NULL, false));
             } else {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
+                text = language::FormatText((*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
             }
-            mainWindow->combat_message(gText, true, false);
+            mainWindow->combat_message(text, true, false);
             DrawFrame();
         }
         checkRebirth();
@@ -1341,7 +1343,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     // Display the actual loss of defense after applying the hero's
     // specialty and the zero lower bound.
     case eSpellDisruptiveRay: {
-        static const char* const ray_files[1] = { "c07spA0.def" };
+        static const utf8::View ray_files[1] = { "c07spA0.def" };
         static const float angles[1] = { 0.0f };
         if (!IsQuickCombat()) {
             ShootAnimatedMissile(castX, castY, target->MidX(),
@@ -1362,9 +1364,9 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         target->SetSpellInfluence(spellId, power, mastery,
                                   castingHero);
         if (!IsQuickCombat()) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
-            mainWindow->combat_message(gText, true, false);
+            mainWindow->combat_message(text, true, false);
         }
         break;
     }
@@ -1464,16 +1466,10 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             target->sMonInfo.defenseSkill = 0;
         SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         if (!IsQuickCombat()) {
-            // Never read.
-            // The old Disrupting Ray message goes to gText. The combat
-            // log uses the separate Acid Breath message below.
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
-                    previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string(language::Tr("combat.acid_breath"),
+                language::FormatText(language::Tr("combat.acid_breath"),
                               target->GetName(),
-                              previous_skill - target->sMonInfo.defenseSkill)
-                    .c_str(),
+                              previous_skill - target->sMonInfo.defenseSkill),
                 true, false);
         }
         break;
@@ -1532,18 +1528,18 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         if (numFamiliars > 0) {
             other_hero->mana += manaRecovered;
             if (!IsQuickCombat()) {
-                std::string msg;
+                utf8::Text msg;
                 if (numFamiliars == 1) {
-                    msg = format_string((*GameText)[GENERAL_TEXT_MANA_ABSORBED_ONE_FORMAT],
+                    msg = language::FormatText((*GameText)[GENERAL_TEXT_MANA_ABSORBED_ONE_FORMAT],
                                         GetArmyName(eCreatureFamiliar,
                                                     CREATURE_NAME_SINGULAR),
                                         manaRecovered);
                 } else {
-                    msg = format_string((*GameText)[GENERAL_TEXT_MANA_ABSORBED_MANY_FORMAT],
+                    msg = language::FormatText((*GameText)[GENERAL_TEXT_MANA_ABSORBED_MANY_FORMAT],
                                         GetArmyName(eCreatureFamiliar),
                                         manaRecovered);
                 }
-                mainWindow->combat_message(msg.c_str(), true, false);
+                mainWindow->combat_message(msg, true, false);
                 SAMPLE2 drainSample = LoadPlaySample("MagChDrn.wav");
                 SpellEffect(eSpellEffectMagicChannel_Spew,
                             currControl ? COMBAT_GRID_LAST_COLUMN : 0,
@@ -1561,7 +1557,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
 // Keep the caller's prompt unless the spell or target provides a more
 // specific reason to reject the cast.
-std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
+utf8::Text combatManager::get_failure_reason(SpellID spell, utf8::View msg,
                                               i32 hex)
 {
     const TSpellTraits& spell_traits = akSpellTraits[spell];
@@ -1575,42 +1571,42 @@ std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
             return msg;
         if (target->get_spell_time(eSpellAntiMagic)
             && spell_traits.m_level < target->antiMagicSpellLevel)
-            return format_string((*GameText)[GENERAL_TEXT_SPELL_PROTECTS_TARGET_FORMAT],
+            return language::FormatText((*GameText)[GENERAL_TEXT_SPELL_PROTECTS_TARGET_FORMAT],
                                  akSpellTraits[eSpellAntiMagic].m_name,
                                  target->GetName());
         if (spell_traits.m_karma < 0
             && target->get_owning_side() == currControl)
-            return format_string((*GameText)[GENERAL_TEXT_SPELL_HOSTILE_TARGET_ONLY_FORMAT],
+            return language::FormatText((*GameText)[GENERAL_TEXT_SPELL_HOSTILE_TARGET_ONLY_FORMAT],
                                  spell_traits.m_name);
         if (spell_traits.m_karma > 0
             && target->get_owning_side() != currControl)
-            return format_string((*GameText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
+            return language::FormatText((*GameText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
                                  spell_traits.m_name);
         if (get_spell_work_chance(spell, target->armyType,
                                   Heroes[currControl], NULL) <= 0.0) {
             if (spell == eSpellResurrection || spell == eSpellAnimateDead
                 || spell == eSpellSacrifice)
-                return format_string((*GameText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
+                return language::FormatText((*GameText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
                                      spell_traits.m_name,
                                      target->GetName(CREATURE_NAME_PLURAL));
             else
-                return format_string((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
+                return language::FormatText((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
                                      target->GetName(CREATURE_NAME_PLURAL),
                                      spell_traits.m_name);
         }
         return msg;
     } else {
         if (spell == eSpellFireWall || spell == eSpellStoneWall)
-            return format_string((*GameText)[GENERAL_TEXT_WALL_SPELL_NO_ROOM_FORMAT],
+            return language::FormatText((*GameText)[GENERAL_TEXT_WALL_SPELL_NO_ROOM_FORMAT],
                                  spell_traits.m_name);
         return msg;
     }
 }
 
-void combatManager::display_failure_reason(SpellID spell, const char* msg,
+void combatManager::display_failure_reason(SpellID spell, utf8::View msg,
                                            i32 hex)
 {
-    mainWindow->combat_message(get_failure_reason(spell, msg, hex).c_str(),
+    mainWindow->combat_message(get_failure_reason(spell, msg, hex),
                                  false, false);
 }
 
@@ -2465,6 +2461,7 @@ void combatManager::AreaEffect(i32 targetCell, SpellID iSpellType,
 // above the controls at y=556.
 void combatManager::Armageddon(i32 level, i32 power)
 {
+    utf8::Text text;
     const TSpellTraits& spell_traits = akSpellTraits[eSpellFirestorm];
     bool bDamageDone;
     i32 side;
@@ -2590,10 +2587,10 @@ void combatManager::Armageddon(i32 level, i32 power)
         // Retail bug: the damage in the log leaves out the hero's Sorcery
         // and the Orb of Tempestuous Fire. The real damage above includes
         // them.
-        sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
                 ComputeSpellDamage(eSpellFirestorm, power, level,
                                    NULL, NULL, NULL, false));
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
     }
     checkRebirth();
 }
@@ -3508,10 +3505,9 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     i32 count = akSpellTraits[spell].m_mastery_bonus[level] * iSpellPower;
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
-            format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
+            language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
                           Heroes[currControl]->get_name(), count,
-                          GetArmyName(iMonType, count))
-                .c_str(),
+                          GetArmyName(iMonType, count)),
             true, false);
     }
     AddArmy(currControl, iMonType, count, summonHex, creatureSummoned, 1);
@@ -3591,6 +3587,7 @@ void combatManager::remove_corpse(army* corpse)
 // Keep the corpse's army slot when a Pit Lord raises Demons.
 void combatManager::demonic_resurrection(const army* caster, army* target)
 {
+    utf8::Text text;
     SAMPLE2 sound;
     if (!IsQuickCombat())
         sound = LoadPlaySample(
@@ -3612,12 +3609,12 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
         UpdateGrid(0, 1);
         DrawFrame();
         if (raised != 1)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT], raised,
+            text = language::FormatText((*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT], raised,
                     target->GetName(raised));
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
+            text = language::FormatText((*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
                     target->GetName(raised));
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
         WaitEndSample(sound);
     }
 }
@@ -3628,6 +3625,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
                               bool temporary)
 {
+    utf8::Text text;
     i32 hex = target_army->gridIndex;
     i32 oldCount = target_army->numTroops;
 #if HOMM3_FIX_BUGS
@@ -3675,14 +3673,14 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
 
     if (!IsQuickCombat()) {
         if (target_army->numTroops - oldCount != 1)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT],
                     target_army->numTroops - oldCount,
                     target_army->GetName(target_army->numTroops - oldCount));
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT],
                     target_army->numTroops - oldCount,
                     target_army->GetName(target_army->numTroops - oldCount));
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
 
         TSpellEffectID effect = akSpellTraits[eSpellResurrection].m_effect;
         LoadSpellEffect(effect);
@@ -3740,12 +3738,12 @@ void combatManager::ShowSpellCastFailure(army* targetArmy, i32 spellId)
     if (IsQuickCombat())
         return;
     SAMPLE2 sample = LoadPlaySample("MagicRes.wav");
-    sprintf(gText, (*GameText)[GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT],
+    utf8::Text text = language::FormatText((*GameText)[GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT],
             targetArmy->GetName(),
             targetArmy->numTroops == 1
                 ? (*GameText)[GENERAL_TEXT_RESIST_ONE]
                 : (*GameText)[GENERAL_TEXT_RESIST_MANY]);
-    mainWindow->combat_message(gText, true, false);
+    mainWindow->combat_message(text, true, false);
     SpellEffect(eSpellEffectMagicResistance, targetArmy, DEFAULT_FRAME_DELAY, false);
     WaitEndSample(sample);
 }
@@ -3782,32 +3780,32 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
-            std::string msg;
+            utf8::Text msg;
             i32 delta = damage - base_damage;
             if (delta < 0) {
                 if (targetArmy->numTroops == 1)
-                    msg = format_string(
+                    msg = language::FormatText(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_LOWERED_ONE_FORMAT],
                         targetArmy->GetName(),
                         -delta);
                 else
-                    msg = format_string(
+                    msg = language::FormatText(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_LOWERED_MANY_FORMAT],
                         targetArmy->GetName(),
                         -delta);
             } else {
                 if (targetArmy->numTroops == 1)
-                    msg = format_string(
+                    msg = language::FormatText(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_RAISED_ONE_FORMAT],
                         targetArmy->GetName(),
                         delta);
                 else
-                    msg = format_string(
+                    msg = language::FormatText(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_RAISED_MANY_FORMAT],
                         targetArmy->GetName(),
                         delta);
             }
-            mainWindow->combat_message(msg.c_str(), true, false);
+            mainWindow->combat_message(msg, true, false);
         }
     }
     return damage;
@@ -4150,6 +4148,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
 void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
                                        bool first_target)
 {
+    utf8::Text text;
     if (IsQuickCombat())
         return;
 
@@ -4159,13 +4158,13 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
     case eSpellSacrifice:
         if (first_target) {
             target = find_resurrection_target(currControl, targetIndex, eCasterHero);
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
                     target->GetName());
         } else {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
                     tcell->get_army()->GetName());
         }
-        mainWindow->combat_message(gText, false, false);
+        mainWindow->combat_message(text, false, false);
         return;
     case eSpellTeleport:
         if (bInTeleportGetDest) {
@@ -4175,8 +4174,8 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
         target = tcell->get_army();
         break;
     case eSpellRemoveObstacle:
-        strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
-        mainWindow->combat_message(gText, false, false);
+        text = (*GameText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET];
+        mainWindow->combat_message(text, false, false);
         return;
     case eSpellStoneWall:
     case eSpellFireWall:
@@ -4197,11 +4196,11 @@ void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
     }
 
     if (target)
-        sprintf(gText, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT], akSpellTraits[spellId].m_name,
+        text = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT], akSpellTraits[spellId].m_name,
                 target->GetName());
     else
-        sprintf(gText, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
-    mainWindow->combat_message(gText, false, false);
+        text = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
+    mainWindow->combat_message(text, false, false);
 }
 
 // Artifact casts name the item that supplied the spell. Angelic Alliance
@@ -4212,9 +4211,9 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
     if (IsQuickCombat())
         return;
 
-    const char* targetName = targetArmy ? targetArmy->GetName() : NULL;
-    const char* spellName = akSpellTraits[spellId].m_name;
-    std::string result;
+    utf8::View targetName = targetArmy ? targetArmy->GetName() : NULL;
+    utf8::View spellName = akSpellTraits[spellId].m_name;
+    utf8::Text result;
     switch (bIsMonsterSpell) {
     case eCasterCreature:
         switch (spellId) {
@@ -4226,63 +4225,63 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
                             * targetArmy->poison_penalty + 0.95f)
                 - targetArmy->sMonInfo.hitPoints;
             if (targetArmy->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_AGE_ONE_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_AGE_ONE_FORMAT],
                                         targetName, lost);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_AGE_MANY_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_AGE_MANY_FORMAT],
                                         targetName, lost);
             break;
         }
         case eSpellDisease:
             if (targetArmy->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_DISEASE_ONE_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_DISEASE_ONE_FORMAT], targetName);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_DISEASE_MANY_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_DISEASE_MANY_FORMAT], targetName);
             break;
         case eSpellDispelHelpful:
-            result = format_string((*GameText)[GENERAL_TEXT_DISPEL_BENEFICIAL_SPELLS_FORMAT], targetName);
+            result = language::FormatText((*GameText)[GENERAL_TEXT_DISPEL_BENEFICIAL_SPELLS_FORMAT], targetName);
             break;
         case eSpellBlind:
-            result = format_string((*GameText)[GENERAL_TEXT_BLIND_FORMAT], targetName);
+            result = language::FormatText((*GameText)[GENERAL_TEXT_BLIND_FORMAT], targetName);
             break;
         case eSpellCurse:
-            result = format_string((*GameText)[GENERAL_TEXT_CREATURE_CURSE_FORMAT], targetName);
+            result = language::FormatText((*GameText)[GENERAL_TEXT_CREATURE_CURSE_FORMAT], targetName);
             break;
         case eSpellStoneGaze:
             if (targetArmy->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_PETRIFY_ONE_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_PETRIFY_ONE_FORMAT], targetName);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_PETRIFY_MANY_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_PETRIFY_MANY_FORMAT], targetName);
             break;
         case eSpellBind:
-            result = format_string((*GameText)[GENERAL_TEXT_BIND_FORMAT], targetName);
+            result = language::FormatText((*GameText)[GENERAL_TEXT_BIND_FORMAT], targetName);
             break;
         case eSpellPoison:
             if (targetArmy->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_POISON_ONE_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_POISON_ONE_FORMAT], targetName);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_POISON_MANY_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_POISON_MANY_FORMAT], targetName);
             break;
         case eSpellParalyze:
             if (targetArmy->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_ONE_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_PARALYZE_ONE_FORMAT], targetName);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
+                result = language::FormatText((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
             break;
         default: {
             // Retail bug: a stack that strikes back is not the current one.
             // When Dragon Flies retaliate, the log says that their attacker
             // cast Weakness.
             const army* caster = get_current_army();
-            const char* casterName = caster->GetName();
+            utf8::View casterName = caster->GetName();
             if (caster->numTroops == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_ONE_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_ONE_FORMAT],
                                         casterName, spellName);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_MANY_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_MANY_FORMAT],
                                         casterName, spellName);
             if (targetName)
-                result += format_string((*GameText)[GENERAL_TEXT_SPELL_TARGET_SUFFIX_FORMAT],
+                result += language::FormatText((*GameText)[GENERAL_TEXT_SPELL_TARGET_SUFFIX_FORMAT],
                                          targetName);
             break;
         }
@@ -4301,21 +4300,21 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
             artifact = eArtifactArmorOfTheDamned;
             break;
         }
-        result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
+        result = language::FormatText((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
                                 akArtifactTraits[artifact].m_name, spellName);
         break;
     }
     default:
         if (targetName)
-            result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
+            result = language::FormatText((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
                                     Heroes[currControl]->get_name(), spellName,
                                     targetName);
         else
-            result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
+            result = language::FormatText((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
                                     Heroes[currControl]->get_name(), spellName);
         break;
     }
-    mainWindow->combat_message(result.c_str(), true, false);
+    mainWindow->combat_message(result, true, false);
 }
 
 // The effect sprite stays loaded until a different one is requested.

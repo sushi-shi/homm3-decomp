@@ -124,7 +124,7 @@ bool CharacterSet::load(FILE* file)
         reader.bytes(name, FONT_NAME_SIZE);
         name[FONT_NAME_SIZE] = 0;
         TSheet sheet;
-        sheet.font = name;
+        sheet.font = utf8::Text::fromBytes(name);
         sheet.rows = reader.byte();
         sheet.cellWidth = reader.byte();
         sheet.left = reader.signedByte();
@@ -186,10 +186,10 @@ i32 CharacterSet::fromUnicode(u32 character) const
         ? static_cast<i32>(*found & 0xffff) : 0;
 }
 
-const CharacterSet::TSheet* CharacterSet::sheet(const char* font) const
+const CharacterSet::TSheet* CharacterSet::sheet(utf8::View font) const
 {
     for (u32 i = 0; i < m_sheets.size(); i++)
-        if (compareIgnoringCase(m_sheets[i].font.c_str(), font) == 0)
+        if (compareIgnoringCase(m_sheets[i].font, font) == 0)
             return &m_sheets[i];
     return NULL;
 }

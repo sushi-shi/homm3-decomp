@@ -1,5 +1,6 @@
 // The custom campaign chooser reads the headers of *.h3c files in Maps.
 
+#include "messages.h"
 #include <algorithm>
 
 #include "window.h"
@@ -108,7 +109,7 @@ class CampaignHeaderPointerLess {
 public:
     bool operator()(t_campaign_header* left, t_campaign_header* right) const
     {
-        return left->get_name().compare(right->get_name()) < 0;
+        return left->get_name() < right->get_name();
     }
 };
 
@@ -135,7 +136,7 @@ void t_custom_campaign_window::read_headers()
         return;
 
     do {
-        header = new t_campaign_header(fileInfo.name);
+        header = new t_campaign_header(utf8::View::parse(fileInfo.name));
         platform::currentFolder(currentDirectory, sizeof(currentDirectory));
         if (!header->open()) {
             delete header;
@@ -171,10 +172,10 @@ void t_custom_campaign_window::update_list()
     for (i = 0; i < CAMPAIGN_LIST_ROWS
                 && i < m_firstVisible + m_campaignHeaders.size(); i++) {
         header = m_campaignHeaders[i + m_firstVisible];
-        m_nameWidgets[i]->SetText(header->get_name().c_str());
+        m_nameWidgets[i]->SetText(header->get_name());
         m_countWidgets[i]->SetText(
-            format_string("%i",
-                          header->get_valid_scenario_count()).c_str());
+            language::FormatText("%i",
+                          header->get_valid_scenario_count()));
         if (i == m_selectedRow) {
             m_nameWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
             m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
@@ -197,8 +198,8 @@ void t_custom_campaign_window::update_list()
         m_description->set_text("");
     } else {
         header = m_campaignHeaders[index];
-        m_selectedName->SetText(header->get_name().c_str());
-        m_description->set_text(header->get_description().c_str());
+        m_selectedName->SetText(header->get_name());
+        m_description->set_text(header->get_description());
     }
 }
 
@@ -236,11 +237,11 @@ bool t_custom_campaign_window::start_campaign()
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
-        CAMPAIGN_CUSTOM, m_campaignHeaders[index]->get_file_name().c_str());
+        CAMPAIGN_CUSTOM, m_campaignHeaders[index]->get_file_name());
     return true;
 }
 
-std::string t_campaign_header::get_file_name() const
+utf8::Text t_campaign_header::get_file_name() const
 {
     return m_fileName;
 }

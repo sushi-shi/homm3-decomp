@@ -443,16 +443,16 @@ void checkEditorStart()
     check(platform::host::startup(platform::host::Program::Editor), "an editor starts");
     checkProfilePaths(root);
     // A system that finds a name in any case keeps the one it was asked for.
-    check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m"), root + "/game/Maps/Arrogance.h3m"),
+    check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m").bytes(), root + "/game/Maps/Arrogance.h3m"),
           "the system's name of an installed map");
-    check(platform::playersFolder("Maps") == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
+    check(platform::playersFolder("Maps").bytes() == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
           "the player's own folder is made");
-    check(platform::systemPathOf("Maps\\new.h3m") == root + "/player/Maps/new.h3m", "a new map goes there");
+    check(platform::systemPathOf("Maps\\new.h3m").bytes() == root + "/player/Maps/new.h3m", "a new map goes there");
     check(platform::gamePathOf("C:\\Maps\\Gem.h3c") == "/C:/Maps/Gem.h3c" && platform::gamePathOf("/maps/Gem.h3c") == "/maps/Gem.h3c",
           "the game path of a file that the system names");
     check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
     // On Windows this one has a drive.
-    const std::string map = platform::gamePathOf(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string());
+    const auto map = platform::gamePathOf(utf8::Text::fromBytes(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string()));
     FILE* file = platform::openFile(map.c_str(), "rb");
     check(file && fgetc(file) == 'M', "a file is read by its whole path");
     if (file)

@@ -1,6 +1,7 @@
 #ifndef HOMM3_TEXT_H
 #define HOMM3_TEXT_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "difficulty.h"
 #include "herotraits.h"
@@ -20,20 +21,20 @@
 #define SPECIAL_BUILDING_TEXT_ROWS 11
 #define SILO_TEXT_ROW (SPECIAL_BUILDING_TEXT_ROWS - 1)
 
-extern const char* gAbbSecondarySkillLevels[kNumMasteries];
-extern const char* gStatNames[kNumPrimarySkills];
+extern utf8::View gAbbSecondarySkillLevels[kNumMasteries];
+extern utf8::View gStatNames[kNumPrimarySkills];
 // Six fort cost columns and a format for the exit button.
-extern const char* cCastleInfo[7];
+extern utf8::View cCastleInfo[7];
 // Town mouseover messages. The first 13 cover troop and hero selection,
 // 14..29 describe buildings, 30 and 31 report purchases or availability,
 // and 32..34 distinguish the visiting and garrison strips.
-extern const char* cTownCommand[36];
-extern char* gHighScoreCampaignDefault[][4];
-extern const char* gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
-extern const char* gHeroBio[kNumHeroPortraits];
-extern const char* gSecondarySkillLevels[kNumMasteries];
-extern const char* gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
-extern char* gHighScoreStandardDefault[][4];
+extern utf8::View cTownCommand[36];
+extern utf8::View gHighScoreCampaignDefault[][4];
+extern utf8::View gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
+extern utf8::View gHeroBio[kNumHeroPortraits];
+extern utf8::View gSecondarySkillLevels[kNumMasteries];
+extern utf8::View gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
+extern utf8::View gHighScoreStandardDefault[][4];
 
 // HeroScrn.txt supplies the hero, exchange and kingdom overview screens.
 // Rows 2 and 18 have no identified caller.
@@ -71,9 +72,9 @@ enum EHeroScreenText {
     HERO_TEXT_SPLIT_HELP = 32,
     HERO_TEXT_COUNT
 };
-extern const char* cHeroScreen[HERO_TEXT_COUNT];
+extern utf8::View cHeroScreen[HERO_TEXT_COUNT];
 
-extern const char* cOverviewText[16];
+extern utf8::View cOverviewText[16];
 // Help rows pair rollover text with a right-click explanation.
 extern THelpText gAdventureWindowHelp[];
 
@@ -99,10 +100,10 @@ extern THelpText gAdventureOptionsHelp[7];
 extern THelpText gViewArmyHelp[15];
 // The first three entries explain why recruiting is unavailable. The others
 // describe the recruit, portraits, thieves' guild, rumors and cancel button.
-extern const char* cTavernInfo[8];
-extern const char* gStatDesc[kNumPrimarySkills];
-extern const char* gWeekNames[15];
-extern const char* gMonthNames[10];
+extern utf8::View cTavernInfo[8];
+extern utf8::View gStatDesc[kNumPrimarySkills];
+extern utf8::View gWeekNames[15];
+extern utf8::View gMonthNames[10];
 // Each army size has separate text for a stack, a wandering monster
 // and a guard. GetArmySizeName selects the row by troop count.
 enum EArmySizeNameSet {
@@ -112,7 +113,7 @@ enum EArmySizeNameSet {
     ARMY_SIZE_NAME_SET_COUNT
 };
 const i32 ARMY_SIZE_CATEGORY_COUNT = 9;
-extern const char* gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
+extern utf8::View gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
 extern THelpText gCampaignBriefHelp[62];
 extern THelpText gSingleSelectionHelp[245];
 extern THelpText gMultiSelectionHelp[25];
@@ -143,29 +144,29 @@ enum EMoraleText {
     MORALE_NO_MODIFIERS = 23,
     MORALE_TEXT_COUNT = 42
 };
-extern const char* cLuckInfo[LUCK_TEXT_COUNT];
-extern const char* cMoraleInfo[MORALE_TEXT_COUNT];
+extern utf8::View cLuckInfo[LUCK_TEXT_COUNT];
+extern utf8::View cMoraleInfo[MORALE_TEXT_COUNT];
 
-extern const char* gOwnedByColor[kNumPlayers];
+extern utf8::View gOwnedByColor[kNumPlayers];
 // An object in the middle third of both axes is described as central.
 enum { DIRECTION_TEXT_CENTER = MAP_DIRECTION_COUNT };
 // Rows of Arraytxt.txt, where each table has a row with its name first.
 enum { ARRAY_TEXT_DIRECTION = 148, ARRAY_TEXT_RUMOR_TERRAIN = 158 };
-extern const char* cDirections[DIRECTION_TEXT_CENTER + 1];
+extern utf8::View cDirections[DIRECTION_TEXT_CENTER + 1];
 
 // Rumours and victory text use decimal cutoffs. Quests use integer division.
 enum EMapThird { MAP_THIRD_FIRST, MAP_THIRD_MIDDLE, MAP_THIRD_LAST };
 EMapThird mapThird(i32 position, double lower, double upper);
-const char* mapDirectionText(EMapThird column, EMapThird row);
-extern const char* cRumourTerrainDescriptions[kNumTerrainTypes];
-extern const char* const_wise_tree_price_text[3];
-extern const char* cPersonality[4];
-extern const char* cNewTurn[8];
+utf8::View mapDirectionText(EMapThird column, EMapThird row);
+extern utf8::View cRumourTerrainDescriptions[kNumTerrainTypes];
+extern utf8::View const_wise_tree_price_text[3];
+extern utf8::View cPersonality[4];
+extern utf8::View cNewTurn[8];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
-extern const char* AGRText[3];
-extern const char* cDifficulty[GAME_DIFFICULTY_COUNT];
-extern const char* HandiText[NEW_MAP_HANDICAP_COUNT];
+extern utf8::View AGRText[3];
+extern utf8::View cDifficulty[GAME_DIFFICULTY_COUNT];
+extern utf8::View HandiText[NEW_MAP_HANDICAP_COUNT];
 // Scenario options display who can occupy each player slot.
 enum EPlayerSlotLabel {
     PLAYER_SLOT_HUMAN_OR_CPU = 0,
@@ -173,21 +174,21 @@ enum EPlayerSlotLabel {
     PLAYER_SLOT_CPU_ONLY = 2,
     PLAYER_SLOT_LABEL_COUNT
 };
-extern const char* HumanCPU[PLAYER_SLOT_LABEL_COUNT];
-extern const char* NewLoadSaveText[3];
-extern const char* gColors[kNumPlayers];
+extern utf8::View HumanCPU[PLAYER_SLOT_LABEL_COUNT];
+extern utf8::View NewLoadSaveText[3];
+extern utf8::View gColors[kNumPlayers];
 // Resource pickup messages use a copy with the first letter lowercased.
-extern const char* gResourceNames[ABANDONED + 1];
-extern const char* gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
-extern const char* cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
-extern const char* gDwellingNames[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
-extern const char* gDwellingInfo[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
+extern utf8::View gResourceNames[ABANDONED + 1];
+extern utf8::View gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
+extern utf8::View cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
+extern utf8::View gDwellingNames[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
+extern utf8::View gDwellingInfo[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
 
 // Each faction has eleven special building names in BLDGSPEC.TXT.
-extern const char* gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
+extern utf8::View gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
 // The faction names start at index 1.
-extern const char* gTownTypeNames[kNumTownTypes + 1];
+extern utf8::View gTownTypeNames[kNumTownTypes + 1];
 
 bool InitializeGeneralText();
 bool InitializeCustomCampaignText();

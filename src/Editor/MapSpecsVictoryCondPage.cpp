@@ -436,7 +436,7 @@ void TAccumulateCreatureDlg::setVictoryCondition(const TVCAccumulateCreature& vc
     TVictoryConditionDlg::setVictoryCondition(vc);
     _m_creatureType = vc.getCreatureType();
     _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureType));
-    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
+    _m_quantityEdit.setText(utf8::Text::number(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateCreatureDlg::getVictoryCondition() const
@@ -469,19 +469,17 @@ void TAccumulateCreatureDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
     _m_creatureType = TCreatureType(_m_creatureCombo.selectedData(_m_creatureType));
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     _m_quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
 }
 
 // Clamp the typed quantity when the edit loses the focus.
 void TAccumulateCreatureDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity < 1 || quantity > kMaxCreatureQuantity) {
         quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
-        _m_quantityEdit.setText(to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }
 
@@ -495,7 +493,7 @@ void TAccumulateResourceDlg::setVictoryCondition(const TVCAccumulateResource& vc
     TVictoryConditionDlg::setVictoryCondition(vc);
     _m_resourceType = vc.getResourceType();
     _m_resourceCombo.select(_m_resourceCombo.itemWith(_m_resourceType));
-    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
+    _m_quantityEdit.setText(utf8::Text::number(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateResourceDlg::getVictoryCondition() const
@@ -526,18 +524,16 @@ void TAccumulateResourceDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
     _m_resourceType = TGameResourceType(_m_resourceCombo.selectedData(_m_resourceType));
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     _m_quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
 }
 
 void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity < 1 || quantity > kMaxResourceQuantity) {
         quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
-        _m_quantityEdit.setText(to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }
 

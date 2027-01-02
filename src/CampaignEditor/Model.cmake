@@ -9,7 +9,6 @@ foreach(source
     CampaignEditor/CampaignEditorText.cpp
     CampaignEditor/CampaignFile.cpp
     CampaignEditor/GameMapHeader.cpp
-    Editor/FormattedStdString.cpp
     Editor/StringUtil.cpp
     Editor/WholeFile.cpp
     Game/campaignmap.cpp)

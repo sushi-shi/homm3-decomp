@@ -39,7 +39,7 @@ namespace {
 
 // --- files -----------------------------------------------------------------------
 
-void testFiles(const std::string& dataFolder, const std::string& workFolder)
+void testFiles(const std::string& dataFolder, const utf8::Text& workFolder)
 {
     u32 numCampaigns = 0;
     u32 numMaps = 0;
@@ -64,7 +64,7 @@ void testFiles(const std::string& dataFolder, const std::string& workFolder)
                 ++numPackedIdentical;
 
             // The same through a file on disk.
-            const std::string path = workFolder + "/saved.h3c";
+            const auto path = workFolder + "/saved.h3c";
             saveCampaignFile(loaded.first, loaded.second, path);
             const TLoadedCampaign again = loadCampaignFile(path);
             check(save(again.first, again.second) == saved, name, "a saved file loads as another campaign");
@@ -81,7 +81,7 @@ void testFiles(const std::string& dataFolder, const std::string& workFolder)
             printf("%s: refused, file version %d: %s\n", name.c_str(), failure.getFileVersion(),
                    failure.what());
         } catch (const TCampaignDocLoadFailure& failure) {
-            check(false, name, failure.getMapFailureText() + " " + failure.what());
+            check(false, name, failure.getMapFailureText().bytes() + " " + failure.what());
         }
     }
     printf("%u campaigns, %u maps: %u save as they were, %u of them also packed; %u refused\n", numCampaigns, numMaps,
@@ -175,11 +175,11 @@ bool doOptionsFit(const TScenario& scenario)
 }
 
 // Scenarios out and in again, and maps replaced.
-void testScenarios(const TOpenCampaign& open, const std::string& workFolder)
+void testScenarios(const TOpenCampaign& open, const utf8::Text& workFolder)
 {
     const std::string& name = open.m_name;
     const i32 numScenarios = getNumRegions(open.m_campaign.getMapTraits());
-    std::vector<std::string> paths(numScenarios);
+    std::vector<utf8::Text> paths(numScenarios);
     i32 firstMap = -1;
     for (i32 scenario = 0; scenario < numScenarios; ++scenario) {
         const TCampaignScenarioMap* pMap = open.m_campaign.getScenario(scenario).getMap();
@@ -232,7 +232,7 @@ void testScenarios(const TOpenCampaign& open, const std::string& workFolder)
 
 // Read every scenario's map again, as the editor's command does. The shipped
 // campaigns' starting options all fit their maps, so nothing changes.
-void testRefresh(const TOpenCampaign& open, const std::string& workFolder)
+void testRefresh(const TOpenCampaign& open, const utf8::Text& workFolder)
 {
     TCampaign campaign(open.m_campaign);
     for (i32 scenario = 0; scenario < getNumRegions(campaign.getMapTraits()); ++scenario) {
@@ -245,9 +245,9 @@ void testRefresh(const TOpenCampaign& open, const std::string& workFolder)
 
 // Every text goes out to a file, is overwritten in the campaign, and comes
 // back from the file.
-void testTexts(const TOpenCampaign& open, const std::string& workFolder)
+void testTexts(const TOpenCampaign& open, const utf8::Text& workFolder)
 {
-    const std::string path = workFolder + "/texts.txt";
+    const auto path = workFolder + "/texts.txt";
     exportTextFile(open.m_campaign, open.m_version, path);
     TCampaign campaign(open.m_campaign);
     campaign.setName("name");
@@ -268,8 +268,8 @@ void testTexts(const TOpenCampaign& open, const std::string& workFolder)
     check(overwritten != open.m_data, open.m_name, "the texts are not overwritten");
 
     // A file that stops too early changes nothing.
-    std::filesystem::copy_file(path, workFolder + "/short.txt", std::filesystem::copy_options::overwrite_existing);
-    std::filesystem::resize_file(workFolder + "/short.txt", std::filesystem::file_size(path) - 6);
+    std::filesystem::copy_file(path.bytes(), workFolder.bytes() + "/short.txt", std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::resize_file(workFolder.bytes() + "/short.txt", std::filesystem::file_size(path.bytes()) - 6);
     bool bFailed = false;
     try {
         importTextFile(&campaign, open.m_version, workFolder + "/short.txt");
@@ -285,14 +285,14 @@ void testTexts(const TOpenCampaign& open, const std::string& workFolder)
 
 // The text file has the line ends of Windows, but either kind is read, and a
 // text that is too long for its field is cut.
-void testTextFile(const TOpenCampaign& open, const std::string& workFolder)
+void testTextFile(const TOpenCampaign& open, const utf8::Text& workFolder)
 {
-    const std::string path = workFolder + "/texts.txt";
+    const auto path = workFolder + "/texts.txt";
     TCampaign campaign(open.m_campaign);
-    const std::string fullName = std::string(56, 'n') + "ąЖ漢🍎";
+    const auto fullName = utf8::Text::fromBytes(std::string(56, 'n') + "ąЖ漢🍎");
     campaign.setName(fullName + "extra");
-    campaign.setDescription(std::string(150, 'd') + "\n" + std::string(200, 'd'));
-    campaign.modifyScenario(0).setRegionDesc(std::string(1000, 'r'));
+    campaign.setDescription(utf8::Text::fromBytes(std::string(150, 'd') + "\n" + std::string(200, 'd')));
+    campaign.modifyScenario(0).setRegionDesc(utf8::Text::fromBytes(std::string(1000, 'r')));
     exportTextFile(campaign, open.m_version, path);
     std::string file = readBytes(path);
     const size_t numLines = std::count(file.begin(), file.end(), '\n');
@@ -304,8 +304,8 @@ void testTextFile(const TOpenCampaign& open, const std::string& workFolder)
     writeBytes(path, file);
     importTextFile(&campaign, open.m_version, path);
     check(campaign.getName() == fullName
-              && campaign.getDescription() == std::string(150, 'd') + "\n" + std::string(149, 'd')
-              && campaign.getScenario(0).getRegionDesc() == std::string(600, 'r'),
+              && campaign.getDescription().bytes() == std::string(150, 'd') + "\n" + std::string(149, 'd')
+              && campaign.getScenario(0).getRegionDesc().bytes() == std::string(600, 'r'),
           open.m_name, "texts cut at another place");
 
     // An exported text file must be UTF-8. Refuse a broken sequence
@@ -320,7 +320,7 @@ void testTextFile(const TOpenCampaign& open, const std::string& workFolder)
     }
 }
 
-void testEdits(const std::string& dataFolder, const std::string& workFolder)
+void testEdits(const std::string& dataFolder, const utf8::Text& workFolder)
 {
     for (const TOpenCampaign& open : openShippedCampaigns(dataFolder)) {
         testScenarios(open, workFolder);
@@ -424,18 +424,18 @@ std::string makeCampaign(const TLayout& layout, const std::string& mapFileName, 
 }
 
 // What the editor says when it loads the bytes as a campaign, "" if nothing.
-std::string getLoadError(const std::string& data)
+utf8::Text getLoadError(const std::string& data)
 {
     try {
         load(data);
         return "";
     } catch (const TCampaignDocLoadFailure& failure) {
-        return failure.getMapFailureText() + failure.what();
+        return failure.getMapFailureText() + utf8::View::parse(failure.what());
     }
 }
 
 // What the editor says of a map file that is to become a scenario.
-std::string getMapError(const std::string& path, i32 version)
+utf8::Text getMapError(const utf8::Text& path, i32 version)
 {
     try {
         loadScenarioMap(path, version);
@@ -445,15 +445,15 @@ std::string getMapError(const std::string& path, i32 version)
     }
 }
 
-std::string fill(const char* format, const char* value)
+utf8::Text fill(utf8::View format, utf8::View value)
 {
     char buffer[1024];
-    snprintf(buffer, sizeof(buffer), format, value);
-    return buffer;
+    snprintf(buffer, sizeof(buffer), format.c_str(), value.c_str());
+    return utf8::Text::fromBytes(buffer);
 }
 
 // The three versions, from bytes written down here.
-void testVersions(const std::string& mapFileName, const std::string& mapData, const std::string& workFolder)
+void testVersions(const std::string& mapFileName, const std::string& mapData, const utf8::Text& workFolder)
 {
     const TLayout armageddonsBlade = { CAMPAIGN_FORMAT_AB, true, 19, 17 };
     const TLayout shadowOfDeath = { CAMPAIGN_FORMAT_SOD, true, 19, 18 };
@@ -510,7 +510,7 @@ void testVersions(const std::string& mapFileName, const std::string& mapData, co
 }
 
 // A new map keeps the starting options that fit it.
-void testLostOptions(const std::string& mapFileName, const std::string& mapData, const std::string& mapPath)
+void testLostOptions(const std::string& mapFileName, const std::string& mapData, const utf8::Text& mapPath)
 {
     const TLayout layout = { CAMPAIGN_FORMAT_SOD, true, 19, 18 };
     const TLoadedCampaign loaded = load(makeCampaign(layout, mapFileName, mapData));
@@ -536,8 +536,8 @@ void testLostOptions(const std::string& mapFileName, const std::string& mapData,
 }
 
 // Files that are not campaigns, or not scenarios.
-void testDamage(const std::string& mapFileName, const std::string& mapData, const std::string& mapPath,
-                const std::string& workFolder)
+void testDamage(const std::string& mapFileName, const std::string& mapData, const utf8::Text& mapPath,
+                const utf8::Text& workFolder)
 {
     const TLayout layout = { CAMPAIGN_FORMAT_SOD, true, 19, 18 };
     const std::string campaign = makeCampaign(layout, mapFileName, mapData);
@@ -551,8 +551,8 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
     const std::string maps = campaign.substr(members[0].m_packed.size());
     for (i32 version : { 0, 1, 2, 4, 7, 10 }) {
         char expected[1024];
-        snprintf(expected, sizeof(expected), kInvalidCampaignVersionFmtStr, version, CAMPAIGN_FORMAT_SOD);
-        check(getLoadError(number(version) + header.substr(4)) == expected, "file version " + std::to_string(version),
+        snprintf(expected, sizeof(expected), kInvalidCampaignVersionFmtStr.c_str(), version, CAMPAIGN_FORMAT_SOD);
+        check(getLoadError(number(version) + header.substr(4)) == utf8::View::parse(expected), "file version " + std::to_string(version),
               "another message");
     }
     check(getLoadError(header + maps) == "", "a header that is not packed", "does not open");
@@ -590,11 +590,11 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
     std::vector<TMember> mapMembers;
     splitMembers(mapData, mapMembers);
     const std::string& plain = mapMembers[0].m_plain;
-    const std::string path = workFolder + "/map.h3m";
+    const auto path = workFolder + "/map.h3m";
     check(getMapError(mapPath, eCampaignVersionShadowOfDeath) == "", mapFileName, "is no scenario");
     writeBytes(path, plain);
     check(getMapError(path, eCampaignVersionShadowOfDeath) == "", mapFileName, "is no scenario when it is not packed");
-    const std::string invalid = fill(kMapBadFmtStr, "Name.h3m");
+    const auto invalid = fill(kMapBadFmtStr, "Name.h3m");
     for (const std::string& data : { std::string(), plain.substr(0, 40), mapData.substr(0, 6), mapData.substr(0, 40),
                                      mapData.substr(0, 10) + std::string(100, '\xff') }) {
         writeBytes(path, data);
@@ -604,8 +604,8 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
     writeBytes(path, plain.substr(0, 4) + byte(0) + plain.substr(5));
     check(getMapError(path, eCampaignVersionShadowOfDeath) == fill(kScenarioNoHumanPlayerFmtStr, "Name.h3m"),
           "a map nobody can play", "another message");
-    const std::string newer = fill(kMapInvalidVersionFmtStr, "Name.h3m");
-    const std::string older = fill(kOlderVersionFmtStr, "Name.h3m");
+    const auto newer = fill(kMapInvalidVersionFmtStr, "Name.h3m");
+    const auto older = fill(kOlderVersionFmtStr, "Name.h3m");
     writeBytes(path, number(29) + plain.substr(4));
     check(getMapError(path, eCampaignVersionShadowOfDeath) == newer, "a map of version 29", "another message");
     writeBytes(path, number(27) + plain.substr(4));
@@ -632,12 +632,12 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
           "a campaign with a map nobody can play", "another message");
 }
 
-void testFormats(const std::string& dataFolder, const std::string& workFolder)
+void testFormats(const std::string& dataFolder, const utf8::Text& workFolder)
 {
     // A small map of Restoration of Erathia, which all three may hold.
     const std::string mapFileName = "Judgement Day.h3m";
-    const std::string mapPath = dataFolder + "../Maps/" + mapFileName;
-    if (!check(std::filesystem::exists(mapPath), mapPath, "is not there"))
+    const auto mapPath = utf8::Text::fromBytes(dataFolder + "../Maps/" + mapFileName);
+    if (!check(std::filesystem::exists(mapPath.bytes()), mapPath.bytes(), "is not there"))
         return;
     const std::string mapData = readBytes(mapPath);
     testVersions(mapFileName, mapData, workFolder);
@@ -664,11 +664,11 @@ i32 main(i32 argc, char** argv)
     if (platform::resolvePath((dataFolder + "/Data").c_str(), resolved, sizeof(resolved)))
         dataFolder = resolved;
     dataFolder += '/';
-    const std::string workFolder = argv[3];
-    std::filesystem::remove_all(workFolder);
-    std::filesystem::create_directories(workFolder);
+    const auto workFolder = utf8::Text::fromBytes(argv[3]);
+    std::filesystem::remove_all(workFolder.bytes());
+    std::filesystem::create_directories(workFolder.bytes());
 
-    ResourceManager::SetPath(dataFolder.c_str());
+    ResourceManager::SetPath(utf8::Text::fromBytes(dataFolder));
     ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     if (!ResourceManager::Open(false, true, NULL)) {
         fprintf(stderr, "%s: the archives do not open\n", dataFolder.c_str());

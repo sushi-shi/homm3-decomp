@@ -1,6 +1,7 @@
 #ifndef HOMM3_HISCORE_H
 #define HOMM3_HISCORE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "armygrp.h"
 #include "basemgr.h"
@@ -23,20 +24,12 @@ class iconWidget;
 class Bitmap816;
 class highScoreManager final : public baseManager {
 public:
-    // HiScore.dat contains two lists of eleven 100-byte records.
-    // The eleventh row holds the most recent result outside the top ten
-    // or the last entry displaced by a higher score.
-    //
-    //     offset in bytes    contents
-    //        0..40           player name
-    //       41..81           land or campaign name
-    //       82..83           padding
-    //       84, 88, 92       score, days, difficulty rating (4 bytes each)
-    //       96               cheated
-    //       97..99           padding
+    // HiScore.dat holds two lists of eleven records. The last row is
+    // the most recent result outside the top ten, or a displaced entry.
     struct HighScoreRec {
-        char m_playerName[41];
-        char m_land[41];
+        static constexpr i32 nameLimit = 40;
+        utf8::FixedText<nameLimit> m_playerName;
+        utf8::FixedText<60> m_land;
         i32 m_score;
         i32 m_days;
         i32 m_difficultyRating;
@@ -55,7 +48,7 @@ public:
     void ResetHighScores();
     void ViewHiScore();
     i32 AddScoreToHighScore(i32 iScore, i32 iDays, i32 iDiffRating,
-                            i32 iHighScoreType, const char* cLand);
+                            i32 iHighScoreType, utf8::View cLand);
     static TCreatureType GetMonType(i32 iScore, i32 iScoreType);
 };
 

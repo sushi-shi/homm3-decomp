@@ -8,7 +8,7 @@
 
 #include "Editor/Digits.h"
 #include "Editor/EditTownEventCreaturesPage.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 
 // Each generator's label, bonus edit and bonus spin.
@@ -46,12 +46,12 @@ void TEditTownEventCreaturesPage::onInit()
     _m_generatorBonuses = _m_event.getGeneratorBonuses();
     Page::onInit();
     for (u32 i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
-        const std::string nameFormat = _m_aGeneratorControls[i].m_pNameStatic->text();
+        const utf8::Text nameFormat = _m_aGeneratorControls[i].m_pNameStatic->text();
         const TTownGeneratorTraits* pTraits = TTown::s_akTypeTraits[_m_townType].m_apGeneratorTraits[i];
         _m_aGeneratorControls[i].m_pNameStatic->setText(
-            TFormattedStdString(nameFormat.c_str(), pTraits->getBaseCreatureName(), pTraits->getUpgradeCreatureName()));
+            language::FormatText(nameFormat, pTraits->getBaseCreatureName(), pTraits->getUpgradeCreatureName()));
         _m_aGeneratorControls[i].m_pBonusEdit->setLimit(TDigits<TTown::TGeneratorBonuses::s_kMax>::getDigits());
-        _m_aGeneratorControls[i].m_pBonusEdit->setText(to_string(i32(_m_generatorBonuses.get(TTown::TGeneratorType(i)))));
+        _m_aGeneratorControls[i].m_pBonusEdit->setText(utf8::Text::number(i32(_m_generatorBonuses.get(TTown::TGeneratorType(i)))));
         _m_aGeneratorControls[i].m_pBonusSpin->setRange(0, TTown::TGeneratorBonuses::s_kMax);
     }
 }
@@ -60,8 +60,7 @@ void TEditTownEventCreaturesPage::onOK()
 {
     Page::onOK();
     for (u32 i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
-        i32 bonus = 0;
-        sscanf(_m_aGeneratorControls[i].m_pBonusEdit->text().c_str(), "%d", &bonus);
+        i32 bonus = utf8::integer(_m_aGeneratorControls[i].m_pBonusEdit->text());
         _m_generatorBonuses.set(TTown::TGeneratorType(i), bonus);
     }
     _m_bModified = _m_bModified || _m_generatorBonuses != _m_event.getGeneratorBonuses();

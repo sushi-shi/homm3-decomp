@@ -108,8 +108,8 @@ search order) with the English one and takes those that differ:
 - the pictures (`.pcx`, `.def`) that put the release's words on the
   English art, by the rule below.
 
-A text that the game passes to `printf` must take what the game passes; see
-[arguments](#messages-compiled-into-the-game).
+A translated format string must accept the [arguments](#messages-compiled-into-the-game)
+that the game supplies.
 
 **Pictures.** A localized picture either puts the release's words on the
 English art (a button, a title, a label) or is other art (the Shadow of
@@ -392,10 +392,12 @@ messages. 23 messages have the same English words as a row of the
 text files ([locales/same_words.txt](../locales/same_words.txt)); where the
 program gives none, the pack takes the release's words from there.
 
-**Arguments.** A text the game passes to `printf` takes what the game
-passes. A release that wants another order gets its arguments numbered:
-Buka's `%s %d уровня` becomes `%2$s %1$d уровня`, and
-`language::FormatText`, which `format_string` uses too, places them.
+**Arguments.** [`language::FormatText`](../include/ResourceManager/messages.h)
+takes a UTF-8 format and typed arguments. The formatter retains the percent
+syntax of the game's tables. A translation can number arguments to change
+their order. Buka's `%s %d уровня` becomes `%2$s %1$d уровня`. Width and
+precision for `%s` count Unicode scalar values, so a precision cannot cut
+through a character.
 [locales/arguments.txt](../locales/arguments.txt) says where the game can do
 that and where it passes more than the English text shows (the monster
 quests pass the region that the French text names).
@@ -455,6 +457,15 @@ source for the extraction and validation tools. The game reads the resulting
 UTF-8 tables, messages and keyboard characters. [TextImport](../src/TextImport/)
 converts the original English archives and [older maps](map-texts.md#the-code-page-of-a-map)
 as they enter the program. Loose text overrides must be UTF-8.
+
+[`utf8::Text`](../include/Platform/Utf8.h) owns a string. `utf8::View` borrows
+one for the lifetime of the owner. Tables, widgets and formatting use the
+same pair of types. A literal can be borrowed directly. At file and library
+boundaries, `View::parse` accepts a valid C string and `Text::fromBytes`
+owns the input, replacing malformed sequences with U+FFFD. In the other
+direction `.bytes()` and `.c_str()` make the conversion explicit.
+`size()` counts bytes and `characters()` counts Unicode scalar values.
+`FixedText<N>` reserves space for N such values and a terminating zero.
 
 The original bitmap fonts keep their pictures in numbered slots. `glyphs=`
 maps the upper 128 slots to Unicode values. `wide=1` selects the separate

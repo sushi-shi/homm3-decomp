@@ -132,7 +132,7 @@ public:
         bindText(IDC_RUMOR_TEXT_EDIT, m_text);
     }
 
-    std::string m_text = "one Łódź\r\ntwo";
+    utf8::Text m_text = "one Łódź\r\ntwo";
     i32 m_answer = 0;
 
 private:
@@ -182,17 +182,17 @@ void checkTexts(WindowPainter& window)
 
 class SheetPage : public Page {
 public:
-    explicit SheetPage(i32 id, const char* title) : Page(id) { setText(title); }
+    explicit SheetPage(i32 id, utf8::View title) : Page(id) { setText(title); }
 
     void onInit() override
     {
         Page::onInit();
         if (auto* list = dynamic_cast<CheckList*>(find(IDC_AVAILABLE_SPELLS_LIST)))
             for (i32 index = 0; index < 60; ++index)
-                list->add("Spell " + std::to_string(100 + index));
+                list->add("Spell " + utf8::Text::number(100 + index));
         if (auto* list = dynamic_cast<List*>(find(IDC_RUMORS_LIST)))
             for (i32 index = 0; index < 60; ++index)
-                list->add("Rumor " + std::to_string(100 + index));
+                list->add("Rumor " + utf8::Text::number(100 + index));
     }
 };
 
@@ -270,7 +270,7 @@ public:
     {
         m_table.addColumn("Artifact", 200);
         for (i32 index = 0; index < 40; ++index)
-            m_table.insert(index, "Artifact " + std::to_string(100 + index), index);
+            m_table.insert(index, "Artifact " + utf8::Text::number(100 + index), index);
     }
 
     Table& m_table = get<Table>(IDC_ARTIFACTS_LIST);
@@ -315,11 +315,11 @@ public:
         addToolbar(IDR_MAINFRAME);
     }
 
-    void onFileDropped(const std::string& path) override { m_dropped = path; }
+    void onFileDropped(const utf8::Text& path) override { m_dropped = path; }
 
     i32 m_new = 0;
     i32 m_saved = 0;
-    std::string m_dropped;
+    utf8::Text m_dropped;
 
 private:
     void OnFileNew() { ++m_new; }

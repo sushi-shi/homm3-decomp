@@ -6,11 +6,13 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_HERO_H
 #define HOMM3_CAMPAIGN_EDITOR_HERO_H
 
+#include "Platform/Utf8.h"
+
 class THero {
 public:
     // One name per row of priskill.txt (PrimarySkillTraits.cpp).
     struct TPrimarySkillTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     // One name per row of skilllev.txt, basic mastery first

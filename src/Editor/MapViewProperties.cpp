@@ -13,7 +13,7 @@
 #include "Editor/Event.h"
 #include "Editor/EventPropsSheet.h"
 #include "Editor/FlaggablePropsDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameResource.h"
 #include "Editor/GarrisonPropsDlg.h"
 #include "Editor/Generator.h"
@@ -54,7 +54,7 @@ private:
 
 void TObjectPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pObject->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pObject->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDC_NO_PROPERTIES_STATIC).setText(kNoPropertiesStr);
     Dialog::onInit();

@@ -33,13 +33,10 @@ static swapManager* g_swapManager = NULL;
 
 // The giver sends both heroes together after a move.
 //
-//   byte  0          20                 1190              2360
+//   byte  0          20                 1226              2432
 //         +----------+------------------+------------------+
 //         | CNetMsg  | left hero        | right hero       |
 //         +----------+------------------+------------------+
-//
-// Retail bug: the heroes carry the address of their custom biography, as in
-// CTradeRequestMsg.
 class CHeroUpdateMsg : public CNetMsg {
 public:
     THeroRecord m_leftHero;
@@ -73,8 +70,8 @@ class CSwapManagerChatEdit : public CGameChatEdit {
 public:
     CSwapManagerChatEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
-        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
+        i32 colorIndex, font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
         i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -84,7 +81,7 @@ public:
     {
     }
 
-    virtual void SendChat(const char* sChat, i32 toWho)
+    virtual void SendChat(utf8::View sChat, i32 toWho)
     {
         ::SendChat(sChat, toWho);
         SendChatCleanup();
@@ -99,8 +96,8 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 {
     Widgets.reserve(125);
 
-    const char* backgroundName =
-        gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
+    utf8::View backgroundName =
+        gpGame->iGameType == GAME_TYPE_SOD ? utf8::View("trade2.pcx") : "trade.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
@@ -108,7 +105,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         325, 250, 148, 306, NULL, "smalfont.fnt",
         font::CHAT, kSwapChatText, font::BOTTOM_JUSTIFIED);
     m_chatEdit = new CSwapManagerChatEdit(
-        4, 578, 724, 18, CHAT_LINE_LIMIT, "", "smalfont.fnt",
+        4, 578, 724, 18, CHAT_LINE_LIMIT + 1, "", "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED, "TStatBar.pcx",
         0, kSwapChatEdit, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
 
@@ -913,28 +910,18 @@ i32 swapManager::Open(i32 newPriority)
     for (hero = 0; hero < 2; hero++) {
         m_parent->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, kSwapRolloverHeroLeft + hero,
-            reinterpret_cast<intptr_t>(
-                akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
+            akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name);
 
-        language::FormatText(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
-                m_heroes[hero]->get_name(), m_heroes[hero]->Level,
-                m_heroes[hero]->get_class_name());
-        msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = kSwapLeftHeroName + hero;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
-        m_parent->BroadcastMessage(msg);
+        m_parent->WidgetSetText(kSwapLeftHeroName + hero, language::FormatText(
+            (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
+            m_heroes[hero]->get_name(), m_heroes[hero]->Level, m_heroes[hero]->get_class_name()));
 
-        if (m_heroes[hero]->experience
-                < hero::HERO_EXPERIENCE_ABBREVIATION_THRESHOLD)
-            sprintf(gText, "%d", m_heroes[hero]->experience);
-        else
-            sprintf(gText, "%dk", m_heroes[hero]->experience / 1000);
-        msg.codeY = kSwapLeftExperience + hero;
-        m_parent->BroadcastMessage(msg);
-
-        sprintf(gText, "%d", m_heroes[hero]->mana);
-        msg.codeY = kSwapLeftSpellPoints + hero;
-        m_parent->BroadcastMessage(msg);
+        const auto experience = m_heroes[hero]->experience;
+        m_parent->WidgetSetText(kSwapLeftExperience + hero,
+            experience < hero::HERO_EXPERIENCE_ABBREVIATION_THRESHOLD
+                ? utf8::Text::number(experience)
+                : language::FormatText("%dk", experience / 1000));
+        m_parent->WidgetSetText(kSwapLeftSpellPoints + hero, utf8::Text::number(m_heroes[hero]->mana));
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = kSwapRolloverSpecialtyLeft + hero;
@@ -976,8 +963,7 @@ i32 swapManager::Open(i32 newPriority)
     id = 0x100;
     priority = newPriority;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName,
-           "swapManager");
+    cMgrName = "swapManager";
 
     if (pDPlay) {
         m_previousNetMsgHandler = pDPlay->GetNetMsgHandler();
@@ -1398,8 +1384,7 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
             NormalDialog(
                 our_hero
                     ->get_backpack_error(
-                        holding_artifact.type)
-                    .c_str(),
+                        holding_artifact.type),
                 NORMAL_DIALOG_DEFAULT);
             return;
         }
@@ -1434,6 +1419,7 @@ void swapManager::SendTradeRequestDone()
 
 i32 swapManager::Main(message& msg)
 {
+    utf8::Text text;
     i32 exitFlag = 0;
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -1535,11 +1521,10 @@ i32 swapManager::Main(message& msg)
                         if (skillIndex >= m_heroes[skillHero]->numSSs)
                             break;
                         i32 skill = m_heroes[skillHero]->GetNthSS(skillIndex);
-                        strcpy(gText,
-                               akSSkillTraits[skill].m_levelDescriptions[
-                                   m_heroes[skillHero]->SSLevel[skill] - 1]);
+                        text = akSSkillTraits[skill].m_levelDescriptions[
+                                   m_heroes[skillHero]->SSLevel[skill] - 1];
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
@@ -1729,11 +1714,11 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         i32 level = m_heroes[0]->Level;
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
+                        text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[0]->experience);
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1743,11 +1728,11 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpellPointsLeft:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
+                        text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[0]->get_name(), m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1757,10 +1742,9 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpecialtyLeft:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        strcpy(gText,
-                               akHeroSpecificAbilities[m_heroes[0]->id].m_longText);
+                        text = akHeroSpecificAbilities[m_heroes[0]->id].m_longText;
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1789,11 +1773,11 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         i32 level = m_heroes[1]->Level;
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
+                        text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[1]->experience);
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1803,11 +1787,11 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpellPointsRight:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
+                        text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[1]->get_name(), m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1817,10 +1801,9 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpecialtyRight:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        strcpy(gText,
-                               akHeroSpecificAbilities[m_heroes[1]->id].m_longText);
+                        text = akHeroSpecificAbilities[m_heroes[1]->id].m_longText;
                         NormalDialog(
-                            gText,
+                            text,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1907,6 +1890,7 @@ i32 swapManager::ExitSwapManager(message& msg)
 // Leave the line alone while the player types a message.
 void swapManager::SetRolloverText(i32 codeY)
 {
+    utf8::Text text;
     i32 index;
     if (m_parent->m_chatEdit->focus)
         return;
@@ -1915,65 +1899,65 @@ void swapManager::SetRolloverText(i32 codeY)
     {
     case kSwapRolloverPrimaryIcon0: case kSwapRolloverPrimaryIcon1:
     case kSwapRolloverPrimaryIcon2: case kSwapRolloverPrimaryIcon3:
-        sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+        text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                 gStatNames[codeY - kSwapRolloverPrimaryIcon0]);
         break;
 
     case kSwapRolloverLeftPrimary0: case kSwapRolloverLeftPrimary1:
     case kSwapRolloverLeftPrimary2: case kSwapRolloverLeftPrimary3:
-        sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+        text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                 gStatNames[codeY - kSwapRolloverLeftPrimary0]);
         break;
 
     case kSwapRolloverRightPrimary0: case kSwapRolloverRightPrimary1:
     case kSwapRolloverRightPrimary2: case kSwapRolloverRightPrimary3:
-        sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+        text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                 gStatNames[codeY - kSwapRolloverRightPrimary0]);
         break;
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 m_heroes[codeY - kSwapRolloverHeroLeft]->get_name(),
                 m_heroes[codeY - kSwapRolloverHeroLeft]->get_class_name());
         break;
 
     case kSwapRolloverMoraleLeft: case kSwapRolloverMoraleRight:
         if (m_heroes[codeY - kSwapRolloverMoraleLeft]->GetMorale(NULL, false, true) > 0)
-            strcpy(gText, cHeroScreen[HERO_TEXT_GOOD_MORALE]);
+            text = cHeroScreen[HERO_TEXT_GOOD_MORALE];
         else if (m_heroes[codeY - kSwapRolloverMoraleLeft]->GetMorale(NULL, false, true) == 0)
-            strcpy(gText, cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
+            text = cHeroScreen[HERO_TEXT_NEUTRAL_MORALE];
         else
-            strcpy(gText, cHeroScreen[HERO_TEXT_BAD_MORALE]);
+            text = cHeroScreen[HERO_TEXT_BAD_MORALE];
         break;
 
     case kSwapRolloverLuckLeft: case kSwapRolloverLuckRight:
         if (m_heroes[codeY - kSwapRolloverLuckLeft]->GetLuck(NULL, false, true) > 0)
-            strcpy(gText, cHeroScreen[HERO_TEXT_GOOD_LUCK]);
+            text = cHeroScreen[HERO_TEXT_GOOD_LUCK];
         else if (m_heroes[codeY - kSwapRolloverLuckLeft]->GetLuck(NULL, false, true) == 0)
-            strcpy(gText, cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
+            text = cHeroScreen[HERO_TEXT_NEUTRAL_LUCK];
         else
-            strcpy(gText, cHeroScreen[HERO_TEXT_BAD_LUCK]);
+            text = cHeroScreen[HERO_TEXT_BAD_LUCK];
         break;
 
     case kSwapRolloverSpecialtyLeft: case kSwapRolloverSpecialtyRight:
-        strcpy(gText, cHeroScreen[HERO_TEXT_SPECIALTY]);
+        text = cHeroScreen[HERO_TEXT_SPECIALTY];
         break;
 
     case kSwapRolloverExperienceLeft: case kSwapRolloverExperienceRight:
-        strcpy(gText, cHeroScreen[HERO_TEXT_EXPERIENCE]);
+        text = cHeroScreen[HERO_TEXT_EXPERIENCE];
         break;
 
     case kSwapRolloverSpellPointsLeft: case kSwapRolloverSpellPointsRight:
-        strcpy(gText, cHeroScreen[HERO_TEXT_MANA]);
+        text = cHeroScreen[HERO_TEXT_MANA];
         break;
 
     case kSwapSplitLeft: case kSwapSplitRight:
-        sprintf(gText, cHeroScreen[HERO_TEXT_SPLIT_FORMAT],
+        text = language::FormatText(cHeroScreen[HERO_TEXT_SPLIT_FORMAT],
                 (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL]);
         break;
 
     case kSwapLeftQuestLog: case kSwapRightQuestLog:
-        strcpy(gText, cHeroScreen[HERO_TEXT_QUEST_LOG]);
+        text = cHeroScreen[HERO_TEXT_QUEST_LOG];
         break;
 
     case kSwapRolloverLeftArmy0: case kSwapRolloverLeftArmy1:
@@ -1981,9 +1965,9 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverLeftArmy4: case kSwapRolloverLeftArmy5:
     case kSwapRolloverLeftArmy6:
         if (m_heroes[0]->heroArmy.armies[codeY - kSwapRolloverLeftArmy0] == eCreatureNone)
-            strcpy(gText, "");
+            text = "";
         else
-            sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+            text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                     GetArmyName(m_heroes[0]->heroArmy.armies[
                                     codeY - kSwapRolloverLeftArmy0]));
         break;
@@ -1993,9 +1977,9 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverRightArmy4: case kSwapRolloverRightArmy5:
     case kSwapRolloverRightArmy6:
         if (m_heroes[1]->heroArmy.armies[codeY - kSwapRolloverRightArmy0] == eCreatureNone)
-            strcpy(gText, "");
+            text = "";
         else
-            sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+            text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                     GetArmyName(m_heroes[1]->heroArmy.armies[
                                     codeY - kSwapRolloverRightArmy0]));
         break;
@@ -2007,7 +1991,7 @@ void swapManager::SetRolloverText(i32 codeY)
         index = codeY - kSwapRolloverLeftSkill0;
         if (index < m_heroes[0]->numSSs) {
             i32 skill = m_heroes[0]->GetNthSS(index);
-            sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
+            text = language::FormatText(cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     gSecondarySkillLevels[
                         m_heroes[0]->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
@@ -2021,7 +2005,7 @@ void swapManager::SetRolloverText(i32 codeY)
         index = codeY - kSwapRolloverRightSkill0;
         if (index < m_heroes[1]->numSSs) {
             i32 skill = m_heroes[1]->GetNthSS(index);
-            sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
+            text = language::FormatText(cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                     gSecondarySkillLevels[
                         m_heroes[1]->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
@@ -2039,7 +2023,7 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverLeftArtifact16: case kSwapRolloverLeftArtifact17:
     case kSwapRolloverLeftArtifact18: {
         TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0);
-        m_heroes[0]->get_artifact(slot).get_rollover_text(gText);
+        m_heroes[0]->get_artifact(slot).get_rollover_text(text);
         break;
     }
 
@@ -2047,7 +2031,7 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverLeftBackpack2: case kSwapRolloverLeftBackpack3:
     case kSwapRolloverLeftBackpack4: {
         i32 slot = codeY - kSwapRolloverLeftBackpack0;
-        m_heroes[0]->get_backpack(slot).get_rollover_text(gText);
+        m_heroes[0]->get_backpack(slot).get_rollover_text(text);
         break;
     }
 
@@ -2062,7 +2046,7 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverRightArtifact16: case kSwapRolloverRightArtifact17:
     case kSwapRolloverRightArtifact18: {
         TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0);
-        m_heroes[1]->get_artifact(slot).get_rollover_text(gText);
+        m_heroes[1]->get_artifact(slot).get_rollover_text(text);
         break;
     }
 
@@ -2070,17 +2054,17 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverRightBackpack2: case kSwapRolloverRightBackpack3:
     case kSwapRolloverRightBackpack4: {
         i32 slot = codeY - kSwapRolloverRightBackpack0;
-        m_heroes[1]->get_backpack(slot).get_rollover_text(gText);
+        m_heroes[1]->get_backpack(slot).get_rollover_text(text);
         break;
     }
 
     default:
-        strcpy(gText, "");
+        text = "";
         break;
     }
 
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             kSwapStatusText, reinterpret_cast<intptr_t>(gText));
+                             kSwapStatusText, text);
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
     gpWindowManager->UpdateScreen(4, 578, 724, 18);
 }
@@ -2119,6 +2103,7 @@ void swapManager::SwapMons()
 
 void swapManager::Update()
 {
+    utf8::Text messageText;
     i32 i;
     i32 side;
     message msg;
@@ -2126,16 +2111,10 @@ void swapManager::Update()
 
     for (side = 0; side < 2; ++side)
     {
-        msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
-        for (i = 0; i < kNumPrimarySkills; ++i)
-        {
+        for (i = 0; i < kNumPrimarySkills; ++i) {
             // ID 7 separates the two groups of four values.
-            msg.codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
-            sprintf(gText,
-                    "%d",
-                    m_heroes[side]->GetPrimarySkill(i));
-            m_parent->BroadcastMessage(msg);
+            m_parent->WidgetSetText(kSwapRolloverLeftPrimary0 + side * 5 + i,
+                utf8::Text::number(m_heroes[side]->GetPrimarySkill(i)));
         }
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
@@ -2174,10 +2153,8 @@ void swapManager::Update()
                 msg.extra = widget::WIDGET_DRAWN;
                 m_parent->BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
-                sprintf(gText,
-                        "%d",
-                        m_heroes[side]->heroArmy.numTroops[i]);
-                msg.extra = reinterpret_cast<intptr_t>(gText);
+                messageText = utf8::Text::number(m_heroes[side]->heroArmy.numTroops[i]);
+                msg.text = messageText;
             }
             m_parent->BroadcastMessage(msg);
         }

@@ -18,7 +18,7 @@
 
 #include <map>
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -48,7 +48,7 @@ public:
     public:
         virtual void showObjectName() = 0;
         virtual void hideObjectName() = 0;
-        virtual void setObjectName(const std::string& name) = 0;
+        virtual void setObjectName(const utf8::Text& name) = 0;
         virtual void setCurPlayer(TPlayer player) = 0;
         virtual void setMapSize(u32 width, u32 height, bool bTwoLayer) = 0;
 

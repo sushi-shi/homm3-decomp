@@ -52,7 +52,7 @@ void TEditCreatureStackDlg::onInit()
     }
     _m_typeCombo.select(_m_typeCombo.itemWith(_m_stack.getCreatureType()));
     _m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
-    _m_quantityEdit.setText(std::to_string(i32(_m_stack.getQuantity())));
+    _m_quantityEdit.setText(utf8::Text::number(i32(_m_stack.getQuantity())));
     _m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
 }
 
@@ -62,9 +62,7 @@ void TEditCreatureStackDlg::onOK()
 {
     Dialog::onOK();
     const TCreatureType creature = TCreatureType(_m_typeCombo.selectedData(_m_stack.getCreatureType()));
-    i32 quantity = 0;
-    std::string text = _m_quantityEdit.text();
-    sscanf(text.c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
     _m_stack = TCreatureStack(creature, quantity);
 }
@@ -73,11 +71,9 @@ void TEditCreatureStackDlg::onOK()
 // that is not a number.
 void TEditCreatureStackDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    std::string text = _m_quantityEdit.text();
-    sscanf(text.c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity <= 0 || quantity > TCreatureStack::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
-        _m_quantityEdit.setText(std::to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }

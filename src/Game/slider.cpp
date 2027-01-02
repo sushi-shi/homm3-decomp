@@ -33,7 +33,7 @@ slider::slider() : widget(0, 0, 0, 0, 0, 0)
 //          |                         |
 //   [  <  ][knob ]-------------------[     ][  >  ]
 //          |<------ knobRange ------>|
-void slider::initialize(const char* resource_name)
+void slider::initialize(utf8::View resource_name)
 {
     if (width > height) {
         length = width;

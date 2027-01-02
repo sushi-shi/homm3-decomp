@@ -4,6 +4,8 @@
 #ifndef HOMM3_EDITOR_WHOLEFILE_H
 #define HOMM3_EDITOR_WHOLEFILE_H
 
+#include "Platform/Utf8.h"
+
 #include <string>
 
 #include "fixed_ints.h"
@@ -13,12 +15,12 @@
 // the system's reason.
 class TFileFailure : public TRuntimeError {
 public:
-    TFileFailure(const std::string& pathName, i32 error);
+    TFileFailure(const utf8::Text& pathName, i32 error);
 };
 
-std::string readFile(const std::string& pathName);
+std::string readFile(const utf8::Text& pathName);
 // A new file is written beside the old one and takes its place at the end, so
 // that a failed save leaves the old one as it was.
-void writeFile(const std::string& pathName, const std::string& data);
+void writeFile(const utf8::Text& pathName, const std::string& data);
 
 #endif

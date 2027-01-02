@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_MONSTERPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_MONSTERPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -22,15 +22,15 @@ public:
     i32 getDisposition() const { return _m_disposition; }
     bool getBNeverFlees() const { return _m_bNeverFlees != 0; }
     bool getBNeverGrows() const { return _m_bNeverGrows != 0; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
 
     enum { IDD = IDD_MONSTER_PROPS_GENERAL };
     dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
     dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_typeName;
+    utf8::Text _m_typeName;
     i32 _m_disposition;
-    std::string _m_message;
+    utf8::Text _m_message;
     // 0 for a random quantity, 1 for a custom one.
     i32 _m_quantityChoice;
     i32 _m_bNeverFlees;

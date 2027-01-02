@@ -4,14 +4,14 @@
 #ifndef HOMM3_EDITOR_MAPOBJECTNAME_H
 #define HOMM3_EDITOR_MAPOBJECTNAME_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 class TGameMap;
 class TMapObjectRef;
 
-std::string createTownStr(const TGameMap& gameMap, const TMapObjectRef& townRef);
+utf8::Text createTownStr(const TGameMap& gameMap, const TMapObjectRef& townRef);
 // Of a hero, or of the hero who visits a town.
-std::string createHeroStr(const TGameMap& gameMap, const TMapObjectRef& heroRef);
-std::string createMonsterStr(const TGameMap& gameMap, const TMapObjectRef& monsterRef);
+utf8::Text createHeroStr(const TGameMap& gameMap, const TMapObjectRef& heroRef);
+utf8::Text createMonsterStr(const TGameMap& gameMap, const TMapObjectRef& monsterRef);
 
 #endif

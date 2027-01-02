@@ -27,7 +27,7 @@ bool check(bool passed, const std::string& name, const std::string& what)
     return passed;
 }
 
-std::string readBytes(const std::string& path)
+std::string readBytes(const utf8::Text& path)
 {
     FILE* file = platform::openFile(path.c_str(), "rb");
     fseek(file, 0, SEEK_END);
@@ -38,7 +38,7 @@ std::string readBytes(const std::string& path)
     return data;
 }
 
-void writeBytes(const std::string& path, const std::string& data)
+void writeBytes(const utf8::Text& path, const std::string& data)
 {
     FILE* file = platform::openFile(path.c_str(), "wb");
     fwrite(data.data(), 1, data.size(), file);
@@ -54,10 +54,10 @@ std::vector<TShippedCampaign> readShippedCampaigns(const std::string& dataFolder
     std::vector<TShippedCampaign> campaigns;
     for (const char* archiveName : g_archiveNames) {
         LODFile archive;
-        if (!check(archive.open((dataFolder + archiveName).c_str(), 1) == 0, archiveName, "cannot open"))
+        if (!check(archive.open(utf8::Text::fromBytes(dataFolder + archiveName), 1) == 0, archiveName, "cannot open"))
             continue;
         for (const LODEntry& entry : archive.subindex) {
-            const std::string name = entry.name;
+            const std::string name = entry.name.c_str();
             if (name.size() < 4 || compareIgnoringCase(name.c_str() + name.size() - 4, ".h3c") != 0)
                 continue;
             TShippedCampaign campaign = { std::string(archiveName) + "/" + name, std::string(entry.size, '\0') };
@@ -165,7 +165,7 @@ bool checkSame(const std::string& name, const std::string& original, const std::
 TLoadedCampaign load(const std::string& data)
 {
     std::stringbuf buffer(data, std::ios::in);
-    return loadCampaign(&buffer);
+    return loadCampaign(&buffer, textimport::Map::fromData(data));
 }
 
 std::string save(const TCampaign& campaign, i32 version)

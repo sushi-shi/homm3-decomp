@@ -410,14 +410,14 @@ void TExperienceBonusDlg::onInit()
     Dialog::onInit();
     _m_experienceBonusEdit.setLimit(TDigits<TBlackBox::TContents::s_kMaxExperienceBonus>::getDigits());
     _m_experienceBonusSpin.setRange(0, kMaxSpinExperience);
-    _m_experienceBonusEdit.setText(to_string(_m_experienceBonus));
+    _m_experienceBonusEdit.setText(utf8::Text::number(_m_experienceBonus));
 }
 
 // An empty edit leaves the bonus as it was.
 void TExperienceBonusDlg::onOK()
 {
     Dialog::onOK();
-    sscanf(_m_experienceBonusEdit.text().c_str(), "%d", &_m_experienceBonus);
+    _m_experienceBonus = utf8::integer(_m_experienceBonusEdit.text(), _m_experienceBonus);
     _m_bModified = _m_bModified || _m_experienceBonus != _m_pBlackBox->getContents().getExperienceBonus();
 }
 
@@ -443,14 +443,13 @@ void TManaBonusDlg::onInit()
     Dialog::onInit();
     _m_manaBonusEdit.setLimit(TDigits<TBlackBox::TContents::s_kMaxManaBonus>::getDigits());
     _m_manaBonusSpin.setRange(0, TBlackBox::TContents::s_kMaxManaBonus);
-    _m_manaBonusEdit.setText(to_string(_m_manaBonus < 0 ? -_m_manaBonus : _m_manaBonus));
+    _m_manaBonusEdit.setText(utf8::Text::number(_m_manaBonus < 0 ? -_m_manaBonus : _m_manaBonus));
 }
 
 void TManaBonusDlg::onOK()
 {
     Dialog::onOK();
-    _m_manaBonus = 0;
-    sscanf(_m_manaBonusEdit.text().c_str(), "%d", &_m_manaBonus);
+    _m_manaBonus = utf8::integer(_m_manaBonusEdit.text());
     if (_m_take)
         _m_manaBonus = -_m_manaBonus;
     _m_bModified = _m_bModified || _m_manaBonus != _m_pBlackBox->getContents().getManaBonus();
@@ -586,7 +585,7 @@ void TPrimarySkillBonusesDlg::onInit()
     Dialog::onInit();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_aSkillControls[skill].m_pEdit->setLimit(TDigits<TPrimarySkillBonuses::s_kMax>::getDigits());
-        _m_aSkillControls[skill].m_pEdit->setText(to_string(i32(_m_primarySkillBonuses.get(TPrimarySkill(skill)))));
+        _m_aSkillControls[skill].m_pEdit->setText(utf8::Text::number(i32(_m_primarySkillBonuses.get(TPrimarySkill(skill)))));
         _m_aSkillControls[skill].m_pSpin->setRange(0, TPrimarySkillBonuses::s_kMax);
     }
 }
@@ -595,8 +594,7 @@ void TPrimarySkillBonusesDlg::onOK()
 {
     Dialog::onOK();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
-        i32 bonus = 0;
-        sscanf(_m_aSkillControls[skill].m_pEdit->text().c_str(), "%d", &bonus);
+        i32 bonus = utf8::integer(_m_aSkillControls[skill].m_pEdit->text());
         _m_primarySkillBonuses.set(TPrimarySkill(skill), bonus);
     }
     _m_bModified = _m_bModified || _m_primarySkillBonuses != _m_pBlackBox->getContents().getPrimarySkillBonuses();
@@ -659,9 +657,9 @@ void TEditSecondarySkillDlg::onOK()
 }
 
 // A list row: the skill's name, a tab, then its mastery.
-static string getSecondarySkillText(TSecondarySkill skill, TSkillMastery mastery)
+static utf8::Text getSecondarySkillText(TSecondarySkill skill, TSkillMastery mastery)
 {
-    return string(THero::s_akSecondarySkillTraits[skill].m_name) + "\t"
+    return utf8::Text(THero::s_akSecondarySkillTraits[skill].m_name) + "\t"
            + THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name;
 }
 
@@ -731,7 +729,7 @@ void TSecondarySkillsDlg::OnAddButton()
 {
     TEditSecondarySkillDlg dlg(_getAvailableSkills());
     if (dlg.run() == IDOK) {
-        string text = getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery());
+        utf8::Text text = getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery());
         i32 index = _m_list.selected();
         i32 newIndex = index == -1 ? _m_list.add(text) : _m_list.insert(index, text);
         _m_list.setItemData(newIndex, rowData(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
@@ -1124,9 +1122,9 @@ bool TSpellsDlg::OnListKey(dialogs::KeyPress press)
 }
 
 // A list row: the creature's name, a tab, then the quantity.
-static string getCreatureStackText(TCreatureType creature, i32 quantity)
+static utf8::Text getCreatureStackText(TCreatureType creature, i32 quantity)
 {
-    return string(akCreatureTypeTraits[creature].m_name) + "\t" + to_string(quantity);
+    return utf8::Text(akCreatureTypeTraits[creature].m_name) + "\t" + utf8::Text::number(quantity);
 }
 
 TCreaturesDlg::TCreaturesDlg(const TBlackBox* pBlackBox, EGameVersion mapVersion)
@@ -1186,7 +1184,7 @@ void TCreaturesDlg::OnAddButton()
 {
     TEditCreatureStackDlg dlg(_m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
     if (dlg.run() == IDOK) {
-        string text = getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity());
+        utf8::Text text = getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity());
         i32 index = _m_list.selected();
         i32 newIndex = index == -1 ? _m_list.add(text) : _m_list.insert(index, text);
         _m_list.setItemData(newIndex, rowData(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
@@ -1354,7 +1352,7 @@ bool TBlackBoxPropsContentsPage::wasModified() const
            || _m_pDialogs->m_spellsDlg.wasModified() || _m_pDialogs->m_creaturesDlg.wasModified();
 }
 
-inline string getCategoryName(u32 category);
+inline utf8::Text getCategoryName(u32 category);
 
 // Fill the category combo, move every category's panel to the frame's
 // top-left corner, after the frame and each other in the tab order, then
@@ -1388,9 +1386,9 @@ void TBlackBoxPropsContentsPage::onInit()
 }
 
 // A category's name in the combo.
-inline string getCategoryName(u32 category)
+inline utf8::Text getCategoryName(u32 category)
 {
-    const char* const akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {
+    const utf8::View akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {
         kExperienceStr,
         kManaStr,
         kMoraleStr,

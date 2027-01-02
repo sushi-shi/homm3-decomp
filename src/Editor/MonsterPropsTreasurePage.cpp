@@ -72,7 +72,7 @@ void TMonsterPropsTreasurePage::onInit()
     for (type = 0; type < kNumGameResourceTypes; type++) {
         _TResourceControls& controls = _m_aResourceControls[type];
         controls.m_pQuantityEdit->setLimit(TDigits<TMonster::s_kMaxResourceQuantity>::getDigits());
-        controls.m_pQuantityEdit->setText(to_string(controls.m_quantity));
+        controls.m_pQuantityEdit->setText(utf8::Text::number(controls.m_quantity));
         controls.m_pQuantitySpin->setRange(0, kMaxSpinQuantity);
     }
     _m_artifactCombo.setItemData(_m_artifactCombo.add(kSelNoneStr), eArtifactNone);
@@ -91,8 +91,7 @@ void TMonsterPropsTreasurePage::onOK()
 {
     Page::onOK();
     for (u32 type = 0; type < kNumGameResourceTypes; type++) {
-        i32 value = 0;
-        sscanf(_m_aResourceControls[type].m_pQuantityEdit->text().c_str(), "%d", &value);
+        i32 value = utf8::integer(_m_aResourceControls[type].m_pQuantityEdit->text());
         _m_aResourceControls[type].m_quantity = value;
     }
     _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));

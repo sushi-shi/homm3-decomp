@@ -140,9 +140,9 @@ void Dialog::onOK()
 
 // --- The controls ----------------------------------------------------------------
 
-std::string Dialog::describe(i32 id) const
+utf8::Text Dialog::describe(i32 id) const
 {
-    return "control " + std::to_string(id) + " of dialog " + std::to_string(this->id());
+    return utf8::Text::fromBytes("control " + std::to_string(id) + " of dialog " + std::to_string(this->id()));
 }
 
 Control* Dialog::find(i32 id) const
@@ -156,7 +156,7 @@ Control& Dialog::control(i32 id) const
 {
     Control* found = find(id);
     if (!found)
-        throw std::logic_error(describe(id) + " is not there");
+        throw std::logic_error(describe(id).bytes() + " is not there");
     return *found;
 }
 
@@ -176,7 +176,7 @@ void Dialog::setRadio(i32 firstId, i32 index)
 
 // --- Variables shown in controls ---------------------------------------------------
 
-void Dialog::bindText(i32 id, std::string& value)
+void Dialog::bindText(i32 id, utf8::Text& value)
 {
     m_bindings.push_back({ [this, id, &value] { control(id).setText(value); },
                            [this, id, &value] { value = control(id).text(); } });

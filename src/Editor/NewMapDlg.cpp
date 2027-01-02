@@ -36,7 +36,7 @@ i32 getChosenCount(const dialogs::Combo& combo)
     return static_cast<i32>(combo.itemData(combo.selected()));
 }
 
-i32 addCount(dialogs::Combo& combo, const std::string& text, i32 count)
+i32 addCount(dialogs::Combo& combo, const utf8::Text& text, i32 count)
 {
     const i32 index = combo.add(text);
     combo.setItemData(index, count);
@@ -52,7 +52,7 @@ void limitCounts(dialogs::Combo& combo, i32 maxCount)
     if (combo.selected() == -1)
         combo.select(combo.count() - 1);
     for (i32 count = static_cast<i32>(combo.itemData(combo.count() - 1)) + 1; count <= maxCount; ++count)
-        addCount(combo, std::to_string(count), count);
+        addCount(combo, utf8::Text::number(count), count);
 }
 }
 
@@ -132,7 +132,7 @@ void TNewMapDlg::onOK()
 // "none" (0, selected) and 1..7 for humans, 1..6 for computers.
 void TNewMapDlg::onInit()
 {
-    const std::pair<i32, const char*> texts[] = {
+    const std::pair<i32, utf8::View> texts[] = {
         { IDOK, kOKStr },
         { IDCANCEL, kCancelStr },
         { IDC_VERSION_STATIC, SNewMapDlgText::kMapVersionStaticStr },
@@ -174,10 +174,10 @@ void TNewMapDlg::onInit()
     }
     _m_humanPlayersCombo.select(addCount(_m_humanPlayersCombo, kRandomStr, RMG_RANDOM_COUNT));
     for (i32 count = 1; count <= kNumPlayers; ++count)
-        addCount(_m_humanPlayersCombo, std::to_string(count), count);
+        addCount(_m_humanPlayersCombo, utf8::Text::number(count), count);
     _m_computerPlayersCombo.select(addCount(_m_computerPlayersCombo, kRandomStr, RMG_RANDOM_COUNT));
     for (i32 count = 0; count <= kNumPlayers - 1; ++count)
-        addCount(_m_computerPlayersCombo, std::to_string(count), count);
+        addCount(_m_computerPlayersCombo, utf8::Text::number(count), count);
     addCount(_m_humanTeamsCombo, kRandomStr, RMG_RANDOM_COUNT);
     _m_humanTeamsCombo.select(addCount(_m_humanTeamsCombo, kSelNoneStr, RMG_NO_TEAMS));
     limitCounts(_m_humanTeamsCombo, kNumPlayers - 1);

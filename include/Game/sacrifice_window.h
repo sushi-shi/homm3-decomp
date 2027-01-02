@@ -1,6 +1,7 @@
 #ifndef HOMM3_SACRIFICE_WINDOW_H
 #define HOMM3_SACRIFICE_WINDOW_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -61,7 +62,7 @@ struct type_icon_definition {
     i32 m_y;
     i32 m_width;
     i32 m_height;
-    const char* m_image;
+    utf8::View m_image;
 };
 
 // One record drives both halves of a stack's row. The slider also

@@ -139,7 +139,7 @@ std::vector<TMapObjectRef> objectsOf(const TGameMap& map)
 std::string nameOf(const TGameMap& map, const TMapObjectRef& ref)
 {
     const TTilePoint place = map.getObjectLoc(ref);
-    return map.getPObject(ref)->getTypeName() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
+    return map.getPObject(ref)->getTypeName().bytes() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
         + "," + std::to_string(ref.getBSecondLayer());
 }
 
@@ -194,7 +194,7 @@ class Player : public Script {
 public:
     explicit Player(WindowPainter* window = nullptr) : m_window(window) {}
 
-    i32 textWidth(const std::string& text) override
+    i32 textWidth(const utf8::Text& text) override
     {
         return m_window ? m_window->textWidth(text) : Script::textWidth(text);
     }
@@ -391,19 +391,19 @@ private:
     // The lowest bit.
     void changeNumber(Dialog& dialog, i32 id)
     {
-        type(dialog, id, std::to_string(std::stoi(dialog.control(id).text()) ^ 1));
+        type(dialog, id, utf8::Text::number(utf8::integer(dialog.control(id).text()) ^ 1));
         ++m_bytes;
     }
 
     // The first letter.
     void changeMessage(Dialog& dialog, const std::string& object)
     {
-        std::string text = dialog.control(IDC_SIGN_MESSAGE_EDIT).text();
+        std::string text = dialog.control(IDC_SIGN_MESSAGE_EDIT).text().bytes();
         if (text.empty())
             return;
         const i32 old = first(object, text.front());
         text.front() = static_cast<char>(old != text.front() ? old : old == 'x' ? 'y' : 'x');
-        type(dialog, IDC_SIGN_MESSAGE_EDIT, text);
+        type(dialog, IDC_SIGN_MESSAGE_EDIT, utf8::Text::fromBytes(text));
         ++m_bytes;
     }
 
@@ -525,7 +525,7 @@ void captions()
         ++looks;
         for (const Misfit& misfit : misfits(front))
             found.insert(std::to_string(misfit.control->parent() ? misfit.control->parent()->id() : 0) + " "
-                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text + "\" needs "
+                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text.bytes() + "\" needs "
                          + std::to_string(misfit.needed) + " and has " + std::to_string(misfit.room));
     });
     forEachMap([&](const std::string& name, TGameMap& map) {
@@ -578,7 +578,7 @@ void pictures(const std::string& folder)
     std::set<std::string> taken;
     std::string where;
     Walk walk(script, [&](Dialog& front, Dialog& part) {
-        std::string name = kMapEditorResources.dialog(part.id()).name + std::string(isRich(part) ? "_rich" : "_poor");
+        std::string name = std::string(kMapEditorResources.dialog(part.id()).name.bytes()) + std::string(isRich(part) ? "_rich" : "_poor");
         if (part.find(IDC_ALIGNMENT_COMBO) && part.control(IDC_ALIGNMENT_COMBO).isVisible())
             name += "_random";
         if (!taken.insert(name).second)
@@ -586,7 +586,7 @@ void pictures(const std::string& folder)
         // Dear ImGui is done with a new window after a few pictures.
         for (i32 picture = 0; picture < 4; ++picture)
             window->paint(desktop, false);
-        check(window->savePicture(folder + "/" + name + ".png", &front), name + " is written");
+        check(window->savePicture(utf8::Text::fromBytes(folder + "/" + name + ".png"), &front), name + " is written");
         std::printf("%s: %s\n", name.c_str(), where.c_str());
     });
     forEachMap([&](const std::string& name, TGameMap& map) {

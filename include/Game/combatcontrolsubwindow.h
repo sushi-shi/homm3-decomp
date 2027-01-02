@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATCONTROLSUBWINDOW_H
 #define HOMM3_COMBATCONTROLSUBWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "spell_type.h"
 #include "subwindow.h"
@@ -22,10 +23,10 @@ public:
     bitmapBackedTextWidget* m_rolloverWidget;
 
     type_combat_sub_window(heroWindow* parent,
-                           const char* background_sprite_name);
+                           utf8::View background_sprite_name);
     virtual ~type_combat_sub_window();
     // Both rollover methods do nothing on the placement bar.
-    virtual void set_rollover(const char* newText);
+    virtual void set_rollover(utf8::View newText);
     virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 };
@@ -37,7 +38,7 @@ public:
 
     TCombatControlSubWindow(heroWindow* parent);
     virtual ~TCombatControlSubWindow();
-    virtual void set_rollover(const char* new_text);
+    virtual void set_rollover(utf8::View new_text);
     virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 };

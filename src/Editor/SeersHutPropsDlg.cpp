@@ -5,7 +5,7 @@
 #include "artifact.h"
 #include "questtype.h"
 #include "Editor/EditRewardDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
@@ -17,7 +17,7 @@ namespace {
 // One line of the description: what the reward gives.
 class TGetRewardDescFunc : private TSeersHut::TReward::TVisitor {
 public:
-    std::string operator()(const TSeersHut::TReward* pReward);
+    utf8::Text operator()(const TSeersHut::TReward* pReward);
 
     void visit(const TSeersHut::TRewardExperience& reward) override;
     void visit(const TSeersHut::TRewardMana& reward) override;
@@ -31,11 +31,11 @@ public:
     void visit(const TSeersHut::TRewardCreature& reward) override;
 
 private:
-    std::string _m_desc;
+    utf8::Text _m_desc;
 };
 }
 
-std::string TGetRewardDescFunc::operator()(const TSeersHut::TReward* pReward)
+utf8::Text TGetRewardDescFunc::operator()(const TSeersHut::TReward* pReward)
 {
     if (pReward != NULL)
         pReward->accept(this);
@@ -46,37 +46,37 @@ std::string TGetRewardDescFunc::operator()(const TSeersHut::TReward* pReward)
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardExperience& reward)
 {
-    _m_desc = TFormattedStdString(kRewardExperienceFmtStr, reward.getBonus());
+    _m_desc = language::FormatText(kRewardExperienceFmtStr, reward.getBonus());
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardMana& reward)
 {
-    _m_desc = TFormattedStdString(kRewardManaFmtStr, reward.getBonus());
+    _m_desc = language::FormatText(kRewardManaFmtStr, reward.getBonus());
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardMorale& reward)
 {
-    _m_desc = TFormattedStdString(kRewardMoraleFmtStr, reward.getBonus());
+    _m_desc = language::FormatText(kRewardMoraleFmtStr, reward.getBonus());
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardLuck& reward)
 {
-    _m_desc = TFormattedStdString(kRewardLuckFmtStr, reward.getBonus());
+    _m_desc = language::FormatText(kRewardLuckFmtStr, reward.getBonus());
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardResource& reward)
 {
-    _m_desc = TFormattedStdString("%d %s", reward.getQuantity(), akGameResourceTypeTraits[reward.getType()].m_name);
+    _m_desc = language::FormatText("%d %s", reward.getQuantity(), akGameResourceTypeTraits[reward.getType()].m_name);
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardPrimarySkill& reward)
 {
-    _m_desc = TFormattedStdString("+%d %s", reward.getBonus(), THero::s_akPrimarySkillTraits[reward.getSkill()].m_name);
+    _m_desc = language::FormatText("+%d %s", reward.getBonus(), THero::s_akPrimarySkillTraits[reward.getSkill()].m_name);
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardSecondarySkill& reward)
 {
-    _m_desc = TFormattedStdString("%s %s", THero::s_akSkillMasteryTraits[reward.getMastery() - eMasteryBasic].m_name,
+    _m_desc = language::FormatText("%s %s", THero::s_akSkillMasteryTraits[reward.getMastery() - eMasteryBasic].m_name,
                                   THero::s_akSecondarySkillTraits[reward.getSkill()].m_name);
 }
 
@@ -87,7 +87,7 @@ void TGetRewardDescFunc::visit(const TSeersHut::TRewardArtifact& reward)
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardSpell& reward)
 {
-    _m_desc = TFormattedStdString(kRewardSpellFmtStr, akSpellTraits[reward.getSpell()].m_name);
+    _m_desc = language::FormatText(kRewardSpellFmtStr, akSpellTraits[reward.getSpell()].m_name);
 }
 
 void TGetRewardDescFunc::visit(const TSeersHut::TRewardCreature& reward)
@@ -95,7 +95,7 @@ void TGetRewardDescFunc::visit(const TSeersHut::TRewardCreature& reward)
     const TCreatureStack& creatureStack = reward.getCreatureStack();
     TCreatureType type = creatureStack.getCreatureType();
     u32 quantity = creatureStack.getQuantity();
-    _m_desc = TFormattedStdString("%d %s", quantity, GetArmyName(type, quantity));
+    _m_desc = language::FormatText("%d %s", quantity, GetArmyName(type, quantity));
 }
 
 TSeersHutPropsDlg::TSeersHutPropsDlg(TGameMap* pMap, bool bSecondLayer, u32 objID)

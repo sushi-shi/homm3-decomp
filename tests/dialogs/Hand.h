@@ -15,7 +15,7 @@ inline std::unique_ptr<dialogs::WindowPainter> openHiddenWindow(const std::strin
                                                                 const dialogs::Rect& room = {})
 {
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
-    return dialogs::openWindow(title, size, room);
+    return dialogs::openWindow(utf8::Text::fromBytes(title), size, room);
 }
 
 // Sends events before the pictures of a window painter. A step waits until
@@ -152,7 +152,7 @@ public:
     // Of the last picture, if there is a folder for them.
     void save(const char* name, const dialogs::Dialog* dialog = nullptr)
     {
-        if (!m_folder.empty() && !m_window.savePicture(m_folder + "/" + name + ".png", dialog))
+        if (!m_folder.empty() && !m_window.savePicture(utf8::Text::fromBytes(m_folder + "/" + name + ".png"), dialog))
             throw std::runtime_error("no picture of " + std::string(name) + " in " + m_folder);
     }
 
@@ -169,13 +169,13 @@ public:
         return m_window.paint(desktop, false);
     }
 
-    i32 textWidth(const std::string& text) override { return m_window.textWidth(text); }
+    i32 textWidth(const utf8::Text& text) override { return m_window.textWidth(text); }
     bool showFileDialog(const dialogs::FileQuestion& question, std::function<void(const dialogs::FileAnswer&)> answer) override
     {
         return m_window.showFileDialog(question, std::move(answer));
     }
-    void setClipboard(const std::string& text) override { m_window.setClipboard(text); }
-    const std::string& clipboard() override { return m_window.clipboard(); }
+    void setClipboard(const utf8::Text& text) override { m_window.setClipboard(text); }
+    const utf8::Text& clipboard() override { return m_window.clipboard(); }
 
 private:
     static bool isMac() { return std::string(SDL_GetPlatform()) == "macOS"; }

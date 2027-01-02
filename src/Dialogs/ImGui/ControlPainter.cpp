@@ -35,7 +35,7 @@ ImU32 borderColor(bool usable)
 //
 //     "Gem\tDruid"     Gem      Druid
 //                      ^ 0      ^ stops[0]
-void drawRowText(const Area& area, const std::string& bytes, const std::vector<i32>& stops, const TextStyle& style)
+void drawRowText(const Area& area, const utf8::Text& bytes, const std::vector<i32>& stops, const TextStyle& style)
 {
     size_t start = 0;
     for (size_t part = 0;; ++part) {
@@ -388,7 +388,7 @@ void ControlPainter::paintGroup(const Control& group, const Area& area)
 {
     ImDrawList* list = ImGui::GetWindowDrawList();
     const float top = std::floor(area.from.y + scaled(kLineHeight) / 2);
-    const std::string caption = captionOf(group.text()).text;
+    const utf8::Text caption = captionOf(group.text()).text;
     const float left = area.from.x + scaled(2 * kPadding);
     const float width = caption.empty() ? 0 : widthOf(caption) + scaled(2 * kPadding);
     // The frame is one line that leaves the caption out.
@@ -403,7 +403,7 @@ void ControlPainter::paintGroup(const Control& group, const Area& area)
 
 void ControlPainter::paintSymbol(const Control& symbol, const Area& area)
 {
-    const char sign = symbol.text().empty() ? ' ' : symbol.text()[0];
+    const char sign = symbol.text().empty() ? ' ' : symbol.text().bytes()[0];
     const ImU32 fillColor = sign == 'x' ? ImU32{ color::Error } : sign == '!' ? ImU32{ color::Warning } : ImU32{ color::Accent };
     ImGui::GetWindowDrawList()->AddCircleFilled({ (area.from.x + area.to.x) / 2, (area.from.y + area.to.y) / 2 },
                                                 area.width() / 2, fillColor, 48);
@@ -413,16 +413,16 @@ void ControlPainter::paintSymbol(const Control& symbol, const Area& area)
 // --- Edits ------------------------------------------------------------------------------
 
 void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, bool digits,
-                                std::function<void(std::string)> type)
+                                std::function<void(utf8::Text)> type)
 {
     Memory& memory = remember(control);
     const bool usable = control.isUsable();
     const bool wanted = usable && m_front && control.hasFocus();
-    const std::string bytes = control.text();
+    const utf8::Text bytes = control.text();
     const bool changed = memory.bytes != bytes;
     if (changed) {
         memory.bytes = bytes;
-        memory.typed = withLF(bytes);
+        memory.typed = withLF(bytes.bytes());
     }
 
     const bool lines = control.has(kLines);
@@ -450,7 +450,7 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
 
     // A text can be longer than the limit when it is shown. It may get shorter
     // then, but no longer.
-    Typing typing{ &memory.typed, std::max(limit, static_cast<i32>(utf8::count(bytes))), digits };
+    Typing typing{ &memory.typed, std::max(limit, static_cast<i32>(bytes.characters())), digits };
     ImGuiInputTextFlags flags = ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_CallbackCharFilter
                                 | ImGuiInputTextFlags_CallbackEdit;
     if (readOnly)
@@ -485,7 +485,7 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
 
 void ControlPainter::paintEdit(Edit& edit, const Area& area)
 {
-    paintTyped(edit, area, edit.limit(), edit.has(kDigits), [&edit](const std::string& text) { edit.type(text); });
+    paintTyped(edit, area, edit.limit(), edit.has(kDigits), [&edit](const utf8::Text& text) { edit.type(text); });
 }
 
 void ControlPainter::paintSpin(Spin& spin, const Area& area)
@@ -537,7 +537,7 @@ void ControlPainter::paintCombo(Combo& combo, const Area& area)
     const Area button = combo.has(kTyped) ? Area{ { area.to.x - scaled(18), area.from.y }, area.to } : area;
     if (combo.has(kTyped))
         paintTyped(combo, { area.from, { button.from.x, area.to.y } }, combo.limit(), combo.isDigitsOnly(),
-                   [&combo](const std::string& text) { combo.type(text); });
+                   [&combo](const utf8::Text& text) { combo.type(text); });
     const Touch touch = this->touch(combo, button);
     // A click on the open combo has closed the list already.
     if (touch.pressed && !memory.wasOpen)
@@ -837,7 +837,7 @@ float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
                 fill({ { middle, button.from.y + scaled(4) }, { middle + g_scale, button.to.y - scaled(4) } }, color::Line);
             continue;
         }
-        const std::string tip = main.tip(command);
+        const utf8::Text tip = main.tip(command);
         const bool pictured = !toolbar.pictures().pixels.empty();
         const CommandState state = main.state(command);
         ImGui::PushID(command);

@@ -1,6 +1,7 @@
 #ifndef HOMM3_SAMPLE_H
 #define HOMM3_SAMPLE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resource.h"
 
@@ -29,7 +30,7 @@ class sample : public resource {
 public:
     MemorySampleStructure memSample;
 
-    sample(const char* newName, char* src, i32 len,
+    sample(utf8::View newName, char* src, i32 len,
            i32 channel, i32 volume, i32 loop);
     virtual ~sample();
     virtual i32 get_memory_usage() const;

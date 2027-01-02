@@ -4,6 +4,8 @@
 #ifndef HOMM3_EDITOR_EDITRUMORDLG_H
 #define HOMM3_EDITOR_EDITRUMORDLG_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
@@ -17,8 +19,8 @@ public:
     enum { IDD = IDD_EDIT_RUMOR };
     dialogs::Edit& _m_rumorTextEdit = get<dialogs::Edit>(IDC_RUMOR_TEXT_EDIT);
     dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
-    std::string _m_rumorName;
-    std::string _m_rumorText;
+    utf8::Text _m_rumorName;
+    utf8::Text _m_rumorText;
 
 protected:
     void onOK() override;

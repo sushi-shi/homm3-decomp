@@ -7,7 +7,7 @@
 
 #include <bitset>
 #include <map>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -94,7 +94,7 @@ public:
     // A hero a player starts with, by id and name.
     struct THeroIdentity {
         i32 m_heroID;
-        std::string m_name;
+        utf8::Text m_name;
     };
 
     // One player's slot. The original saves an inactive player's two town
@@ -113,7 +113,7 @@ public:
         bool m_bRandomHero;
         i32 m_heroID;
         i32 m_heroPortrait;
-        std::string m_heroName;
+        utf8::Text m_heroName;
         i32 m_numPlaceholders;
         std::vector<THeroIdentity> m_heroes;
     };
@@ -122,11 +122,11 @@ public:
     // -1), its name and who may hire it.
     struct TCustomHero {
         TCustomHero() : m_portrait(-1) {}
-        TCustomHero(i32 portrait, const std::string& name, const TPlayerMask& availability)
+        TCustomHero(i32 portrait, const utf8::Text& name, const TPlayerMask& availability)
             : m_portrait(portrait), m_name(name), m_availability(availability) {}
 
         i32 m_portrait;
-        std::string m_name;
+        utf8::Text m_name;
         TPlayerMask m_availability;
     };
 
@@ -141,8 +141,8 @@ public:
     bool m_bPlayable;
     u32 m_dimension;
     bool m_bTwoLayer;
-    std::string m_name;
-    std::string m_desc;
+    utf8::Text m_name;
+    utf8::Text m_desc;
     i32 m_difficulty;
     u32 m_maxHeroLevel;
     TPlayerSlot m_aPlayer[kNumPlayers];

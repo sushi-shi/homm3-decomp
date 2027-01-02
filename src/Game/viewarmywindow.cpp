@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 #include "includes.h"
 
@@ -396,6 +397,7 @@ void TViewArmyWindow::DoModal()
 
 i32 TViewArmyWindow::WindowHandler(message& msg)
 {
+    utf8::Text messageText;
     static i32 lastIMHoverID = NO_WIDGET_ID;
 
     PollSound();
@@ -410,42 +412,42 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             i32 helpID = convertID2HelpID(msg.codeY);
             i32 resType = -1;
-            std::string text;
+            utf8::Text text;
             switch (helpID) {
             case g_moraleHelpIndex:
                 if (morale > 0) {
-                    text = format_string(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cMoraleInfo[MORALE_LUCK_TEXT_GOOD]);
                     resType = RES_GOOD_MORALE;
                 } else if (morale == 0) {
-                    text = format_string(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cMoraleInfo[MORALE_LUCK_TEXT_NEUTRAL]);
                     resType = RES_NEUTRAL_MORALE;
                 } else {
-                    text = format_string(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cMoraleInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cMoraleInfo[MORALE_LUCK_TEXT_BAD]);
                     resType = RES_BAD_MORALE;
                 }
-                if (morale_help.length() == 0)
+                if (morale_help.empty())
                     text += cMoraleInfo[MORALE_NO_MODIFIERS];
                 else
                     text += morale_help;
                 break;
             case g_luckHelpIndex:
                 if (luck > 0) {
-                    text = format_string(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cLuckInfo[MORALE_LUCK_TEXT_GOOD]);
                     resType = RES_GOOD_LUCK;
                 } else if (luck == 0) {
-                    text = format_string(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cLuckInfo[MORALE_LUCK_TEXT_NEUTRAL]);
                     resType = RES_NEUTRAL_LUCK;
                 } else {
-                    text = format_string(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
+                    text = language::FormatText(cLuckInfo[MORALE_LUCK_TEXT_FORMAT],
                                          cLuckInfo[MORALE_LUCK_TEXT_BAD]);
                     resType = RES_BAD_LUCK;
                 }
-                if (luck_help.length() == 0)
+                if (luck_help.empty())
                     text += cLuckInfo[LUCK_NO_MODIFIERS];
                 else
                     text += luck_help;
@@ -455,8 +457,8 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
                     text = gViewArmyHelp[helpID].RightClick;
                 break;
             }
-            if (text.length() > 0)
-                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP,
+            if (!text.empty())
+                NormalDialog(text, NORMAL_DIALOG_POPUP,
                              DIALOG_CENTER, DIALOG_CENTER, resType, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -497,7 +499,7 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         i32 hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
-            const char* rollover = "";
+            utf8::View rollover = "";
             lastIMHoverID = hoverID;
             if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
@@ -510,26 +512,22 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
                         i32 slot = hoverID - AFFECTING_SPELLS_0_ID;
                         // These effects have no fixed turn count.
                         if (Influence[slot] == eSpellBind)
-                            sprintf(gText,
-                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
+                            messageText = language::FormatText((*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_BIND]);
                         else if (Influence[slot] == eSpellBerserk)
-                            sprintf(gText,
-                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
+                            messageText = language::FormatText((*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_BERSERK]);
                         else if (Influence[slot] == eSpellDisruptiveRay)
-                            sprintf(gText,
-                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
+                            messageText = language::FormatText((*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY]);
                         else
-                            sprintf(gText,
-                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT],
+                            messageText = language::FormatText((*GameText)[GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     Duration[slot]);
-                        rollover = gText;
+                        rollover = messageText;
                     } else {
                         rollover = gViewArmyHelp[helpID].Rollover;
                     }
@@ -595,7 +593,7 @@ void TViewArmyWindow::create_background_widget(const hero* this_hero)
     Widgets.push_back(plate);
 }
 
-void TViewArmyWindow::create_name_widget(const char* name)
+void TViewArmyWindow::create_name_widget(utf8::View name)
 {
     Widgets.push_back(new textWidget(
         20, 21, 258, 19, name, "smalfont.fnt",
@@ -603,9 +601,10 @@ void TViewArmyWindow::create_name_widget(const char* name)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
 
-void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
+void TViewArmyWindow::create_portrait_widget(utf8::View sprite_name,
                                              TTownType town_type, i32 count)
 {
+    utf8::Text text;
     Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
         CreatureBackgroundNames[town_type + 1],
@@ -617,9 +616,9 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
     Widgets.push_back(SpriteWidget);
 
     if (count > 0) {
-        sprintf(gText, "%d", count);
+        text = utf8::Text::number(count);
         Widgets.push_back(new textWidget(
-            21, 160, 100, 20, gText,
+            21, 160, 100, 20, text,
             "Verd10B.fnt",
             font::WHITE, NUMBER_ID,
             font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED));
@@ -629,17 +628,18 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
 void TViewArmyWindow::create_attack_widget(i32 normal_attack_skill,
                                            i32 current_attack_skill)
 {
+    utf8::Text text;
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, gStatNames[ePriSkillAttack], "smalfont.fnt",
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
     if (normal_attack_skill == current_attack_skill)
-        sprintf(gText, "%d", normal_attack_skill);
+        text = utf8::Text::number(normal_attack_skill);
     else
-        sprintf(gText, "%d(%d)", normal_attack_skill, current_attack_skill);
+        text = language::FormatText("%d(%d)", normal_attack_skill, current_attack_skill);
 
     Widgets.push_back(new textWidget(
-        154, 48, 122, 17, gText, "smalfont.fnt",
+        154, 48, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, ATTACK_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
@@ -647,18 +647,19 @@ void TViewArmyWindow::create_attack_widget(i32 normal_attack_skill,
 void TViewArmyWindow::create_defense_widget(i32 normal_defense_skill,
                                             i32 current_defense_skill)
 {
+    utf8::Text text;
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, gStatNames[ePriSkillDefense], "smalfont.fnt",
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
     if (normal_defense_skill == current_defense_skill)
-        sprintf(gText, "%d", normal_defense_skill);
+        text = utf8::Text::number(normal_defense_skill);
     else
-        sprintf(gText, "%d(%d)", normal_defense_skill,
+        text = language::FormatText("%d(%d)", normal_defense_skill,
                 current_defense_skill);
 
     Widgets.push_back(new textWidget(
-        154, 66, 122, 17, gText, "smalfont.fnt",
+        154, 66, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, DEFENSE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
@@ -667,6 +668,7 @@ void TViewArmyWindow::create_defense_widget(i32 normal_defense_skill,
 void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
                                            const hero* our_hero)
 {
+    utf8::Text text;
     Widgets.push_back(new textWidget(
         154, 104, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
@@ -680,13 +682,13 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
     }
 
     if (low == high)
-        sprintf(gText, "%d", low);
+        text = utf8::Text::number(low);
     else
-        sprintf(gText, "%d - %d",
+        text = language::FormatText("%d - %d",
                 low, high);
 
     Widgets.push_back(new textWidget(
-        154, 103, 122, 17, gText, "smalfont.fnt",
+        154, 103, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, DAMAGE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
@@ -694,6 +696,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
 void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
                                           i32 normal_shots, i32 current_shots)
 {
+    utf8::Text text;
     if (traits.attributes & creatureShootingArmy) {
         Widgets.push_back(new textWidget(
             154, 85, 122, 17,
@@ -701,12 +704,12 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
             "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
         if (normal_shots == current_shots)
-            sprintf(gText, "%d", normal_shots);
+            text = utf8::Text::number(normal_shots);
         else
-            sprintf(gText, "%d(%d)", normal_shots, current_shots);
+            text = language::FormatText("%d(%d)", normal_shots, current_shots);
 
         Widgets.push_back(new textWidget(
-            154, 85, 122, 17, gText, "smalfont.fnt",
+            154, 85, 122, 17, text, "smalfont.fnt",
             font::PRIMARY, SHOTS_ID,
             font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
@@ -715,18 +718,19 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
 void TViewArmyWindow::create_hitpoints_widget(i32 normal_hitpoints,
                                               i32 current_hitpoints)
 {
+    utf8::Text text;
     Widgets.push_back(new textWidget(
         154, 123, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
         "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
     if (normal_hitpoints == current_hitpoints)
-        sprintf(gText, "%d", normal_hitpoints);
+        text = utf8::Text::number(normal_hitpoints);
     else
-        sprintf(gText, "%d(%d)", normal_hitpoints, current_hitpoints);
+        text = language::FormatText("%d(%d)", normal_hitpoints, current_hitpoints);
 
     Widgets.push_back(new textWidget(
-        154, 123, 122, 17, gText, "smalfont.fnt",
+        154, 123, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, HEALTH_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
@@ -738,10 +742,10 @@ void TViewArmyWindow::create_hitpoints_left_widget(i32 hitpoints_left)
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
-    sprintf(gText, "%d", hitpoints_left);
+    utf8::Text text = utf8::Text::number(hitpoints_left);
 
     Widgets.push_back(new textWidget(
-        154, 142, 122, 17, gText, "smalfont.fnt",
+        154, 142, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, HEALTH_REMAINING_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
@@ -749,6 +753,7 @@ void TViewArmyWindow::create_hitpoints_left_widget(i32 hitpoints_left)
 void TViewArmyWindow::create_speed_widget(i32 normal_speed,
                                           i32 current_speed)
 {
+    utf8::Text text;
     Widgets.push_back(new textWidget(
         154, 161, 122, 17,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
@@ -757,12 +762,12 @@ void TViewArmyWindow::create_speed_widget(i32 normal_speed,
     normal_speed = max(0, normal_speed);
     current_speed = max(0, current_speed);
     if (normal_speed == current_speed)
-        sprintf(gText, "%d", normal_speed);
+        text = utf8::Text::number(normal_speed);
     else
-        sprintf(gText, "%d(%d)", normal_speed, current_speed);
+        text = language::FormatText("%d(%d)", normal_speed, current_speed);
 
     Widgets.push_back(new textWidget(
-        154, 161, 122, 17, gText, "smalfont.fnt",
+        154, 161, 122, 17, text, "smalfont.fnt",
         font::PRIMARY, SPEED_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }

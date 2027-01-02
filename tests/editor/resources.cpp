@@ -232,7 +232,7 @@ EditorPictures readAll(const EditorProgram& wanted, const File& file, const std:
 {
     Result<EditorPictures> result = readPictures(wanted, file);
     if (const Problem* problem = std::get_if<Problem>(&result)) {
-        check(false, what + ": " + problem->text);
+        check(false, what + ": " + problem->text.bytes());
         return {};
     }
     return std::get<EditorPictures>(std::move(result));
@@ -242,7 +242,7 @@ std::string problemOf(const EditorProgram& wanted, const File& file)
 {
     const Result<EditorPictures> result = readPictures(wanted, file);
     const Problem* problem = std::get_if<Problem>(&result);
-    return problem ? problem->text : "no problem";
+    return problem ? problem->text.bytes() : "no problem";
 }
 
 void checkProblem(const EditorProgram& wanted, const File& file, const std::string& expected)

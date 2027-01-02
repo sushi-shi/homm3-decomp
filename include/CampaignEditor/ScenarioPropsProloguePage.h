@@ -6,7 +6,7 @@
 #define HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSPROLOGUEPAGE_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
@@ -16,7 +16,7 @@
 class TScenarioPropsProloguePageBase : public dialogs::Page {
 public:
     TScenarioPropsProloguePageBase(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion,
-                                   const std::string& caption);
+                                   const utf8::Text& caption);
 
     bool wasModified() const { return _m_bModified; }
     // Follows the scenario's map: no map, nothing to edit.
@@ -37,7 +37,7 @@ protected:
     void OnSelChangeMovieCombo();
     void onEnable(bool bEnable) override;
 
-    virtual std::string getCheckText() const = 0;
+    virtual utf8::Text getCheckText() const = 0;
     virtual const TScenarioPrologue* getPrologue(const TScenario& scenario) const = 0;
     virtual void setPrologue(TScenario& scenario, std::auto_ptr<TScenarioPrologue> pPrologue) const = 0;
     virtual void removePrologue(TScenario& scenario) const = 0;
@@ -58,7 +58,7 @@ public:
     TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
 
 protected:
-    std::string getCheckText() const override;
+    utf8::Text getCheckText() const override;
     const TScenarioPrologue* getPrologue(const TScenario& scenario) const override;
     void setPrologue(TScenario& scenario, std::auto_ptr<TScenarioPrologue> pPrologue) const override;
     void removePrologue(TScenario& scenario) const override;
@@ -69,7 +69,7 @@ public:
     TScenarioPropsEpiloguePage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
 
 protected:
-    std::string getCheckText() const override;
+    utf8::Text getCheckText() const override;
     const TScenarioPrologue* getPrologue(const TScenario& scenario) const override;
     void setPrologue(TScenario& scenario, std::auto_ptr<TScenarioPrologue> pPrologue) const override;
     void removePrologue(TScenario& scenario) const override;

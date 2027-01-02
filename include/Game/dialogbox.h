@@ -1,6 +1,7 @@
 #ifndef HOMM3_DIALOGBOX_H
 #define HOMM3_DIALOGBOX_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "window.h"
 
@@ -29,17 +30,17 @@ public:
 
 class CTextDialog : public TDialogBox {
 public:
-    CTextDialog(const char* cText, font* pFont, u32 winType);
+    CTextDialog(utf8::View cText, font* pFont, u32 winType);
     CTextDialog(u32 winType);
 
     i32 ExitDialog(message& msg);
     using TDialogBox::Setup;
-    virtual bool Setup(const char* cText, font* pFont);
-    virtual void UpdateText(const char* cNewText);
+    virtual bool Setup(utf8::View cText, font* pFont);
+    virtual void UpdateText(utf8::View cNewText);
 
 protected:
     textWidget* pTextWidget;
-    virtual void CalcDimensions(const char* cText, font* pFont,
+    virtual void CalcDimensions(utf8::View cText, font* pFont,
                                 i32& winX, i32& winY,
                                 i32& winWidth, i32& winHeight);
 };

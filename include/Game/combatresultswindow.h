@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATRESULTSWINDOW_H
 #define HOMM3_COMBATRESULTSWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "window.h"
 
@@ -59,6 +60,6 @@ enum ECombatMusic {
 };
 
 extern i32 combatMusic;
-extern const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
+extern const utf8::View combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
 
 #endif

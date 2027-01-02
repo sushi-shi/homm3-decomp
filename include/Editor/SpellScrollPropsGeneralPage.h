@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "armygrp.h"
 #include "gameversion.h"
@@ -18,14 +18,14 @@ public:
     TSpellScrollPropsGeneralPage(TSpellScroll* pSpellScroll, EGameVersion mapVersion);
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
     SpellID getSpell() const { return _m_spell; }
 
     enum { IDD = IDD_SPELL_SCROLL_PROPS_GENERAL };
     dialogs::Combo& _m_spellCombo = get<dialogs::Combo>(IDC_SCROLL_SPELL_COMBO);
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_typeName;
-    std::string _m_message;
+    utf8::Text _m_typeName;
+    utf8::Text _m_message;
 
     void onInit() override;
     void onOK() override;

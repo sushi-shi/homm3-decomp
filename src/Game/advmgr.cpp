@@ -70,24 +70,24 @@
 #include "Platform/Clock.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
-char suffix[8];
+utf8::Text suffix;
 
 // The graphics cache lists pskill.def twice.
-const char* CachedResourceFilenames[] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
-const char* TerrainFilenames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
+utf8::View CachedResourceFilenames[] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
+utf8::View TerrainFilenames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
 // River and road index zero means no overlay.
-const char* RiverFilenames[kNumRiverTypes] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
-const char* RoadFilenames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
-const char* cursorFilenames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
-const char* flagFilenames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
+utf8::View RiverFilenames[kNumRiverTypes] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
+utf8::View RoadFilenames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
+utf8::View cursorFilenames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
+utf8::View flagFilenames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
 // Boat flags are grouped by boat type, then player color.
-const char* boatflagFilenames[BOAT_TYPE_COUNT][kNumPlayers] = {
+utf8::View boatflagFilenames[BOAT_TYPE_COUNT][kNumPlayers] = {
     { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
     { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
     { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
 };
-const char* boatIconFilenames[BOAT_TYPE_COUNT] = { "ab01_.def", "ab02_.def", "ab03_.def" };
-const char* boatFrothFilenames[BOAT_TYPE_COUNT] = { "abm01_.def", "abm02_.def", "abm03_.def" };
+utf8::View boatIconFilenames[BOAT_TYPE_COUNT] = { "ab01_.def", "ab02_.def", "ab03_.def" };
+utf8::View boatFrothFilenames[BOAT_TYPE_COUNT] = { "abm01_.def", "abm02_.def", "abm03_.def" };
 static u32 iLastScrollTime = 0;
 // Show the cheat and debug notices only once.
 i32 gbLastCheaterState = 0;
@@ -152,13 +152,13 @@ static u8 giCloudType[256] = {
 
 // The Witch Hut and Tree of Knowledge use rows 12 and 18 of xtrainfo.txt
 // when the player already knows what they offer.
-const char* gExtraInfoText[WateringHoleInfo + 1];
-const char* gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT];
-const char* gCreatureGenerator4Names[CREATURE_GENERATOR_4_TYPE_COUNT];
+utf8::View gExtraInfoText[WateringHoleInfo + 1];
+utf8::View gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT];
+utf8::View gCreatureGenerator4Names[CREATURE_GENERATOR_4_TYPE_COUNT];
 
 // The frame rate is calculated over the last 100 frames.
 static i32 g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
-static char g_frameRateText[100];
+static utf8::Text g_frameRateText;
 static u32 g_lastFrameTicks;
 
 // Unused.
@@ -275,9 +275,9 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
             gpAdvManager->UpdBottomView(true, true, true);
         }
         if (gpCurPlayer->IsHuman()) {
-            chatMan.SystemMsg(
+            chatMan.SystemMsg(language::FormatText(
                 (*GameText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
-                gpCurPlayer->get_shown_name());
+                gpCurPlayer->get_shown_name()));
             g_playerTurn = giCurPlayer;
         }
         break;
@@ -359,9 +359,9 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
     }
     case RS_PLAYER_ACTIVE:
-        chatMan.SystemMsg(
+        chatMan.SystemMsg(language::FormatText(
             (*GameText)[GENERAL_TEXT_ACTIVE_PLAYER_FORMAT],
-            gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()));
+            gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos())));
         break;
     case RS_GIFT:
         HandleGiftMsg(pNetMsg);
@@ -396,14 +396,14 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 {
     CGiftRequestMsg* pMsg = static_cast<CGiftRequestMsg*>(pNetMsg);
-    std::string msg;
+    utf8::Text msg;
     if (gpGame->player[pMsg->m_greedyGuy].IsHuman()) {
-        msg = format_string(
+        msg = language::FormatText(
             (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
             gpGame->player[pMsg->m_greedyGuy].get_shown_name(),
             gResourceNames[pMsg->m_resource]);
     } else {
-        msg = format_string(
+        msg = language::FormatText(
             (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
             gColors[pMsg->m_greedyGuy],
             gResourceNames[pMsg->m_resource]);
@@ -414,20 +414,20 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = 0;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
+    extended_dialog(msg, list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
     list.clear();
 }
 
 void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
     CGiftMsg* pMsg = static_cast<CGiftMsg*>(pNetMsg);
-    std::string msg;
+    utf8::Text msg;
     if (gpGame->player[pMsg->m_niceGuy].IsHuman()) {
-        msg = format_string(
+        msg = language::FormatText(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
             gpGame->player[pMsg->m_niceGuy].get_shown_name());
     } else {
-        msg = format_string(
+        msg = language::FormatText(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
             gColors[pMsg->m_niceGuy]);
     }
@@ -437,7 +437,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = pMsg->m_qty;
     list.push_back(resource);
-    extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
+    extended_dialog(msg, list, DIALOG_CENTER, DIALOG_CENTER, DIALOG_TIMEOUT_MS);
     list.clear();
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -561,10 +561,8 @@ i32 advManager::Open(i32 newPriority)
         sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0]);
     CachedGraphics.reserve(numCachedResources);
     for (i = 0; i < numCachedResources; i++) {
-        char reversed[16];
-        strcpy(reversed, CachedResourceFilenames[i]);
-        std::reverse(reversed, reversed + strlen(reversed));
-        if (compareIgnoringCase(reversed, "fed", 3) == 0) {
+        const auto name = CachedResourceFilenames[i];
+        if (compareIgnoringCase(name.suffix(name.rfind('.') + 1), "def") == 0) {
             CSprite* sprite = ResourceManager::GetSprite(CachedResourceFilenames[i]);
             CachedGraphics.push_back(sprite);
         } else {
@@ -688,8 +686,8 @@ i32 advManager::Open(i32 newPriority)
     if (iMPNetProtocol == MP_HOTSEAT) {
         gbBlackoutPlayer = 1;
         bShowIt = gpCurPlayer->IsLocalHuman();
-        char sText[256];
-        sprintf(sText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
+        utf8::Text sText;
+        sText = language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
         gpWindowManager->isWaitingForFadeIn = false;
         // Retail bug: this stops the music of the map, and nothing starts
         // it again here. The first player's first turn stays silent until
@@ -705,8 +703,7 @@ i32 advManager::Open(i32 newPriority)
     id = 0x400;
     priority = newPriority;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName,
-           "advManager");
+    cMgrName = "advManager";
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (pDPlay) {
@@ -822,11 +819,11 @@ i32 advManager::InMapArea(i32 x, i32 y)
 // horse00.wav through horse09.wav follow terrain order. Flying uses horse10.wav.
 void advManager::GetCursorSampleSet(i32 walkSpeed)
 {
+    utf8::Text text;
     for (i32 i = 0; i <= CURSOR_FLIGHT_SAMPLE; i++) {
-        sprintf(gText,
-                "horse%02d.wav",
+        text = language::FormatText("horse%02d.wav",
                 i);
-        cursorSamples[i] = ResourceManager::GetSample(gText);
+        cursorSamples[i] = ResourceManager::GetSample(text);
     }
 }
 
@@ -1817,40 +1814,39 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     }
 }
 
-void set_town_help(char* buffer, const NewmapCell* cell)
+void set_town_help(utf8::Text& buffer, const NewmapCell* cell)
 {
     town* current_town = gpGame->GetTown(cell->extraInfo);
-    sprintf(buffer, "%s, %s",
+    buffer = language::FormatText("%s, %s",
         current_town->get_name(),
         townManager::GetTownTypeName(TTownType(cell->objectIndex)));
 }
 
-void set_hero_help(char* buffer, const NewmapCell* cell)
+void set_hero_help(utf8::Text& buffer, const NewmapCell* cell)
 {
     hero* current_hero = gpGame->GetHero(cell->GetHeroId());
-    sprintf(buffer,
-            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+    buffer = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
             current_hero->get_name(), current_hero->get_class_name());
 }
 
 void set_pyramid_help(
-    char* buffer, const NewmapCell* cell, const hero* current_hero,
-    const char* separator)
+    utf8::Text& buffer, const NewmapCell* cell, const hero* current_hero,
+    utf8::View separator)
 {
-    strcpy(buffer, gQuickViewText[PYRAMID]);
+    buffer = gQuickViewText[PYRAMID];
     if (!cell->is_trigger)
         return;
     if (!current_hero)
         return;
-    strcat(buffer, separator);
+    buffer += separator;
     if (cell->PlayerKnowsCell(current_hero->playerOwner))
-        strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+        buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
     else
-        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+        buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
 }
 
 // Combine stacks of the same creature before describing the army.
-std::string getArmyHelpText(const armyGroup* source,
+utf8::Text getArmyHelpText(const armyGroup* source,
                               bool showFullList)
 {
     armyGroup consolidatedArmy;
@@ -1861,7 +1857,7 @@ std::string getArmyHelpText(const armyGroup* source,
             consolidatedArmy.Add(source->armies[i], source->numTroops[i]);
     }
 
-    std::string result;
+    utf8::Text result;
     result = (*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX];
     result += " ";
     if (showFullList) {
@@ -1880,7 +1876,7 @@ std::string getArmyHelpText(const armyGroup* source,
         }
     } else {
         i32 amount = consolidatedArmy.get_creature_total();
-        const char* armyName;
+        utf8::View armyName;
         if (consolidatedArmy.armies[1] == eCreatureNone) {
             armyName = GetArmyName(consolidatedArmy.armies[0]);
         } else {
@@ -1893,189 +1889,182 @@ std::string getArmyHelpText(const armyGroup* source,
     return result;
 }
 
-static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, i32 player_id, const char* separator, bool show_full_list)
+static void get_creature_bank_help_text(utf8::Text& buffer, NewmapCell* cell, type_creature_bank_type type, i32 player_id, utf8::View separator, bool show_full_list)
 {
-    strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
-    strcat(buffer, separator);
+    buffer = const_creature_bank_traits[type].m_name;
+    buffer += separator;
 
     if (!cell->PlayerKnowsCell(player_id)) {
-        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+        buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
     } else {
         if (cell->creature_bank_info.empty
             || !cell->get_creature_bank().guards.HasCreatures()) {
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
         } else if (show_full_list) {
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
+            buffer += getArmyHelpText(&cell->get_creature_bank().guards, true);
         } else {
-            strcat(buffer, "(");
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, false).c_str());
-            strcat(buffer, ")");
+            buffer += "(";
+            buffer += getArmyHelpText(&cell->get_creature_bank().guards, false);
+            buffer += ")";
         }
     }
 }
 
-static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
-    const char* separator, bool showFullList)
+static void getMineHelpText(utf8::Text& buffer, NewmapCell* cell, i32 playerId,
+    utf8::View separator, bool showFullList)
 {
     mine* currentMine = &gpGame->minePool[cell->extraInfo];
     i32 owner = currentMine->playerOwner;
     i32 mineType = currentMine->type;
     u8 abandoned = currentMine->is_abandoned;
     if (abandoned)
-        strcpy(buffer, gMineDescriptions[ABANDONED]);
+        buffer = gMineDescriptions[ABANDONED];
     else
-        strcpy(buffer, gMineDescriptions[mineType]);
+        buffer = gMineDescriptions[mineType];
 
     if (owner != NO_PLAYER) {
-        strcat(buffer, separator);
-        strcat(buffer, gOwnedByColor[owner]);
+        buffer += separator;
+        buffer += gOwnedByColor[owner];
     }
 
     if (gpGame->OnSameTeam(owner, playerId)) {
-        strcat(buffer, separator);
-        strcat(buffer, "(");
-        strcat(buffer, gResourceNames[mineType]);
-        strcat(buffer, ")");
+        buffer += separator;
+        buffer += "(";
+        buffer += gResourceNames[mineType];
+        buffer += ")";
     }
 
     if (currentMine->m_guards.HasCreatures()) {
-        strcat(buffer, separator);
-        strcat(buffer,
-               getArmyHelpText(&currentMine->m_guards, showFullList).c_str());
+        buffer += separator;
+        buffer += getArmyHelpText(&currentMine->m_guards, showFullList);
     }
 }
 
-static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
+static void SetShrineHelpText(utf8::Text& buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, utf8::View separator_1, utf8::View separator_2)
 {
-    char tempText[500];
+    utf8::Text tempText;
     bool knows_shrine_type;
     SpellID spell;
 
-    strcpy(buffer, gQuickViewText[cell->type]);
+    buffer = gQuickViewText[cell->type];
     if (cell->is_trigger) {
         knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
         if (cell->PlayerKnowsCell(giCurPlayer)) {
             spell = cell->GetShrineSpell();
-            strcat(buffer, separator_1);
-            sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
+            buffer += separator_1;
+            tempText = language::FormatText((*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
                     akSpellTraits[spell].m_name);
-            strcat(buffer, tempText);
+            buffer += tempText;
             if (current_hero && current_hero->SpellIsAvailable(spell)) {
-                strcat(buffer, separator_2);
-                strcat(buffer,
-                       (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+                buffer += separator_2;
+                buffer += (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL];
             }
         } else if (knows_shrine_type) {
-            strcat(buffer, separator_1);
-            strcat(buffer, gExtraInfoText[type]);
+            buffer += separator_1;
+            buffer += gExtraInfoText[type];
         }
     }
 }
 
-static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
+static void SetTreeHelpText(utf8::Text& buffer, hero* current_hero, NewmapCell* cell, utf8::View separator_1, utf8::View separator_2)
 {
-    strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
+    buffer = gQuickViewText[TREE_OF_KNOWLEDGE];
     if (cell->is_trigger) {
         i32 infolevel =
             gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
         if (cell->PlayerKnowsCell(giCurPlayer)) {
-            strcat(buffer, separator_1);
-            strcat(buffer, const_wise_tree_price_text[cell->GetTreePrice()]);
+            buffer += separator_1;
+            buffer += const_wise_tree_price_text[cell->GetTreePrice()];
         } else if (infolevel) {
-            strcat(buffer, separator_1);
-            strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
+            buffer += separator_1;
+            buffer += gExtraInfoText[TreeOfKnowledgeInfo];
         }
 
         if (current_hero) {
             bool visited = (current_hero->TreeOfKnowledgeFlags
                             & (1 << cell->GetItemId())) != 0;
-            strcat(buffer, separator_2);
+            buffer += separator_2;
             if (visited)
-                strcat(buffer,
-                       (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+                buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
             else
-                strcat(buffer,
-                       (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+                buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
         }
     }
 }
 
 static void set_wagon_help_text(
-    char* buffer, NewmapCell* cell, const char* separator)
+    utf8::Text& buffer, NewmapCell* cell, utf8::View separator)
 {
-    strcpy(buffer, gQuickViewText[WAGON]);
+    buffer = gQuickViewText[WAGON];
     if (cell->is_trigger) {
-        strcat(buffer, separator);
+        buffer += separator;
         if (cell->PlayerKnowsCell(giCurPlayer))
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
         else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
     }
 }
 
 static void set_tomb_help_text(
-    char* buffer, NewmapCell* cell, const char* separator)
+    utf8::Text& buffer, NewmapCell* cell, utf8::View separator)
 {
-    strcpy(buffer, gQuickViewText[WARRIOR_TOMB]);
+    buffer = gQuickViewText[WARRIOR_TOMB];
     if (cell->is_trigger) {
-        strcat(buffer, separator);
+        buffer += separator;
         if (cell->PlayerKnowsCell(giCurPlayer))
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
         else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
     }
 }
 
 static void set_water_wheel_help_text(
-    char* buffer, NewmapCell* cell, const char* separator)
+    utf8::Text& buffer, NewmapCell* cell, utf8::View separator)
 {
-    strcpy(buffer, gQuickViewText[WATER_WHEEL]);
+    buffer = gQuickViewText[WATER_WHEEL];
     if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
-        strcat(buffer, separator);
+        buffer += separator;
         if (cell->get_wheel_gold() == 0)
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
         else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
     }
 }
 
 static void set_windmill_help_text(
-    char* buffer, NewmapCell* cell, const char* separator)
+    utf8::Text& buffer, NewmapCell* cell, utf8::View separator)
 {
-    strcpy(buffer, gQuickViewText[WINDMILL]);
+    buffer = gQuickViewText[WINDMILL];
     if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
-        strcat(buffer, separator);
+        buffer += separator;
         if (cell->get_windmill_amount() == 0)
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
         else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
+            buffer += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
     }
 }
 
-static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
+static void set_witch_hut_help_text(utf8::Text& buffer, hero* current_hero, NewmapCell* cell, utf8::View separator_1, utf8::View separator_2)
 {
-    char tempText[50];
+    utf8::Text tempText;
     TSecondarySkill skill;
 
-    strcpy(buffer, gQuickViewText[WITCH_HUT]);
+    buffer = gQuickViewText[WITCH_HUT];
     if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
         if (cell->PlayerKnowsCell(giCurPlayer)) {
             skill = cell->get_witch_skill();
-            strcat(buffer, separator_1);
-            sprintf(tempText,
-                    (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
+            buffer += separator_1;
+            tempText = language::FormatText((*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
                     akSSkillTraits[skill].m_name);
-            strcat(buffer, tempText);
+            buffer += tempText;
             if (current_hero && current_hero->SSLevel[skill]) {
-                strcat(buffer, separator_2);
-                strcat(buffer, (*GameText)[
-                    GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
+                buffer += separator_2;
+                buffer += (*GameText)[
+                    GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL];
             }
         } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
-            strcat(buffer, separator_1);
-            strcat(buffer, gExtraInfoText[WitchHutInfo]);
+            buffer += separator_1;
+            buffer += gExtraInfoText[WitchHutInfo];
         }
     }
 }
@@ -2138,11 +2127,11 @@ void type_cell_adjuster::restore_cell()
     }
 }
 
-void advManager::DrawRolloverText(const char* text)
+void advManager::DrawRolloverText(utf8::View text)
 {
     advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,
-                                  reinterpret_cast<intptr_t>(text));
+                                  text);
     advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
@@ -2158,10 +2147,11 @@ void advManager::DrawRolloverText(const char* text)
 // before drawing it. A moving hero at the center gets its own text.
 void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
 {
+    utf8::Text messageText;
     if (advWindow->chatEdit->focus)
         return;
 
-    char tempText[500];
+    utf8::Text tempText;
     hero* currHero = NULL;
     i32 infolevel;
     i32 visited;
@@ -2188,101 +2178,101 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
     case HOLY_GRAIL: {
         TAdventureObjectType special = testCell->get_special_terrain();
         if (special == NOTHING) {
-            strcpy(gText, "");
+            messageText = "";
         } else {
-            strcpy(gText, gQuickViewText[special]);
+            messageText = gQuickViewText[special];
         }
         break;
     }
     case ARENA: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (currHero) {
                 visited = (currHero->ArenaFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case BORDER_GATE:
     case BORDER_GUARD: {
-        sprintf(gText, "%s %s",
+        messageText = language::FormatText("%s %s",
             gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
         break;
     }
     case BORDER_TENT: {
-        sprintf(gText, "%s %s",
+        messageText = language::FormatText("%s %s",
             gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             visited = (gpGame->GuardFlags[testCell->objectIndex] & playerbit);
             if (visited) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
-            strcat(gText, tempText);
+            messageText += tempText;
         }
         break;
     }
     case BUOY: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(BuoyInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[BuoyInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_BUOY);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case CLOVER_FIELD: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(CloverFieldInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[CloverFieldInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case CREATURE_BANK:
-        get_creature_bank_help_text(gText, testCell,
+        get_creature_bank_help_text(messageText, testCell,
             type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer, " ", false);
         break;
     case CREATURE_GENERATOR_1: {
@@ -2290,11 +2280,11 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         i32 owner = this_generator.get_owner();
         i32 type = this_generator.genType;
         if (owner != NO_PLAYER) {
-            sprintf(gText, "%s - %s",
+            messageText = language::FormatText("%s - %s",
                 gCreatureGenerator1Names[type],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, gCreatureGenerator1Names[type]);
+            messageText = gCreatureGenerator1Names[type];
         }
         break;
     }
@@ -2303,111 +2293,110 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         i32 owner = this_generator.get_owner();
         i32 type = this_generator.genType;
         if (owner != NO_PLAYER) {
-            sprintf(gText, "%s - %s",
+            messageText = language::FormatText("%s - %s",
                 gCreatureGenerator4Names[type],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, gCreatureGenerator4Names[type]);
+            messageText = gCreatureGenerator4Names[type];
         }
         break;
     }
     case DEAD_GUY: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (currHero) {
                 visited = (player->DeadGuyFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case DEFENSE_TOWER: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(DefenseTowerInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[DefenseTowerInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->DefenseTowerFlags
                     & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case DERELICT_SHIP:
-        get_creature_bank_help_text(gText, testCell, const_derelict_bank,
+        get_creature_bank_help_text(messageText, testCell, const_derelict_bank,
             giCurWatchPlayer, " ", false);
         break;
     case SEPULCHER:
-        get_creature_bank_help_text(gText, testCell, const_sepulcher_bank,
+        get_creature_bank_help_text(messageText, testCell, const_sepulcher_bank,
             giCurWatchPlayer, " ", false);
         break;
     case SHIPWRECK:
-        get_creature_bank_help_text(gText, testCell, const_shipwreck_bank,
+        get_creature_bank_help_text(messageText, testCell, const_shipwreck_bank,
             giCurWatchPlayer, " ", false);
         break;
     case DRAGON_CITY:
-        get_creature_bank_help_text(gText, testCell, const_dragon_bank,
+        get_creature_bank_help_text(messageText, testCell, const_dragon_bank,
             giCurWatchPlayer, " ", false);
         break;
     case QUEST_GUARD: {
         type_quest_guard& thisGuard =
             map->m_questGuardList[testCell->extraInfo];
-        strcpy(gText,
-               thisGuard.get_rollover_text(giCurWatchPlayer).c_str());
+        messageText = thisGuard.get_rollover_text(giCurWatchPlayer);
         break;
     }
     case FAERIE_RING: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(FaerieRingInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[FaerieRingInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case FOUNTAIN_OF_FORTUNE: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             // Never read.
             // Only knowledge of this particular fountain affects the text.
             infolevel = gpGame->GetInfoFlag(FountainOfFortuneInfo, iThisPlayer);
             if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[FountainOfFortuneInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
@@ -2415,279 +2404,279 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
                     + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
                     + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case FOUNTAIN_OF_YOUTH: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(FountainOfYouthInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[FountainOfYouthInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case GARDEN_OF_REVELATION: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(GardenOfRevelationInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[GardenOfRevelationInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->GardenOfRevelationFlags
                     & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case HILL_FORT: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(HillFortInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[HillFortInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case HERO:
-        set_hero_help(gText, testCell);
+        set_hero_help(messageText, testCell);
         break;
     case IDOL_OF_FORTUNE: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(IdolOfFortuneInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[IdolOfFortuneInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
                     + (currHero->flags & hero::HERO_FLAG_IDOL_MORALE);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case LEAN_TO: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (currHero) {
                 visited = (player->LeanToFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case LIBRARY: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(LibraryInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[LibraryInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->LibraryFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case LIGHTHOUSE: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (gpGame->minePool[testCell->extraInfo].playerOwner != NO_PLAYER) {
-                sprintf(tempText, " - %s",
+                tempText = language::FormatText(" - %s",
                     gOwnedByColor[
                         gpGame->minePool[testCell->extraInfo].playerOwner]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MAGIC_SCHOOL: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MagicSchoolInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[MagicSchoolInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->MagicSchoolFlags
                     & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MAGIC_SPRING: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MagicSpringInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[MagicSpringInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = player->MagicSpringFlags
                     & (1U << testCell->item_id.id);
                 if (visited && !testCell->MagicSpringIsFull()) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MAGIC_WELL: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MagicWellInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[MagicWellInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MERC_CAMP: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MercCampInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[MercCampInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->MercCampFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MERMAID: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MermaidInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[MermaidInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_MERMAID);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case MINE: {
-        getMineHelpText(gText, testCell, iThisPlayer, " ", false);
+        getMineHelpText(messageText, testCell, iThisPlayer, " ", false);
         break;
     }
     case MONSTER: {
         if (testCell->is_trigger) {
-            sprintf(gText, "%s %s",
+            messageText = language::FormatText("%s %s",
                 armyGroup::GetArmySizeName(testCell->monster_info.qty,
                                            ARMY_SIZE_MONSTER),
                 GetArmyName(testCell->GetCreatureType()));
@@ -2695,297 +2684,297 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case MYSTICAL_GARDEN: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             visited = player->MysticalGardenFlags
                 & (1U << testCell->item_id.id);
             if (visited && !testCell->GardenIsFull()) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
-            strcat(gText, tempText);
+            messageText += tempText;
         }
         break;
     }
     case OASIS: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(OasisInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[OasisInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_OASIS);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case OBELISK: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             visited = (gpGame->obeliskPool[testCell->extraInfo] & playerbit);
             if (visited) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
             } else {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
-            strcat(gText, tempText);
+            messageText += tempText;
         }
         break;
     }
     case POWER_SCHOOL: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(PowerSchoolInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[PowerSchoolInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->PowerSchoolFlags
                     & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case PYRAMID:
-        set_pyramid_help(gText, testCell, currHero, " ");
+        set_pyramid_help(messageText, testCell, currHero, " ");
         break;
     case RALLY_FLAG: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(RallyFlagInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[RallyFlagInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case RESOURCE: {
-        strcpy(gText, gResourceNames[testCell->objectIndex]);
+        messageText = gResourceNames[testCell->objectIndex];
         break;
     }
     case SEER: {
         const TSeerHut& thisHut = map->SeerHutList[testCell->extraInfo];
-        strcpy(gText, thisHut.get_rollover_text(iThisPlayer).c_str());
+        messageText = thisHut.get_rollover_text(iThisPlayer);
         break;
     }
     case SHRINE1:
-        SetShrineHelpText(gText, currHero, testCell, Shrine1Info,
+        SetShrineHelpText(messageText, currHero, testCell, Shrine1Info,
                           " ", " ");
         break;
     case SHRINE2:
-        SetShrineHelpText(gText, currHero, testCell, Shrine2Info,
+        SetShrineHelpText(messageText, currHero, testCell, Shrine2Info,
                           " ", " ");
         break;
     case SHRINE3:
-        SetShrineHelpText(gText, currHero, testCell, Shrine3Info,
+        SetShrineHelpText(messageText, currHero, testCell, Shrine3Info,
                           " ", " ");
         break;
     case SIREN: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_SIRENS);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case STABLES: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_STABLES);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case TEMPLE: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(TempleInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[TempleInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
                     + (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case TOWN:
-        set_town_help(gText, testCell);
+        set_town_help(messageText, testCell);
         break;
     case TRAINING_GROUNDS: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(TrainingGroundsInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[TrainingGroundsInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->TrainingGroundFlags
                     & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case TREE_OF_KNOWLEDGE:
-        SetTreeHelpText(gText, currHero, testCell, " ", " ");
+        SetTreeHelpText(messageText, currHero, testCell, " ", " ");
         break;
     case UNIVERSITY: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(UniversityInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[UniversityInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case WAGON:
-        set_wagon_help_text(gText, testCell, " ");
+        set_wagon_help_text(messageText, testCell, " ");
         break;
     case WAR_SCHOOL: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(WarSchoolInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[WarSchoolInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->WarSchoolFlags & (1U << testCell->item_id.id));
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case WARRIOR_TOMB:
-        set_tomb_help_text(gText, testCell, " ");
+        set_tomb_help_text(messageText, testCell, " ");
         break;
     case WATER_WHEEL:
-        set_water_wheel_help_text(gText, testCell, " ");
+        set_water_wheel_help_text(messageText, testCell, " ");
         break;
     case WATERING_HOLE: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        messageText = gQuickViewText[testCell->type];
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(WateringHoleInfo, iThisPlayer);
             if (infolevel) {
-                sprintf(tempText, " %s",
+                tempText = language::FormatText(" %s",
                         gExtraInfoText[WateringHoleInfo]);
-                strcat(gText, tempText);
+                messageText += tempText;
             }
             if (currHero) {
                 visited = (currHero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                 if (visited) {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                 } else {
-                    sprintf(tempText, " %s",
+                    tempText = language::FormatText(" %s",
                             (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                 }
-                strcat(gText, tempText);
+                messageText += tempText;
             }
         }
         break;
     }
     case WINDMILL:
-        set_windmill_help_text(gText, testCell, " ");
+        set_windmill_help_text(messageText, testCell, " ");
         break;
     case WITCH_HUT:
-        set_witch_hut_help_text(gText, currHero, testCell,
+        set_witch_hut_help_text(messageText, currHero, testCell,
                                 " ", " ");
         break;
     default: {
         if (testCell->type >= NOTHING && testCell->type < ADVENTURE_OBJECT_TRAIT_COUNT) {
-            strcpy(gText, gQuickViewText[testCell->type]);
+            messageText = gQuickViewText[testCell->type];
         } else {
-            strcpy(gText, "");
+            messageText = "";
         }
         break;
     }
@@ -2993,7 +2982,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
 
     adjuster.restore_cell();
 
-    DrawRolloverText(gText);
+    DrawRolloverText(messageText);
 }
 
 i32 advManager::ProcessWaitingHover(i32 mouseX, i32 mouseY)
@@ -3279,6 +3268,7 @@ void advManager::Reseed(i32 targetX, i32 targetY)
 // After a dig, update the puzzle map for every surviving player.
 i32 advManager::ProcessSearch(i32 x, i32 y, i32 z)
 {
+    utf8::Text text;
     SAMPLE2 sample2;
     i32 i;
     NewmapCell* tempCell;
@@ -3354,14 +3344,13 @@ i32 advManager::ProcessSearch(i32 x, i32 y, i32 z)
             if (gpCurPlayer->IsHuman()) {
                 iWhichPlayerFoundGrail = giCurPlayer;
                 launch_sample("UltimateArtifact.wav");
-                sprintf(gText,
-                        "%s%s",
+                text = language::FormatText("%s%s",
                         (*GameText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
                         akArtifactTraits[eArtifactHolyGrail].m_name);
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                NormalDialog(text, NORMAL_DIALOG_DEFAULT);
 
                 NormalDialog(type_artifact(eArtifactHolyGrail)
-                                 .get_description().c_str(),
+                                 .get_description(),
                              NORMAL_DIALOG_DEFAULT);
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
@@ -3523,7 +3512,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
             i32 elapsedTime = 0;
             for (i32 frame = 0; frame < frameCount; frame++)
                 elapsedTime += g_completeDrawFrameTicks[frame];
-            sprintf(g_frameRateText, "FPS: %10.2f",
+            g_frameRateText = language::FormatText("FPS: %10.2f",
                     frameCount / (elapsedTime * 0.001));
             g_lastFrameTicks = currentTime;
         } else {
@@ -5166,7 +5155,8 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 // Rollover text uses the local player instead.
 void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
 {
-    char tempText[500];
+    utf8::Text messageText;
+    utf8::Text tempText;
     i32 infolevel;
     i32 visited;
     playerData* player = gpGame->GetLocalPlayer();
@@ -5178,12 +5168,12 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                         map_origin.y + cellY, z);
 
     if (!map_point.is_valid()) {
-        strcpy(gText, (*GameText)[GENERAL_TEXT_MAP_BORDER]);
+        messageText = (*GameText)[GENERAL_TEXT_MAP_BORDER];
     } else {
         NewmapCell* testCell = GetCell(map_point);
 
         if (!(GetMapExtra(map_point) & playerBit)) {
-            strcpy(gText, (*GameText)[GENERAL_TEXT_QUICK_INFO_SHROUDED]);
+            messageText = (*GameText)[GENERAL_TEXT_QUICK_INFO_SHROUDED];
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
@@ -5193,7 +5183,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             case ANCHOR_POINT:
             case EVENT:
             case HOLY_GRAIL: {
-                std::string result;
+                utf8::Text result;
                 TAdventureObjectType special =
                     testCell->get_special_terrain();
                 if (special == NOTHING)
@@ -5203,127 +5193,116 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                         gQuickViewText[special];
 
                 if (testCell->is_diggable()) {
-                    result += '\n';
+                    result += "\n";
                     result +=
                         (*GameText)[GENERAL_TEXT_QUICK_INFO_DIGGABLE];
                 }
-                strcpy(gText, result.c_str());
+                messageText = result;
                 break;
             }
             case ARENA: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = currHero->ArenaFlags
                             & (1U << testCell->item_id.id);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case BORDER_GUARD:
             case BORDER_GATE: {
-                sprintf(gText, "%s %s",
+                messageText = language::FormatText("%s %s",
                     gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
                 break;
             }
             case BORDER_TENT: {
-                sprintf(gText, "%s %s",
+                messageText = language::FormatText("%s %s",
                     gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     visited = gpGame->GuardFlags[
                         testCell->objectIndex] & playerBit;
                     if (visited) {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
-                    strcat(gText, tempText);
+                    messageText += tempText;
                 }
                 break;
             }
             case BUOY: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(BuoyInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[BuoyInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = currHero->flags & hero::HERO_FLAG_VISITED_BUOY;
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case CLOVER_FIELD: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(CloverFieldInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[CloverFieldInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case CREATURE_BANK:
                 get_creature_bank_help_text(
-                    gText, testCell, type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer,
+                    messageText, testCell, type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer,
                     "\n", true);
                 break;
             case CREATURE_GENERATOR_1: {
                 i32 owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
                 i32 type = gpGame->generatorPool[testCell->extraInfo].genType;
                 if (owner != NO_PLAYER) {
-                    sprintf(gText, "%s\n\n%s",
+                    messageText = language::FormatText("%s\n\n%s",
                         gCreatureGenerator1Names[type],
                         gOwnedByColor[owner]);
                 } else {
-                    strcpy(gText,
-                        gCreatureGenerator1Names[type]);
+                    messageText = gCreatureGenerator1Names[type];
                 }
                 break;
             }
@@ -5331,126 +5310,115 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 i32 owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
                 i32 type = gpGame->generatorPool[testCell->extraInfo].genType;
                 if (owner != NO_PLAYER) {
-                    sprintf(gText, "%s\n\n%s",
+                    messageText = language::FormatText("%s\n\n%s",
                         gCreatureGenerator4Names[type],
                         gOwnedByColor[owner]);
                 } else {
-                    strcpy(gText,
-                        gCreatureGenerator4Names[type]);
+                    messageText = gCreatureGenerator4Names[type];
                 }
                 break;
             }
             case DEAD_GUY: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = (gpCurPlayer->DeadGuyFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case DEFENSE_TOWER: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(DefenseTowerInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[DefenseTowerInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->DefenseTowerFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case DERELICT_SHIP:
                 get_creature_bank_help_text(
-                    gText, testCell, const_derelict_bank,
+                    messageText, testCell, const_derelict_bank,
                     giCurWatchPlayer, "\n\n", true);
                 break;
             case SEPULCHER:
                 get_creature_bank_help_text(
-                    gText, testCell, const_sepulcher_bank,
+                    messageText, testCell, const_sepulcher_bank,
                     giCurWatchPlayer, "\n\n", true);
                 break;
             case SHIPWRECK:
                 get_creature_bank_help_text(
-                    gText, testCell, const_shipwreck_bank,
+                    messageText, testCell, const_shipwreck_bank,
                     giCurWatchPlayer, "\n\n", true);
                 break;
             case DRAGON_CITY:
                 get_creature_bank_help_text(
-                    gText, testCell, const_dragon_bank,
+                    messageText, testCell, const_dragon_bank,
                     giCurWatchPlayer, "\n\n", true);
                 break;
             case QUEST_GUARD: {
                 type_quest_guard& thisGuard =
                     map->m_questGuardList[testCell->extraInfo];
-                strcpy(gText,
-                       thisGuard.get_right_click_text(giCurWatchPlayer).c_str());
+                messageText = thisGuard.get_right_click_text(giCurWatchPlayer);
                 break;
             }
             case FAERIE_RING: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(FaerieRingInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[FaerieRingInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case FOUNTAIN_OF_FORTUNE: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     // Never read.
                     // Only knowledge of this particular fountain affects the text.
                     infolevel = gpGame->GetInfoFlag(FountainOfFortuneInfo, iPlayer);
                     if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                             gExtraInfoText[FountainOfFortuneInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited =
@@ -5463,501 +5431,449 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                             + (currHero->flags
                                & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case FOUNTAIN_OF_YOUTH: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(FountainOfYouthInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[FountainOfYouthInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case GARDEN_OF_REVELATION: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(GardenOfRevelationInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[GardenOfRevelationInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->GardenOfRevelationFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case HILL_FORT: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(HillFortInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[HillFortInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case HERO:
-                set_hero_help(gText, testCell);
+                set_hero_help(messageText, testCell);
                 break;
             case IDOL_OF_FORTUNE: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(IdolOfFortuneInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[IdolOfFortuneInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
                             + (currHero->flags
                                & hero::HERO_FLAG_IDOL_MORALE);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case LEAN_TO: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = gpCurPlayer->LeanToFlags
                             & (1U << testCell->item_id.id);
                         if (visited) {
-                            sprintf(tempText,
-                                    " %s",
+                            tempText = language::FormatText(" %s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    " %s",
+                            tempText = language::FormatText(" %s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case LIBRARY: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(LibraryInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[LibraryInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->LibraryFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case LIGHTHOUSE: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (gpGame->minePool[testCell->extraInfo].playerOwner
                         != NO_PLAYER) {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 gOwnedByColor[gpGame->minePool[
                                     testCell->extraInfo].playerOwner]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MAGIC_SCHOOL: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MagicSchoolInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[MagicSchoolInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->MagicSchoolFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MAGIC_SPRING: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MagicSpringInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[MagicSpringInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = gpCurPlayer->MagicSpringFlags
                             & (1U << testCell->item_id.id);
                         if (visited && !testCell->MagicSpringIsFull()) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MAGIC_WELL: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MagicWellInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[MagicWellInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MERC_CAMP: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MercCampInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[MercCampInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->MercCampFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MERMAID: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MermaidInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[MermaidInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_MERMAID);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case MINE: {
-                getMineHelpText(gText, testCell, iPlayer, "\n", true);
+                getMineHelpText(messageText, testCell, iPlayer, "\n", true);
                 break;
             }
             case MYSTICAL_GARDEN: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     visited = gpCurPlayer->MysticalGardenFlags
                         & (1U << testCell->GetItemId());
                     if (visited && !testCell->GardenIsFull()) {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
-                    strcat(gText, tempText);
+                    messageText += tempText;
                 }
                 break;
             }
             case OASIS: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(OasisInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[OasisInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_OASIS);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case OBELISK: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     visited = gpGame->obeliskPool[testCell->extraInfo]
                         & playerBit;
                     if (visited) {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                     } else {
-                        sprintf(tempText,
-                                "\n\n%s",
+                        tempText = language::FormatText("\n\n%s",
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
-                    strcat(gText, tempText);
+                    messageText += tempText;
                 }
                 break;
             }
             case POWER_SCHOOL: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(PowerSchoolInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[PowerSchoolInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->PowerSchoolFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case PYRAMID:
-                set_pyramid_help(gText, testCell, currHero, "\n\n");
+                set_pyramid_help(messageText, testCell, currHero, "\n\n");
                 break;
             case RALLY_FLAG: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(RallyFlagInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[RallyFlagInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case RESOURCE: {
-                strcpy(gText, gResourceNames[testCell->objectIndex]);
+                messageText = gResourceNames[testCell->objectIndex];
                 break;
             }
             case SEER: {
                 const TSeerHut& thisHut = map->SeerHutList[testCell->extraInfo];
-                strcpy(gText,
-                       thisHut.get_right_click_text(iPlayer).c_str());
+                messageText = thisHut.get_right_click_text(iPlayer);
                 break;
             }
             case SHRINE1:
-                SetShrineHelpText(gText, currHero, testCell, Shrine1Info,
+                SetShrineHelpText(messageText, currHero, testCell, Shrine1Info,
                                   "\n", "\n\n");
                 break;
             case SHRINE2:
-                SetShrineHelpText(gText, currHero, testCell, Shrine2Info,
+                SetShrineHelpText(messageText, currHero, testCell, Shrine2Info,
                                   "\n", "\n\n");
                 break;
             case SHRINE3:
-                SetShrineHelpText(gText, currHero, testCell, Shrine3Info,
+                SetShrineHelpText(messageText, currHero, testCell, Shrine3Info,
                                   "\n", "\n\n");
                 break;
             case SIREN: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_SIRENS);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case STABLES: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_STABLES);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case TEMPLE: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(TempleInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[TempleInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags
@@ -5965,134 +5881,122 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                             + (currHero->flags
                                & hero::HERO_FLAG_TEMPLE_SUNDAY);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case TRAINING_GROUNDS: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(TrainingGroundsInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[TrainingGroundsInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->TrainingGroundFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case TREE_OF_KNOWLEDGE:
-                SetTreeHelpText(gText, currHero, testCell,
+                SetTreeHelpText(messageText, currHero, testCell,
                                 "\n", "\n\n");
                 break;
             case UNIVERSITY: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(UniversityInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[UniversityInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case WAGON:
-                set_wagon_help_text(gText, testCell, "\n\n");
+                set_wagon_help_text(messageText, testCell, "\n\n");
                 break;
             case WAR_SCHOOL: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(WarSchoolInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[WarSchoolInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->WarSchoolFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case WARRIOR_TOMB:
-                set_tomb_help_text(gText, testCell, "\n\n");
+                set_tomb_help_text(messageText, testCell, "\n\n");
                 break;
             case WATER_WHEEL:
-                set_water_wheel_help_text(gText, testCell, "\n\n");
+                set_water_wheel_help_text(messageText, testCell, "\n\n");
                 break;
             case WATERING_HOLE: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(WateringHoleInfo, iPlayer);
                     if (infolevel) {
-                        sprintf(tempText,
-                                "\n%s",
+                        tempText = language::FormatText("\n%s",
                                 gExtraInfoText[WateringHoleInfo]);
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                     if (currHero) {
                         visited = (currHero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                         if (visited) {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
                         } else {
-                            sprintf(tempText,
-                                    "\n\n%s",
+                            tempText = language::FormatText("\n\n%s",
                                     (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                         }
-                        strcat(gText, tempText);
+                        messageText += tempText;
                     }
                 }
                 break;
             }
             case WINDMILL:
-                set_windmill_help_text(gText, testCell, "\n\n");
+                set_windmill_help_text(messageText, testCell, "\n\n");
                 break;
             case WITCH_HUT:
-                set_witch_hut_help_text(gText, currHero, testCell,
+                set_witch_hut_help_text(messageText, currHero, testCell,
                                         "\n", "\n\n");
                 break;
             default: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                messageText = gQuickViewText[testCell->type];
                 break;
             }
             }
@@ -6100,15 +6004,15 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
     }
 
     if (giDebugLevel > 0) {
-        char debugText[100];
-        sprintf(debugText, "\n\nX: %3d - Y: %3d - Z: %3d",
-            map_point.x, map_point.y, map_point.z);
-        strcat(gText, debugText);
+        utf8::Text debugText;
+        debugText = language::FormatText("\n\nX: %3d - Y: %3d - Z: %3d",
+            i32(map_point.x), i32(map_point.y), i32(map_point.z));
+        messageText += debugText;
     }
 
     i32 width;
     i32 height;
-    get_quickview_size(gText, &width, &height);
+    get_quickview_size(messageText, &width, &height);
 
     i32 x = cellX * ADV_TILE_SIZE;
     i32 y = cellY * ADV_TILE_SIZE;
@@ -6123,7 +6027,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         y = ADVENTURE_VIEW_BOTTOM - height;
     }
 
-    NormalDialog(gText, NORMAL_DIALOG_POPUP, x, y);
+    NormalDialog(messageText, NORMAL_DIALOG_POPUP, x, y);
 }
 
 void advManager::ClearBottomView()
@@ -6266,7 +6170,7 @@ bool advManager::UpdBottomViewNewTurn(bool force_update)
     return true;
 }
 
-void advManager::BVResMsg(const char* cMsg, i32 iResType, i32 iResQty)
+void advManager::BVResMsg(utf8::View cMsg, i32 iResType, i32 iResQty)
 {
     BottomViewResource = iResType;
     BottomViewResourceQty = iResQty;
@@ -6289,7 +6193,7 @@ bool advManager::UpdBottomViewResMsg(bool force_update)
     return true;
 }
 
-void advManager::BVMessage(const char* cMsg)
+void advManager::BVMessage(utf8::View cMsg)
 {
     BottomViewText = cMsg;
     OverrideBottomView(BVTYPE_MESSAGE, BOTTOM_VIEW_DEFAULT_TIME);
@@ -6399,7 +6303,7 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
     TQuickTownWindow::TViewLevel view_level;
 
     if (DebugViewAll && thisTown->playerOwner != giCurPlayer) {
-        std::string msg;
+        utf8::Text msg;
         i32 i;
         bool first = true;
         playerData& enemy_player = gpGame->player[thisTown->playerOwner];
@@ -6418,7 +6322,7 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
                 if (!first)
                     msg += ", ";
                 first = false;
-                msg += format_string(
+                msg += language::FormatText(
                     "%i %s", thisTown->get_army().numTroops[i],
                     GetArmyName(thisTown->get_army().armies[i],
                                 thisTown->get_army().numTroops[i]));
@@ -6443,7 +6347,7 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
         for (i = 0; i < NUM_RESOURCES; i++) {
             if (i > 0)
                 msg += ", ";
-            msg += format_string(
+            msg += language::FormatText(
                 "%i %s", enemy_player.resources[i], gResourceNames[i]);
         }
 
@@ -6455,13 +6359,13 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
                 if (!first)
                     msg += ", ";
                 first = false;
-                msg += format_string(
+                msg += language::FormatText(
                     "%i %s", enemy_player.ai.turnProductionResource[i],
                     gResourceNames[i]);
             }
         }
 
-        NormalDialog(msg.c_str(), NORMAL_DIALOG_POPUP);
+        NormalDialog(msg, NORMAL_DIALOG_POPUP);
         return;
     }
 
@@ -6837,11 +6741,9 @@ bool SaveGame(bool bCampaignWinMode)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbInCampaign)
-        sprintf(suffix,
-                ".CGM");
+        suffix = language::FormatText(".CGM");
     else
-        sprintf(suffix,
-                ".GM%d",
+        suffix = language::FormatText(".GM%d",
                 iHumans);
 
     {
@@ -6852,8 +6754,8 @@ bool SaveGame(bool bCampaignWinMode)
     if (!bCampaignWinMode)
         gpAdvManager->RedrawAdvScreen();
 
-    if (strlen(saved_game_filename) > 0) {
-        strcat(saved_game_filename, suffix);
+    if (!saved_game_filename.empty()) {
+        saved_game_filename += suffix;
         bFreshSave = 1;
         i32 curPlayerSave = giCurPlayer;
         if (gbRemoteOn) {
@@ -6871,10 +6773,9 @@ bool SaveGame(bool bCampaignWinMode)
             giCurPlayerBit = 1 << giCurPlayer;
         }
         if (bReturn) {
-            strtok(saved_game_filename,
-                   ".");
-            char tempText[100];
-            sprintf(tempText, (*GameText)[GENERAL_TEXT_GAME_SAVED_FORMAT], saved_game_filename);
+            saved_game_filename = saved_game_filename.substr(0, saved_game_filename.find('.'));
+            utf8::Text tempText;
+            tempText = language::FormatText((*GameText)[GENERAL_TEXT_GAME_SAVED_FORMAT], saved_game_filename);
             NormalDialog(tempText, NORMAL_DIALOG_DEFAULT);
         }
     }
@@ -6953,7 +6854,7 @@ void advManager::SetEnvironmentOrigin(type_point point, i32 reset)
     }
 }
 
-const char* LoopingSampleNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
+utf8::View LoopingSampleNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
 
 void advManager::CheckLoadSample(e_looping_sound_id id_num)
 {
@@ -7565,8 +7466,8 @@ void PopupPlayerTurnInfo()
     SAMPLE2 sample2 = LoadPlaySample("SysMsg.wav");
 
     if (!gbGoSolo) {
-        char cText[256];
-        sprintf(cText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT],
+        utf8::Text cText;
+        cText = language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT],
                 gpGame->GetLocalPlayer()->GetName());
 
         while (true) {
@@ -7591,6 +7492,7 @@ void PopupPlayerTurnInfo()
 
 void advManager::StartLocalPlayerTurn()
 {
+    utf8::Text text;
     if (gpGame->playerDead[giCurPlayer])
         ComputeAdvNetControl();
 
@@ -7643,14 +7545,14 @@ void advManager::StartLocalPlayerTurn()
     gpSoundManager->m_playSounds = 1;
     if (gpGame->bIsCheater && !gbLastCheaterState) {
         gbLastCheaterState = 1;
-        sprintf(gText, "%s\n",
+        text = language::FormatText("%s\n",
                 (*GameText)[GENERAL_TEXT_CHEAT_DETECTED]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+        NormalDialog(text, NORMAL_DIALOG_DEFAULT);
     }
     if (giDebugLevel > 0 && !gbLastDebugState) {
         gbLastDebugState = 1;
-        sprintf(gText, "%s\n", (*GameText)[GENERAL_TEXT_DEBUG_LEVEL_DETECTED]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+        text = language::FormatText("%s\n", (*GameText)[GENERAL_TEXT_DEBUG_LEVEL_DETECTED]);
+        NormalDialog(text, NORMAL_DIALOG_DEFAULT);
     }
 }
 

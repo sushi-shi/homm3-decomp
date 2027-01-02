@@ -67,8 +67,7 @@ i32 heroWindowManager::Open(i32 newPriority)
     id = 32;
     priority = newPriority;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName,
-           "heroWindowManager");
+    cMgrName = "heroWindowManager";
     return 0;
 }
 
@@ -110,6 +109,16 @@ i32 heroWindowManager::Main(message& msg)
 
 i32 heroWindowManager::ConvertToHover(message& msg)
 {
+    return Main(msg);
+}
+
+i32 heroWindowManager::BroadcastMessage(i32 id, i32 codeX, i32 codeY, utf8::View text)
+{
+    message msg;
+    msg.id = id;
+    msg.codeX = codeX;
+    msg.codeY = codeY;
+    msg.text = text;
     return Main(msg);
 }
 
@@ -474,10 +483,6 @@ void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein)
 // Generate the next file name and flush input. No image is written.
 void heroWindowManager::ScreenShot()
 {
-    static i32 currScreenShot = 1;
-    char name[16];
-    sprintf(name, "SHOT%04d.PCX", currScreenShot);
-    ++currScreenShot;
     gpInputManager->Flush();
 }
 

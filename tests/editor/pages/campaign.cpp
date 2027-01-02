@@ -22,11 +22,11 @@ void takeOut(const std::string& name, const std::string& copy)
 {
     const TResourceManagerSession resourceManager;
     for (const TShippedCampaign& shipped :
-         readShippedCampaigns(platform::gamePathOf(platform::host::dataRoot()) + "/Data/")) {
+         readShippedCampaigns(platform::gamePathOf(utf8::Text::fromBytes(platform::host::dataRoot())).bytes() + "/Data/")) {
         if (compareIgnoringCase(shipped.m_name.c_str(), name.c_str()) != 0)
             continue;
-        writeBytes(platform::playersFolder("Maps") + name.substr(name.find('/')), shipped.m_data);
-        writeBytes(copy, shipped.m_data);
+        writeBytes(platform::playersFolder("Maps") + utf8::Text::fromBytes(name.substr(name.find('/'))), shipped.m_data);
+        writeBytes(utf8::Text::fromBytes(copy), shipped.m_data);
         return;
     }
     throw std::runtime_error("the installed game has no " + name);

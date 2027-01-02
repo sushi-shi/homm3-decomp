@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP816_H
 #define HOMM3_BITMAP816_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "palette.h"
 #include "resource.h"
@@ -16,11 +17,11 @@ public:
 
     Bitmap816(i32 w, i32 h);
     // The palette is passed by const reference in each overload.
-    Bitmap816(const char* name, i32 w, i32 h, u8* data,
+    Bitmap816(utf8::View name, i32 w, i32 h, u8* data,
               const TPalette16& p16, i32 csize);
-    Bitmap816(const char* name, i32 rbits, i32 rshift,
+    Bitmap816(utf8::View name, i32 rbits, i32 rshift,
               i32 gbits, i32 gshift, i32 bbits, i32 bshift);
-    Bitmap816(const char* name, const char* path,
+    Bitmap816(utf8::View name, utf8::View path,
               i32 rbits, i32 rshift, i32 gbits, i32 gshift,
               i32 bbits, i32 bshift);
     virtual ~Bitmap816();
@@ -81,7 +82,7 @@ public:
     }
 
 private:
-    i32 importPCXFile(const char* filename, i32 rbits, i32 rshift,
+    i32 importPCXFile(utf8::View filename, i32 rbits, i32 rshift,
         i32 gbits, i32 gshift, i32 bbits, i32 bshift);
     i32 DataSize;
     i32 ImageSize;

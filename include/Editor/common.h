@@ -8,6 +8,7 @@
 
 #include <bitset>
 #include <string>
+#include "Platform/Utf8Stream.h"
 #include <vector>
 
 using namespace std;

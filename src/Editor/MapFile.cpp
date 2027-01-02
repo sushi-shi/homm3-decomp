@@ -5,7 +5,7 @@
 
 #include "gzinflatebuf.h"
 #include "mapformat.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapFile.h"
 #include "Editor/RawStream.h"
@@ -15,7 +15,7 @@ TMapDocLoadFailure::TMapDocLoadFailure() : TRuntimeError(kInvalidMapFileStr)
 }
 
 TMapDocInvalidFileVersion::TMapDocInvalidFileVersion(i32 version, i32 expectedVersion)
-    : TMapDocLoadFailure(TFormattedStdString(kInvalidMapVersionFmtStr, version, expectedVersion)),
+    : TMapDocLoadFailure(language::FormatText(kInvalidMapVersionFmtStr, version, expectedVersion)),
       _m_version(version),
       _m_expectedVersion(expectedVersion)
 {
@@ -54,7 +54,7 @@ void writeMap(const TGameMap& map, std::streambuf* pStreamBuf)
 
 // A stream that breaks off or cannot be unpacked is no map either.
 std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data,
-                                  const std::string& path)
+                                  const utf8::Text& path)
 {
     std::stringbuf buf(data, std::ios_base::in);
     try {
@@ -79,12 +79,12 @@ std::string packMap(const TGameMap& map)
     return buf.str();
 }
 
-std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const std::string& pathName)
+std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const utf8::Text& pathName)
 {
     return unpackMap(pClient, readFile(pathName), pathName);
 }
 
-void saveMap(const TGameMap& map, const std::string& pathName)
+void saveMap(const TGameMap& map, const utf8::Text& pathName)
 {
     writeFile(pathName, packMap(map));
 }

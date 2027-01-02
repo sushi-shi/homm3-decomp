@@ -1,7 +1,7 @@
 #ifndef HOMM3_COMBATWINDOW_H
 #define HOMM3_COMBATWINDOW_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "window.h"
@@ -41,7 +41,7 @@ public:
 
     textEntryWidget* m_chatEdit;
     textWidget* m_chatWidget;
-    std::vector<std::string*> m_combatMessages;
+    std::vector<utf8::Text*> m_combatMessages;
     // New messages occupy up to two lines for three seconds. The scroll
     // buttons still have access to the full combat history.
     i32 m_recentMessageLines;
@@ -68,7 +68,7 @@ public:
     void ClearCombatMessages();
     static i32 convertID2HelpID(i32 id);
     bool ProcessRightSelect(const message& msg);
-    void set_rollover(const char* new_text);
+    void set_rollover(utf8::View new_text);
 private:
     void show_messages(i32 start);
 public:
@@ -77,7 +77,7 @@ public:
     static i32 scroll_down(message& msg);
     TCombatWindow(bool do_placement);
     void EndPlacementPhase();
-    void combat_message(const char* new_text, bool keep,
+    void combat_message(utf8::View new_text, bool keep,
                         bool priority);
     void DrawChatText(bool update);
     void DrawChatEdit(bool update);

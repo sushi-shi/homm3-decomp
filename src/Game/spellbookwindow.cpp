@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <algorithm>
 #include <string.h>
 #include <vector>
@@ -62,9 +63,9 @@ inline TSpellSchool TSpellbookWindow::GetSchoolFromPosition(i32 j)
                                  : eSchoolAll;
 }
 
-static const char* get_level_string(SpellID spell)
+static utf8::View get_level_string(SpellID spell)
 {
-    static const char* level_strings[MAX_SPELL_LEVEL] = {
+    static utf8::View level_strings[MAX_SPELL_LEVEL] = {
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_ONE_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_TWO_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_THREE_LABEL],
@@ -76,11 +77,12 @@ static const char* get_level_string(SpellID spell)
 
 // A rollover shows the first line and the spell level. The full description
 // includes the hero's damage bonus for a damage spell.
-std::string TSpellbookWindow::get_spell_description(
+utf8::Text TSpellbookWindow::get_spell_description(
     SpellID spell, const hero* current_hero, bool rollover)
 {
+    utf8::Text text;
     const TSpellTraits* traits = &akSpellTraits[spell];
-    std::string result;
+    utf8::Text result;
     TSkillMastery mastery = eMasteryNone;
     if (current_hero)
         mastery = current_hero->get_spell_level(
@@ -88,12 +90,7 @@ std::string TSpellbookWindow::get_spell_description(
     result = traits->m_description[mastery];
 
     if (rollover) {
-        for (u32 i = 0; i < result.size(); ++i) {
-            if (result[i] == '\n') {
-                result = result.substr(0, i);
-                break;
-            }
-        }
+        result = result.substr(0, result.find('\n'));
         result += " (";
         result += get_level_string(spell);
         result += ")";
@@ -102,8 +99,8 @@ std::string TSpellbookWindow::get_spell_description(
         i32 damage = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
         damage = current_hero->modify_spell_damage(
             spell, damage, NULL);
-        sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
-        result += gText;
+        text = language::FormatText((*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
+        result += text;
     }
     return result;
 }
@@ -297,11 +294,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     Widgets.push_back(new border(
         353, 405, 35, 41, ADVENTURE_SPELLS_ID, widget::BORDER));
 
-    sprintf(gText,
-        "%d",
-        Hero.mana);
+    utf8::Text text = utf8::Text::number(Hero.mana);
     Widgets.push_back(new textWidget(
-        417, 405, 36, 45, gText,
+        417, 405, 36, 45, text,
         "smalfont.fnt",
         font::HEADING,
         SPELL_POINTS_ID,
@@ -385,7 +380,8 @@ void TSpellbookWindow::Close(bool update)
 // On a single school's tab the same spell uses that school's frame.
 void TSpellbookWindow::GotoPage(i32 page)
 {
-    static const char* const level_sprites[] = {
+    utf8::Text text;
+    static const utf8::View level_sprites[] = {
         "SPLEVA.def",
         "SPLEVF.def",
         "SPLEVW.def",
@@ -461,8 +457,7 @@ void TSpellbookWindow::GotoPage(i32 page)
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
         if (entry.Mastery > eMasteryNone) {
-            sprintf(gText,
-                    "{%s}\n%s/%s\n%s: %d",
+            text = language::FormatText("{%s}\n%s/%s\n%s: %d",
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell),
                     gAbbSecondarySkillLevels[entry.Mastery - 1],
@@ -470,14 +465,13 @@ void TSpellbookWindow::GotoPage(i32 page)
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         } else {
-            sprintf(gText,
-                    "{%s}\n%s\n%s: %d",
+            text = language::FormatText("{%s}\n%s\n%s: %d",
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell), (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         }
-        SpellNameWidgets[widgetIndex]->SetText(gText);
+        SpellNameWidgets[widgetIndex]->SetText(text);
 
         if (Hero.GetManaCost(
                 displaySpell, EnemyGroup, m_magicTerrain) <= Hero.mana)
@@ -570,6 +564,7 @@ i32 TSpellbookWindow::convertID2HelpID(i32 id) const
 // permits casting, and a book opened just for viewing permits neither.
 i32 TSpellbookWindow::WindowHandler(message& msg)
 {
+    utf8::Text text;
     // The up and down keys follow the tabs down the page. Tab IDs and
     // sprite frames follow the bit positions in the school mask.
     //
@@ -592,7 +587,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
-                NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                NormalDialog(get_spell_description(spell, &Hero, false),
                              NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                              RES_SPELL, spell);
             } else {
@@ -690,12 +685,12 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
                         exitFlag = true;
                     } else {
-                        sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
+                        text = language::FormatText((*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                        NormalDialog(text, NORMAL_DIALOG_DEFAULT);
                     }
                 } else {
-                    NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                    NormalDialog(get_spell_description(spell, &Hero, false),
                                  NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                                  RES_SPELL, spell);
                 }
@@ -753,7 +748,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
         static i32 lastHoverId = NO_WIDGET_ID;
         i32 id = findWidget(msg.mouseX, msg.mouseY);
         if (id != lastHoverId) {
-            std::string rollover;
+            utf8::Text rollover;
             lastHoverId = id;
             if (id != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
@@ -776,7 +771,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
             }
 
             textWidget* rolloverWidget = RolloverWidget;
-            rolloverWidget->SetText(rollover.c_str());
+            rolloverWidget->SetText(rollover);
             DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(
                 rolloverWidget->x + x, rolloverWidget->y + y,

@@ -1,7 +1,7 @@
 #ifndef HOMM3_VIEWARMYWINDOW_H
 #define HOMM3_VIEWARMYWINDOW_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
@@ -73,8 +73,8 @@ private:
     };
 
     void create_background_widget(const hero* this_hero);
-    void create_name_widget(const char* name);
-    void create_portrait_widget(const char* sprite_name, TTownType town_type, i32 count);
+    void create_name_widget(utf8::View name);
+    void create_portrait_widget(utf8::View sprite_name, TTownType town_type, i32 count);
     void create_attack_widget(i32 normal_attack_skill, i32 current_attack_skill);
     void create_defense_widget(i32 normal_defense_skill, i32 current_defense_skill);
     void create_damage_widget(const TCreatureTypeTraits& traits, const hero* our_hero);
@@ -96,9 +96,9 @@ private:
     TCreatureType ArmyType;
     i32 ArmySize;
     i32 morale;
-    std::string morale_help;
+    utf8::Text morale_help;
     i32 luck;
-    std::string luck_help;
+    utf8::Text luck_help;
     TCreatureType Upgrade;
     bool ShowingUpgradeButton;
     bool ShowingDismissButton;

@@ -18,9 +18,9 @@ namespace {
 enum { kNumTimeLimitEntries = sizeof(akTimeLimitEntryInfo) / sizeof(akTimeLimitEntryInfo[0]) };
 
 // The name of a time limit entry.
-const char* getTimeLimitEntryName(u32 i)
+utf8::View getTimeLimitEntryName(u32 i)
 {
-    const char* const akName[kNumTimeLimitEntries] = {
+    const utf8::View akName[kNumTimeLimitEntries] = {
         k2DaysStr, k3DaysStr, k4DaysStr, k5DaysStr, k6DaysStr, k1WeekStr, k2WeeksStr, k3WeeksStr,
         k4WeeksStr, k5WeeksStr, k6WeeksStr, k7WeeksStr, k2MonthsStr, k3MonthsStr, k4MonthsStr,
         k5MonthsStr, k6MonthsStr, k7MonthsStr, k8MonthsStr, k9MonthsStr, k10MonthsStr, k11MonthsStr,

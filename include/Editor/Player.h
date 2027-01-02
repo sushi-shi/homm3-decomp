@@ -3,6 +3,8 @@
 #ifndef HOMM3_EDITOR_PLAYER_H
 #define HOMM3_EDITOR_PLAYER_H
 
+#include "Platform/Utf8.h"
+
 #include "fixed_ints.h"
 #include "playercount.h"
 #include <bitset>
@@ -31,8 +33,8 @@ typedef std::bitset<kNumPlayers> TPlayerMask;
 // One record per player: the display name (kPlayerNameFmtStr with the
 // player's number and colour) and the colour name from "plcolors.txt".
 struct TPlayerTraits {
-    const char* m_pName;
-    const char* m_pColorName;
+    utf8::View m_pName;
+    utf8::View m_pColorName;
 };
 
 extern const TPlayerTraits* akPlayerTraits;

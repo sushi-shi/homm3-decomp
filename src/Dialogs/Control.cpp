@@ -187,7 +187,7 @@ void Picture::setImage(Image image)
 
 Edit::Edit(const ControlTemplate& shape) : Control(shape), m_readOnly((shape.style & kReadOnly) != 0) {}
 
-void Edit::setText(const std::string& text)
+void Edit::setText(const utf8::Text& text)
 {
     Control::setText(text);
     if (!has(kLines))
@@ -205,7 +205,7 @@ bool Edit::press(KeyPress press)
     return press.key == Key::Enter && has(kLines) && (has(kEnterIsText) || (press.modifiers & kControl));
 }
 
-void Edit::type(const std::string& text)
+void Edit::type(const utf8::Text& text)
 {
     if (!isUsable() || m_readOnly)
         return;
@@ -226,15 +226,15 @@ void Spin::setPosition(i32 position)
 {
     m_position = std::clamp(position, m_lowest, m_highest);
     if (m_edit)
-        m_edit->setText(std::to_string(m_position));
+        m_edit->setText(utf8::Text::number(m_position));
 }
 
 i32 Spin::position() const
 {
     if (m_edit) {
-        const std::string text = m_edit->text();
+        const utf8::Text text = m_edit->text();
         i32 number = 0;
-        const auto end = std::from_chars(text.data(), text.data() + text.size(), number);
+        const auto end = std::from_chars(text.c_str(), text.c_str() + text.size(), number);
         if (end.ec == std::errc() && number >= m_lowest && number <= m_highest)
             return number;
     }

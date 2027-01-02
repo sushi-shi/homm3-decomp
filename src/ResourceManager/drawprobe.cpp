@@ -61,7 +61,7 @@ void forget() { std::fill(g_marks.begin(), g_marks.end(), Mark()); }
 
 void pause(bool paused) { g_paused += paused ? 1 : -1; }
 
-SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
+SeeThrough::SeeThrough(utf8::View operation, TKind kind, const void* object, i32 x, i32 y,
                        const u16* destination, i32 pitch, i32 left, i32 top,
                        i32 width, i32 height, i32 clipWidth, i32 clipHeight)
     : m_operation(operation), m_kind(kind),

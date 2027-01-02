@@ -57,15 +57,15 @@ bool platform::changeFolder(const char* path)
 }
 
 // A file about to be written has its folders made.
-std::string platform::playersFolder(const char* path, bool makes)
+utf8::Text platform::playersFolder(utf8::View path, bool makes)
 {
-    const std::string file = files::forWriting((std::string(path) + "\\_").c_str(), makes);
-    return file.substr(0, file.rfind('/'));
+    const std::string file = files::forWriting((path + "\\_").c_str(), makes);
+    return utf8::Text::fromBytes(file.substr(0, file.rfind('/')));
 }
 
-std::string platform::installedFolder(const char* path)
+utf8::Text platform::installedFolder(utf8::View path)
 {
-    return files::installed(path);
+    return utf8::Text::fromBytes(files::installed(path.c_str()));
 }
 
 // The search is an address.
@@ -97,7 +97,8 @@ bool platform::isSameFile(const char* path, const char* other)
 {
     std::error_code error;
     return std::strcmp(path, other) == 0
-        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(path), systemPathOf(other), error));
+        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(utf8::View::parse(path)).bytes(),
+                                                                systemPathOf(utf8::View::parse(other)).bytes(), error));
 }
 
 // Only the player's own files; the installed game stays as it is.

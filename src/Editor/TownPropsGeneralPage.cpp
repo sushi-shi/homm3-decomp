@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPropsSheet.h"
@@ -113,7 +113,7 @@ void TTownPropsGeneralPage::onInit()
     _m_townType = TTown::s_akTypeTraits[pNewTown->getTownType()].m_pName;
     _m_bCustomName = pNewTown->getBCustomName();
     _m_customName = pNewTown->getName();
-    _m_name = _m_bCustomName ? _m_customName : std::string(kUnknownStr);
+    _m_name = _m_bCustomName ? _m_customName : utf8::Text(kUnknownStr);
     const THero* pVisitingHero = pNewTown->getPVisitingHero();
     if (pVisitingHero) {
         const TNonRandomHero* pHero = dynamic_cast<const TNonRandomHero*>(pVisitingHero);
@@ -125,7 +125,7 @@ void TTownPropsGeneralPage::onInit()
                 _m_visitingHeroName = _m_newMap.getHeroPrototype(pHero->getHeroID()).getName();
         } else {
             _m_visitingHeroClass = kRandomStr;
-            _m_visitingHeroName = pVisitingHero->getBCustomName() ? pVisitingHero->getName().c_str() : kUnknownStr;
+            _m_visitingHeroName = pVisitingHero->getBCustomName() ? pVisitingHero->getName() : kUnknownStr;
         }
     } else {
         _m_visitingHeroClass = "";
@@ -154,7 +154,7 @@ void TTownPropsGeneralPage::onInit()
                                       ePlayerNone);
         for (i32 player = 0; player < kNumPlayers; player++) {
             index = _m_alignmentCombo.add(
-                TFormattedStdString(STownPropsGeneralPageText::kSameAsTownFmtStr, akPlayerTraits[player].m_pName));
+                language::FormatText(STownPropsGeneralPageText::kSameAsTownFmtStr, akPlayerTraits[player].m_pName));
             _m_alignmentCombo.setItemData(index, player);
         }
         _m_alignmentCombo.select(_m_alignmentCombo.itemWith(pNewTown->getAlignment()));
@@ -202,7 +202,7 @@ void TTownPropsGeneralPage::OnVisitingAddButton()
                 _m_visitingHeroName = _m_newMap.getHeroPrototype(pNonRandomHero->getHeroID()).getName();
         } else {
             _m_visitingHeroClass = kRandomStr;
-            _m_visitingHeroName = pVisitingHero->getBCustomName() ? pVisitingHero->getName().c_str() : kUnknownStr;
+            _m_visitingHeroName = pVisitingHero->getBCustomName() ? pVisitingHero->getName() : kUnknownStr;
         }
         showValues();
         _m_addHeroButton.enable(false);
@@ -235,7 +235,7 @@ void TTownPropsGeneralPage::OnVisitingEditButton()
             _m_bVisitingHeroModified = true;
             pHero = _getNewTown()->getPVisitingHero();
         }
-        _m_visitingHeroName = pHero->getBCustomName() ? pHero->getName().c_str() : kUnknownStr;
+        _m_visitingHeroName = pHero->getBCustomName() ? pHero->getName() : kUnknownStr;
     }
     showValues();
 }
@@ -308,8 +308,8 @@ void TTownPropsGeneralPage::OnSelChangePlayerCombo()
         return;
     if (pNewTown->getPVisitingHero()
         && (newOwner == ePlayerNone || !_m_newMap.getAvailableHeroOwnersMask()[newOwner])) {
-        const char* const reason = newOwner == ePlayerNone ? kHeroesNeedOwnerStr : kPlayerHasMaxHeroesStr;
-        if (dialogs::messageBox(TFormattedStdString(kContinuingWillDeleteHeroFmtStr, reason), kWarningStr,
+        const utf8::View reason = newOwner == ePlayerNone ? kHeroesNeedOwnerStr : kPlayerHasMaxHeroesStr;
+        if (dialogs::messageBox(language::FormatText(kContinuingWillDeleteHeroFmtStr, reason), kWarningStr,
                                 dialogs::Buttons::YesNo, dialogs::Sign::Question) == IDNO) {
             i32 index;
             for (index = 0; TPlayer(_m_playerCombo.itemData(index)) != pNewTown->getOwner(); index++)

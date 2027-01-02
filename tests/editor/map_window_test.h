@@ -24,9 +24,9 @@ using map_test::fail;
 // The editor with a map, and a player at it.
 class Session {
 public:
-    Session(dialogs::WindowPainter& window, const std::string& pathName, const std::string& folder = "");
+    Session(dialogs::WindowPainter& window, const utf8::Text& pathName, const std::string& folder = "");
     // The same with steps for what the editor asks before it shows a map.
-    Session(dialogs::WindowPainter& window, const std::string& pathName, std::function<void(Session&)> before);
+    Session(dialogs::WindowPainter& window, const utf8::Text& pathName, std::function<void(Session&)> before);
 
     // What the player does next, once the window has followed the step before.
     Session& then(std::function<void()> step);
@@ -73,7 +73,7 @@ private:
 // and undo and redo must go back and forth between them.
 class Edit {
 public:
-    Edit(Session& session, const std::string& pathName);
+    Edit(Session& session, const utf8::Text& pathName);
 
     // changes: how many steps undo takes.
     void compare(const std::string& name, std::function<void()> player, std::function<void(TMapDoc& doc)> model,

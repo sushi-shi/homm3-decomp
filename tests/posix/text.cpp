@@ -10,11 +10,13 @@
 #include "bitmap16.h"
 #include "charset.h"
 #include "TextImport/Encoding.h"
-#include "TextImport/MapFile.h"
+#include "MapText/MapFile.h"
+#include "heroid.h"
+#include "map_input.h"
+#include <type_traits>
 #include "Platform/Utf8.h"
 #include "font.h"
 #include "messages.h"
-#include "map_io.h"
 
 namespace {
 
@@ -185,34 +187,107 @@ void mapImports()
             at += taken;
             return taken;
         }
-        u32 write(const void*, u32) override { return 0; }
+        u32 write(const void* data, u32 length) override
+        {
+            g_file.append(static_cast<const char*>(data), length);
+            return length;
+        }
     } input;
-    input.text = textimport::Map::fromData(g_file);
-    check(read_string32(&input) == utf && read_string32(&input) == mixed && input.at == g_file.size(),
-          "one map with both Russian and UTF-8 fields, positioned by original byte lengths");
-
     TMapFile map;
     map.readData(g_file, {});
+    const TMapInput reader{&input, textimport::Map(map, {})};
+    check(reader.readString().bytes() == utf && reader.readString().bytes() == mixed
+              && input.at == g_file.size(),
+          "one map with both Russian and UTF-8 fields, positioned by original byte lengths");
+
     const auto mark = [](const std::string& text) { return markOf(text.data(), text.size()); };
     check(map.originals.at(mark(old)) == mark(utf) && map.originals.at(mark(mixed)) == mark(mixed),
           "translations of a legacy map match imported fields");
-
-    // This single letter is ambiguous without the map's own declaration.
+    const auto declare = [](const std::string& catalog) {
+        g_file += catalog;
+        dword(catalog.size());
+        dword(crc32(0, reinterpret_cast<const Bytef*>(catalog.data()), catalog.size()));
+        dword(1);
+        g_file += "H3MTEXTS";
+    };
     g_file.clear();
     dword(1);
     g_file += '\xb9';
-    const std::string catalog = "HOMM3 MAP TEXTS 1\nmap\tpl\t1250\n";
-    g_file += catalog;
-    dword(catalog.size());
-    dword(crc32(0, reinterpret_cast<const Bytef*>(catalog.data()), catalog.size()));
-    dword(1);
-    g_file += "H3MTEXTS";
+    declare("HOMM3 MAP TEXTS 1\nmap\tpl\t1250\n");
     check(codepage::decode("a\xff", codepage::UTF8) == "a�",
           "a malformed field declared UTF-8 cannot send a broken sequence into the game");
-    const auto declared = textimport::Map::fromData(g_file);
-    check(declared.decode("\xb9") == "ą" && declared.decode("é") == "é",
-          "embedded declaration for a short field, intact UTF-8 alongside it");
+    check(textimport::Map::fromData(g_file).decode("\xb9") == "ą",
+          "embedded declaration for a short field");
+
+    // C4 A7 is valid in both encodings and has a different meaning in each.
     g_file.clear();
+    dword(2);
+    g_file += "\xc4\xa7";
+    check(textimport::Map::fromData(g_file).decode("\xc4\xa7") == "ħ",
+          "an unmarked file passes valid UTF-8 through");
+    declare("HOMM3 MAP TEXTS 1\nmap\tzh\t936\n");
+    TMapFile chinese;
+    chinese.readData(g_file, {});
+    check(chinese.originals.at(mark("ħ")) == mark("ħ"), "the catalog reads original bytes independently");
+    input.at = 0;
+    const TMapInput named{&input, textimport::Map(chinese, {})};
+    check(named.readString() == "魔" && chinese.originals.at(mark("ħ")) == mark("魔"),
+          "a named encoding applies to valid UTF-8 too, including the translation key");
+    input.at = 0;
+    check(read_string32(&input) == "ħ", "save text is independent of map import");
+
+    input.at = 0;
+    g_file.clear();
+    utf8::Text message;
+    for (i32 i = 0; i < 20000; ++i)
+        message += "Я";
+    check(write_string32(&input, message) && g_file.size() == 40004
+              && read_string32(&input) == message,
+          "a 32-bit byte count survives expansion past 32 KiB");
+    g_file.clear();
+}
+
+void typedText()
+{
+    using namespace utf8;
+    static_assert(!std::is_convertible_v<const char*, Text>);
+    static_assert(!std::is_convertible_v<std::string, Text>);
+    static_assert(!std::is_convertible_v<const char*, View>);
+    static_assert(!std::is_convertible_v<std::string, View>);
+    static_assert(!std::is_convertible_v<Text, std::string>);
+    static_assert(!std::is_convertible_v<Text, const char*>);
+    static_assert(!std::is_convertible_v<View, const char*>);
+    static_assert(!std::is_convertible_v<View, std::string_view>);
+    static_assert(!std::is_convertible_v<TAbstractFile*, TMapInput>);
+    static_assert(!std::is_convertible_v<TMapInput, TAbstractFile*>);
+    static_assert(std::is_trivially_copyable_v<THeroName>);
+
+    static_assert(!std::is_convertible_v<char (&)[32], Text>);
+    static_assert(!std::is_convertible_v<char (&)[32], View>);
+    static_assert(!std::is_convertible_v<const char*, Field<16>>);
+    static_assert(!std::is_convertible_v<Field<16>, const char*>);
+    static_assert(std::is_trivially_copyable_v<View>);
+    static_assert(sizeof(FixedText<20>) == 81);
+    Text edited = "A🍎Ж";
+    edited.eraseCharacter(2);
+    check(edited == "AЖ", "a byte offset inside a character erases the entire character");
+    edited.append(0);
+    edited.append(0xd800);
+    edited.append(0x110000);
+    check(edited == "AЖ���", "insertion cannot produce NUL, surrogates or invalid scalars");
+    const Text name = "Александр";
+    const View borrowed = name;
+    check(borrowed.characters() == 9 && borrowed.size() == 18 && THeroName(name) == name,
+          "hero names are limited in characters, serialized in bytes");
+    FixedText<3> shortName;
+    shortName = "Aж🍎Z";
+    check(shortName == "Aж🍎" && shortName.size() == 7, "fixed names count scalars even when bytes remain");
+    shortName = "1234";
+    check(shortName == "123", "one limit in every script");
+    const THeroName full("🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎Z");
+    check(View(full).characters() == 12 && View(full).size() == 48,
+          "twelve four-byte characters fit the network record");
+    check(!View::parse("\xff") && Text::fromBytes("\xff") == "�", "raw bytes enter explicitly");
 }
 
 // U+00EE is the glyph at slot 238 of the original font. Its side
@@ -248,8 +323,8 @@ font::TGlyph testGlyph(const font&, u32 character)
 // Different bitmap fonts in one ordinary UTF-8 string.
 void foreignLetters()
 {
-    const std::string zhe = "ж";
-    const std::string text = "aж攻b";
+    const utf8::Text zhe = "ж";
+    const utf8::Text text = "aж攻b";
     font::UseGlyphs(testGlyph);
 
     font::TFontSpec spec;
@@ -268,11 +343,11 @@ void foreignLetters()
     spec.Offset[0xe6] = 2;
     u8 foreignPixels[6] = { 0, 0xff, 0, 0, 0xff, 0xff };
     g_cyrillic = new font("test.fnt", spec, sizeof(foreignPixels), foreignPixels);
-    check(own.get_string_width(text.c_str()) == 5 + 2 + 11 + 5, "their widths");
+    check(own.get_string_width(text) == 5 + 2 + 11 + 5, "their widths");
 
     Bitmap16Bit canvas(30, 4);
     canvas.FillRect(0, 0, 30, 4, 7);
-    own.DrawBoundedString(zhe.c_str(), &canvas, 0, 0, 30, 4, font::WHITE, font::LEFT_JUSTIFIED);
+    own.DrawBoundedString(zhe, &canvas, 0, 0, 30, 4, font::WHITE, font::LEFT_JUSTIFIED);
     // The letter's second row stands on the first, where this font's letters end.
     const u16* rows = static_cast<const u16*>(canvas.GetMap());
     i32 pitch = canvas.GetPitch() / 2;
@@ -294,25 +369,25 @@ void lines()
     spec.abc[' '].abcB = 4;
     u8 pixels[1] = { 0 };
     font test("test.fnt", spec, 1, pixels);
-    const char* const attack = "攻";
-    std::string six;
+    const utf8::View attack = "攻";
+    utf8::Text six;
     for (i32 i = 0; i < 6; ++i)
         six += attack;
-    check(test.get_string_width(six.c_str()) == 66, "a line's width");
-    check(test.LineLength(six.c_str(), 33) == 2, "two lines of three");
-    check(test.LongestWrappedLineWidth(six.c_str(), 40) == 33, "the widest of them");
-    check(test.longest_word_length(six.c_str()) == 11, "a line can end after each");
-    std::vector<std::string> result;
+    check(test.get_string_width(six) == 66, "a line's width");
+    check(test.LineLength(six, 33) == 2, "two lines of three");
+    check(test.LongestWrappedLineWidth(six, 40) == 33, "the widest of them");
+    check(test.longest_word_length(six) == 11, "a line can end after each");
+    std::vector<utf8::Text> result;
     // The comma would start the second line, so the character before it
     // goes with it.
-    std::string comma = std::string(attack) + attack + attack + "，" + attack;
-    test.wrap_text(comma.c_str(), 33, result);
-    check(result.size() == 2 && result[0] == std::string(attack) + attack,
+    utf8::Text comma = utf8::Text(attack) + attack + attack + "，" + attack;
+    test.wrap_text(comma, 33, result);
+    check(result.size() == 2 && result[0] == utf8::Text(attack) + attack,
           "a comma does not start a line");
-    test.wrap_text((std::string("{") + six + "}").c_str(), 33, result);
-    check(result.size() == 2 && result[1][0] == '{', "a highlight goes on in the next line");
+    test.wrap_text((utf8::Text("{") + six + "}"), 33, result);
+    check(result.size() == 2 && result[1].bytes().front() == '{', "a highlight goes on in the next line");
     check(test.LineWidth("ab cd") == 24, "Western text beside it");
-    test.wrap_text((std::string("abc") + attack + "def ghi").c_str(), 34, result);
+    test.wrap_text((utf8::Text("abc") + attack + "def ghi"), 34, result);
     check(result.size() == 2 && result[1] == "def ghi", "words stay whole beside Chinese");
 }
 
@@ -327,7 +402,7 @@ font* nextSize(const font& wanted)
 void sizes()
 {
     u8 pixels[1] = { 0 };
-    const char* const names[3] = { "test.fnt", "test2.fnt", "other.fnt" };
+    const utf8::View names[3] = { "test.fnt", "test2.fnt", "other.fnt" };
     for (i32 i = 0; i < 3; ++i) {
         font::TFontSpec spec;
         memset(&spec, 0, sizeof(spec));
@@ -357,7 +432,7 @@ void entry(std::vector<std::string>& originals, std::vector<std::string>& transl
 
 bool loadCatalog(const std::vector<std::string>& originals,
                  const std::vector<std::string>& translations,
-                 language::MessageCatalog& catalog, std::string& problem)
+                 language::MessageCatalog& catalog, utf8::Text& problem)
 {
     u32 count = originals.size();
     g_file.clear();
@@ -387,37 +462,45 @@ bool loadCatalog(const std::vector<std::string>& originals,
 
 void messages()
 {
-    check(strcmp(language::Tr("combat.luck.always"), "%s are always lucky") == 0, "English");
+    check(language::Tr("combat.luck.always") == "%s are always lucky", "English");
     std::vector<std::string> originals;
     std::vector<std::string> translations;
     entry(originals, translations, "", "", "Language: xx\n");
     entry(originals, translations, "combat.luck.always", "%s are always lucky", "lucky %s");
     static language::MessageCatalog catalog;
-    std::string problem;
+    utf8::Text problem;
     check(loadCatalog(originals, translations, catalog, problem) && problem.empty(), "a catalog");
     language::SelectMessages(&catalog);
-    check(strcmp(language::Tr("combat.luck.always"), "lucky %s") == 0, "a translation");
-    check(strcmp(language::English("combat.luck.always"), "%s are always lucky") == 0,
+    check(language::Tr("combat.luck.always") == "lucky %s", "a translation");
+    check(language::English("combat.luck.always") == "%s are always lucky",
           "the English text beside it");
     language::SelectMessages(NULL);
     language::MessageCatalog invalid;
     translations.back() = "\xff";
     check(!loadCatalog(originals, translations, invalid, problem)
-              && problem.find("UTF-8") != std::string::npos, "non-UTF-8 translations are refused");
+              && problem.bytes().find("UTF-8") != std::string::npos, "non-UTF-8 translations are refused");
     translations.back() = "lucky %s";
     language::MessageCatalog stale;
     entry(originals, translations, "kingdom.golems", "Golem", "x");
     check(!loadCatalog(originals, translations, stale, problem)
-              && problem.find("kingdom.golems") != std::string::npos,
+              && problem.bytes().find("kingdom.golems") != std::string::npos,
           "a catalog for another English text is refused");
 
-    char buffer[128];
-    language::FormatText(buffer, "Level %d %s", 7, "Knight");
-    check(strcmp(buffer, "Level 7 Knight") == 0, "arguments in the game's order");
-    language::FormatText(buffer, "%2$s %1$02d 100%%", 7, "Knight");
-    check(strcmp(buffer, "Knight 07 100%") == 0, "numbered arguments");
-    language::FormatText(buffer, "%3$s: %1$s", "a", 5, "c");
-    check(strcmp(buffer, "c: a") == 0, "an argument left out");
+    check(language::FormatText("%6.3s %c %-3s", "Aж🍎Z", U'雪', "界") == "   Aж🍎 雪 界  ",
+          "string precision, width and character conversions use Unicode scalars");
+    check(language::FormatText("%+d %04X %0.1f %03d %ld", 9, 0x3a, 4.25, -2, 57L) == "+9 003A 4.2 -02 57",
+          "signed numbers, glyphs, percentages, padding and random seeds");
+    check(language::FormatText("%s and 100%%", "Ж%") == "Ж% and 100%", "text arguments stay literal");
+    check(language::FormatText("Level %d %s", 7, "Knight") == "Level 7 Knight",
+          "arguments in the game's order");
+    check(language::FormatText("%2$s %1$02d 100%%", 7, "Knight") == "Knight 07 100%",
+          "numbered arguments");
+    check(language::FormatText("%3$s: %1$s", "a", 5, "c") == "c: a", "an argument left out");
+    utf8::Text longText;
+    for (int i = 0; i < 200; ++i)
+        longText += "Ж";
+    check(language::FormatText("%s%s", longText, longText).size() == 800,
+          "formatted text grows past the old temporary buffers");
 }
 
 }
@@ -426,6 +509,7 @@ i32 main()
 {
     characters();
     codePages();
+    typedText();
     mapImports();
     bearings();
     foreignLetters();

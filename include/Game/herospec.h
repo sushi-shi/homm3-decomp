@@ -1,6 +1,7 @@
 #ifndef HOMM3_HEROSPEC_H
 #define HOMM3_HEROSPEC_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "secondaryskill.h"
 #include "creaturetype_fwd.h"
@@ -37,9 +38,9 @@ struct THeroSpecificAbility {
     enum TCreatureType m_upgradeResult;
     // The three columns in herospec.txt. The hero screen shows the
     // first as a label and the last in the description box.
-    const char* m_shortText;
-    const char* m_mediumText;
-    const char* m_longText;
+    utf8::View m_shortText;
+    utf8::View m_mediumText;
+    utf8::View m_longText;
 };
 
 bool InitializeHeroSpecificAbilitiesTable();

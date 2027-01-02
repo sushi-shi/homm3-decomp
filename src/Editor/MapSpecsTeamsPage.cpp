@@ -6,7 +6,7 @@
 
 #include <assert.h>
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsTeamsPage.h"
 
@@ -144,7 +144,7 @@ void TMapSpecsTeamsPage::onInit()
     control(IDC_TEAM_ASSIGNMENTS_STATIC).setText(SMapSpecsTeamsPageText::kTeamAssignmentsStaticStr);
     control(IDC_TEAM_NUMBER_STATIC).setText(SMapSpecsTeamsPageText::kTeamNumberStaticStr);
     for (u32 player = 0; player < kNumPlayers; player++)
-        _playerStatic(player).setText(TFormattedStdString(SMapSpecsTeamsPageText::kPlayerStaticFmtStr, player + 1,
+        _playerStatic(player).setText(language::FormatText(SMapSpecsTeamsPageText::kPlayerStaticFmtStr, player + 1,
                                                           akPlayerTraits[player].m_pColorName));
     _m_bModified = false;
     const TTeamInfo& teamInfo = _m_newMap.getTeamInfo();

@@ -1,6 +1,7 @@
 #ifndef HOMM3_CMBTMGR_H
 #define HOMM3_CMBTMGR_H
 
+#include "Platform/Utf8.h"
 #include <set>
 #include <vector>
 
@@ -298,7 +299,7 @@ public:
         u8 numSquares;
         bool underlay;
         i8 sOffsets[8];
-        const char* FileName;
+        utf8::View FileName;
     };
 
     // Each placed obstacle keeps its sprite and a pointer to its shape.
@@ -352,7 +353,7 @@ public:
 private:
     // Combat hero animation and spell origin for each town and sex.
     struct SCmbtHero {
-        const char* SpriteName;
+        utf8::View SpriteName;
         i32 castX;
         i32 castY;
         i32 castFrame;
@@ -370,7 +371,7 @@ private:
         i32 x;
         i32 y;
         i16 blockedSquares[25];
-        const char* FileName;
+        utf8::View FileName;
     };
     static const SElevationOverlay sElevationOverlay[];
 
@@ -381,8 +382,8 @@ public:
         i16 x;
         i16 y;
         i16 hex;
-        const char* filenames[MAX_WALL_LEVELS];
-        const char* name;
+        utf8::View filenames[MAX_WALL_LEVELS];
+        utf8::View name;
         i16 hitpoints;
     };
 
@@ -438,7 +439,7 @@ public:
         i32 LowerTowerY;
         i32 UpperTowerX;
         i32 UpperTowerY;
-        const char* MissileName;
+        utf8::View MissileName;
     };
     // Open pauses the network handler until Close.
     CNetMsgHandlerPause* netMsgHandlerPause;
@@ -573,7 +574,7 @@ public:
     u8 bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];
     bool bSomeCreaturesVanish;
     // Borrowed from the background-name tables.
-    const char* cBkgName;
+    utf8::View cBkgName;
     // Six neighbors per cell. A missing neighbor has index -1.
     struct adjacency_array {
         i16 operator[](ECombatDirection direction) const { return adjacent[direction]; }
@@ -715,7 +716,7 @@ public:
                       const float* angles, const CSprite* missile);
     void ShootAnimatedMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                               i32 nsprites, const float* angles,
-                              const char* const* file_names);
+                              const utf8::View* file_names);
     void ShootBallisticMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                                const CSprite* missile);
     bool ShotIsNotOptimal(const army* attacker,
@@ -745,7 +746,7 @@ public:
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
     void DetermineCombatTerrain();
-    const char* GetBackgroundName();
+    utf8::View GetBackgroundName();
     void GenerateMap();
     void CombatSystemOptions();
     void PlaceObstacle(const TObstacle& obstacle, i32 id, i32 hex,
@@ -861,7 +862,7 @@ public:
     i32 compute_fire_shield_damage(i32 damage, const army* attacker,
                                    const army* target,
                                    i32 target_hits) const;
-    void damage_message(const char* attacker, i32 attacker_qty,
+    void damage_message(utf8::View attacker, i32 attacker_qty,
                         i32 damage, const army* defender,
                         i32 deaths);
     void find_move_order(army_array* result);
@@ -963,7 +964,7 @@ private:
     void place_shooter(const army* current_army);
     bool should_stay_in_castle(
         type_AI_combat_parameters& estimate);
-    bool show_creature_spell_error(char* buffer,
+    bool show_creature_spell_error(utf8::Text& buffer,
                                    const army* current_army);
     void show_eagle_eye(i32 winning_group, i32 dialog_timeout);
     void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
@@ -1074,11 +1075,11 @@ public:
                 i32 bDistortAlways, i32 iDelay,
                 i32 bFlashLighten);
     void DoLuck(i32 iTargetGroup, i32 iTargetIndex);
-    void display_failure_reason(SpellID spell, const char* msg,
+    void display_failure_reason(SpellID spell, utf8::View msg,
                                 i32 hex);
 
 private:
-    std::string get_failure_reason(SpellID spell, const char* msg,
+    utf8::Text get_failure_reason(SpellID spell, utf8::View msg,
                                    i32 hex);
 
 public:
@@ -1196,13 +1197,12 @@ public:
     void GetControl();
     i32 GetPointer(i32 inCombatCommand, i32 iHexIndex);
     void ResetMouse();
-    void NoShowCombatLog(char*);
     void ResetCycleTimers();
     void ResetCyclingCreatures();
     void CombatMessage(i32 command);
 
 private:
-    std::string get_tower_string(TWallSection wall, i32 archers,
+    utf8::Text get_tower_string(TWallSection wall, i32 archers,
                                  i32 skill) const;
     void auto_resolve_combat();
     bool automate_first_aid_tent();
@@ -1321,6 +1321,6 @@ extern i32 giSeed;
 // SetupAndLoadObstacles reads the Tower entry.
 extern const i32 g_moatDamage[];
 
-extern const char* g_moatAttackMessages[kNumTownTypes];
+extern utf8::View g_moatAttackMessages[kNumTownTypes];
 
 #endif

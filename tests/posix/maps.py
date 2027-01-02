@@ -549,7 +549,7 @@ class Test:
             return self.play(work, SCORES, language, files={'DATA/HiScore.dat': b''.join(records)})
 
         def record(name, land, score, days, cheated):
-            return struct.pack('<41s41s2x3iB3x', name, land, score, days, 0, cheated)
+            return struct.pack('<161s241s2x3iB3x', name, land, score, days, 0, cheated)
 
         self.same(shown('scores-in-' + language, language), shown('scores-' + language, ''),
                   SCORE_NAMES, areas=SCORE_NAMES)

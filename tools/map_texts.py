@@ -114,14 +114,16 @@ class Map:
         held = self.inside or self.beside
         self.language = language or (held.language if held else 'en')
         self.codepage = codepage or (held.codepage if held and held.language == self.language else None)
+        declared = self.codepage is not None
         self.originals = {}
         for text in self.document.shown():
-            # Like the importer, treat every valid UTF-8 field as complete.
-            try:
-                self.originals[text.code] = map_text.seen(text.data).decode()
-                continue
-            except UnicodeDecodeError:
-                pass
+            # Only an unmarked file may mix UTF-8 with a guessed encoding.
+            if not declared:
+                try:
+                    self.originals[text.code] = map_text.seen(text.data).decode()
+                    continue
+                except UnicodeDecodeError:
+                    pass
             self.codepage = self.codepage or map_catalog.CODEPAGES.get(self.language)
             if self.codepage is None:
                 raise Refused('name the code page of the language "%s" with --codepage' % self.language)

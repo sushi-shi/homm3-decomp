@@ -2,7 +2,7 @@
 // unchecking the last skill checks the next one, wrapping to the top.
 #include "Editor/common.h"
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
@@ -19,7 +19,7 @@ TWitchHutPropsDlg::TWitchHutPropsDlg(TWitchHut* pWitchHut, EGameVersion version)
 
 void TWitchHutPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pWitchHut->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pWitchHut->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_POTENTIAL_SKILLS_STATIC).setText(SWitchHutPropsDlgText::kPotentialSkillsStaticStr);

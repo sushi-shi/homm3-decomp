@@ -1,194 +1,73 @@
-#include <assert.h>
-#include <string.h>
-#include <string>
-
 #include "textresource.h"
 
-// Never called.
-// Construct an empty text resource outside the cache.
-TTextResource::TTextResource() : resource(NULL, RType_null), Text(0), Data(NULL)
+#include <set>
+
+utf8::View ResourceManager::KeepText(utf8::View text)
 {
+    static std::set<utf8::Text, std::less<>> retained;
+    return *retained.emplace(text).first;
 }
 
-// Each carriage return ends one string. Skip the following line feed,
-// but keep line feeds inside the string. Remove trailing tabs and the
-// outer quotes, then collapse each run of double quotes to one.
-//
-//     File     "A""B" TAB CR LF  C CR LF
-//     Text[0]   A"B
-//     Text[1]                    C
-TTextResource::TTextResource(const char* name, i32 size, const char* data)
+// The files use CR LF for a row break. A bare LF belongs to the text.
+// Excel quotes a cell by enclosing it in quotes and doubling each quote.
+static utf8::Text cellText(std::string_view cell)
+{
+    if (!cell.empty() && cell.front() == '"')
+        cell = cell.substr(1, cell.size() - 2);
+    std::string value(cell);
+    for (auto at = value.find("\"\""); at != std::string::npos; at = value.find("\"\"", at))
+        value.erase(at, 1);
+    return utf8::Text::fromBytes(std::move(value));
+}
+
+template<class Row>
+static void readRows(utf8::View data, Row row)
+{
+    auto bytes = data.bytes();
+    while (!bytes.empty()) {
+        const auto end = bytes.find('\r');
+        if (end == std::string_view::npos)
+            break;
+        row(bytes.substr(0, end));
+        bytes.remove_prefix(end + 1);
+        if (!bytes.empty() && bytes.front() == '\n')
+            bytes.remove_prefix(1);
+    }
+}
+
+TTextResource::TTextResource(utf8::View name, utf8::View data)
     : resource(name, RType_text)
 {
-    char* dd;
-    i32 numStrings;
-    i32 i;
-
-    Data = new char[size];
-    if (!Data)
-        return;
-    memcpy(Data, data, size);
-
-    numStrings = 0;
-    dd = Data;
-    for (i = 0; i < size; i++) {
-        if (*dd == '\r')
-            ++numStrings;
-        ++dd;
-    }
-    Text.resize(numStrings, NULL);
-
-    dd = Data;
-    for (TTextVector::iterator it = Text.begin(); it != Text.end(); ++it) {
-        char* end;
-        if (*dd != '"') {
-            *it = dd;
-            while (*dd != '\r') {
-                ++dd;
-                assert(dd - Data < size);
-            }
-
-            end = dd;
-            while (end > *it && end[-1] == '\t')
-                --end;
-        } else {
-            ++dd;
-            *it = dd;
-            while (*dd != '\r') {
-                ++dd;
-                assert(dd - Data < size);
-            }
-
-            end = dd;
-            while (end > *it && end[-1] == '\t')
-                --end;
-            --end;
-        }
-        *end = 0;
-        dd += 2;
-
-        i32 length = strlen(*it);
-        for (i32 i = 0; i < length; ++i) {
-            if ((*it)[i] == '"') {
-                while ((*it)[i + 1] == '"' && length > i) {
-                    --length;
-                    // The ranges overlap.
-                    memmove((*it) + i + 1, (*it) + i + 2, length - i);
-                }
-            }
-        }
-    }
+    readRows(data, [this](std::string_view row) {
+        while (!row.empty() && row.back() == '\t')
+            row.remove_suffix(1);
+        Text.push_back(cellText(row));
+    });
 }
 
-TTextResource::~TTextResource()
-{
-    if (Data)
-        delete[] Data;
-}
-
-// Retail bug: Each string contributes just one byte to the estimate,
-// regardless of its length. The pointer storage also goes uncounted.
-// Nothing in the game asks for the estimate.
 i32 TTextResource::get_memory_usage() const
 {
     return sizeof(*this) + Text.size();
 }
 
-// Never called.
-// Construct an empty spreadsheet outside the cache.
-TSpreadsheetResource::TSpreadsheetResource()
-    : resource(NULL, RType_null), Spreadsheet(0), Data(NULL)
+// Tabs separate cells even inside quotes. Consecutive and trailing tabs
+// produce empty cells.
+TSpreadsheetResource::TSpreadsheetResource(utf8::View name, utf8::View data)
+    : resource(name, RType_text), m_dataSize(data.size())
 {
-    m_dataSize = 0;
+    readRows(data, [this](std::string_view row) {
+        auto& cells = Spreadsheet.emplace_back();
+        for (;;) {
+            const auto tab = row.find('\t');
+            cells.push_back(cellText(row.substr(0, tab)));
+            if (tab == std::string_view::npos)
+                break;
+            row.remove_prefix(tab + 1);
+        }
+    });
 }
 
-// Each row owns a vector of pointers into Data. Tabs separate cells
-// even inside quotes. Consecutive and trailing tabs produce empty cells.
-//
-//     File       A TAB TAB B TAB CR LF
-//     Row        A  |   |  B  |  ""
-//     Column     0    1    2     3
-TSpreadsheetResource::TSpreadsheetResource(const char* name, i32 size,
-                                            const char* data)
-    : resource(name, RType_text)
-{
-    char* next;
-    i32 numRows;
-    i32 i;
-
-    m_dataSize = size;
-    Data = new char[size];
-    if (!Data)
-        return;
-    memcpy(Data, data, size);
-
-    numRows = 0;
-    next = Data;
-    for (i = 0; i < size; i++) {
-        if (*next == '\r')
-            ++numRows;
-        ++next;
-    }
-    Spreadsheet.resize(numRows, NULL);
-
-    next = Data;
-    for (TArray::iterator row_it = Spreadsheet.begin();
-         row_it != Spreadsheet.end(); ++row_it) {
-        TStringVector* row = new TStringVector;
-        *row_it = row;
-
-        i32 numColumns = 0;
-        for (char* scan = next; *scan != '\r'; ++scan) {
-            if (*scan == '\t')
-                ++numColumns;
-        }
-        ++numColumns;
-        row->resize(numColumns, NULL);
-
-        for (TStringVector::iterator cell = row->begin();
-             cell != row->end(); ++cell) {
-            if (*next != '"') {
-                *cell = next;
-                while (*next != '\t' && *next != '\r')
-                    ++next;
-            } else {
-                ++next;
-                *cell = next;
-                while (*next != '\t' && *next != '\r')
-                    ++next;
-                next[-1] = 0;
-            }
-            *next = 0;
-            ++next;
-
-            i32 length = strlen(*cell);
-            for (i32 i = 0; i < length; ++i) {
-                if ((*cell)[i] == '"') {
-                    while ((*cell)[i + 1] == '"' && length > i) {
-                        --length;
-                        // The ranges overlap.
-                        memmove((*cell) + i + 1, (*cell) + i + 2,
-                                length - i);
-                    }
-                }
-            }
-        }
-        ++next;
-    }
-}
-
-// The estimate includes the file contents and omits the row vectors.
 i32 TSpreadsheetResource::get_memory_usage() const
 {
     return sizeof(*this) + m_dataSize;
-}
-
-TSpreadsheetResource::~TSpreadsheetResource()
-{
-    for (std::vector<TStringVector*>::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
-         ++it) {
-        delete *it;
-    }
-    if (Data)
-        delete[] Data;
 }

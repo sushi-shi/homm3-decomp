@@ -2,6 +2,7 @@
 #ifndef HOMM3_NETMSG_H
 #define HOMM3_NETMSG_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "hero.h"
 #include "struct.h"
@@ -366,26 +367,24 @@ public:
     }
 };
 
-// The chat entry widgets, messages and history use the same byte limit.
+// The chat entry widgets, messages and history use the same character limit.
 const i32 CHAT_LINE_LIMIT = 127;
 
 class CChatMsg : public CNetMsg {
 public:
-    char m_sMsg[CHAT_LINE_LIMIT + 1];
+    utf8::FixedText<CHAT_LINE_LIMIT> m_sMsg;
 
-    CChatMsg(const char* sMsg)
+    CChatMsg(utf8::View sMsg)
         : CNetMsg(RS_CHAT_MSG, 0)
     {
-        // Retail bug: for 127 or more input bytes, strncpy leaves
-        // no guaranteed terminator for GetSize.
-        strncpy(m_sMsg, sMsg, CHAT_LINE_LIMIT);
+        m_sMsg = sMsg;
         m_size = GetSize();
     }
 
     // Only the text and its terminator follow the header.
     u32 GetSize()
     {
-        return strlen(m_sMsg) + sizeof(CNetMsg) + 1;
+        return m_sMsg.size() + sizeof(CNetMsg) + 1;
     }
 };
 
@@ -725,10 +724,7 @@ public:
 
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
-// Retail bug: a hero holds its custom biography as a std::string. For a hero
-// that has one, the original's message carries an address in the sender's
-// memory. The receiver keeps that address as its own text and can crash.
-// THeroRecord leaves the biography empty, and the receiver keeps its own.
+// The map already supplies the biography to both players.
 class CTradeRequestMsg : public CNetMsg {
 public:
     THeroRecord m_left;

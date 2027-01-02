@@ -1,7 +1,7 @@
 #ifndef HOMM3_SEERHUT_H
 #define HOMM3_SEERHUT_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -22,15 +22,15 @@ public:
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 // The four signed bytes are attack, defense, power and knowledge,
@@ -42,21 +42,21 @@ public:
     type_skill_quest(bool seerHut);
 
 protected:
-    std::string get_skill_string(const char skills[kNumPrimarySkills]) const;
-    void do_dialog(const char* text, const char skills[kNumPrimarySkills]);
+    utf8::Text get_skill_string(const char skills[kNumPrimarySkills]) const;
+    void do_dialog(utf8::View text, const char skills[kNumPrimarySkills]);
 
 public:
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 class type_defeat_hero_quest : public type_quest {
@@ -71,14 +71,14 @@ public:
     virtual type_quest_type get_type() const;
     virtual void hero_defeated(THeroID heroId, i32 player);
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_rollover_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 class type_monster_quest : public type_quest {
@@ -93,15 +93,15 @@ public:
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void monster_defeated(type_point where, i32 player);
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_rollover_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 // The hero must hand in all the listed artifacts together.
@@ -118,16 +118,16 @@ public:
     virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
 
 protected:
-    void do_dialog(const char* text, const std::vector<TArtifact>& artifacts);
+    void do_dialog(utf8::View text, const std::vector<TArtifact>& artifacts);
 };
 
 // m_counts[i] and m_types[i] describe one requested stack.
@@ -145,13 +145,13 @@ public:
     virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
 };
 
 // All seven resource amounts come from the player's treasury.
@@ -167,13 +167,13 @@ public:
     virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 class type_be_hero_quest : public type_quest {
@@ -185,14 +185,14 @@ public:
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void save(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
+    virtual utf8::Text get_rollover_text() const;
+    virtual utf8::Text get_goal_text() const;
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 class type_belong_to_player_quest : public type_quest {
@@ -203,21 +203,21 @@ public:
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
-    virtual std::string get_goal_text() const;
-    virtual std::string get_rollover_text() const;
+    virtual utf8::Text get_goal_text() const;
+    virtual utf8::Text get_rollover_text() const;
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual void update();
-    virtual std::string fill(const std::string& format) const;
+    virtual utf8::Text fill(const utf8::Text& format) const;
 };
 
 bool InitializeSeerHutText();
 
 // GetName indexes this list by the name assigned at map load.
-extern const std::vector<std::string>& g_seerHutNameList;
+extern const std::vector<utf8::Text>& g_seerHutNameList;
 
 // The last four bytes of each record hold a quantity, skill bonus
 // or troop count. The latter two occupy only part of that word.
@@ -251,10 +251,10 @@ public:
     type_quest* get_quest() const { return m_quest; }
     void do_event(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
-    void read_definition(TAbstractFile* infile);
-    std::string get_right_click_text(i32 player) const;
-    std::string get_rollover_text(i32 player) const;
-    std::string get_log_text() const;
+    void read_definition(TMapInput input);
+    utf8::Text get_right_click_text(i32 player) const;
+    utf8::Text get_rollover_text(i32 player) const;
+    utf8::Text get_log_text() const;
     void save(TAbstractFile* outfile);
     // A quest with a blank log format stays off the quest log.
     bool has_log_text() const
@@ -325,17 +325,17 @@ public:
     TSeerHut();
     void do_event(hero* current_hero, bool human_player);
     i32 get_AI_value(const hero* currentHero) const;
-    void read_definition(TAbstractFile* infile);
+    void read_definition(TMapInput input);
     void load(TAbstractFile* infile, i32 saveVersion);
     void save(TAbstractFile* outfile);
 
-    std::string get_rollover_text(i32 player) const;
-    std::string get_right_click_text(i32 player) const;
-    std::string get_log_text() const;
+    utf8::Text get_rollover_text(i32 player) const;
+    utf8::Text get_right_click_text(i32 player) const;
+    utf8::Text get_log_text() const;
 
-    const char* GetName() const
+    utf8::View GetName() const
     {
-        return g_seerHutNameList[NameIndex].c_str();
+        return g_seerHutNameList[NameIndex];
     }
 };
 

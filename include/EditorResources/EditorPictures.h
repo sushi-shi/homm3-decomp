@@ -25,12 +25,12 @@ namespace editorresources {
 // resource script.
 struct PictureFile {
     i32 id;
-    const char* file;
+    utf8::View file;
 };
 
 struct ToolbarFile {
     i32 id;
-    const char* file;
+    utf8::View file;
     i32 buttons;
 };
 
@@ -39,7 +39,7 @@ struct ToolbarFile {
 enum { kButtonWidth = 16, kButtonHeight = 15 };
 
 struct EditorProgram {
-    const char* file;
+    utf8::View file;
     std::vector<ToolbarFile> toolbars;
     // Drawn as they are.
     std::vector<PictureFile> bitmaps;

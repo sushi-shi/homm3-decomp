@@ -1,6 +1,7 @@
 #ifndef HOMM3_KBWIN_H
 #define HOMM3_KBWIN_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "platform.h"
 
@@ -40,10 +41,10 @@ extern platform::Menu gCombatMenu;
 extern i32 gbCheatMenus;
 extern i32 gbInSetupDialog;
 
-extern const char szProductVersion[];
-extern char szTitle[];
+extern const utf8::View szProductVersion;
+extern utf8::Text szTitle;
 extern i32 giLimitPlayer;
-extern char gcCommandLine[61];
+extern utf8::Text gcCommandLine;
 extern i32 gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;

@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVMGR_H
 #define HOMM3_ADVMGR_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -32,7 +33,7 @@ class playerData;
 #include "retailobjecttype.h"
 
 // QuickInfo indexes these names by terrain type on empty ground.
-extern const char* gTerrainNames[];
+extern utf8::View gTerrainNames[];
 extern i32 giCurWatchPlayer;
 extern i32 giDebugLevel;
 // Show the computer player's route during AI_AttemptMove.
@@ -42,15 +43,15 @@ bool InitializeCreatureGeneratorNames();
 bool InitializeExtraInfoText();
 
 // Populated from xtrainfo.txt at startup.
-extern const char* gExtraInfoText[WateringHoleInfo + 1];
-extern const char* gBorderGuardColors[];
-extern const char* gCreatureGenerator1Names[];
-extern const char* gCreatureGenerator4Names[];
+extern utf8::View gExtraInfoText[WateringHoleInfo + 1];
+extern utf8::View gBorderGuardColors[];
+extern utf8::View gCreatureGenerator1Names[];
+extern utf8::View gCreatureGenerator4Names[];
 // Mine descriptions 0..6 follow resource order. Row 7 is the abandoned mine.
-extern const char* gMineDescriptions[ABANDONED + 1];
+extern utf8::View gMineDescriptions[ABANDONED + 1];
 // Daily yields and capture messages in resource order.
 extern i32 gMineCharacteristics[NUM_RESOURCES];
-extern const char* gMineEventText[];
+extern utf8::View gMineEventText[];
 // ShowRoute looks up the arrow frame by outgoing then incoming direction.
 // A route value of zero means no arrow and one marks the destination.
 // DrawArrow subtracts one from every nonzero value to get a sprite frame.
@@ -593,7 +594,7 @@ private:
     u32 BottomViewOverrideEndTime;
     i32 BottomViewResource;
     i32 BottomViewResourceQty;
-    std::string BottomViewText;
+    utf8::Text BottomViewText;
 
 public:
     i32 DoNetCombat(class CNetMsg* netMsg);
@@ -604,8 +605,8 @@ public:
                           i32 toWhoNetPos, i32 iWinner,
                           bool bRetreatWin,
                           bool bCombatSurrender);
-    void BVResMsg(const char* cMsg, i32 iResType, i32 iResQty);
-    void BVMessage(const char* cMsg);
+    void BVResMsg(utf8::View cMsg, i32 iResType, i32 iResQty);
+    void BVMessage(utf8::View cMsg);
 
 private:
     bool UpdBottomViewHero(bool force_update);
@@ -622,7 +623,7 @@ private:
                          type_point point, bool human_player);
     void DoArtifactSkillRequirement(class hero* current_hero,
                                     NewmapCell* cell, type_point point,
-                                    TSecondarySkill skill, const char* dialog_text,
+                                    TSecondarySkill skill, utf8::View dialog_text,
                                     bool human_player);
     void DoEventFreeArtifact(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
@@ -633,7 +634,7 @@ private:
     void GiveArtifact(class hero* current_hero, type_point point,
                       bool human_player);
     void PayForArtifact(class hero* current_hero, NewmapCell* cell,
-                        type_point point, const char* dialog_text,
+                        type_point point, utf8::View dialog_text,
                         i16 gold_cost, i16 resource_cost,
                         bool human_player);
     // The movement-only map event shares Pandora's Box's record and reward
@@ -642,7 +643,7 @@ private:
                         type_point point, bool human_player);
     void DoEventBlackBox(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    bool GiveBlackBoxReward(const char* text, class hero* current_hero,
+    bool GiveBlackBoxReward(utf8::View text, class hero* current_hero,
                             NewmapCell* cell, type_point point,
                             bool human_player, class BlackBoxData* BlackBox);
     void DoEventBoat(class hero* current_hero, NewmapCell* cell);
@@ -660,7 +661,7 @@ private:
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
     i32 CreatureBankEvent(class hero* who, NewmapCell* cell,
-                          const char* cText, type_point point,
+                          utf8::View cText, type_point point,
                           bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
@@ -725,7 +726,7 @@ private:
                          type_point point, bool human_player);
     // One handler serves all three shrine levels.
     void DoEventShrine(class hero* current_hero, NewmapCell* cell,
-                       const char* prompt, GlobalInfoFlags type,
+                       utf8::View prompt, GlobalInfoFlags type,
                        bool human_player);
     void DoEventSiren(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
@@ -746,9 +747,9 @@ private:
     void DoEventTreeOfKnowledge(class hero* current_hero,
                                 NewmapCell* cell, bool human_player);
     void do_event_undead_lair(class hero* current_hero, NewmapCell* cell,
-                              const char* question_text,
-                              const char* empty_text,
-                              const char* reward_text,
+                              utf8::View question_text,
+                              utf8::View empty_text,
+                              utf8::View reward_text,
                               u32 visited_flag,
                               type_point point);
     void DoEventWagon(class hero* current_hero, NewmapCell* cell,
@@ -879,13 +880,13 @@ public:
                           bool waitingPlayer = false, bool draw_changes = true);
     void SetHeroContext(THeroID heroId, i32 bInMove = BETWEEN_HERO_MOVES,
                         bool waitingPlayer = false, bool draw_changes = true);
-    void DrawRolloverText(const char* text);
+    void DrawRolloverText(utf8::View text);
     void SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry);
 private:
     void EventSound(NewmapCell* cell);
 public:
     void EventSound(i32 eventID, i32 extraInfo);
-    void EventWindow(i32, i32, const char*, i32, i32, i32, i32, i32);
+    void EventWindow(i32, i32, utf8::View, i32, i32, i32, i32, i32);
     i16 RecruitEvent(hero* who, TCreatureType creature, i16 available);
     NewmapCell* GetCell(i32 x, i32 y, i32 z);
     NewmapCell* GetCell(type_point point);
@@ -898,7 +899,7 @@ public:
     void Disguise(TSkillMastery level);
     void WaterWalk(TSkillMastery level);
     void TownGate(TSkillMastery level);
-    void TeleportTo(hero* who, type_point destination, const char* sample_name,
+    void TeleportTo(hero* who, type_point destination, utf8::View sample_name,
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);
     void DoAdventureOptions();

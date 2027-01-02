@@ -53,8 +53,8 @@ void type_text_slider::on_state_change()
 //   |                          |  8   |    16    |
 //   +--------------------------+------+----------+
 //   |<------------ width - 16 ------->|
-type_text_scroller::type_text_scroller(const char* text, i32 newX, i32 newY,
-                                       i32 w, i32 h, const char* fontName,
+type_text_scroller::type_text_scroller(utf8::View text, i32 newX, i32 newY,
+                                       i32 w, i32 h, utf8::View fontName,
                                        font::TColor color,
                                        slider::EGraphics graphics)
     : widget(newX, newY, w, h, NO_WIDGET_ID, 1), m_fontFilename(fontName)
@@ -71,13 +71,13 @@ type_text_scroller::type_text_scroller(const char* text, i32 newX, i32 newY,
     if (m_textLines.size() <= visibleLines) {
         textFont->wrap_text(text, width - 3, m_textLines);
         for (i = m_textLines.size(); i < visibleLines; i++)
-            m_textLines.push_back(std::string(""));
+            m_textLines.push_back(utf8::Text(""));
     }
 
     for (i = 0; i < visibleLines; i++) {
         lineWidget = new textWidget(
             this->x, lineY, width, textFont->fs.height,
-            m_textLines[i].c_str(), m_fontFilename, color,
+            m_textLines[i], m_fontFilename, color,
             NO_WIDGET_ID, font::LEFT_JUSTIFIED);
         lineY += textFont->fs.height;
         m_lineWidgets.push_back(lineWidget);
@@ -164,7 +164,7 @@ void type_text_scroller::scroll_to(i32 firstLine)
 
     for (u32 i = 0; i < m_lineWidgets.size(); i++) {
         textWidget* lineWidget = m_lineWidgets[i];
-        lineWidget->SetText(m_textLines[i + firstLine].c_str());
+        lineWidget->SetText(m_textLines[i + firstLine]);
         lineWidget->Draw();
     }
 
@@ -173,7 +173,7 @@ void type_text_scroller::scroll_to(i32 firstLine)
 }
 
 // A new description starts at the top. Reuse the visible line widgets.
-void type_text_scroller::set_text(const char* text)
+void type_text_scroller::set_text(utf8::View text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     u32 i;
@@ -184,7 +184,7 @@ void type_text_scroller::set_text(const char* text)
         m_textLines.clear();
         textFont->wrap_text(text, width - 3, m_textLines);
         for (i = m_textLines.size(); i < m_lineWidgets.size(); i++)
-            m_textLines.push_back(std::string(""));
+            m_textLines.push_back(utf8::Text(""));
         m_textSlider->SetState(0);
         m_textSlider->SetResolution(1);
         m_textSlider->hide();
@@ -197,6 +197,6 @@ void type_text_scroller::set_text(const char* text)
     }
 
     for (i = 0; i < m_lineWidgets.size(); i++)
-        m_lineWidgets[i]->SetText(m_textLines[i].c_str());
+        m_lineWidgets[i]->SetText(m_textLines[i]);
     ResourceManager::Dispose(textFont);
 }

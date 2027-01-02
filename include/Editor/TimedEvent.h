@@ -6,7 +6,7 @@
 
 #include <exception>
 #include <iosfwd>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -42,8 +42,8 @@ public:
 
     enum { s_kMaxMessageLen = kMaxRoEMapMessageLength };
 
-    void setName(const std::string& newName) { _m_name = newName; }
-    void setMessage(const std::string& newMessage) { _m_message = newMessage; }
+    void setName(const utf8::Text& newName) { _m_name = newName; }
+    void setMessage(const utf8::Text& newMessage) { _m_message = newMessage; }
     void setResourceQuantities(const TResourceQuantities& newQuantities)
     {
         _m_resourceQuantities = newQuantities;
@@ -54,8 +54,8 @@ public:
     void setFirstOccurence(u32 newDay);
     void setSubsequentInterval(u32 newInterval);
 
-    const std::string& getName() const { return _m_name; }
-    const std::string& getMessage() const { return _m_message; }
+    const utf8::Text& getName() const { return _m_name; }
+    const utf8::Text& getMessage() const { return _m_message; }
     const TResourceQuantities& getResourceQuantities() const { return _m_resourceQuantities; }
     bool getBApplyToPlayer(TPlayer player) const;
     bool getBApplyToHuman() const { return _m_bApplyToHuman; }
@@ -66,8 +66,8 @@ public:
     friend bool operator==(const TTimedEvent& lhs, const TTimedEvent& rhs);
 
 private:
-    std::string _m_name;
-    std::string _m_message;
+    utf8::Text _m_name;
+    utf8::Text _m_message;
     TResourceQuantities _m_resourceQuantities;
     TPlayerMask _m_bApplyToPlayer;
     bool _m_bApplyToHuman;

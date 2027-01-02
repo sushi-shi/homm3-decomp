@@ -1,6 +1,7 @@
 #ifndef HOMM3_HEROTRAITS_H
 #define HOMM3_HEROTRAITS_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "armygrp.h"
 #include "heroclass.h"
@@ -45,15 +46,15 @@ public:
     TCreatureType m_1stStack;
     TCreatureType m_2ndStack;
     TCreatureType m_3rdStack;
-    const char* m_small_portrait_name;  // image name for locator portraits
-    const char* m_large_portrait_name;  // image name for WIDGET_SET_IMAGE
+    utf8::View m_small_portrait_name;  // image name for locator portraits
+    utf8::View m_large_portrait_name;  // image name for WIDGET_SET_IMAGE
     // The editor and random map generator distinguish between base,
     // expansion and special heroes.
     bool m_availableInOriginal;
     bool m_availableInExpansion;
     bool m_special;
     u32 m_pad3c;           // unknown, initially zero
-    const char* m_name;
+    utf8::View m_name;
     // Three pairs of low and high stack counts from hotraits.txt.
     i32 m_1stStackLow;
     i32 m_1stStackHigh;
@@ -66,7 +67,7 @@ public:
 struct THeroClassTraits {
 public:
     TTownType m_townType;
-    const char* m_name;
+    utf8::View m_name;
     float m_aggression;
     char m_initialPrimarySkill[kNumPrimarySkills];
     char m_gainPrimarySkillChance[kNumPrimarySkills];

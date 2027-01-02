@@ -117,7 +117,7 @@ i32 rowOf(dialogs::Dialog& dialog, const std::string& name)
 {
     const dialogs::List& list = dialog.get<dialogs::List>(IDC_FIND_WHAT_LIST);
     for (i32 row = 0; row < list.count(); ++row)
-        if (list.itemText(row) == name)
+        if (list.itemText(row).bytes() == name)
             return row;
     throw std::runtime_error("the list has no " + name);
 }
@@ -128,7 +128,7 @@ void find(Session& session)
         const TGameMap& map = session.map();
         const bool underground = session.app().getMainFrame().state(ID_VIEW_UNDERGROUND).checked;
         const TMapLayerObjectID id = session.edit().getSelectedObjectID();
-        return id == TGameMap::TLayer::s_kInvalidObjID ? std::string("nothing")
+        return id == TGameMap::TLayer::s_kInvalidObjID ? utf8::Text("nothing")
                                                        : map.getLayer(underground).getObject(id).getTypeName();
     };
     session.then([&] { check(!session.app().getMainFrame().command(ID_EDIT_FIND), "Find belongs to the object tools"); });
@@ -141,7 +141,7 @@ void find(Session& session)
     // Every windmill of both levels in turn, and then the first again.
     const auto found = std::make_shared<std::vector<std::pair<bool, TMapLayerObjectID>>>();
     const auto note = [&session, found, type] {
-        check(type() == "Windmill", "Find finds a windmill, not " + type());
+        check(type() == "Windmill", "Find finds a windmill, not " + type().bytes());
         found->push_back({ session.app().getMainFrame().state(ID_VIEW_UNDERGROUND).checked, session.edit().getSelectedObjectID() });
     };
     session.then(note);
@@ -179,9 +179,9 @@ void others(Session& session)
 {
     session.command(ID_TOOLS_VALIDATE_MAP).answer([&](dialogs::Dialog& dialog) {
         TMapValidationFunc validate(session.map());
-        std::string notes = dialog.control(IDC_PROBLEMS_EDIT).text();
+        std::string notes = dialog.control(IDC_PROBLEMS_EDIT).text().bytes();
         notes.erase(std::remove(notes.begin(), notes.end(), '\r'), notes.end());
-        std::string expected = validate();
+        std::string expected = validate().bytes();
         expected.erase(std::remove(expected.begin(), expected.end(), '\r'), expected.end());
         check(notes == expected, "the notes of the validation: " + notes);
         session.hand().save("validation");
@@ -249,15 +249,15 @@ void autosave(dialogs::WindowPainter& window)
 void russian(dialogs::WindowPainter& window)
 {
     const char kRussian[] = "russian.h3m";
-    // "Ostrov" and "Nash dom" in Russian letters.
-    const std::string name = "\xCE\xF1\xF2\xF0\xEE\xE2";
-    const std::string desc = "\xCD\xE0\xF8 \xE4\xEE\xEC";
     {
-        TMapDoc model("other.map");
-        model.OnOpenDocument(map_test::mapPath(kMap));
-        model.getPMap()->setName(name);
-        model.getPMap()->setDesc(desc);
-        model.OnSaveDocument(kRussian);
+        auto map = map_test::load(kMap);
+        map->setName("Ostrov");
+        map->setDesc("NashDom");
+        // Put the Windows-1251 bytes in the file, with the same byte counts.
+        auto bytes = map_test::unpackedBytes(*map);
+        bytes.replace(bytes.find("Ostrov"), 6, "\xCE\xF1\xF2\xF0\xEE\xE2");
+        bytes.replace(bytes.find("NashDom"), 7, "\xCD\xE0\xF8 \xE4\xEE\xEC");
+        writeFile(kRussian, bytes);
     }
     Session session(window, kRussian);
     const auto nameEdit = [](dialogs::Dialog& dialog) -> dialogs::Edit& {
@@ -272,7 +272,7 @@ void russian(dialogs::WindowPainter& window)
     session.then([&] { session.hand().key(SDLK_END); });
     session.then([&] { session.hand().text(" Мир 日"); });
     session.answer([&, nameEdit](dialogs::Dialog& dialog) {
-        check(nameEdit(dialog).text() == "Остров Мир 日", "the letters that are typed: " + nameEdit(dialog).text());
+        check(nameEdit(dialog).text() == "Остров Мир 日", "the letters that are typed: " + nameEdit(dialog).text().bytes());
         session.hand().save("russian");
         press(dialog, IDOK);
     });

@@ -28,7 +28,7 @@ bool isUsable(Dialog& dialog, i32 id)
 
 std::string textOf(Dialog& dialog, i32 id)
 {
-    return dialog.control(id).text();
+    return dialog.control(id).text().bytes();
 }
 
 bool isChecked(Dialog& dialog, i32 id)
@@ -55,7 +55,7 @@ i32 placeOf(Dialog& dialog, i32 id, intptr_t data)
 bool cannotType(Dialog& dialog, i32 id, const std::string& text)
 {
     try {
-        type(dialog, id, text);
+        type(dialog, id, utf8::Text::fromBytes(text));
     } catch (const std::logic_error&) {
         return true;
     }
@@ -391,7 +391,7 @@ void randomDwelling(Script& script)
             check(!isUsable(alignment, IDC_ALIGNMENT_TOWER_CHECK) && isChecked(alignment, IDC_ALIGNMENT_TOWER_CHECK),
                   "a dwelling like a town can be of any");
             choose(alignment, IDC_TOWN_LIST, index);
-            town = alignment.get<List>(IDC_TOWN_LIST).itemText(index);
+            town = alignment.get<List>(IDC_TOWN_LIST).itemText(index).bytes();
         });
         const TGameMap& map = dwelling.map();
         const TMapObjectRef ref = map.getLinkableObjectRef(object().getTownLinkID());
@@ -442,12 +442,12 @@ void townName(Script& script)
     }));
     town.change([](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
-        check(textOf(page, IDC_NAME_EDIT) == kUnknownStr && !isUsable(page, IDC_NAME_EDIT), "the name is unknown");
+        check(textOf(page, IDC_NAME_EDIT) == kUnknownStr.bytes() && !isUsable(page, IDC_NAME_EDIT), "the name is unknown");
         press(page, IDC_CUSTOMIZE_CHECK);
         check(textOf(page, IDC_NAME_EDIT).empty() && page.get<Edit>(IDC_NAME_EDIT).hasFocus(), "it can be typed");
         check(!isUsable(front, IDOK), "a town needs a name");
         press(page, IDC_CUSTOMIZE_CHECK);
-        check(isUsable(front, IDOK) && textOf(page, IDC_NAME_EDIT) == kUnknownStr, "or none of its own");
+        check(isUsable(front, IDOK) && textOf(page, IDC_NAME_EDIT) == kUnknownStr.bytes(), "or none of its own");
         press(page, IDC_CUSTOMIZE_CHECK);
         check(!isUsable(front, IDOK), "but not a blank one");
         type(page, IDC_NAME_EDIT, "  ");
@@ -541,10 +541,10 @@ void townHero(Script& script)
             press(classes, IDOK);
         });
         press(page, IDC_ADD_HERO_BUTTON);
-        check(textOf(page, IDC_VISITING_HERO_CLASS_STATIC) == kRandomStr, "a random hero visits");
+        check(textOf(page, IDC_VISITING_HERO_CLASS_STATIC) == kRandomStr.bytes(), "a random hero visits");
         script.then([](Dialog& hero) { press(hero, IDOK); });
         press(page, IDC_EDIT_HERO_BUTTON);
-        check(textOf(page, IDC_VISITING_HERO_NAME_STATIC) == kUnknownStr, "whose name is unknown");
+        check(textOf(page, IDC_VISITING_HERO_NAME_STATIC) == kUnknownStr.bytes(), "whose name is unknown");
     });
 }
 
@@ -790,8 +790,8 @@ enum { kEventGeneral, kEventResources, kEventBuildings, kEventCreatures };
 void nameEvent(Dialog& sheet, const std::string& name, const std::string& day)
 {
     Page& page = turnTo(sheet, kEventGeneral);
-    type(page, IDC_EVENT_NAME_EDIT, name);
-    type(page, IDC_EVENT_FIRST_OCCURENCE_EDIT, day);
+    type(page, IDC_EVENT_NAME_EDIT, utf8::Text::fromBytes(name));
+    type(page, IDC_EVENT_FIRST_OCCURENCE_EDIT, utf8::Text::fromBytes(day));
 }
 
 void townEvents(Script& script)
@@ -811,7 +811,7 @@ void townEvents(Script& script)
         std::string names;
         const auto& events = page.get<List>(IDC_TOWN_EVENTS_LIST);
         for (i32 index = 0; index < events.count(); ++index)
-            names += (index == events.selected() ? "[" : "") + events.itemText(index).substr(events.itemText(index).rfind(' ') + 1)
+            names += (index == events.selected() ? "[" : "") + events.itemText(index).bytes().substr(events.itemText(index).rfind(' ') + 1)
                 + (index == events.selected() ? "] " : " ");
         return names;
     };

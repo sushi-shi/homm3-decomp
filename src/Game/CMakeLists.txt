@@ -105,6 +105,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  map_input.cpp
   maptext.cpp
   misc.cpp
   monframeinfo.cpp
@@ -167,5 +168,5 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-target_link_libraries(Heroes3 PRIVATE GameRules GameTables TextImport PosixMain zlib)
+target_link_libraries(Heroes3 PRIVATE GameRules GameTables MapText TextImport PosixMain zlib)
 homm3_platform_program(Heroes3 "Heroes III")

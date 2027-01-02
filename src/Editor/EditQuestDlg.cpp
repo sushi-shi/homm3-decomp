@@ -39,7 +39,7 @@
 #include "Editor/Digits.h"
 #include "Editor/EditCreatureStackDlg.h"
 #include "Editor/EditQuestDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
@@ -356,7 +356,7 @@ TQuestAchieveExperienceLevelDlg::TQuestAchieveExperienceLevelDlg(TClient* pClien
 void TQuestAchieveExperienceLevelDlg::setQuest(const TQuestAchieveExperienceLevel& quest)
 {
     _m_level = quest.getLevel();
-    _m_levelEdit.setText(std::to_string(_m_level));
+    _m_levelEdit.setText(utf8::Text::number(_m_level));
 }
 
 std::auto_ptr<TQuest> TQuestAchieveExperienceLevelDlg::getQuest() const
@@ -378,15 +378,14 @@ void TQuestAchieveExperienceLevelDlg::onInit()
 void TQuestAchieveExperienceLevelDlg::onOK()
 {
     Dialog::onOK();
-    sscanf(_m_levelEdit.text().c_str(), "%d", &_m_level);
+    _m_level = utf8::integer(_m_levelEdit.text(), _m_level);
     _m_level = ::clamp(1, _m_level, i32(s_kMaxLevel));
 }
 
 // The quest is valid while the edit reads a level in range.
 void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
 {
-    i32 level = 0;
-    sscanf(_m_levelEdit.text().c_str(), "%d", &level);
+    i32 level = utf8::integer(_m_levelEdit.text());
     _setValid(level >= 1 && level <= s_kMaxLevel);
 }
 
@@ -394,11 +393,10 @@ void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
 // that is not a number, and the quest is valid again.
 void TQuestAchieveExperienceLevelDlg::OnKillFocusLevelEdit()
 {
-    i32 level = 0;
-    sscanf(_m_levelEdit.text().c_str(), "%d", &level);
+    i32 level = utf8::integer(_m_levelEdit.text());
     if (level < 1 || level > s_kMaxLevel) {
         level = ::clamp(1, level, i32(s_kMaxLevel));
-        _m_levelEdit.setText(std::to_string(level));
+        _m_levelEdit.setText(utf8::Text::number(level));
         _setValid(true);
     }
 }
@@ -449,7 +447,7 @@ void TQuestAchievePrimarySkillLevelDlg::setQuest(const TQuestAchievePrimarySkill
     for (i32 skill = 0; skill < kNumPrimarySkills; skill++) {
         if (_m_aLevel[skill] > 0)
             _m_numSkills++;
-        _m_aSkillControls[skill].m_edit.setText(std::to_string(_m_aLevel[skill]));
+        _m_aSkillControls[skill].m_edit.setText(utf8::Text::number(_m_aLevel[skill]));
     }
     _setValid(_m_numSkills > 0);
 }
@@ -487,8 +485,7 @@ void TQuestAchievePrimarySkillLevelDlg::onOK()
 // valid when the count leaves 0 and invalid when it returns to 0.
 void TQuestAchievePrimarySkillLevelDlg::_onLevelChange(i32 skill)
 {
-    i32 level = 0;
-    sscanf(_m_aSkillControls[skill].m_edit.text().c_str(), "%d", &level);
+    i32 level = utf8::integer(_m_aSkillControls[skill].m_edit.text());
     i32 oldLevel = _m_aLevel[skill];
     _m_aLevel[skill] = level;
     if (level == 0) {
@@ -766,9 +763,9 @@ static TCreatureStack unpackStack(u32 data)
     return TCreatureStack(TCreatureType(data & 0xffff), data >> 16);
 }
 
-static std::string describeStack(const TCreatureStack& stack)
+static utf8::Text describeStack(const TCreatureStack& stack)
 {
-    return TFormattedStdString("%s\t%d", akCreatureTypeTraits[stack.getCreatureType()].m_name, stack.getQuantity());
+    return language::FormatText("%s\t%d", akCreatureTypeTraits[stack.getCreatureType()].m_name, stack.getQuantity());
 }
 
 // List the quest's stacks; a listed creature is no longer available.
@@ -970,7 +967,7 @@ void TQuestBringResourcesDlg::setQuest(const TQuestBringResources& quest)
     for (i32 type = 0; type < kNumGameResourceTypes; type++) {
         if (_m_aQuantity[type] > 0)
             _m_numTypes++;
-        _m_aResourceControls[type].m_edit.setText(std::to_string(i32(_m_aQuantity[type])));
+        _m_aResourceControls[type].m_edit.setText(utf8::Text::number(i32(_m_aQuantity[type])));
     }
     _setValid(_m_numTypes > 0);
 }
@@ -1011,8 +1008,7 @@ void TQuestBringResourcesDlg::onOK()
 // _onLevelChange does for the skills.
 void TQuestBringResourcesDlg::_onQuantityChange(i32 type)
 {
-    i32 quantity = 0;
-    sscanf(_m_aResourceControls[type].m_edit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_aResourceControls[type].m_edit.text());
     i32 oldQuantity = _m_aQuantity[type];
     _m_aQuantity[type] = quantity;
     if (quantity == 0) {

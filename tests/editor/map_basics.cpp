@@ -3,7 +3,7 @@
 #include "map_test.h"
 
 #include "Platform/Folder.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMapMask.h"
 #include "Editor/MapFile.h"
 #include "Editor/StringUtil.h"
@@ -78,8 +78,8 @@ void strings()
 {
     check(_isspace("") && _isspace(" \t\r\n") && !_isspace(" a "), "blank texts");
     check(!_isspace("ê"), "a letter above 127 is not blank");
-    const std::string text(10000, 'x');
-    check(TFormattedStdString("<%s %d>", text.c_str(), 7) == "<" + text + " 7>", "a long formatted text");
+    const auto text = utf8::Text::fromBytes(std::string(10000, 'x'));
+    check(language::FormatText("<%s %d>", text, 7) == "<" + text + " 7>", "a long formatted text");
 }
 
 void files()

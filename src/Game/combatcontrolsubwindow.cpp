@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 
 #include "combatcontrolsubwindow.h"
@@ -23,7 +24,7 @@
 // The combat log uses rows 4 and 5, and the placement buttons use 9 and 10.
 // Two human players disable Auto Combat through the parent window.
 type_combat_sub_window::type_combat_sub_window(
-    heroWindow* parent, const char* background_sprite_name)
+    heroWindow* parent, utf8::View background_sprite_name)
     : TSubWindow(0, COMBAT_AREA_HEIGHT, SCREEN_WIDTH,
                  SCREEN_HEIGHT - COMBAT_AREA_HEIGHT, parent)
 {
@@ -121,7 +122,7 @@ type_combat_sub_window::~type_combat_sub_window()
     }
 }
 
-void type_combat_sub_window::set_rollover(const char*)
+void type_combat_sub_window::set_rollover(utf8::View)
 {
 }
 
@@ -206,7 +207,7 @@ void TCombatControlSubWindow::set_rollover_buttons(i32, i32)
 {
 }
 
-void TCombatControlSubWindow::set_rollover(const char* new_text)
+void TCombatControlSubWindow::set_rollover(utf8::View new_text)
 {
     m_rolloverWidget->SetText(new_text);
     m_rolloverWidget->send_message(widget::WIDGET_DRAW, 0);
@@ -276,53 +277,53 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x835, NULL, widget::BITMAP_BORDER);
     Widgets.push_back(m_portrait);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
+    utf8::Text text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
     Widgets.push_back(new textWidget(
-        9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
+        9, 75, 60, 12, text, "tiny.fnt", font::WHITE,
         0x836, font::LEFT_JUSTIFIED));
     m_attackText = new textWidget(
         9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x837, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_attackText);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
-        9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
+        9, 87, 60, 12, text, "tiny.fnt", font::WHITE,
         0x838, font::LEFT_JUSTIFIED));
     m_defenseText = new textWidget(
         9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x839, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_defenseText);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_POWER_ABBREVIATION]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_POWER_ABBREVIATION]);
     Widgets.push_back(new textWidget(
-        9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
+        9, 99, 60, 12, text, "tiny.fnt", font::WHITE,
         0x83a, font::LEFT_JUSTIFIED));
     m_powerText = new textWidget(
         9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83b, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_powerText);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_KNOWLEDGE_ABBREVIATION]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_KNOWLEDGE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
-        9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
+        9, 111, 60, 12, text, "tiny.fnt", font::WHITE,
         0x83c, font::LEFT_JUSTIFIED));
     m_knowledgeText = new textWidget(
         9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83d, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_knowledgeText);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_MORALE]);
     Widgets.push_back(new textWidget(
-        9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
+        9, 131, 60, 12, text, "tiny.fnt", font::PRIMARY,
         0x83e, font::LEFT_JUSTIFIED));
     m_moraleIcon = new iconWidget(
         47, 131, 22, 12, 0x83f, "imrls.def");
     Widgets.push_back(m_moraleIcon);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_LUCK]);
     Widgets.push_back(new textWidget(
-        9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
+        9, 143, 60, 12, text, "tiny.fnt", font::PRIMARY,
         0x840, font::LEFT_JUSTIFIED));
     m_luckIcon = new iconWidget(
         47, 143, 22, 12, 0x841, "ilcks.def");
@@ -359,18 +360,18 @@ TCombatHeroSubWindow::~TCombatHeroSubWindow()
 void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
                                   bool on_cursed_ground)
 {
-    char buffer[64];
+    utf8::Text buffer;
 
     m_backgroundWidget->SetPlayerPaletteColors(info.playerOwner);
     m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
-    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillAttack));
+    buffer = utf8::Text::number(info.GetPrimarySkill(ePriSkillAttack));
     m_attackText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillDefense));
+    buffer = utf8::Text::number(info.GetPrimarySkill(ePriSkillDefense));
     m_defenseText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillPower));
+    buffer = utf8::Text::number(info.GetPrimarySkill(ePriSkillPower));
     m_powerText->SetText(buffer);
-    sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillKnowledge));
+    buffer = utf8::Text::number(info.GetPrimarySkill(ePriSkillKnowledge));
     m_knowledgeText->SetText(buffer);
 
     m_moraleIcon->SetIconFrame(
@@ -380,7 +381,7 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
         info.GetLuck(otherHero, on_cursed_ground, true)
         + MORALE_LUCK_NEUTRAL_FRAME);
 
-    sprintf(buffer, "%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
+    buffer = language::FormatText("%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             info.GetMaxMana());
     m_manaText->SetText(buffer);
 }
@@ -427,6 +428,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     i32 x, i32 y, i32 w, i32 h, heroWindow* parent, i32 view_level)
     : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
 {
+    utf8::Text text;
     Widgets.reserve(11);
 
     if (view_level == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
@@ -437,53 +439,53 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             10, 6, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, 0x899, "TwCrPort.def");
         Widgets.push_back(m_creatureIcon);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
         Widgets.push_back(new textWidget(
-            9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 75, 60, 12, text, "tiny.fnt", font::WHITE,
             0x89a, font::LEFT_JUSTIFIED));
         m_attackText = new textWidget(
             9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89b, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_attackText);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
-            9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 87, 60, 12, text, "tiny.fnt", font::WHITE,
             0x89c, font::LEFT_JUSTIFIED));
         m_defenseText = new textWidget(
             9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89d, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_defenseText);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
-            9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 99, 60, 12, text, "tiny.fnt", font::WHITE,
             0x89e, font::LEFT_JUSTIFIED));
         m_damageText = new textWidget(
             9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89f, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_damageText);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_HEALTH_LABEL]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_HEALTH_LABEL]);
         Widgets.push_back(new textWidget(
-            9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 111, 60, 12, text, "tiny.fnt", font::WHITE,
             0x8a0, font::LEFT_JUSTIFIED));
         m_healthText = new textWidget(
             9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x8a1, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_healthText);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_MORALE]);
         Widgets.push_back(new textWidget(
-            9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 131, 60, 12, text, "tiny.fnt", font::WHITE,
             0x8a2, font::LEFT_JUSTIFIED));
         m_moraleIcon = new iconWidget(
             47, 131, 22, 12, 0x8a3, "imrls.def");
         Widgets.push_back(m_moraleIcon);
 
-        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
+        text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_LUCK]);
         Widgets.push_back(new textWidget(
-            9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
+            9, 143, 60, 12, text, "tiny.fnt", font::WHITE,
             0x8a4, font::LEFT_JUSTIFIED));
         m_luckIcon = new iconWidget(
             47, 143, 22, 12, 0x8a5, "ilcks.def");
@@ -555,7 +557,7 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
     i32 gamePos;
-    char buffer[64];
+    utf8::Text buffer;
 
     if (owner != NULL)
         gamePos = owner->playerOwner;
@@ -574,30 +576,29 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
-        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
+        buffer = language::FormatText("%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
-        sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
+        buffer = language::FormatText("%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);
 
         // Retail bug: A Ballista's damage is shown without the hero's Attack
         // skill, which multiplies the real damage and the figure in the
         // creature window.
         if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {
-            sprintf(buffer, "%d-%d", info.sMonInfo.damageLowBound,
+            buffer = language::FormatText("%d-%d", info.sMonInfo.damageLowBound,
                     info.sMonInfo.damageHighBound);
         } else {
-            sprintf(buffer, "%d", info.sMonInfo.damageLowBound);
+            buffer = utf8::Text::number(info.sMonInfo.damageLowBound);
         }
         m_damageText->SetText(buffer);
 
-        sprintf(buffer, "%d", info.sMonInfo.hitPoints);
+        buffer = utf8::Text::number(info.sMonInfo.hitPoints);
         m_healthText->SetText(buffer);
 
         m_moraleIcon->SetIconFrame(info.GetMorale(true) + MORALE_LUCK_NEUTRAL_FRAME);
         m_luckIcon->SetIconFrame(info.GetLuck(true) + MORALE_LUCK_NEUTRAL_FRAME);
 
-        sprintf(buffer, "%d",
-                info.numTroopsToShowOverride != army::NO_TROOP_COUNT_OVERRIDE
+        buffer = utf8::Text::number(info.numTroopsToShowOverride != army::NO_TROOP_COUNT_OVERRIDE
                     ? info.numTroopsToShowOverride
                     : info.numTroops);
         m_countText->SetText(buffer);

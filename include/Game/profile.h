@@ -1,22 +1,22 @@
 #ifndef HOMM3_PROFILE_H
 #define HOMM3_PROFILE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 
 // Timers accumulate elapsed milliseconds and hit counts in a named marker.
 class type_profile_marker {
 public:
-    type_profile_marker(const char* label);
+    type_profile_marker(utf8::View label);
     void update(i32 elapsed);
 
-    const char* get_label() const { return m_label.c_str(); }
+    utf8::View get_label() const { return m_label; }
     i32 get_hits() const { return m_hits; }
     i32 get_time_total() const { return m_elapsed; }
 
 private:
-    std::string m_label;
+    utf8::Text m_label;
     i32 m_hits;
     i32 m_elapsed;
 };

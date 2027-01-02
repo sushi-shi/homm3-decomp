@@ -671,9 +671,9 @@ bool TGUITown::hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 const CSprite* TGUITown::_getPSprite() const
 {
     struct TSpriteNames {
-        const char* m_pTown;
-        const char* m_pCastle;
-        const char* m_pCapitol;
+        utf8::View m_pTown;
+        utf8::View m_pCastle;
+        utf8::View m_pCapitol;
     };
     struct TSprites {
         TResourcePtr<CSprite> m_pTown;

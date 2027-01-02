@@ -1,7 +1,7 @@
 #ifndef HOMM3_KB_H
 #define HOMM3_KB_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -23,8 +23,8 @@ enum EPrimaryIconFrame {
 struct type_dialog_icon {
     EGameResource m_resource;
     i32 m_qualifier;
-    std::string m_spriteName;
-    std::string m_text;
+    utf8::Text m_spriteName;
+    utf8::Text m_text;
     i32 m_spriteFrameIndex;
     i32 m_spriteX;
     i32 m_spriteY;
@@ -68,7 +68,7 @@ struct TNormalDialogInfo {
     // Two rows of four icons at most (CalculateNormalDialogSize).
     enum { NORMAL_DIALOG_ICON_COUNT = 8 };
 
-    std::string dialog_text;
+    utf8::Text dialog_text;
     i32 x;
     i32 y;
     i32 width;
@@ -176,7 +176,7 @@ class font;
 extern i32 gbInCombat;
 
 // CreditsWait scrolls Credits[0] and uses Credits[1] for the last line.
-extern const char* Credits[];
+extern utf8::View Credits[];
 // Calli10R.fnt supplies the numbers under army portraits.
 extern font* caligFont;
 // The lobby's waiting screen uses tiny.fnt.
@@ -185,9 +185,9 @@ extern font* tinyFont;
 extern font* medFont;
 extern font* bigFont;
 
-void ShutDown(const char* cInExitMessage);
+void ShutDown(utf8::View cInExitMessage);
 void EarlyShutDownSystem();
-void FileError(const char* cBuf);
+void FileError(utf8::View cBuf);
 // game::get_map_score indexes the five multipliers by difficulty.
 extern float diffPercent[];
 void HandleAppSpecificMenuCommands(i32 idItem);
@@ -198,28 +198,28 @@ void DoNormalDialog(TNormalDialogInfo dialog_info);
 // DIALOG_CENTER works independently on each axis. Each icon takes a resource
 // and a qualifier, such as a creature and its count. The third pair
 // comes after the special text and timeout.
-void NormalDialog(const char* cText, i32 iMBType,
+void NormalDialog(utf8::View cText, i32 iMBType,
     i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER,
     i32 iResType1 = const_no_resource, i32 iResExtra1 = 0,
     i32 iResType2 = const_no_resource, i32 iResExtra2 = 0,
     i32 iSpecial = NORMAL_DIALOG_NO_SPECIAL, i32 iTimeout = 0,
     i32 iResType3 = const_no_resource, i32 iResExtra3 = 0);
-void NormalDialogTimeOut(const char* cText, i32 iMBType, i32 timeOut,
+void NormalDialogTimeOut(utf8::View cText, i32 iMBType, i32 timeOut,
     i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER,
     i32 iResType1 = const_no_resource, i32 iResExtra1 = 0,
     i32 iResType2 = const_no_resource, i32 iResExtra2 = 0,
     i32 iSpecial = NORMAL_DIALOG_NO_SPECIAL,
     i32 iResType3 = const_no_resource, i32 iResExtra3 = 0);
 
-void extended_dialog(const char* text,
+void extended_dialog(utf8::View text,
     std::vector<type_dialog_resource>& resources,
     i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER, i32 timeout = 0);
-void get_quickview_size(const char* text, i32* width, i32* height);
+void get_quickview_size(utf8::View text, i32* width, i32* height);
 // WinMain calls EarlySetup to create the managers and load game data.
 i32 EarlySetup();
 i32 oldmain();
 // The tutorial stores its map filename here before loading the header.
-extern char gMapName[255];
+extern utf8::Text gMapName;
 // CheckMem sets this alongside giHighMemBuffer.
 extern i32 giTotalHighMem;
 // Report allocation failure through ShutDown.
@@ -234,8 +234,6 @@ i32 NormalDialogHandler(message& msg);
 i32 EventWindowHandler(message& msg);
 i32 TrueFalseDialogHandler(message& msg);
 
-// Shared scratch space for formatted messages and troop counts.
-extern char gText[768];
 
 // AppEvent updates this flag when the window gains or loses the focus.
 extern bool gbForegroundApp;

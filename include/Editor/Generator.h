@@ -5,6 +5,8 @@
 #ifndef HOMM3_EDITOR_GENERATOR_H
 #define HOMM3_EDITOR_GENERATOR_H
 
+#include "Platform/Utf8.h"
+
 #include "fixed_ints.h"
 #include "Editor/ObjectSpecializations.h"
 
@@ -14,7 +16,7 @@ public:
     // One name per level (the palette's tooltip), formatted from the
     // editor's random dwelling string at start-up.
     struct TTypeTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     enum { s_kNumTypes = TAbstractRandomlyLeveledGenerator::s_kNumLevels };
@@ -27,7 +29,7 @@ public:
     TRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
+    virtual utf8::Text getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
 
     virtual TFlaggableObject* getPFlaggableObject();
     virtual const TFlaggableObject* getPFlaggableObject() const;
@@ -39,7 +41,7 @@ public:
     // One name per town type (the palette's tooltip), formatted from the
     // editor's random town dwelling string at start-up.
     struct TTypeTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     static const TTypeTraits* s_akTypeTraits;
@@ -50,7 +52,7 @@ public:
     TRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
+    virtual utf8::Text getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
 
     virtual TFlaggableObject* getPFlaggableObject();
     virtual const TFlaggableObject* getPFlaggableObject() const;

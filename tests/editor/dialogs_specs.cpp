@@ -86,7 +86,7 @@ class Player : public Script {
 public:
     explicit Player(WindowPainter* window = nullptr) : m_window(window) {}
 
-    i32 textWidth(const std::string& text) override
+    i32 textWidth(const utf8::Text& text) override
     {
         return m_window ? m_window->textWidth(text) : Script::textWidth(text);
     }
@@ -350,9 +350,9 @@ private:
     // The last bit of the last character, which is a letter or a full stop.
     void changeRumor(Dialog& front)
     {
-        std::string text = front.control(IDC_RUMOR_TEXT_EDIT).text();
+        std::string text = front.control(IDC_RUMOR_TEXT_EDIT).text().bytes();
         text.back() = static_cast<char>(text.back() ^ 1);
-        type(front, IDC_RUMOR_TEXT_EDIT, text);
+        type(front, IDC_RUMOR_TEXT_EDIT, utf8::Text::fromBytes(text));
         press(front, IDOK);
         ++m_bytes;
     }
@@ -501,7 +501,7 @@ void captions()
         ++looks;
         for (const Misfit& misfit : misfits(front))
             found.insert(std::to_string(misfit.control->parent() ? misfit.control->parent()->id() : 0) + " "
-                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text + "\" needs "
+                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text.bytes() + "\" needs "
                          + std::to_string(misfit.needed) + " and has " + std::to_string(misfit.room));
     });
     forEachMap([&](const std::string&, TGameMap& map) {
@@ -544,7 +544,7 @@ void pictures(const std::string& folder)
     std::map<std::string, i32> most;
     std::string where;
     Walk walk(script, [&](Dialog& front, Dialog& part) {
-        std::string name = kMapEditorResources.dialog(part.id()).name;
+        std::string name = std::string(kMapEditorResources.dialog(part.id()).name.bytes());
         if (part.id() == IDD_MAP_SPECS_VICTORY_COND || part.id() == IDD_MAP_SPECS_LOSS_COND)
             name += "_" + std::to_string(part.radio(IDC_NONE_RADIO));
         const i32 contents = contentsOf(part);
@@ -556,7 +556,7 @@ void pictures(const std::string& folder)
         for (i32 picture = 0; picture < 4; ++picture)
             window->paint(desktop, false);
         const std::string file = name + (known == most.end() ? "_poor" : "_rich");
-        check(window->savePicture(folder + "/" + file + ".png", &front), file + " is written");
+        check(window->savePicture(utf8::Text::fromBytes(folder + "/" + file + ".png"), &front), file + " is written");
         std::printf("%s: %s\n", file.c_str(), where.c_str());
     });
     forEachMap([&](const std::string& name, TGameMap& map) {

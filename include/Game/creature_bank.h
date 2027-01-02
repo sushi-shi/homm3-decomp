@@ -1,7 +1,7 @@
 #ifndef HOMM3_CREATURE_BANK_H
 #define HOMM3_CREATURE_BANK_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -56,7 +56,7 @@ enum ECreatureBankLevelCount {
 };
 
 struct type_creature_bank_traits {
-    std::string m_name;
+    utf8::Text m_name;
     type_creature_bank_level m_levels[CREATURE_BANK_LEVEL_COUNT];
 };
 

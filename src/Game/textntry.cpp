@@ -49,8 +49,8 @@ textEntryWidget::textEntryWidget() : textWidget()
 textEntryWidget::textEntryWidget(
     i32 textEntryWidgetX, i32 textEntryWidgetY,
     i32 textEntryWidgetWidth, i32 textEntryWidgetHeight,
-    i32 textStringSize, const char* textString, const char* textFontName,
-    i32 color, u32 justification, const char* backgroundIconName,
+    i32 textStringSize, utf8::View textString, utf8::View textFontName,
+    i32 color, u32 justification, utf8::View backgroundIconName,
     i32 textBackgroundFrame, i32 textEntryWidgetId, i32 textEntryWidgetStyle,
     i32 iReadType, i32 textInsetX, i32 textInsetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY,
@@ -84,7 +84,7 @@ textEntryWidget::textEntryWidget(
         textWidth = this->width;
         textHeight = this->height;
     }
-    cursorIndex = static_cast<u16>(Text.length());
+    cursorIndex = static_cast<u16>(Text.size());
 }
 
 textEntryWidget::~textEntryWidget()
@@ -165,7 +165,7 @@ i32 textEntryWidget::OnKeyPress(message& msg)
     cursorFlashOn = 1;
     i16 xLoc = parentWindow->x + x;
     i16 yLoc = parentWindow->y + y;
-    std::string edited = Text;
+    utf8::Text edited = Text;
     if (cursorIndex > edited.size())
         cursorIndex = static_cast<u16>(edited.size());
 
@@ -177,30 +177,31 @@ i32 textEntryWidget::OnKeyPress(message& msg)
             cursorIndex = 0;
             break;
         case KEYCODE_DELETE:
-            edited.erase(cursorIndex, utf8::length(edited.c_str() + cursorIndex));
+            edited.eraseCharacter(cursorIndex);
             break;
         case KEYCODE_LEFT:
-            cursorIndex -= utf8::lengthBefore(edited.c_str(), cursorIndex);
+            cursorIndex = edited.previousIndex(cursorIndex);
             break;
         case KEYCODE_RIGHT:
-            cursorIndex += utf8::length(edited.c_str() + cursorIndex);
+            cursorIndex = edited.nextIndex(cursorIndex);
             break;
         default: {
             gpInputManager->AsciiConvert(msg);
             if (msg.codeX == KEYCODE_ASCII_DEL) {
-                const i32 length = utf8::lengthBefore(edited.c_str(), cursorIndex);
-                cursorIndex -= length;
-                edited.erase(cursorIndex, length);
+                if (cursorIndex) {
+                    cursorIndex = edited.previousIndex(cursorIndex);
+                    edited.eraseCharacter(cursorIndex);
+                }
                 break;
             }
-            std::string pressed;
+            utf8::Text pressed;
             if (msg.extra)
-                utf8::append(pressed, static_cast<u32>(msg.extra));
+                pressed.append(msg.extra);
             else if (char key = GetCharPressed(msg))
-                pressed += key;
+                pressed.append(static_cast<u8>(key));
             // The original checks the line count before insertion.
-            if (!pressed.empty() && edited.size() + pressed.size() < bufferSize
-                    && (type == DISPLAY_TYPE_SCROLLED || Font->LineLength(Text.c_str(), textWidth) <= textLines)) {
+            if (!pressed.empty() && edited.characters() + 1 < bufferSize
+                    && (type == DISPLAY_TYPE_SCROLLED || Font->LineLength(Text, textWidth) <= textLines)) {
                 edited.insert(cursorIndex, pressed);
                 cursorIndex += pressed.size();
             }
@@ -208,7 +209,7 @@ i32 textEntryWidget::OnKeyPress(message& msg)
         }
     }
 
-    SetupDisplayString(edited.c_str(), cursorIndex);
+    SetupDisplayString(edited, cursorIndex);
     if (autoDraw) {
         Draw();
         gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
@@ -242,13 +243,13 @@ i32 textEntryWidget::Main(message& msg)
                     break;
                 case WIDGET_SET_TEXT:
                     if (msg.codeY == id) {
-                        SetText(reinterpret_cast<const char*>(msg.extra));
+                        SetText(msg.text);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_GET_TEXT:
                     if (msg.codeY == id) {
-                        msg.extra = reinterpret_cast<intptr_t>(Text.c_str());
+                        msg.text = Text;
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
@@ -333,20 +334,20 @@ void textEntryWidget::Draw() const
     }
 
     if (type == DISPLAY_TYPE_SCROLLED) {
-        std::string visible = Text.substr(displayOffset);
-        while (!visible.empty() && Font->LineWidth(visible.c_str()) > textWidth)
-            visible.resize(visible.size() - utf8::lengthBefore(visible.c_str(), visible.size()));
-        Font->DrawBoundedString(visible.c_str(), gpWindowManager->screenBitmap,
+        utf8::Text visible = Text.substr(displayOffset);
+        while (!visible.empty() && Font->LineWidth(visible) > textWidth)
+            visible.popBack();
+        Font->DrawBoundedString(visible, gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight, font::TColor(Color), Justify, focus ? cursorIndex - displayOffset : -1);
     } else if (focus) {
-        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text, gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, cursorIndex);
     } else {
-        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text, gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color), Justify);
@@ -360,7 +361,7 @@ void textEntryWidget::Draw() const
 //                  |           |
 //    Text     abcde[fghijklmnopqrs]tuv
 //                  <--- visible -->
-void textEntryWidget::SetupDisplayString(const char* cCore, u16 inCursorIndex)
+void textEntryWidget::SetupDisplayString(utf8::View cCore, u16 inCursorIndex)
 {
     if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         cursorFlashOn = static_cast<i8>(1 - cursorFlashOn);
@@ -374,22 +375,22 @@ void textEntryWidget::SetupDisplayString(const char* cCore, u16 inCursorIndex)
     if (type != DISPLAY_TYPE_SCROLLED)
         return;
 
-    const size_t end = cursorIndex + utf8::length(Text.c_str() + cursorIndex);
-    while (displayOffset < cursorIndex && Font->LineWidth(Text.substr(displayOffset, end - displayOffset).c_str()) > textWidth)
-        displayOffset += utf8::length(Text.c_str() + displayOffset);
+    const size_t end = Text.nextIndex(cursorIndex);
+    while (displayOffset < cursorIndex && Font->LineWidth(Text.substr(displayOffset, end - displayOffset)) > textWidth)
+        displayOffset = Text.nextIndex(displayOffset);
     // The original scrolls back by at most one character per key.
     if (displayOffset > 0) {
-        const i32 previous = displayOffset - utf8::lengthBefore(Text.c_str(), displayOffset);
-        if (Font->LineWidth(Text.c_str() + previous) <= textWidth)
+        const i32 previous = Text.previousIndex(displayOffset);
+        if (Font->LineWidth(utf8::View(Text).suffix(previous)) <= textWidth)
             displayOffset = previous;
     }
 }
 
-void textEntryWidget::SetText(const char* new_text)
+void textEntryWidget::SetText(utf8::View new_text)
 {
     textWidget::SetText(new_text);
     displayOffset = 0;
-    cursorIndex = static_cast<u16>(Text.length());
+    cursorIndex = static_cast<u16>(Text.size());
 }
 
 bool textEntryWidget::IgnoreKey(message& msg)

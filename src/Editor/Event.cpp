@@ -26,9 +26,9 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     assert(objType.getType() == EVENT);
     assert(pIStream != NULL);
     if (version < MAP_FORMAT_SHARED_EVENT_REWARDS) {
-        std::string message;
+        utf8::Text message;
         *pIStream >> message;
-        utf8::truncate(message, s_kMaxMessageLen);
+        message.truncate(s_kMaxMessageLen);
         setMessage(message);
         TResourceQuantities resourceQuantities;
         *pIStream >> resourceQuantities;

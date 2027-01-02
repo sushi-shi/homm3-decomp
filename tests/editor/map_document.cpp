@@ -238,7 +238,7 @@ void files(const std::string& name)
     checkSame(map, unpackedBytes(*doc.getPMap()), "the document after a missing file");
 
     writeFile("broken.map", map_test::packedBytes(name).substr(0, 3000));
-    checkFailure<TMapDocLoadFailure>([&] { doc.OnOpenDocument("broken.map"); }, kInvalidMapFileStr, "half a map");
+    checkFailure<TMapDocLoadFailure>([&] { doc.OnOpenDocument("broken.map"); }, kInvalidMapFileStr.bytes(), "half a map");
     // Retail bug: The open map is gone after a file that is no map.
     const auto checkOpenMap = [&](const std::string& after) {
         if (!map_test::kFixesBugs) {
@@ -263,7 +263,7 @@ void files(const std::string& name)
 // The clock moves only while the test sleeps (map.replay).
 void autosave(const std::string& name)
 {
-    const std::string path = "autosave.map";
+    const utf8::Text path = "autosave.map";
     const u32 minute = 60000;
     {
         TMapDoc doc(path);

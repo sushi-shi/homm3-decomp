@@ -1,8 +1,8 @@
+#include "messages.h"
 #include "includes.h"
 #include "Platform/Rect.h"
 
 #include <stdio.h>
-#include <sstream>
 #include <string>
 #include "platform.h"
 
@@ -28,6 +28,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT,
                  SAVEBACK | DROP_SHADOW)
 {
+    utf8::Text text;
     static const POINT skill_loc[kNumPrimarySkills] = {
         {74, 62}, {101, 62}, {129, 62}, {157, 62}
     };
@@ -57,18 +58,18 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     if (view_level >= ViewAll) {
         i32 widgetId = ATTACK_ID;
         for (i32 stat = 0; stat < kNumPrimarySkills; ++stat) {
-            sprintf(gText, "%d", thisHero->GetPrimarySkill(stat));
+            text = utf8::Text::number(thisHero->GetPrimarySkill(stat));
             Widgets.push_back(new textWidget(
                 skill_loc[stat].x,
                 skill_loc[stat].y,
-                23, 16, gText, "smalfont.fnt", font::WHITE,
+                23, 16, text, "smalfont.fnt", font::WHITE,
                 widgetId, font::CENTER_JUSTIFIED));
             ++widgetId;
         }
 
         Widgets.push_back(new textWidget(
             154, 104, 27, 13,
-            format_string("%d", thisHero->mana).c_str(), "tiny.fnt",
+            utf8::Text::number(thisHero->mana), "tiny.fnt",
             font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED));
 
         i32 morale = limit(
@@ -141,27 +142,22 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
                 i32 count = thisHero->disguiseLevel >= eMasteryAdvanced
                     ? 0 : thisHero->heroArmy.numTroops[slot];
-                std::ostringstream quantity_text;
                 if (view_level >= ViewAll) {
-                    if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                        quantity_text << count;
-                    else
-                        quantity_text << count / 1000 << "k";
+                    const auto quantity_text = armyGroup::stackCount(count);
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 11,
-                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
+                        quantity_text, "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 } else {
-                    quantity_text << armyGroup::GetArmySizeName(
-                                      count, ARMY_SIZE_STACK);
+                    auto quantity_text = armyGroup::GetArmySizeName(count, ARMY_SIZE_STACK);
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 11,
-                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
+                        quantity_text, "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }
                 ++displaySlot;

@@ -9,7 +9,7 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -60,7 +60,7 @@ public:
     virtual std::auto_ptr<TGameObject> clone() const = 0;
     // The map format version follows the stream.
     virtual void write(TRawOStream* pOStream, i32 version) const = 0;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
     virtual bool isCustomized() const { return false; }
     virtual bool hasText() const { return false; }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const {}
@@ -93,7 +93,7 @@ public:
     bool getBUnderlay() const { return _m_objectTypeIter->first.getBUnderlay() != 0; }
     u32 getWidth() const { return _m_objectTypeIter->first.getWidth(); }
     u32 getHeight() const { return _m_objectTypeIter->first.getHeight(); }
-    const std::string& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
+    const utf8::Text& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
     u32 getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
     const TTerrainMask& getRecommendedTerrainMask() const
     {

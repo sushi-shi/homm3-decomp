@@ -1,6 +1,7 @@
 #ifndef HOMM3_SPELLDEFS_H
 #define HOMM3_SPELLDEFS_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -19,7 +20,7 @@ void RefreshSpellTraitsText();
 // blending.
 struct TSpellEffectTraits {
 public:
-    const char* m_name;  // the .def sprite
+    utf8::View m_name;  // the .def sprite
     u32 m_flags;
 };
 extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];

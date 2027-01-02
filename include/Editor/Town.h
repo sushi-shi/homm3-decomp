@@ -5,7 +5,7 @@
 #define HOMM3_EDITOR_TOWN_H
 
 #include <bitset>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -68,8 +68,8 @@ enum TBuilding {
 // The creatures one of a town type's generators makes.
 class TTownGeneratorTraits {
 public:
-    virtual const char* getBaseCreatureName() const = 0;
-    virtual const char* getUpgradeCreatureName() const = 0;
+    virtual utf8::View getBaseCreatureName() const = 0;
+    virtual utf8::View getUpgradeCreatureName() const = 0;
 };
 
 class TTown : public TLinkableObject, public TPlayableObject {
@@ -115,8 +115,8 @@ public:
 
         bool isDisallowed() const { return m_pName == NULL; }
 
-        const char* m_pName;
-        const char* m_pDescription;
+        utf8::View m_pName;
+        utf8::View m_pDescription;
         TBuilding m_building;
     };
 
@@ -128,7 +128,7 @@ public:
                     const TGeneratorTraitsTable& apGeneratorTraits)
             : m_akBuildingTraits(akBuildingTraits), m_apGeneratorTraits(apGeneratorTraits) {}
 
-        const char* m_pName;
+        utf8::View m_pName;
         const TBuildingTraits (&m_akBuildingTraits)[s_kNumBuildings];
         const TTownGeneratorTraits* const (&m_apGeneratorTraits)[s_kNumGeneratorTypes];
 
@@ -205,7 +205,7 @@ public:
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
     virtual bool isCustomized() const;
     virtual bool hasText() const;
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -216,8 +216,8 @@ public:
     bool getBIsBuildingDisabled(TBuilding building) const;
     bool getBCustomName() const { return _m_bCustomName; }
     void setBCustomName(bool bCustomName) { _m_bCustomName = bCustomName; }
-    const std::string& getName() const { return _m_name; }
-    void setName(const std::string& newName);
+    const utf8::Text& getName() const { return _m_name; }
+    void setName(const utf8::Text& newName);
     // A random town's alignment: the player whose town type it takes, or
     // none for its owner's or a random one.
     TPlayer getAlignment() const { return _m_alignment; }
@@ -248,7 +248,7 @@ private:
     bool _m_bCustomGarrison : 1;
     bool _m_bCustomBuildings : 1;
     bool _m_bGroupedFormation : 1;
-    std::string _m_name;
+    utf8::Text _m_name;
     TArmy _m_garrison;
     TArray<TBuildingState, s_kNumBuildings> _m_aBuildingState;
     std::bitset<kNumSpells> _m_obligatorySpellsMask;

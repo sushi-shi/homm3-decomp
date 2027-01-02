@@ -2,7 +2,7 @@
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_BLACKBOXPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "gameversion.h"
 #include "Dialogs/Dialog.h"
@@ -15,11 +15,11 @@ public:
     TBlackBoxPropsGeneralPage(TBlackBox* pBlackBox, EGameVersion mapVersion);
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
 
     enum { IDD = IDD_BLACK_BOX_PROPS_GENERAL };
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_message;
+    utf8::Text _m_message;
 
     void onInit() override;
     void onOK() override;

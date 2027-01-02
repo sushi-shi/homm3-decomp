@@ -13,6 +13,16 @@ count. Campaigns use `.CGM` and tutorials use `.TGM`. The file is a
 a [checksum error](#gzip-checksum) even on a fresh save. All offsets
 here refer to the expanded stream.
 
+## UTF-8 saves
+
+The port writes and reads revision 43 only. The older layouts below
+document the original releases. Revision 43 stores UTF-8 strings with a
+32-bit byte count followed by that many bytes without a terminator. These
+include the game filename, the map name and description, town and hero
+names, biographies, object messages, signs and rumours. A custom hero
+name may contain twelve Unicode scalar values. The [map importer](../map-texts.md#the-code-page-of-a-map)
+never decodes save fields.
+
 The [header loader and game loader](../../src/Game/game.cpp) run in
 sequence. The browser can stop after the header. Loading a game continues
 through the world and the final record of visible actions.

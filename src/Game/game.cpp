@@ -1,8 +1,9 @@
+#include "messages.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
 #include "bitset_iterator.h"
-#include "map_io.h"
+#include "map_input.h"
 #include "language.h"
 #include "owntext.h"
 #include <algorithm>
@@ -71,8 +72,8 @@ TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
     { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
-const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
-const char* gArtifactSpritePrefix = "ava%04d.def";
+utf8::View gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
+utf8::View gArtifactSpritePrefix = "ava%04d.def";
 
 // Only gbGameOver has known readers in the game.
 class Buffer;
@@ -104,7 +105,7 @@ const i32 g_rumourSpecialThreshold = 66;
 const i32 g_neutralTownOpenReinforcementChance = 40;
 const i32 g_neutralTownFortifiedReinforcementChance = 80;
 
-const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
+utf8::View cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 const i32 g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
@@ -135,20 +136,6 @@ const i32 g_shrineLevelTwo = 2;
 const i32 g_shrineLevelThree = 3;
 const u8 g_whirlpoolTriggerXOffset = 2;
 const u8 g_whirlpoolTriggerYOffset = 1;
-
-// Never called.
-// The release build drops the trace calls. The debugger receives the
-// formatted message and its newline separately.
-void DebugOut(char* format, ...)
-{
-    va_list args;
-    char buffer[4096];
-    va_start(args, format);
-    vsprintf(buffer, format, args);
-    va_end(args);
-    platform::debugOutput(buffer);
-    platform::debugOutput("\n");
-}
 
 bool InitializeRandomTavernText()
 {
@@ -971,9 +958,9 @@ bool playerData::add_garrison_hero(town* our_town)
     return true;
 }
 
-void playerData::SetName(const char* cNewName)
+void playerData::SetName(utf8::View cNewName)
 {
-    utf8::copy(cName, cNewName);
+    cName = cNewName;
 }
 
 void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -987,13 +974,13 @@ void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 // Copy the name and network ID back to the lobby record.
 void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
-    strcpy(pNetPlayerInfo->sName, cName);
+    pNetPlayerInfo->sName = cName;
     pNetPlayerInfo->dpid = dpid;
 }
 
 void playerData::ClearNetInfo()
 {
-    utf8::copy(cName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+    cName = (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME];
     dpid = 0;
     isHuman = false;
     isLocal = false;
@@ -1506,14 +1493,14 @@ bool playerData::IsHuman() const
 // Replace the default human or computer name with the player's color.
 // Capitalization changes the stored name too. The default name of another
 // language, which the settings can hold, is shown as the color and kept.
-const char* playerData::GetName()
+utf8::View playerData::GetName()
 {
     if ((!IsHuman() && compareIgnoringCase(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
         (IsHuman() && !compareIgnoringCase(cName, language::Tr("player.default_name")))) {
-        utf8::copy(cName, gColors[color]);
+        cName = gColors[color];
     }
-    cName[0] = toupper(static_cast<u8>(cName[0]));
+    cName = utf8::Text::capitalizeAscii(cName);
     return has_typed_name() ? cName : language::ColorName(color);
 }
 
@@ -1530,7 +1517,7 @@ bool playerData::has_typed_name() const
     return !has_color_name() && !language::IsDefaultPlayerName(cName, IsHuman());
 }
 
-const char* playerData::get_shown_name() const
+utf8::View playerData::get_shown_name() const
 {
     return has_color_name() ? language::ColorName(color)
                             : language::PlayerName(cName, IsHuman());
@@ -1949,108 +1936,39 @@ i32 game::GetGarrisonId(i32 x, i32 y, i32 z)
     return -1;
 }
 
-// Never called.
-// Without a period, copy the name unchanged. Otherwise limit the base
-// name to eight uppercase letters, digits or underscores and put the
-// original extension back on it.
-void GenerateStandardFileName(char* cLongName, char* cRetName)
+i32 game::loadString(TAbstractFile* infile, utf8::Text& text)
 {
-    i32 i;
-    i32 iLen;
-    i32 iCharCtr;
-    char* cPeriod = strrchr(cLongName, '.');
-    if (!cPeriod) {
-        strcpy(cRetName, cLongName);
-        return;
-    }
-    *cPeriod = 0;
-    iCharCtr = 0;
-    iLen = strlen(cLongName);
-    for (i = 0; i < iLen; ++i) {
-        char cCur = cLongName[i];
-        cCur = toupper(cCur);
-        if ((cCur >= 'A' && cCur <= 'Z')
-            || (cCur >= '0' && cCur <= '9') || cCur == '_') {
-            cRetName[iCharCtr] = cCur;
-            ++iCharCtr;
-        }
-        if (iCharCtr >= 8)
-            i = 999;
-    }
-    *cPeriod = '.';
-    strcpy(cRetName + iCharCtr, cPeriod);
+    return read_string32(infile, text);
 }
 
-i32 game::loadString(TAbstractFile* infile, std::string& s)
+i32 game::saveString(TAbstractFile* outfile, utf8::View text)
 {
-    i32 count;
-    i16 size;
-
-    count = infile->read(&size, sizeof(size));
-    if (count < sizeof(size))
+    if (!write_string32(outfile, text))
         return -1;
-
-    if (size > 0) {
-        char* instr = new char[size + 1];
-        memset(instr, 0, size + 1);
-        // Retail bug: A short read returns without freeing instr.
-        count = infile->read(instr, size);
-        if (count < size)
-            return -1;
-        s = instr;
-        delete[] instr;
-    } else {
-        s.erase();
-    }
-
-    return size;
-}
-
-i32 game::saveString(TAbstractFile* outfile, std::string& s)
-{
-    i32 count;
-    i16 size = s.size();
-    count = outfile->write(&size, sizeof(size));
-    if (count < sizeof(size))
-        return -1;
-
-    if (size > 0) {
-        char* outstr = new char[size + 1];
-        memset(outstr, 0, (size + 1) * sizeof(*outstr));
-        strcpy(outstr, s.c_str());
-        // Retail bug: A short write returns without freeing outstr.
-        count = outfile->write(outstr, size);
-        if (count < size)
-            return -1;
-        delete[] outstr;
-    }
-
-    return size;
+    return text.size();
 }
 
 i32 game::loadString(TAbstractFile* infile, MapText& text)
 {
-    std::string original;
+    utf8::Text original;
     i32 size = loadString(infile, original);
-    text = original;
+    text = std::move(original);
     return size;
 }
 
 i32 game::saveString(TAbstractFile* outfile, const MapText& text)
 {
-    std::string original = text.original();
-    return saveString(outfile, original);
+    return saveString(outfile, text.original());
 }
 
 i32 game::SaveRumours(TAbstractFile* outfile)
 {
     i32 count;
     char bool_buffer;
-    std::string current_rumour(cCurRumour);
     i32 rumour_list_size;
     std::vector<TRumour>::iterator rit;
 
-    count = saveString(outfile, current_rumour);
+    count = saveString(outfile, cCurRumour);
     if (count < 0)
         return -1;
 
@@ -2081,13 +1999,11 @@ i32 game::LoadRumours(TAbstractFile* infile)
     i32 count;
     char bool_buffer;
     i32 rumour_list_size;
-    std::string current_rumour;
 
-    count = loadString(infile, current_rumour);
+    count = loadString(infile, cCurRumour);
     if (count < 0)
         return -1;
 
-    strcpy(cCurRumour, current_rumour.c_str());
     // Retail bug: The reader repeats SaveRumours' four-byte check.
     count = infile->read(rumourAllocInfo, sizeof(rumourAllocInfo));
     if (count < sizeof(i32))
@@ -2273,36 +2189,13 @@ void t_save_game_header::reset()
         m_wasHuman[i] = gpGame->player[i].IsHuman();
 }
 
-// Save header on disk, version 42. The first 48 bytes have fixed offsets.
-//
-//   0       8       12        16                       48
-//   +-------+-------+---------+------------------------+
-//   | ID    | 42    | product | 32 reserved bytes      |
-//   +-------+-------+---------+------------------------+
-//   map header -> setup options -> campaign flag (2 bytes)
-//                                     |
-//                              [campaign state]
-//                                     |
-//   filename (351 bytes) <-------------+
-//      |
-//      +-> rating -> dead count -> dead flags -> human flags -> current player
+// Save version 43 uses length-prefixed UTF-8 for the save name.
 i32 t_save_game_header::save(TAbstractFile* outfile)
 {
-    i32 count;
-    char compatibilityBuffer[32];
-    char fileNameBuffer[GAME_PATH_SIZE];
-
     outfile->write(id, sizeof(id));
 
     write_long(outfile, version);
     write_long(outfile, m_gameType);
-
-    // The original writes what the memory held here and behind the file name
-    // below.
-    memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
-    count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
-    if (count < sizeof(compatibilityBuffer))
-        return -1;
 
     if (m_mapHeader.Save(outfile) < 0)
         return -1;
@@ -2313,9 +2206,8 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
     if (m_campaignGame)
         m_campaign.write(outfile);
 
-    memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
-    strcpy(fileNameBuffer, m_fileName.c_str());
-    outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
+    if (!write_string32(outfile, m_fileName))
+        return -1;
 
     write_short(outfile, m_difficultyRating);
     write_char(outfile, m_numDeadPlayers);
@@ -2330,27 +2222,19 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
 // An existing stream remains owned by the caller.
 i32 t_save_game_header::load(TAbstractFile* infile)
 {
-    std::string openedName;
+    utf8::Text openedName;
     bool inputWasProvided = infile != NULL;
-    std::auto_ptr<TGzFile> ownedInput;
+    std::unique_ptr<TGzFile> ownedInput;
     i32 count;
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
-        platform::changeFolder("games");
         try {
-            ownedInput = std::auto_ptr<TGzFile>(
-                new TGzFile(openedName.c_str(), "rb"));
-        }
-        // Retail bug: An open failure skips the return to the parent
-        // directory, leaving the game in the saves folder.
-        catch (const TGzFile::TOpenFailure&) {
+            ownedInput = std::make_unique<TGzFile>(gcGamePath + openedName, "rb");
+        } catch (const TGzFile::TOpenFailure&) {
             return -1;
         }
         infile = ownedInput.get();
-        platform::changeFolder("..");
-        if (!infile)
-            return -1;
     }
 
     count = infile->read(id, sizeof(id));
@@ -2358,29 +2242,14 @@ i32 t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     version = read_long(infile);
-    if (version > game::SavedGameVersion)
+    if (version != game::SavedGameVersion)
         return -1;
 
-    if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
-        m_gameType = static_cast<type_game_type>(read_long(infile));
-    } else {
-        if (version < SAVE_FORMAT_FIRST_AB
-            && (version < SAVE_FORMAT_FIRST_ROE || version > SAVE_FORMAT_LAST_ROE))
-            return -1;
-        if (version <= SAVE_FORMAT_LAST_ROE)
-            m_gameType = GAME_TYPE_ROE;
-        else if (version <= SAVE_FORMAT_LAST_AB)
-            m_gameType = GAME_TYPE_AB;
-        else
-            m_gameType = GAME_TYPE_SOD;
-    }
-
+    m_gameType = static_cast<type_game_type>(read_long(infile));
     if (m_gameType == GAME_TYPE_AB &&
         g_installedGameContext == GAME_CONTEXT_SOD)
         return -1;
 
-    char compatibilityBuffer[32];
-    infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (m_mapHeader.Load(infile, version) < 0)
         return -1;
     if (m_mapSetup.load(infile, version) < 0)
@@ -2390,9 +2259,7 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     if (m_campaignGame)
         m_campaign.read(infile, version);
 
-    char fileNameBuffer[GAME_PATH_SIZE];
-    infile->read(fileNameBuffer, sizeof(fileNameBuffer));
-    m_fileName = fileNameBuffer;
+    m_fileName = read_string32(infile);
 
     m_difficultyRating = read_short(infile);
     m_numDeadPlayers = read_char(infile);
@@ -2402,14 +2269,14 @@ i32 t_save_game_header::load(TAbstractFile* infile)
 
     m_mapFile = m_mapSetup.cFilename;
     if (!inputWasProvided)
-        strcpy(m_mapSetup.cFilename, openedName.c_str());
+        m_mapSetup.cFilename = openedName;
     return 0;
 }
 
 TMapOfText t_save_game_header::get_map() const
 {
     return m_campaignGame ? language::MapOfCampaign(m_campaign)
-                          : language::MapOfFile(m_mapSetup.m_path, m_mapFile.c_str());
+                          : language::MapOfFile(m_mapSetup.m_path, m_mapFile);
 }
 
 // Apply the saved header before reading the rest of the world.
@@ -2420,7 +2287,7 @@ void t_save_game_header::setup()
     gpGame->sSetup = m_mapSetup;
     gbInCampaign = m_campaignGame;
     gpGame->sCampaign = m_campaign;
-    strcpy(gpGame->cGameFilename, m_fileName.c_str());
+    gpGame->cGameFilename = m_fileName;
     gpGame->difficultyRating = m_difficultyRating;
     gpGame->numDeadPlayers = m_numDeadPlayers;
     memcpy(gpGame->playerDead, m_playerDead,
@@ -2706,8 +2573,8 @@ i32 SGameSetupOptions::save(TAbstractFile* outfile)
     outfile->write(playerPos, sizeof(playerPos));
 
     write_char(outfile, difficulty);
-    outfile->write(cFilename, sizeof(cFilename));
-    outfile->write(m_path, sizeof(m_path));
+    outfile->write(&cFilename, sizeof(cFilename));
+    outfile->write(&m_path, sizeof(m_path));
     outfile->write(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
     write_char(outfile, curSelectedPlayer);
@@ -2734,10 +2601,10 @@ i32 SGameSetupOptions::load(TAbstractFile* infile, i32 saveVersion)
     infile->read(playerPos, sizeof(playerPos));
 
     difficulty = read_char(infile);
-    infile->read(cFilename, sizeof(cFilename));
-    infile->read(m_path, sizeof(m_path));
+    infile->read(&cFilename, sizeof(cFilename));
+    infile->read(&m_path, sizeof(m_path));
     if (saveVersion < SAVE_FORMAT_EXTENDED_AB)
-        strcpy(m_path, "maps");
+        m_path = "maps";
     infile->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
     curSelectedPlayer = read_char(infile);
@@ -2933,54 +2800,42 @@ i32 game::Save(TAbstractFile* outfile)
 
 // Use a human-player count for ordinary games and a dedicated extension
 // for campaign and tutorial saves. Network transfers go to DATA.
-bool game::SaveGame(const char* filename, bool bDetermineSuffix,
+bool game::SaveGame(utf8::View filename, bool bDetermineSuffix,
                     bool bCampaignWinMode, bool compressIt, bool xferFile)
 {
-    char TrimmedFilename[GAME_PATH_SIZE] = {0};
-    char cBuf2[GAME_PATH_SIZE] = {0};
+    utf8::Text cBuf2;
     CTimer saveGameTimer(true);
-    char cBuf[GAME_PATH_SIZE];
+    utf8::Text cBuf;
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
         gpAdvManager->DemobilizeCurrHero();
 
     if (bDetermineSuffix) {
-        strcpy(TrimmedFilename, filename);
-        strtok(TrimmedFilename,
-               ".");
+        utf8::Text base = filename;
+        base = base.substr(0, base.find('.'));
         if (gbInCampaign)
-            sprintf(cBuf2,
-                    "%s.%s",
-                    TrimmedFilename,
-                    "CGM");
+            cBuf2 = base + ".CGM";
         else if (is_tutorial)
-            sprintf(cBuf2,
-                    "%s.%s",
-                    TrimmedFilename,
-                    "TGM");
+            cBuf2 = base + ".TGM";
         else
-            sprintf(cBuf2,
-                    "%s.GM%d",
-                    TrimmedFilename, giNumHumanPlayers);
+            cBuf2 = language::FormatText("%s.GM%d", base, giNumHumanPlayers);
     } else {
-        strcpy(cBuf2, filename);
+        cBuf2 = filename;
     }
 
     if (xferFile) {
-        sprintf(cBuf,
-                "%s%s",
+        cBuf = language::FormatText("%s%s",
                 ".\\DATA\\",
                 cBuf2);
     } else {
-        sprintf(cBuf,
-                "%s%s",
+        cBuf = language::FormatText("%s%s",
                 gcGamePath,
                 cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
-            strcpy(gpGame->cGameFilename, filename);
+            gpGame->cGameFilename = filename;
     }
 
     DEBUG_TRACE(("Saving file [%s]", cBuf));
@@ -2996,9 +2851,9 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
         Save(&outfile);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
-            format_string(
+            language::FormatText(
                 (*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
-                filename).c_str(),
+                filename),
             NORMAL_DIALOG_DEFAULT);
         return false;
     }
@@ -3026,7 +2881,7 @@ void game::SetupOrigData()
     townCheat = false;
 #endif
 
-    utf8::copy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME]);
+    cGameFilename = (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME];
     std::fill_n(playerDead, sizeof(playerDead), 0);
     std::fill_n(playerHeroFaces, sizeof(playerHeroFaces) / sizeof(playerHeroFaces[0]),
                 eHeroNone);
@@ -3060,7 +2915,7 @@ void game::SetupOrigData()
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
 }
 
-i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
+i32 game::LoadGame(utf8::View filename, i32 bIsOrigData, i32 bIsQuickLoad)
 {
     // Retail bug: loading a game does not turn the town building cheat off,
     // and neither does starting a new scenario. Only a restart, a campaign
@@ -3070,16 +2925,14 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
     if (bIsOrigData)
         return 0;
 
-    char cBuf[450];
+    utf8::Text cBuf;
     gbGameOver = 0;
     if (compareIgnoringCase(filename, "RMT", 3) == 0) {
-        sprintf(cBuf,
-                "%s%s",
+        cBuf = language::FormatText("%s%s",
                 ".\\DATA\\",
                 filename);
     } else {
-        sprintf(cBuf,
-                "%s%s",
+        cBuf = language::FormatText("%s%s",
                 gcGamePath,
                 filename);
     }
@@ -3319,7 +3172,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
 
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
-void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+void game::start_map(TMapInput input, THeroID* playerHeroFaces,
                      t_scenario* campaignContext, type_game_type gameType)
 {
     static i32 tutorial_resources[NUM_RESOURCES] =
@@ -3363,7 +3216,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     }
 
     // Retail bug: A map read failure does not stop new-game setup.
-    load_map(mapFile);
+    load_map(input);
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<i8>(i);
@@ -3518,19 +3371,17 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 }
 
 // The map file stays open throughout start_map.
-bool game::NewMap(const char* mapPath, const char* mapName,
+bool game::NewMap(utf8::View mapPath, utf8::View mapName,
                   THeroID* playerHeroFaces, type_game_type gameType)
 {
-    strcpy(gText, mapPath);
-    strcat(gText,
-           "\\");
-    strcat(gText, mapName);
+    utf8::Text text = mapPath;
+    text += "\\";
+    text += mapName;
 
     try {
         TGzFile mapFile(
-            gText, "rb");
-        mapFile.text = textimport::Map(gText);
-        start_map(mapFile, playerHeroFaces, NULL, gameType);
+            text, "rb");
+        start_map({&mapFile, mapImporter({mapPath, mapName})}, playerHeroFaces, NULL, gameType);
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
@@ -3987,6 +3838,7 @@ void game::match_underground_gates()
 // a pool populated during this same pass.
 void game::RandomizeEvents()
 {
+    utf8::Text text;
     i32 id;
     i32 x;
     i32 y;
@@ -4118,21 +3970,19 @@ void game::RandomizeEvents()
 
                 case CREATURE_GENERATOR_2:
                     {
-                        sprintf(gText,
-                                language::Tr("map.error.generator_2"),
+                        text = language::FormatText(language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        platform::showNotice(NULL, gText,
-                            language::Tr("map.error.generator.title"), platform::noticePlain);
+                        platform::showNotice(NULL, text.c_str(),
+                            language::Tr("map.error.generator.title").c_str(), platform::noticePlain);
                     }
                     break;
 
                 case CREATURE_GENERATOR_3:
                     {
-                        sprintf(gText,
-                                language::Tr("map.error.generator_3"),
+                        text = language::FormatText(language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        platform::showNotice(NULL, gText,
-                            language::Tr("map.error.generator.title"), platform::noticePlain);
+                        platform::showNotice(NULL, text.c_str(),
+                            language::Tr("map.error.generator.title").c_str(), platform::noticePlain);
                     }
                     break;
 
@@ -4547,9 +4397,10 @@ void game::RandomizeEvents()
 //     28    144 bits (18 B)   70 bits (9 B)     28 bits (4 B)
 //
 // An excluded spell also rules out artifacts that teach it.
-bool game::load_map(TAbstractFile& mapFile)
+bool game::load_map(TMapInput input)
 {
-    if (sMapHeader.Read(&mapFile, sCampaign.get_scenario_id()) < 0) {
+    auto& mapFile = *input.file;
+    if (sMapHeader.Read(input, sCampaign.get_scenario_id()) < 0) {
         return false;
     }
 
@@ -4650,11 +4501,11 @@ bool game::load_map(TAbstractFile& mapFile)
     MapRumours.resize(rumour_list_size);
     std::vector<TRumour>::iterator rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
-        std::string throwAway;
-        hr = NewSMapHeader::readString(&mapFile, throwAway);
+        MapText throwAway;
+        hr = input.readString(throwAway);
         if (hr < 0)
             return false;
-        hr = NewSMapHeader::readString(&mapFile, rit->RumourText);
+        hr = input.readString(rit->RumourText);
         if (hr < 0)
             return false;
         rit->Unavailable = 0;
@@ -4676,7 +4527,7 @@ bool game::load_map(TAbstractFile& mapFile)
                 setupRecord->Name = headerRecord->m_name;
             }
         }
-        readMapHeroSetups(&mapFile, sMapHeader.iVersion);
+        readMapHeroSetups(input, sMapHeader.iVersion);
     }
 
     for (i32 i = 0; i < MONOLITH_POOL_COUNT; ++i) {
@@ -4688,15 +4539,16 @@ bool game::load_map(TAbstractFile& mapFile)
     underground_gate_exits.clear();
     m_monsterLinks.clear();
 
-    return worldMap.Read(&mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
+    return worldMap.Read(input, sMapHeader.Size, sMapHeader.HasTwoLayers,
                          sMapHeader.iVersion) >= 0;
 }
 
 // Each hero has a presence byte. An absent hero keeps the defaults set
 // in SetupOrigData. Present records have a flag for each optional field.
 // Sex is always read, with -1 meaning unchanged.
-void game::readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion)
+void game::readMapHeroSetups(TMapInput input, i32 mapVersion)
 {
+    auto* mapFile = input.file;
     for (THeroID heroId = eHeroGier; heroId < kNumHeroes;
          heroId = THeroID(heroId + 1)) {
         if (!read_char(mapFile))
@@ -4741,7 +4593,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion)
 
         if (read_char(mapFile)) {
             heroRecord->m_hasCustomBiography = true;
-            heroRecord->m_biography = read_string32(mapFile);
+            heroRecord->m_biography = input.readString();
         }
 
         i32 sex = read_char(mapFile);
@@ -5160,9 +5012,9 @@ i32 NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // In the map file the placeholder count is one byte, followed by a
 // separate four-byte count for the named heroes. RoE has neither list
 // and uses an eight-bit town mask.
-void CMapHeaderData::TPlayerSlotAttributes::read(
-    TAbstractFile* infile, i32 mapVersion)
+void CMapHeaderData::TPlayerSlotAttributes::read(TMapInput input, i32 mapVersion)
 {
+    auto* infile = input.file;
     CanBeHuman = read_uchar(infile) != 0;
     CanBeComputer = read_uchar(infile) != 0;
     AIStrategy = read_char(infile);
@@ -5203,7 +5055,7 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
     m_numPlaceholders = 0;
     if (nonRandomHeroId != eHeroNone) {
         nonRandomHeroCustomPortrait = read_hero_id(infile, mapVersion);
-        nonRandomHeroCustomName = read_string32(infile);
+        nonRandomHeroCustomName = THeroName(input.readString());
     } else {
         nonRandomHeroCustomPortrait = eHeroNone;
         nonRandomHeroCustomName.clear();
@@ -5220,15 +5072,16 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
         m_heroes.resize(count);
         for (heroIndex = 0; heroIndex < count; ++heroIndex) {
             m_heroes[heroIndex].m_heroId = read_hero_id(infile, mapVersion);
-            m_heroes[heroIndex].m_name = read_string32(infile);
+            m_heroes[heroIndex].m_name = THeroName(input.readString());
         }
     }
 }
 
 // Read the scenario header. Load below reads the saved-game form. The
 // two formats assign teams the same way.
-i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
+i32 NewSMapHeader::Read(TMapInput input, i32 campaignMap)
 {
+    auto* infile = input.file;
     i32 count;
     char bool_buffer;
     char char_buffer;
@@ -5263,10 +5116,10 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
         return -1;
     HasTwoLayers = bool_buffer != 0;
 
-    count = readString(infile, Name);
+    count = input.readString(Name);
     if (count < 0)
         return -1;
-    count = readString(infile, Description);
+    count = input.readString(Description);
     if (count < 0)
         return -1;
 
@@ -5285,10 +5138,10 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
 
     // Unused.
     // The player-slot readers each have their own storage.
-    std::string strTemp;
+    utf8::Text strTemp;
 
     for (i32 i = 0; i < kNumPlayers; ++i) {
-        PlayerSlotAttributes[i].read(infile, iVersion);
+        PlayerSlotAttributes[i].read(input, iVersion);
         if (PlayerSlotAttributes[i].CanBeHuman
             && !PlayerSlotAttributes[i].CanBeComputer)
             ++minNumHumanPlayers;
@@ -5397,7 +5250,7 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
             if (static_cast<u8>(portrait) == HERO_ID_NONE_BYTE)
                 portrait = eHeroNone;
 
-            std::string heroName = read_string32(infile);
+            THeroName heroName(input.readString());
             std::bitset<kNumPlayers> availability = read_bitset<kNumPlayers>(infile);
 
             m_heroPlayerSetups.insert(
@@ -5701,7 +5554,9 @@ i32 NewSMapHeader::Load(TAbstractFile* infile, i32 saveVersion)
         PlayerSlotAttributes[i].nonRandomHeroId = load_hero_id(infile, saveVersion);
         if (PlayerSlotAttributes[i].nonRandomHeroId != eHeroNone) {
             PlayerSlotAttributes[i].nonRandomHeroCustomPortrait = load_hero_id(infile, saveVersion);
-            game::loadString(infile, PlayerSlotAttributes[i].nonRandomHeroCustomName);
+            utf8::Text name;
+            game::loadString(infile, name);
+            PlayerSlotAttributes[i].nonRandomHeroCustomName = THeroName(name);
         } else {
             PlayerSlotAttributes[i].nonRandomHeroCustomPortrait =
                 eHeroNone;
@@ -5754,7 +5609,7 @@ i32 NewSMapHeader::Load(TAbstractFile* infile, i32 saveVersion)
             if (static_cast<u8>(portrait) == HERO_ID_NONE_BYTE)
                 portrait = eHeroNone;
 
-            std::string strTemp = read_string32(infile);
+            THeroName heroName(read_string32(infile));
             std::bitset<kNumPlayers> availability =
                 saveVersion >= SAVE_FORMAT_FIRST_SOD
                     ? read_bitset<kNumPlayers>(infile)
@@ -5762,7 +5617,7 @@ i32 NewSMapHeader::Load(TAbstractFile* infile, i32 saveVersion)
 
             m_heroPlayerSetups.insert(
                 std::pair<const THeroID, t_hero_customization>(
-                    heroKey, t_hero_customization(portrait, strTemp, availability)));
+                    heroKey, t_hero_customization(portrait, heroName, availability)));
             --setupCount;
         }
     }
@@ -5770,52 +5625,21 @@ i32 NewSMapHeader::Load(TAbstractFile* infile, i32 saveVersion)
     return 0;
 }
 
-i32 NewSMapHeader::Get(const char* directory, const char* filename,
+i32 NewSMapHeader::Get(utf8::View directory, utf8::View filename,
                        i32 campaignMap)
 {
-    std::string path(directory);
+    utf8::Text path(directory);
     path += "\\";
     path += filename;
 
     try {
-        TGzFile infile(
-            path.c_str(),
-            "rb");
-        infile.text = textimport::Map(path);
-        if (Read(&infile, campaignMap) < 0)
+        TGzFile infile(path, "rb");
+        if (Read({&infile, mapImporter({directory, filename})}, campaignMap) < 0)
             return -1;
     } catch (const TGzFile::TOpenFailure&) {
         return -1;
     }
     return 0;
-}
-
-// Scenario strings use four-byte lengths. The game treats lengths of
-// 65535 or more as empty and leaves the payload in the stream.
-i32 NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
-{
-    i32 count;
-    i32 size;
-
-    count = infile->read(&size, sizeof(size));
-    if (count < sizeof(size))
-        return -1;
-
-    if (size > 0 && size < 0xffff) {
-        if (!read_map_text(infile, size, s))
-            return -1;
-    } else {
-        s.clear();
-    }
-    return size;
-}
-
-i32 NewSMapHeader::readString(TAbstractFile* infile, MapText& text)
-{
-    std::string original;
-    i32 size = readString(infile, original);
-    text = original;
-    return size;
 }
 
 // A local capture removes dwelling bonuses for both owners, transfers
@@ -6068,9 +5892,9 @@ i32 game::GetRandomNumTroops(TCreatureType whichMon)
 
 void StartAITheme()
 {
-    char tempName[40];
+    utf8::Text tempName;
 
-    sprintf(tempName, "AITheme%d",
+    tempName = language::FormatText("AITheme%d",
             Random(1, 3) - 1);
     gpSoundManager->StartMP3(tempName);
 }
@@ -6265,8 +6089,8 @@ void game::NextPlayer()
         giCurWatchPlayer = giCurPlayer;
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
-            char sText[256];
-            sprintf(sText, (*GameText)[
+            utf8::Text sText;
+            sText = language::FormatText((*GameText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
                     gpCurPlayer->GetName());
             WaitForPlayer(sText, giCurPlayer);
@@ -7179,13 +7003,13 @@ void game::InsertObject(i32 x, i32 y, i32 z, TAdventureObjectType objType, i32 o
 
 // Never read. Hole sprites
 // follow terrain order from dirt through rock. Water and rock lack a digging sprite.
-const char* HoleSpriteFilenames[kNumTerrainTypes] = {
+utf8::View HoleSpriteFilenames[kNumTerrainTypes] = {
     "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
     "avlhols0.def", "avlholr0.def", "avlholx0.def", "avlholl0.def", "", ""
 };
-const char* gTownSpriteNames[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
-const char* gCastleSpriteNames[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
-const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
+utf8::View gTownSpriteNames[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
+utf8::View gCastleSpriteNames[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
+utf8::View gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 
 // Give the chosen object a private copy of its shared type. Change the
 // copy's image and subtype, then update the original footprint.
@@ -7200,22 +7024,22 @@ void game::ConvertObject(NewmapCell* tempCell)
     worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
     CObjectType* object_type = &worldMap.ObjectTypes.back();
 
-    char tempText[100];
+    utf8::Text tempText;
     TAdventureObjectType type = NOTHING;
     if (tempCell->is_trigger) {
         type = tempCell->get_map_object();
         switch (type) {
         case RESOURCE:
-            strcpy(tempText, gResourceSpriteFilenames[tempCell->objectIndex]);
+            tempText = gResourceSpriteFilenames[tempCell->objectIndex];
             break;
         case ARTIFACT:
-            sprintf(tempText, gArtifactSpritePrefix, tempCell->objectIndex);
+            tempText = language::FormatText(gArtifactSpritePrefix, tempCell->objectIndex);
             break;
         case MONSTER:
         case RANDOM_MONSTER: {
             CObjectType* monsterType =
                 worldMap.get_type(MONSTER, tempCell->objectIndex);
-            strcpy(tempText, monsterType->ImageName.c_str());
+            tempText = monsterType->ImageName;
             tempCell->type = MONSTER;
             type = MONSTER;
             break;
@@ -7224,12 +7048,12 @@ void game::ConvertObject(NewmapCell* tempCell)
         case TOWN: {
             town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
             if (thisTown->IsCapitol()) {
-                strcpy(tempText, gCapitolSpriteNames[tempCell->objectIndex]);
+                tempText = gCapitolSpriteNames[tempCell->objectIndex];
             } else {
                 if (thisTown->IsCastle())
-                    strcpy(tempText, gCastleSpriteNames[tempCell->objectIndex]);
+                    tempText = gCastleSpriteNames[tempCell->objectIndex];
                 else
-                    strcpy(tempText, gTownSpriteNames[tempCell->objectIndex]);
+                    tempText = gTownSpriteNames[tempCell->objectIndex];
             }
             break;
         }
@@ -7244,7 +7068,7 @@ void game::ConvertObject(NewmapCell* tempCell)
     object_type->Type = type;
     object_type->Extra = tempCell->objectIndex;
     CSprite* tempSprite =
-        ResourceManager::GetSprite(object_type->ImageName.c_str());
+        ResourceManager::GetSprite(object_type->ImageName);
     worldMap.Sprites.push_back(tempSprite);
 
     for (i32 Vert = 0; Vert < object_type->Height; Vert++) {
@@ -7580,7 +7404,7 @@ void game::ShowHeroesLogo()
     }
 }
 
-void game::WaitForPlayer(char* cText, i32 iPlayer)
+void game::WaitForPlayer(utf8::View cText, i32 iPlayer)
 {
     if (gbBlackoutPlayer && giNumHumanPlayers > 1 && !gbRemoteOn) {
         gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
@@ -7628,7 +7452,7 @@ static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
 // After exhausting one faction's names, try all factions at random.
 // This assumes at least one of the 144 names is still available.
-const char* GetRandomTownName(TTownType townType)
+utf8::View GetRandomTownName(TTownType townType)
 {
     i32 guess = g_randomTownNamePickers[townType].Pick();
     if (guess == -1) {
@@ -7789,9 +7613,8 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
 
     SaveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
-    char cFileName[GAME_PATH_SIZE];
-    sprintf(cFileName,
-            "%s%s",
+    utf8::Text cFileName;
+    cFileName = language::FormatText("%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteSend);
 
@@ -7814,7 +7637,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
             delete[] pOld;
             delete[] pNew;
 
-            const char* diffFilename = "data\\diff.dat";
+            utf8::View diffFilename = "data\\diff.dat";
             File::Delete(diffFilename);
             u32 bytesWritten;
             try {
@@ -7830,7 +7653,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                 ShutDown(NULL);
             }
             delete pDiff;
-            strcpy(cFileName, diffFilename);
+            cFileName = diffFilename;
             isDiff = true;
         }
     }
@@ -7840,7 +7663,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     i32 iFileSize = ::FileSize(cFileName);
-    i32 handle = platform::openDescriptor(cFileName);
+    i32 handle = platform::openDescriptor(cFileName.c_str());
     if (handle == -1) {
         FileError(cFileName);
         return 0;
@@ -8312,7 +8135,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
 
     if (isDiff) {
         File file;
-        const char* diffFilename = "data\\diff.dat";
+        utf8::View diffFilename = "data\\diff.dat";
         File::Delete(diffFilename);
         if (!file.Open(diffFilename, modeWrite)) {
             FileError(diffFilename);
@@ -8348,7 +8171,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
         u8* newSave;
         CDiffFile* diffFile =
             static_cast<CDiffFile*>(static_cast<void*>(data));
-        const char* origFilename = "data\\orig.dat";
+        utf8::View origFilename = "data\\orig.dat";
         if (!file.Open(origFilename, modeRead)) {
             FileError(origFilename);
             ShutDown(NULL);
@@ -8373,12 +8196,11 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
         data = newSave;
     }
 
-    char cFileName[GAME_PATH_SIZE];
-    sprintf(cFileName,
-            "%s%s",
+    utf8::Text cFileName;
+    cFileName = language::FormatText("%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteReceive);
-    i32 handle = platform::createDescriptor(cFileName);
+    i32 handle = platform::createDescriptor(cFileName.c_str());
     if (handle == -1)
         FileError(cFileName);
     platform::writeDescriptor(handle, data, iFileSize);
@@ -8411,8 +8233,9 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
 // gets the date announcement, camera setup and countdown warnings.
 void game::DoNewTurn()
 {
-    char cTemp[50];
-    char cSample[13];
+    utf8::Text text;
+    utf8::Text cTemp;
+    utf8::Text cSample;
     THeroID new_hero;
 
     if (!gpCurPlayer->IsHuman()) {
@@ -8444,16 +8267,16 @@ void game::DoNewTurn()
 
     if (gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
-            sprintf(gText, cNewTurn[1],
+            text = language::FormatText(cNewTurn[1],
                     gpCurPlayer->GetName());
         } else {
-            sprintf(gText, cNewTurn[0],
+            text = language::FormatText(cNewTurn[0],
                     gpCurPlayer->GetName(),
                     gpCurPlayer->iDeathCountDown);
         }
 
         if (gpCurPlayer->IsLocalHuman()) {
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                          RES_COLOR, giCurPlayer);
         }
     }
@@ -8470,38 +8293,37 @@ void game::DoNewTurn()
     if (day == DAY_OF_WEEK_MONDAY && (month != 1 || week != 1)) {
         if (giWeekType != weekTypeInvalid) {
             if (week == 1)
-                strcpy(cSample, "newmonth.wav");
+                cSample = "newmonth.wav";
             else
-                strcpy(cSample, "newweek.wav");
+                cSample = "newweek.wav";
 
             if (week == 1 && giWeekType == weekTypeNormal) {
                 if (giMonthType == g_monthEffectNormal) {
-                    sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
+                    text = language::FormatText(cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {
                     const TCreatureType creature = TCreatureType(giMonthTypeExtra);
-                    strcpy(cTemp, GetArmyName(creature, CREATURE_NAME_SINGULAR));
-                    cTemp[0] = toupper(static_cast<u8>(cTemp[0]));
-                    sprintf(gText, cNewTurn[3],
+                    cTemp = utf8::Text::capitalizeAscii(GetArmyName(creature, CREATURE_NAME_SINGULAR));
+                    text = language::FormatText(cNewTurn[3],
                             GetArmyName(creature, CREATURE_NAME_SINGULAR),
                             cTemp);
                 } else {
-                    strcpy(gText, cNewTurn[4]);
+                    text = cNewTurn[4];
                 }
             } else {
                 switch (giWeekType) {
                 case weekTypeNormal:
-                    sprintf(gText, cNewTurn[5], gWeekNames[giWeekTypeExtra]);
+                    text = language::FormatText(cNewTurn[5], gWeekNames[giWeekTypeExtra]);
                     break;
 
                 case weekTypeCreature:
-                    strcpy(cTemp, GetArmyName(TCreatureType(giWeekTypeExtra),
-                                              CREATURE_NAME_SINGULAR));
-                    sprintf(gText, cNewTurn[6], cTemp, cTemp);
+                    cTemp = GetArmyName(TCreatureType(giWeekTypeExtra),
+                                              CREATURE_NAME_SINGULAR);
+                    text = language::FormatText(cNewTurn[6], cTemp, cTemp);
                     break;
 
                 case weekTypeInfernoGrail: {
                     i32 increase = akCreatureTypeTraits[eCreatureImp].growthRate;
-                    sprintf(gText, cNewTurn[7],
+                    text = language::FormatText(cNewTurn[7],
                             GetArmyName(eCreatureImp, CREATURE_NAME_SINGULAR),
                             GetArmyName(eCreatureImp, CREATURE_NAME_SINGULAR),
                             increase,
@@ -8520,7 +8342,7 @@ void game::DoNewTurn()
             gpMouseManager->SetPointer(
                 mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             gpAdvManager->advWindow->set_background_animation(false);
         }
     } else {
@@ -8646,9 +8468,9 @@ void game::SetCannedRumour()
             // Text for roll 1        ^
             rumourAllocInfo[x] = true;
 #if HOMM3_FIX_BUGS
-            strcpy(cCurRumour, cRandomTavernText[x]);
+            cCurRumour = cRandomTavernText[x];
 #else
-            strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
+            cCurRumour = cRandomTavernText[rumourIndex];
 #endif
             return;
         }
@@ -8684,7 +8506,7 @@ void game::SetMapRumour()
             ++numValidRumours;
         if (numValidRumours == rumourIndex) {
             MapRumours[x].Unavailable = 1;
-            strcpy(cCurRumour, MapRumours[x].RumourText.original().c_str());
+            cCurRumour = MapRumours[x].RumourText.original();
             return;
         }
     }
@@ -8711,22 +8533,22 @@ void game::SetSpecialRumour()
 
             if (value[0] != value[1]) {
                 if (iRoll2 == TG_STAT_ARTIFACTS) {
-                    sprintf(cCurRumour,
+                    cCurRumour = language::FormatText(
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT],
                             GetPlayerName(index[0]));
                 } else if (iRoll2 == TG_STAT_ARMY_STRENGTH) {
-                    sprintf(cCurRumour,
+                    cCurRumour = language::FormatText(
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1],
                             GetPlayerName(index[0]));
                 } else if (iRoll2 == TG_STAT_INCOME) {
-                    sprintf(cCurRumour,
+                    cCurRumour = language::FormatText(
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2],
                             GetPlayerName(index[0]));
                 } else {
-                    sprintf(cCurRumour,
+                    cCurRumour = language::FormatText(
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 3],
                             GetPlayerName(index[0]));
@@ -8755,12 +8577,12 @@ void game::SetSpecialRumour()
             const i32 format = ultimateZ
                 ? GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT
                 : GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT;
-            sprintf(cCurRumour, (*GameText)[format], mapDirectionText(column, row));
+            cCurRumour = language::FormatText((*GameText)[format], mapDirectionText(column, row));
         } else {
             type_point point(ultimateX, ultimateY,
                                         ultimateZ);
             const NewmapCell* cell = gpAdvManager->GetCell(point);
-            sprintf(cCurRumour,
+            cCurRumour = language::FormatText(
                     (*GameText)[GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT],
                     cRumourTerrainDescriptions[cell->GroundSet]);
         }
@@ -8781,7 +8603,7 @@ void game::SetupNewRumour()
 }
 
 // message is the event's own, in the player's language.
-void game::GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message)
+void game::GiveTimeEventReward(const TTimedEvent& thisEvent, utf8::View message)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -8985,7 +8807,7 @@ game::game()
 {
     difficultyRating = 0;
     bNewCampaignStarted = 0;
-    std::fill_n(&cGameFilename[0], sizeof(cGameFilename), static_cast<char>(0));
+    cGameFilename.clear();
     memset(&sSetup, 0, sizeof(sSetup));
     std::fill_n(&playerDead[0], sizeof(playerDead), 0);
     day = 0;
@@ -9005,7 +8827,7 @@ game::game()
     ultimateValid = 0;
     iGameType = GAME_TYPE_ROE;
     bIsCheater = 0;
-    std::fill_n(&cCurRumour[0], sizeof(cCurRumour), static_cast<char>(0));
+    cCurRumour.clear();
     numObelisks = 0;
     std::fill_n(&InfoFlags[0], sizeof(InfoFlags), 0);
     std::fill_n(&GuardFlags[0], sizeof(GuardFlags), 0);
@@ -9092,7 +8914,7 @@ type_point game::get_puzzle_origin() const
     return result;
 }
 
-const char* game::GetPlayerName(i32 gamePos)
+utf8::View game::GetPlayerName(i32 gamePos)
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;
@@ -9143,7 +8965,7 @@ void game::ResetGame(i32 difficulty, i32 campaignMap,
     gbGameOver = 0;
     townCheat = false;
     SetupOrigData();
-    initialize_new_game(difficulty, campaignMap, defaultMapHeader, NULL);
+    initialize_new_game(difficulty, campaignMap, defaultMapHeader);
     g_turnDuration.Clear();
     gbThisNetGotAdventureControl = 0;
     TSpellbookWindow::Reset();

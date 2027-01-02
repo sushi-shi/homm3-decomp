@@ -121,28 +121,17 @@ bool mostly(i32 part, i32 all)
 
 }
 
-std::string decode(std::string_view bytes, i32 page)
+utf8::Text decode(std::string_view bytes, i32 page)
 {
-    if (page == UTF8) {
-        std::string source(bytes);
-        if (utf8::valid(source.c_str()))
-            return source;
-        std::string result;
-        const char* at = source.c_str();
-        while (*at) {
-            const i32 scalar = utf8::next(at);
-            utf8::append(result, scalar < 0 ? 0xfffd : scalar);
-        }
-        return result;
-    }
-    std::string text;
-    text.reserve(bytes.size());
+    if (page == UTF8)
+        return utf8::Text::fromBytes(std::string(bytes));
+    utf8::Text text;
     const bool paired = isDoubleByte(page);
     const auto* single = page == CENTRAL_EUROPE ? cp1250 : page == CYRILLIC ? cp1251 : cp1252;
     for (size_t i = 0; i < bytes.size(); ++i) {
         const u8 first = static_cast<u8>(bytes[i]);
         if (first < 0x80) {
-            text += static_cast<char>(first);
+            text.append(first);
             continue;
         }
         u32 character = 0;
@@ -160,7 +149,7 @@ std::string decode(std::string_view bytes, i32 page)
         }
         if (!paired || western)
             character = single[first - 0x80];
-        utf8::append(text, character ? character : 0xfffd);
+        text.append(character ? character : 0xfffd);
     }
     return text;
 }
@@ -251,12 +240,12 @@ i32 detect(const std::vector<std::string>& texts, std::string& why)
 
 }
 
-std::string textimport::table(const char* name, std::string bytes, bool original)
+utf8::Text textimport::table(utf8::View name, std::string bytes, bool original)
 {
     if (original)
         return codepage::decode(bytes, codepage::WESTERN);
-    if (utf8::valid(bytes.c_str()))
-        return bytes;
-    platform::reportProblem(name, (std::string(name) + " is not a UTF-8 text table").c_str());
+    if (auto text = utf8::View::parse(bytes.c_str()))
+        return text;
+    platform::reportProblem(name.c_str(), (name + " is not a UTF-8 text table").c_str());
     return codepage::decode(bytes, codepage::UTF8);
 }

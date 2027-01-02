@@ -66,40 +66,40 @@ const TGUIGameObject& getGUIObject(const TGameMap::TLayer& layer, TMapLayerObjec
 // the object as the map file has it, two digits a byte.
 //
 //     Heroes III map object 28: 07AA0104...
-std::string getObjectHeading(i32 fileVersion)
+utf8::Text getObjectHeading(i32 fileVersion)
 {
-    return "Heroes III map object " + std::to_string(fileVersion) + ": ";
+    return "Heroes III map object " + utf8::Text::number(fileVersion) + ": ";
 }
 
 const char kDigits[] = "0123456789ABCDEF";
 
-std::string toDigits(const std::string& bytes)
+utf8::Text toDigits(const std::string& bytes)
 {
-    std::string text;
+    utf8::Text text;
     for (const char byte : bytes) {
-        text += kDigits[static_cast<u8>(byte) >> 4];
-        text += kDigits[static_cast<u8>(byte) & 15];
+        text.append(kDigits[static_cast<u8>(byte) >> 4]);
+        text.append(kDigits[static_cast<u8>(byte) & 15]);
     }
     return text;
 }
 
 // Empty for a text that is no such object.
-std::string fromDigits(const std::string& text)
+std::string fromDigits(const utf8::Text& text)
 {
-    const std::string digits(kDigits);
-    if (text.size() % 2 != 0 || text.find_first_not_of(digits) != std::string::npos)
+    const utf8::Text digits(kDigits);
+    if (text.size() % 2 != 0 || text.findFirstNotOf(digits) != utf8::Text::npos)
         return "";
     std::string bytes;
-    for (std::string::size_type i = 0; i < text.size(); i += 2)
-        bytes += static_cast<char>(digits.find(text[i]) << 4 | digits.find(text[i + 1]));
+    for (size_t i = 0; i < text.size(); i += 2)
+        bytes += static_cast<char>(digits.find(text.bytes()[i]) << 4 | digits.find(text.bytes()[i + 1]));
     return bytes;
 }
 
 std::string getClipboardObject(i32 fileVersion)
 {
-    const std::string heading = getObjectHeading(fileVersion);
-    const std::string text = dialogs::Desktop::current().painter().clipboard();
-    return text.compare(0, heading.size(), heading) == 0 ? fromDigits(text.substr(heading.size())) : "";
+    const utf8::Text heading = getObjectHeading(fileVersion);
+    const utf8::Text text = dialogs::Desktop::current().painter().clipboard();
+    return text.startsWith(heading) ? fromDigits(text.substr(heading.size())) : "";
 }
 
 // The context menu's item texts from editor.txt, in menu order.

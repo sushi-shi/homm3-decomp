@@ -9,16 +9,16 @@
 // above 127 up in front of the runtime's character table, where some of them
 // happen to read as white space. Here only the table's own white space
 // counts.
-bool _isspace(const string& text)
+bool _isspace(const utf8::Text& text)
 {
-    for (string::const_iterator pChar = text.begin(); pChar != text.end(); ++pChar)
-        if (!isspace(static_cast<u8>(*pChar)))
+    for (u8 byte : text.bytes())
+        if (!isspace(byte))
             return false;
     return true;
 }
 
-void replaceAll(string& text, const string& from, const string& to)
+void replaceAll(utf8::Text& text, utf8::View from, utf8::View to)
 {
-    for (size_t at = text.find(from); at != string::npos; at = text.find(from, at + to.size()))
+    for (size_t at = text.find(from); at != utf8::Text::npos; at = text.find(from, at + to.size()))
         text.replace(at, from.size(), to);
 }

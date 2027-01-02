@@ -136,7 +136,7 @@ void map_test::drawing()
         }
         const TGUIGameObject& shown = dynamic_cast<const TGUIGameObject&>(*object);
         for (const TZoom zoom : { eZoom100, eZoom50, eZoom25 })
-            drawObject(shown, type.getImageName(), zoom);
+            drawObject(shown, type.getImageName().bytes(), zoom);
         shown.miniMapColor(eTerrainGrass);
         ++drawn;
         marked += object->isCustomized();
@@ -155,7 +155,7 @@ void map_test::drawing()
         if (!object.isCustomized())
             continue;
         for (const TZoom zoom : { eZoom100, eZoom50, eZoom25 })
-            drawObject(dynamic_cast<const TGUIGameObject&>(object), object.getTypeName(), zoom);
+            drawObject(dynamic_cast<const TGUIGameObject&>(object), object.getTypeName().bytes(), zoom);
         ++marked;
     }
     check(marked > 0, "the map has customized objects");

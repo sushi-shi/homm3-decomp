@@ -11,7 +11,7 @@
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/EditTimedEventGeneralPage.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/StringUtil.h"
 #include "Editor/TimedEvent.h"
@@ -19,7 +19,7 @@
 namespace {
 // One entry of the repeat interval combo: its text and interval.
 struct TSubsequentIntervalEntryInfo {
-    const char* m_pText;
+    utf8::View m_pText;
     u32 m_interval;
 };
 }
@@ -75,14 +75,14 @@ void TEditTimedEventGeneralPage::onInit()
     control(IDC_EVENT_NAME_STATIC).setText(SEditTimedEventGeneralPageText::kEventNameStaticStr);
     control(IDC_MESSAGE_STATIC).setText(SEditTimedEventGeneralPageText::kMessageStaticStr);
     control(IDC_EVENT_ALLOWED_PLAYERS_STATIC).setText(SEditTimedEventGeneralPageText::kAllowedPlayersStaticStr);
-    control(IDC_EVENT_PLAYER1_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 1));
-    control(IDC_EVENT_PLAYER2_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 2));
-    control(IDC_EVENT_PLAYER3_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 3));
-    control(IDC_EVENT_PLAYER4_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 4));
-    control(IDC_EVENT_PLAYER5_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 5));
-    control(IDC_EVENT_PLAYER6_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 6));
-    control(IDC_EVENT_PLAYER7_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 7));
-    control(IDC_EVENT_PLAYER8_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 8));
+    control(IDC_EVENT_PLAYER1_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 1));
+    control(IDC_EVENT_PLAYER2_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 2));
+    control(IDC_EVENT_PLAYER3_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 3));
+    control(IDC_EVENT_PLAYER4_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 4));
+    control(IDC_EVENT_PLAYER5_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 5));
+    control(IDC_EVENT_PLAYER6_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 6));
+    control(IDC_EVENT_PLAYER7_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 7));
+    control(IDC_EVENT_PLAYER8_CHECK).setText(language::FormatText(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 8));
     control(IDC_EVENT_COMPUTER_CHECK).setText(SEditTimedEventGeneralPageText::kAllowComputerCheckStr);
     control(IDC_EVENT_FIRST_OCCURENCE_STATIC).setText(SEditTimedEventGeneralPageText::kFirstOccurenceStaticStr);
     control(IDC_EVENT_SUBSEQUENT_STATIC).setText(SEditTimedEventGeneralPageText::kSubsequentOccurenceStaticStr);
@@ -111,7 +111,7 @@ void TEditTimedEventGeneralPage::onInit()
             _playerCheck(player).enable(false);
     }
     _m_firstOccurenceEdit.setLimit(TDigits<kNumDaysPerYear * 2>::getDigits());
-    _m_firstOccurenceEdit.setText(to_string(i32(_m_firstOccurence + 1)));
+    _m_firstOccurenceEdit.setText(utf8::Text::number(i32(_m_firstOccurence + 1)));
     _m_firstOccurenceSpin.setRange(1, kNumDaysPerYear * 2);
     const TSubsequentIntervalEntryInfo akSubsequentIntervals[] = {
         { kNeverStr, 0 },
@@ -146,8 +146,7 @@ void TEditTimedEventGeneralPage::onOK()
         if (_m_playersPresent[player])
             _m_bApplyToPlayer[player] = _playerCheck(player).check() != 0;
     }
-    i32 day = 0;
-    sscanf(_m_firstOccurenceEdit.text().c_str(), "%d", &day);
+    i32 day = utf8::integer(_m_firstOccurenceEdit.text());
     day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
     _m_firstOccurence = day - 1;
     _m_subsequentInterval = _m_subsequentCombo.selectedData(_m_subsequentInterval);
@@ -183,11 +182,10 @@ void TEditTimedEventGeneralPage::OnChangeEventNameEdit()
 // is not a number.
 void TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit()
 {
-    i32 day = 0;
-    sscanf(_m_firstOccurenceEdit.text().c_str(), "%d", &day);
+    i32 day = utf8::integer(_m_firstOccurenceEdit.text());
     if (day < 1 || day > kNumDaysPerYear * 2) {
         day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
-        _m_firstOccurenceEdit.setText(to_string(day));
+        _m_firstOccurenceEdit.setText(utf8::Text::number(day));
     }
 }
 

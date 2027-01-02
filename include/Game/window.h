@@ -1,6 +1,7 @@
 #ifndef HOMM3_WINDOW_H
 #define HOMM3_WINDOW_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -30,13 +31,13 @@ enum EWindowTextId {
 struct SWinSetup {
     u8 m_windowId;
     u16 m_widgetId;
-    const char* m_text;
+    utf8::View m_text;
 };
 
 // SetHelpText assigns both messages to the same widget.
 struct THelpText {
-    const char* Rollover;
-    const char* RightClick;
+    utf8::View Rollover;
+    utf8::View RightClick;
 };
 
 // A window links its widgets in drawing order and can save the part
@@ -69,6 +70,8 @@ public:
     void CenterWindow(i32 centerX = DIALOG_CENTER, i32 centerY = DIALOG_CENTER);
     i32 BroadcastMessage(message& msg);
     i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra);
+    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, utf8::View text);
+    i32 WidgetSetText(i32 id, utf8::View text);
     i32 WidgetSetStatus(i32 id, i32 status);
     i32 WidgetClearStatus(i32 id, i32 status);
     widget* findWidgetPtr(i32 mx, i32 my) const;

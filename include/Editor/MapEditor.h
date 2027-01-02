@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_MAPEDITOR_H
 #define HOMM3_EDITOR_MAPEDITOR_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "Dialogs/MainWindow.h"
@@ -24,7 +24,7 @@ public:
 
     // Open a map, or make a new one if there is no path or it cannot be opened,
     // and show the main window's view of it.
-    void InitInstance(const std::string& pathName);
+    void InitInstance(const utf8::Text& pathName);
     // Show the main window until it is closed.
     void Run() { _m_mainFrame.run(); }
 
@@ -35,7 +35,7 @@ public:
     // and a file that was dropped on it.
     bool OnClose();
     i32 OnIdle();
-    void OnFileDropped(const std::string& name);
+    void OnFileDropped(const utf8::Text& name);
 
 private:
     void OnAppAbout();
@@ -63,8 +63,8 @@ private:
     void OnViewZoomOut();
     void OnUpdateViewZoomOut(dialogs::CommandState& state);
 
-    bool _openDocument(const std::string& pathName);
-    bool _loadDocument(const std::string& pathName);
+    bool _openDocument(const utf8::Text& pathName);
+    bool _loadDocument(const utf8::Text& pathName);
     void _onDocumentNamed();
     void _setZoom(i32 zoom);
     void _autosave(u32 time);

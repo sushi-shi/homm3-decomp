@@ -5,6 +5,8 @@
 #ifndef HOMM3_EDITOR_WORLDDIRECTIONS_H
 #define HOMM3_EDITOR_WORLDDIRECTIONS_H
 
+#include "Platform/Utf8.h"
+
 #include "TilePoint.h"
 
 enum TWorldDirection {
@@ -20,7 +22,7 @@ enum TWorldDirection {
     kNumWorldDirections
 };
 
-extern const char** akWorldDirectionNames;
+extern utf8::View* akWorldDirectionNames;
 
 void InitializeWorldDirectionNamesTable();
 TWorldDirection getWorldDirection(const TTilePoint& loc, const TTilePoint& worldSize);

@@ -5,7 +5,7 @@
 
 #include "Editor/Event.h"
 #include "Editor/EventPropsGeneralPage.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/StringUtil.h"
 
@@ -46,14 +46,14 @@ void TEventPropsGeneralPage::onInit()
 {
     control(IDC_MESSAGE_STATIC).setText(SBlackBoxPropsGeneralPageText::kMessageStaticStr);
     control(IDC_EVENT_ALLOWED_PLAYERS_STATIC).setText(SEventPropsGeneralPageText::kAllowedPlayersStaticStr);
-    control(IDC_EVENT_PLAYER1_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 1));
-    control(IDC_EVENT_PLAYER2_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 2));
-    control(IDC_EVENT_PLAYER3_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 3));
-    control(IDC_EVENT_PLAYER4_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 4));
-    control(IDC_EVENT_PLAYER5_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 5));
-    control(IDC_EVENT_PLAYER6_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 6));
-    control(IDC_EVENT_PLAYER7_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 7));
-    control(IDC_EVENT_PLAYER8_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 8));
+    control(IDC_EVENT_PLAYER1_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 1));
+    control(IDC_EVENT_PLAYER2_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 2));
+    control(IDC_EVENT_PLAYER3_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 3));
+    control(IDC_EVENT_PLAYER4_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 4));
+    control(IDC_EVENT_PLAYER5_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 5));
+    control(IDC_EVENT_PLAYER6_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 6));
+    control(IDC_EVENT_PLAYER7_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 7));
+    control(IDC_EVENT_PLAYER8_CHECK).setText(language::FormatText(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 8));
     control(IDC_EVENT_COMPUTER_CHECK).setText(SEventPropsGeneralPageText::kAllowComputerCheckStr);
     control(IDC_EVENT_CANCEL_CHECK).setText(SEventPropsGeneralPageText::kCancelCheckStr);
     _m_bModified = false;

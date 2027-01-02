@@ -1,6 +1,7 @@
 #ifndef HOMM3_SPELLBOOKWINDOW_H
 #define HOMM3_SPELLBOOKWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -159,7 +160,7 @@ private:
     static i32 LastPage;
     static THeroID LastHero;
 
-    std::string get_spell_description(SpellID spell,
+    utf8::Text get_spell_description(SpellID spell,
                                       const hero* current_hero,
                                       bool rollover);
 

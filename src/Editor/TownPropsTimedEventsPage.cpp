@@ -8,7 +8,7 @@
 #include <algorithm>
 
 #include "Editor/EditTownEventSheet.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsTimedEventsPage.h"
@@ -52,7 +52,7 @@ i32 TTownPropsTimedEventsPage::_addToEventListBox(u32 eventNum)
             break;
     }
     i32 index = _m_eventList.insert(
-        pos, TFormattedStdString(kTimedEventNameFmtStr, firstOccurence + 1, event.getName().c_str()));
+        pos, language::FormatText(kTimedEventNameFmtStr, firstOccurence + 1, event.getName()));
     _m_eventList.setItemData(index, eventNum);
     return index;
 }

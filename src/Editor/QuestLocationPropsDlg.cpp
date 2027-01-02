@@ -20,7 +20,7 @@
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/EditQuestDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
@@ -66,7 +66,7 @@ class TGetQuestDescFunc : private TQuest::TVisitor {
 public:
     TGetQuestDescFunc(const TGameMap* pMap) : _m_pMap(pMap) {}
 
-    std::string operator()(const TQuest* pQuest);
+    utf8::Text operator()(const TQuest* pQuest);
 
     void visit(const TQuestAchieveExperienceLevel& quest) override;
     void visit(const TQuestAchievePrimarySkillLevel& quest) override;
@@ -80,7 +80,7 @@ public:
 
 private:
     const TGameMap* _m_pMap;
-    std::string _m_desc;
+    utf8::Text _m_desc;
 };
 
 // A message of the quest as the game words it when not customized.
@@ -88,7 +88,7 @@ class TGetDefaultQuestMessageFunc : private TQuest::TVisitor {
 public:
     TGetDefaultQuestMessageFunc() : _m_pMap(nullptr) {}
 
-    std::string operator()(const TQuest& quest, const TGameMap* pMap, u32 message, i32 column);
+    utf8::Text operator()(const TQuest& quest, const TGameMap* pMap, u32 message, i32 column);
 
     void visit(const TQuestAchieveExperienceLevel& quest) override;
     void visit(const TQuestAchievePrimarySkillLevel& quest) override;
@@ -104,13 +104,13 @@ private:
     const TGameMap* _m_pMap;
     u32 _m_message;
     i32 _m_column;
-    std::string _m_text;
+    utf8::Text _m_text;
 };
 
-const char* getQuestText(TQuestTexts texts, u32 message, i32 column);
+utf8::View getQuestText(TQuestTexts texts, u32 message, i32 column);
 }
 
-std::string TGetQuestDescFunc::operator()(const TQuest* pQuest)
+utf8::Text TGetQuestDescFunc::operator()(const TQuest* pQuest)
 {
     if (pQuest != NULL)
         pQuest->accept(*this);
@@ -121,7 +121,7 @@ std::string TGetQuestDescFunc::operator()(const TQuest* pQuest)
 
 void TGetQuestDescFunc::visit(const TQuestAchieveExperienceLevel& quest)
 {
-    _m_desc = TFormattedStdString(kQuestExperienceLevelFmtStr, quest.getLevel());
+    _m_desc = language::FormatText(kQuestExperienceLevelFmtStr, quest.getLevel());
 }
 
 // A single skill reads as one sentence; several are listed on their own
@@ -138,14 +138,14 @@ void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
     if (numSkills == 1) {
         for (skill = 0; aLevel[skill] <= 0; skill++)
             ;
-        TFormattedStdString level(kQuestPrimarySkillLevelFmtStr, THero::s_akPrimarySkillTraits[skill].m_name,
+        auto level = language::FormatText(kQuestPrimarySkillLevelFmtStr, THero::s_akPrimarySkillTraits[skill].m_name,
                                   aLevel[skill]);
-        _m_desc = TFormattedStdString(kQuestAchieveFmtStr, level.c_str());
+        _m_desc = language::FormatText(kQuestAchieveFmtStr, level);
     } else {
         _m_desc = kQuestAchieveTheFollowingStr;
         for (skill = 0; skill < kNumPrimarySkills; skill++) {
             if (aLevel[skill] > 0) {
-                TFormattedStdString line(kQuestPrimarySkillLevelFmtStr, THero::s_akPrimarySkillTraits[skill].m_name,
+                auto line = language::FormatText(kQuestPrimarySkillLevelFmtStr, THero::s_akPrimarySkillTraits[skill].m_name,
                                          aLevel[skill]);
                 _m_desc += "\r\n\t";
                 _m_desc += line;
@@ -158,21 +158,21 @@ void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 // the location being its entrance.
 void TGetQuestDescFunc::visit(const TQuestDefeatHero& quest)
 {
-    const std::string hero = createHeroStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getHeroLinkID()));
-    _m_desc = TFormattedStdString(kQuestDefeatHeroFmtStr, hero.c_str());
+    const utf8::Text hero = createHeroStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getHeroLinkID()));
+    _m_desc = language::FormatText(kQuestDefeatHeroFmtStr, hero);
 }
 
 void TGetQuestDescFunc::visit(const TQuestDefeatMonster& quest)
 {
-    const std::string monster = createMonsterStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getMonsterLinkID()));
-    _m_desc = TFormattedStdString(kQuestDefeatMonsterFmtStr, monster.c_str());
+    const utf8::Text monster = createMonsterStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getMonsterLinkID()));
+    _m_desc = language::FormatText(kQuestDefeatMonsterFmtStr, monster);
 }
 
 void TGetQuestDescFunc::visit(const TQuestBringArtifacts& quest)
 {
     const std::multiset<TArtifact>& artifacts = quest.getArtifacts();
     if (artifacts.size() == 1)
-        _m_desc = TFormattedStdString(kQuestReturnWithArtifactFmtStr, akArtifactTraits[*artifacts.begin()].m_name);
+        _m_desc = language::FormatText(kQuestReturnWithArtifactFmtStr, akArtifactTraits[*artifacts.begin()].m_name);
     else {
         _m_desc = kQuestReturnWithTheFollowingStr;
         for (std::multiset<TArtifact>::const_iterator pArtifact = artifacts.begin(); pArtifact != artifacts.end();
@@ -187,14 +187,14 @@ void TGetQuestDescFunc::visit(const TQuestBringCreatures& quest)
 {
     const TQuestBringCreatures::TCreatures& creatures = quest.getCreatures();
     if (creatures.size() == 1) {
-        TFormattedStdString creature("%d %s", creatures.begin()->second,
+        auto creature = language::FormatText("%d %s", creatures.begin()->second,
                                      GetArmyName(creatures.begin()->first, creatures.begin()->second));
-        _m_desc = TFormattedStdString(kQuestReturnWithCreaturesFmtStr, creature.c_str());
+        _m_desc = language::FormatText(kQuestReturnWithCreaturesFmtStr, creature);
     } else {
         _m_desc = kQuestReturnWithTheFollowingStr;
         for (TQuestBringCreatures::TCreatures::const_iterator pCreature = creatures.begin();
              pCreature != creatures.end(); ++pCreature) {
-            TFormattedStdString line("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
+            auto line = language::FormatText("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
             _m_desc += "\r\n\t";
             _m_desc += line;
         }
@@ -213,13 +213,13 @@ void TGetQuestDescFunc::visit(const TQuestBringResources& quest)
     if (numTypes == 1) {
         for (type = 0; aQuantity[type] <= 0; type++)
             ;
-        TFormattedStdString resource("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
-        _m_desc = TFormattedStdString(kQuestReturnWithResourcesFmtStr, resource.c_str());
+        auto resource = language::FormatText("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
+        _m_desc = language::FormatText(kQuestReturnWithResourcesFmtStr, resource);
     } else {
         _m_desc = kQuestReturnWithTheFollowingStr;
         for (type = 0; type < kNumGameResourceTypes; type++) {
             if (aQuantity[type] > 0) {
-                TFormattedStdString line("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
+                auto line = language::FormatText("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
                 _m_desc += "\r\n\t";
                 _m_desc += line;
             }
@@ -231,10 +231,10 @@ void TGetQuestDescFunc::visit(const TQuestBeASpecificHero& quest)
 {
     THeroID heroID = THeroID(quest.getHeroID());
     THeroClass heroClass = THero::s_akTraits[heroID].m_class;
-    const char* className = THero::s_akClassTraits[heroClass].m_name;
-    TFormattedStdString hero(kSpecificHeroAndClassFmtStr, _m_pMap->getHeroPrototype(heroID).getName().c_str(),
+    utf8::View className = THero::s_akClassTraits[heroClass].m_name;
+    auto hero = language::FormatText(kSpecificHeroAndClassFmtStr, _m_pMap->getHeroPrototype(heroID).getName(),
                              className);
-    _m_desc = TFormattedStdString(SSeersHutPropsDlgText::kBeHeroFmtStr, hero.c_str());
+    _m_desc = language::FormatText(SSeersHutPropsDlgText::kBeHeroFmtStr, hero);
 }
 
 namespace {
@@ -248,12 +248,12 @@ const TPlayerTraits& traitsOf(TPlayer player)
 
 void TGetQuestDescFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 {
-    _m_desc = TFormattedStdString(SSeersHutPropsDlgText::kBelongToPlayerFmtStr, traitsOf(quest.getPlayer()).m_pName);
+    _m_desc = language::FormatText(SSeersHutPropsDlgText::kBelongToPlayerFmtStr, traitsOf(quest.getPlayer()).m_pName);
 }
 
 namespace {
 // A text of seerhut.txt, loaded on first use and kept.
-const char* getQuestText(TQuestTexts texts, u32 message, i32 column)
+utf8::View getQuestText(TQuestTexts texts, u32 message, i32 column)
 {
     static TResourcePtr<TSpreadsheetResource> pQuestTexts;
     if (pQuestTexts.get() == NULL) {
@@ -265,7 +265,7 @@ const char* getQuestText(TQuestTexts texts, u32 message, i32 column)
 }
 }
 
-std::string TGetDefaultQuestMessageFunc::operator()(const TQuest& quest, const TGameMap* pMap, u32 message,
+utf8::Text TGetDefaultQuestMessageFunc::operator()(const TQuest& quest, const TGameMap* pMap, u32 message,
                                                     i32 column)
 {
     _m_pMap = pMap;
@@ -277,7 +277,7 @@ std::string TGetDefaultQuestMessageFunc::operator()(const TQuest& quest, const T
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestAchieveExperienceLevel& quest)
 {
-    _m_text = TFormattedStdString(getQuestText(kExperienceLevelQuestTexts, _m_message, _m_column), quest.getLevel());
+    _m_text = language::FormatText(getQuestText(kExperienceLevelQuestTexts, _m_message, _m_column), quest.getLevel());
 }
 
 // The required skills as "a 1, b 2 and c 3"; the artifact, creature and
@@ -290,39 +290,39 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestAchievePrimarySkillLevel& qu
         if (quest.getLevel(TPrimarySkill(skill)) > 0)
             numSkills++;
     }
-    std::string skills;
+    utf8::Text skills;
     skill = 0;
     while (quest.getLevel(TPrimarySkill(skill)) <= 0)
         skill++;
     for (;;) {
-        skills += TFormattedStdString("%s %d", THero::s_akPrimarySkillTraits[skill].m_name,
+        skills += language::FormatText("%s %d", THero::s_akPrimarySkillTraits[skill].m_name,
                                       quest.getLevel(TPrimarySkill(skill)));
         if (--numSkills == 0)
             break;
         if (numSkills == 1) {
-            skills += ' ';
+            skills += " ";
             skills += kAndStr;
-            skills += ' ';
+            skills += " ";
         } else
             skills += ", ";
         while (quest.getLevel(TPrimarySkill(++skill)) <= 0)
             ;
     }
-    _m_text = TFormattedStdString(getQuestText(kPrimarySkillLevelQuestTexts, _m_message, _m_column), skills.c_str());
+    _m_text = language::FormatText(getQuestText(kPrimarySkillLevelQuestTexts, _m_message, _m_column), skills);
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestDefeatHero& quest)
 {
-    std::string heroName;
+    utf8::Text heroName;
     const TGameObject* pObject = _m_pMap->getPLinkableObject(quest.getHeroLinkID());
     if (dynamic_cast<const TRandomHero*>(pObject) != NULL)
         heroName = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
     else {
         const TIdentifiedHero* pHero = dynamic_cast<const TIdentifiedHero*>(pObject);
-        heroName = pHero->getBCustomName() ? pHero->getName().c_str()
-                                           : _m_pMap->getHeroPrototype(pHero->getHeroID()).getName().c_str();
+        heroName = pHero->getBCustomName() ? pHero->getName()
+                                           : _m_pMap->getHeroPrototype(pHero->getHeroID()).getName();
     }
-    _m_text = TFormattedStdString(getQuestText(kDefeatHeroQuestTexts, _m_message, _m_column), heroName.c_str());
+    _m_text = language::FormatText(getQuestText(kDefeatHeroQuestTexts, _m_message, _m_column), heroName);
 }
 
 // The monster's creature (or random monster kind) and the part of the world
@@ -331,58 +331,58 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestDefeatMonster& quest)
 {
     TMapObjectRef monsterRef = _m_pMap->getLinkableObjectRef(quest.getMonsterLinkID());
     const TGameMap::TLayer& layer = _m_pMap->getLayer(monsterRef.getBSecondLayer());
-    std::string monsterName;
+    utf8::Text monsterName;
     const TMonster* pMonster = dynamic_cast<const TMonster*>(layer.getPObject(monsterRef.getObjectID()));
     if (pMonster->getType() == MONSTER)
         monsterName = GetArmyName(pMonster->getCreatureType(), 0);
     else
         monsterName = akAdvObjectTypeTraits[pMonster->getType()].m_name;
     TTilePoint loc = layer.getObjectLoc(monsterRef.getObjectID());
-    std::string location(
+    utf8::Text location(
         akWorldDirectionNames[getWorldDirection(loc, TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight()))]);
     if (monsterRef.getBSecondLayer()) {
-        location += ' ';
+        location += " ";
         location += kUndergroundStr;
     }
-    _m_text = TFormattedStdString(getQuestText(kDefeatMonsterQuestTexts, _m_message, _m_column), monsterName.c_str(),
-                                  location.c_str());
+    _m_text = language::FormatText(getQuestText(kDefeatMonsterQuestTexts, _m_message, _m_column), monsterName,
+                                  location);
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringArtifacts& quest)
 {
     std::multiset<TArtifact>::const_iterator pArtifact = quest.getArtifacts().begin();
-    std::string artifacts(akArtifactTraits[*pArtifact++].m_name);
+    utf8::Text artifacts(akArtifactTraits[*pArtifact++].m_name);
     while (pArtifact != quest.getArtifacts().end()) {
         TArtifact artifact = *pArtifact;
         if (++pArtifact == quest.getArtifacts().end()) {
-            artifacts += ' ';
+            artifacts += " ";
             artifacts += kAndStr;
-            artifacts += ' ';
+            artifacts += " ";
         } else
             artifacts += ", ";
         artifacts += akArtifactTraits[artifact].m_name;
     }
-    _m_text = TFormattedStdString(getQuestText(kBringArtifactsQuestTexts, _m_message, _m_column), artifacts.c_str());
+    _m_text = language::FormatText(getQuestText(kBringArtifactsQuestTexts, _m_message, _m_column), artifacts);
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
 {
     TQuestBringCreatures::TCreatures::const_iterator pCreature = quest.getCreatures().begin();
-    std::string creatures =
-        TFormattedStdString("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
+    utf8::Text creatures =
+        language::FormatText("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
     ++pCreature;
     while (pCreature != quest.getCreatures().end()) {
         TCreatureType type = pCreature->first;
         i32 quantity = pCreature->second;
         if (++pCreature == quest.getCreatures().end()) {
-            creatures += ' ';
+            creatures += " ";
             creatures += kAndStr;
-            creatures += ' ';
+            creatures += " ";
         } else
             creatures += ", ";
-        creatures += TFormattedStdString("%d %s", quantity, GetArmyName(type, quantity));
+        creatures += language::FormatText("%d %s", quantity, GetArmyName(type, quantity));
     }
-    _m_text = TFormattedStdString(getQuestText(kBringCreaturesQuestTexts, _m_message, _m_column), creatures.c_str());
+    _m_text = language::FormatText(getQuestText(kBringCreaturesQuestTexts, _m_message, _m_column), creatures);
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringResources& quest)
@@ -394,35 +394,35 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringResources& quest)
         if (aQuantity[type] > 0)
             numTypes++;
     }
-    std::string resources;
+    utf8::Text resources;
     type = 0;
     while (aQuantity[type] <= 0)
         type++;
     for (;;) {
-        resources += TFormattedStdString("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
+        resources += language::FormatText("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
         if (--numTypes == 0)
             break;
         if (numTypes == 1) {
-            resources += ' ';
+            resources += " ";
             resources += kAndStr;
-            resources += ' ';
+            resources += " ";
         } else
             resources += ", ";
         while (aQuantity[++type] <= 0)
             ;
     }
-    _m_text = TFormattedStdString(getQuestText(kBringResourcesQuestTexts, _m_message, _m_column), resources.c_str());
+    _m_text = language::FormatText(getQuestText(kBringResourcesQuestTexts, _m_message, _m_column), resources);
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBeASpecificHero& quest)
 {
-    _m_text = TFormattedStdString(getQuestText(kBeASpecificHeroQuestTexts, _m_message, _m_column),
-                                  _m_pMap->getHeroPrototype(THeroID(quest.getHeroID())).getName().c_str());
+    _m_text = language::FormatText(getQuestText(kBeASpecificHeroQuestTexts, _m_message, _m_column),
+                                  _m_pMap->getHeroPrototype(THeroID(quest.getHeroID())).getName());
 }
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 {
-    _m_text = TFormattedStdString(getQuestText(kBelongToASpecificPlayerQuestTexts, _m_message, _m_column),
+    _m_text = language::FormatText(getQuestText(kBelongToASpecificPlayerQuestTexts, _m_message, _m_column),
                                   traitsOf(quest.getPlayer()).m_pColorName);
 }
 
@@ -522,7 +522,7 @@ void TQuestLocationPropsDlg::_removeBlankMessage()
         _m_okButton.enable();
 }
 
-std::string TQuestLocationPropsDlg::_getDefaultMessage(const TQuest* pQuest, u32 message) const
+utf8::Text TQuestLocationPropsDlg::_getDefaultMessage(const TQuest* pQuest, u32 message) const
 {
     return TGetDefaultQuestMessageFunc()(*pQuest, _m_pNewMap, message, _m_textColumn);
 }
@@ -539,7 +539,7 @@ std::string TQuestLocationPropsDlg::_getDefaultMessage(const TQuest* pQuest, u32
 // it leaves OK enabled until it is edited.
 void TQuestLocationPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pNewLocation->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pNewLocation->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_QUEST_GROUP).setText(SSeersHutPropsDlgText::kQuestStaticStr);
@@ -556,7 +556,7 @@ void TQuestLocationPropsDlg::onInit()
     u32 i;
     for (i = 0; i < TQuestLocation::s_kNumMessages; i++) {
         if (_m_pQuest.get() != NULL) {
-            const std::string& message = _m_pNewLocation->getMessage(i);
+            const utf8::Text& message = _m_pNewLocation->getMessage(i);
             if (message.empty()) {
                 _m_aMessage[i].m_text = _getDefaultMessage(_m_pQuest.get(), i);
                 _m_aMessage[i].m_bCustomized = false;
@@ -591,9 +591,9 @@ void TQuestLocationPropsDlg::onInit()
         u32 day = deadline % kNumDaysPerWeek + 1;
         u32 week = deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1;
         u32 month = deadline / kNumDaysPerMonth + 1;
-        _m_monthEdit.setText(std::to_string(month));
-        _m_weekEdit.setText(std::to_string(week));
-        _m_dayEdit.setText(std::to_string(day));
+        _m_monthEdit.setText(utf8::Text::number(month));
+        _m_weekEdit.setText(utf8::Text::number(week));
+        _m_dayEdit.setText(utf8::Text::number(day));
     } else {
         if (_m_pQuest.get() == NULL || _m_pNewMap->getVersion() < GAME_VERSION_AB)
             _m_deadlineCheck.enable(false);
@@ -607,7 +607,7 @@ void TQuestLocationPropsDlg::onInit()
         _m_dayEdit.enable(false);
         _m_daySpin.enable(false);
     }
-    const char* const aMessageName[TQuestLocation::s_kNumMessages] = {
+    const utf8::View aMessageName[TQuestLocation::s_kNumMessages] = {
         kProposalMessageStr,
         kProgressMessageStr,
         kCompletionMessageStr
@@ -642,14 +642,11 @@ void TQuestLocationPropsDlg::onOK()
     if (_m_pQuest.get() != NULL) {
         _m_pNewMap->setQuest(TMapObjectRef(_m_bSecondLayer, _m_objID), _m_pQuest);
         if (_m_deadlineCheck.check()) {
-            i32 month = 0;
-            sscanf(_m_monthEdit.text().c_str(), "%d", &month);
+            i32 month = utf8::integer(_m_monthEdit.text());
             month = ::clamp(1, month, i32(_s_kMaxDeadlineMonths));
-            i32 week = 0;
-            sscanf(_m_weekEdit.text().c_str(), "%d", &week);
+            i32 week = utf8::integer(_m_weekEdit.text());
             week = ::clamp(1, week, i32(kNumWeeksPerMonth));
-            i32 day = 0;
-            sscanf(_m_dayEdit.text().c_str(), "%d", &day);
+            i32 day = utf8::integer(_m_dayEdit.text());
             day = ::clamp(1, day, i32(kNumDaysPerWeek));
             _m_pNewLocation->setDeadline((month - 1) * kNumDaysPerMonth + (week - 1) * kNumDaysPerWeek + day - 1);
         } else
@@ -659,7 +656,7 @@ void TQuestLocationPropsDlg::onOK()
                 replaceAll(_m_aMessage[i].m_text, "\r\n", "\n");
                 _m_pNewLocation->setMessage(i, _m_aMessage[i].m_text);
             } else
-                _m_pNewLocation->setMessage(i, std::string());
+                _m_pNewLocation->setMessage(i, utf8::Text());
         }
     } else if (_m_pNewLocation->getPQuest() != NULL)
         _m_pNewMap->clearQuest(TMapObjectRef(_m_bSecondLayer, _m_objID));
@@ -729,31 +726,28 @@ void TQuestLocationPropsDlg::OnDeadlineCheck()
 
 void TQuestLocationPropsDlg::OnKillFocusMonthEdit()
 {
-    i32 month = 0;
-    sscanf(_m_monthEdit.text().c_str(), "%d", &month);
+    i32 month = utf8::integer(_m_monthEdit.text());
     if (month < 1 || month > u32(_s_kMaxDeadlineMonths)) {
         month = ::clamp(1, month, i32(_s_kMaxDeadlineMonths));
-        _m_monthEdit.setText(std::to_string(month));
+        _m_monthEdit.setText(utf8::Text::number(month));
     }
 }
 
 void TQuestLocationPropsDlg::OnKillFocusWeekEdit()
 {
-    i32 week = 0;
-    sscanf(_m_weekEdit.text().c_str(), "%d", &week);
+    i32 week = utf8::integer(_m_weekEdit.text());
     if (week < 1 || week > kNumWeeksPerMonth) {
         week = ::clamp(1, week, i32(kNumWeeksPerMonth));
-        _m_weekEdit.setText(std::to_string(week));
+        _m_weekEdit.setText(utf8::Text::number(week));
     }
 }
 
 void TQuestLocationPropsDlg::OnKillFocusDayEdit()
 {
-    i32 day = 0;
-    sscanf(_m_dayEdit.text().c_str(), "%d", &day);
+    i32 day = utf8::integer(_m_dayEdit.text());
     if (day < 1 || day > kNumDaysPerWeek) {
         day = ::clamp(1, day, i32(kNumDaysPerWeek));
-        _m_dayEdit.setText(std::to_string(day));
+        _m_dayEdit.setText(utf8::Text::number(day));
     }
 }
 

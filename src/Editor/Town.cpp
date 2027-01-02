@@ -7,7 +7,7 @@
 #include "terrain.h"
 
 #include <assert.h>
-#include <stdio.h>
+#include "messages.h"
 #include <algorithm>
 #include <functional>
 #include <iostream>
@@ -129,9 +129,9 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     *pIStream >> bCustom;
     setBCustomName(bCustom != 0);
     if (getBCustomName()) {
-        std::string name;
+        utf8::Text name;
         *pIStream >> name;
-        utf8::truncate(name, s_kMaxNameLen);
+        name.truncate(s_kMaxNameLen);
         setName(name);
     }
     if (version >= MAP_FORMAT_OPTIONAL_TOWN_DATA)
@@ -212,12 +212,12 @@ TTown::~TTown()
     delete _m_pVisitingHero;
 }
 
-void TTown::setName(const std::string& newName)
+void TTown::setName(const utf8::Text& newName)
 {
     assert(!_m_bCustomName || !_isspace(newName));
-    assert(utf8::count(newName) <= s_kMaxNameLen);
-    assert(newName.find('\n') == std::string::npos);
-    assert(newName.find('\t') == std::string::npos);
+    assert(newName.characters() <= s_kMaxNameLen);
+    assert(newName.find('\n') == utf8::Text::npos);
+    assert(newName.find('\t') == utf8::Text::npos);
     _m_name = newName;
 }
 
@@ -270,14 +270,14 @@ void TTown::setAlignment(TPlayer newAlignment)
 void TTown::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     if (_m_bCustomName) {
         getline(*pIStream, line);
-        if (line != std::string(kNameStr) + ':')
+        if (line != utf8::Text(kNameStr) + ":")
             throw TImportTextFailure();
         getline(*pIStream, line);
-        utf8::truncate(line, s_kMaxNameLen);
-        replace(line.begin(), line.end(), '\t', ' ');
+        line.truncate(s_kMaxNameLen);
+        replaceAll(line, "\t", " ");
         if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();
         setName(line);
@@ -287,8 +287,7 @@ void TTown::importText(std::istream* pIStream, EGameVersion version)
         if (!line.empty())
             throw TImportTextFailure();
         getline(*pIStream, line);
-        char buffer[256];
-        sprintf(buffer, (std::string(kVisitingHeroFmtStr) + ':').c_str(), _m_pVisitingHero->getTypeName().c_str());
+        const auto buffer = language::FormatText(kVisitingHeroFmtStr, _m_pVisitingHero->getTypeName()) + ":";
         if (line != buffer)
             throw TImportTextFailure();
         _m_pVisitingHero->importText(pIStream, version);
@@ -298,7 +297,7 @@ void TTown::importText(std::istream* pIStream, EGameVersion version)
         if (!line.empty())
             throw TImportTextFailure();
         getline(*pIStream, line);
-        if (line != std::string(kTimedEventsStr) + ':')
+        if (line != utf8::Text(kTimedEventsStr) + ":")
             throw TImportTextFailure();
         for (std::vector<TTimedEvent>::iterator iter = _m_events.begin(); iter != _m_events.end(); ++iter) {
             getline(*pIStream, line);
@@ -398,7 +397,7 @@ void TTown::write(TRawOStream* pOStream, i32 version) const
     *pOStream << aReserved;
 }
 
-std::string TTown::getTypeName() const
+utf8::Text TTown::getTypeName() const
 {
     if (getType() == TOWN)
         return s_akTypeTraits[getExtra()].m_pName;
@@ -416,8 +415,7 @@ void TTown::exportText(std::ostream* pOStream, EGameVersion version) const
     if (_m_bCustomName)
         *pOStream << kNameStr << ':' << '\n' << getName() << '\n';
     if (_m_pVisitingHero != NULL && _m_pVisitingHero->hasText()) {
-        char buffer[256];
-        sprintf(buffer, (std::string(kVisitingHeroFmtStr) + ':').c_str(), _m_pVisitingHero->getTypeName().c_str());
+        const auto buffer = language::FormatText(kVisitingHeroFmtStr, _m_pVisitingHero->getTypeName()) + ":";
         *pOStream << '\n' << buffer << '\n';
         _m_pVisitingHero->exportText(pOStream, version);
     }

@@ -2,10 +2,12 @@
 #ifndef HOMM3_STRUCT_H
 #define HOMM3_STRUCT_H
 
+#include "Platform/Utf8.h"
 #include <string.h>
 
 #include "fixed_ints.h"
 #include "message_record.h"
+#include "playercount.h"
 #include "videogamestate.h"
 
 // Byte-sized map coordinates use 0xff when no cell is specified.
@@ -143,20 +145,20 @@ public:
 class CNetPlayerInfo {
 public:
     u32 dpid;
-    char sName[24];
+    utf8::FixedText<kMaxPlayerNameLength> sName;
     t_install_level m_installLevel;
 
     CNetPlayerInfo()
     {
         dpid = 0;
-        sName[0] = 0;
+        sName.clear();
         m_installLevel = g_installedGameContext;
     }
 
-    CNetPlayerInfo(const char* _sName, u32 _dpid, t_install_level installLevel)
+    CNetPlayerInfo(utf8::View _sName, u32 _dpid, t_install_level installLevel)
     {
         dpid = _dpid;
-        strcpy(sName, _sName);
+        sName = _sName;
         m_installLevel = g_installedGameContext;
     }
 };

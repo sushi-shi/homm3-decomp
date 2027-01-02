@@ -1,6 +1,7 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -42,7 +43,7 @@ public:
     i32 w;
     i32 h;
 
-    townObject(TTownType iTownType, i32 iObjPos, const char* basename);
+    townObject(TTownType iTownType, i32 iObjPos, utf8::View basename);
     i32 visible;
     i32 objId;
     CSprite* objIcon;
@@ -427,7 +428,6 @@ private:
     iconWidget* SpriteWidget[ROW_SLOT_COUNT];
     type_building_id castleType;
     void SetRolloverText(message& msg);
-    void ShowText();
     void Recruit(i32 i);
 };
 
@@ -465,7 +465,7 @@ public:
     // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;
     // RedrawTownScreen sends this buffer to the status widget.
-    char townText[0x50];
+    utf8::Text townText;
     // Update the rollover line when either value changes.
     i32 lastHover;
     i32 lastQualifier;
@@ -529,7 +529,7 @@ public:
     void DoTownTavern();
     void DoPortalOfSummoning();
 
-    static const char* GetTownTypeName(TTownType type)
+    static utf8::View GetTownTypeName(TTownType type)
     {
         return gTownTypeNames[type + 1];
     }

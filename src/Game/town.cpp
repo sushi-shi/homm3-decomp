@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
@@ -230,7 +231,6 @@ i32 bEnteringTown = 0;
 i64 town::included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // Saves before version 25 use a fixed-size town name.
-const i32 g_townNameFixedLength = 13;
 
 i32 town::load(TAbstractFile* infile, i32 saveVersion)
 {
@@ -238,7 +238,6 @@ i32 town::load(TAbstractFile* infile, i32 saveVersion)
     char char_buffer;
     u8 uchar_buffer;
     i32 count;
-    i32 nameLength;
     u8 inBuf[kNumSpells];
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -298,15 +297,7 @@ i32 town::load(TAbstractFile* infile, i32 saveVersion)
         return -1;
     bIsGrouped = char_buffer;
 
-    if (saveVersion >= SAVE_FORMAT_FIRST_AB) {
-        nameLength = read_ushort(infile);
-        infile->read(gText, nameLength);
-        gText[nameLength] = 0;
-        cName = std::string(gText);
-    } else {
-        infile->read(gText, g_townNameFixedLength);
-        cName = std::string(gText);
-    }
+    cName = read_string32(infile);
 
     count = infile->read(population, sizeof(population));
     if (count < sizeof(population))
@@ -424,8 +415,8 @@ i32 town::save(TAbstractFile* outfile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    write_ushort(outfile, cName.original().length());
-    outfile->write(cName.original().c_str(), cName.original().length());
+    if (!write_string32(outfile, cName.original()))
+        return -1;
 
     count = outfile->write(population, sizeof(population));
     if (count < sizeof(population))
@@ -1284,7 +1275,7 @@ static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
     i32 i;
-    std::string msg;
+    utf8::Text msg;
     for (i = 0; i < rewards.size(); i++) {
         if (i > 0) {
             if (i == rewards.size() - 1)
@@ -1294,11 +1285,11 @@ static void show_building_rewards(const town* this_town,
         }
         msg += GetBuildingName(this_town->GetTownType(), rewards[i].qualifier);
     }
-    msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
-                         this_town->get_name(), msg.c_str());
+    msg = language::FormatText((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
+                         this_town->get_name(), msg);
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
-        extended_dialog(msg.c_str(), rewards);
+        extended_dialog(msg, rewards);
     rewards.clear();
 }
 
@@ -1309,7 +1300,7 @@ static void show_creature_rewards(const town* this_town,
 {
     i32 i;
     i32 count;
-    std::string msg;
+    utf8::Text msg;
     for (i = 0; i < rewards.size(); i++) {
         count = highWord(rewards[i].qualifier);
         const TCreatureType creature = TCreatureType(lowWord(rewards[i].qualifier));
@@ -1318,16 +1309,16 @@ static void show_creature_rewards(const town* this_town,
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 msg += ", ";
-            msg += format_string("%d ", count);
+            msg += language::FormatText("%d ", count);
         }
         msg += GetArmyName(creature, count);
     }
     count = highWord(rewards[0].qualifier);
-    msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
-                         count, msg.c_str(), this_town->get_name());
+    msg = language::FormatText((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
+                         count, msg, this_town->get_name());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
-        extended_dialog(msg.c_str(), rewards);
+        extended_dialog(msg, rewards);
     rewards.clear();
 }
 
@@ -1734,18 +1725,18 @@ TTerrainType town::GetNativeTerrain() const
     return townManager::GetNativeTerrain(GetTownType());
 }
 
-const char* town::get_name() const
+utf8::View town::get_name() const
 {
     const type_point place(mapX, mapY, mapZ);
-    const char* original = cName.original().c_str();
-    const char* translated = language::Translated(original, MAP_TEXT_TOWN_NAME, place);
-    const char* own = language::TownName(translated ? translated : original, GetTownType());
+    utf8::View original = cName.original();
+    utf8::View translated = language::Translated(original, MAP_TEXT_TOWN_NAME, place);
+    utf8::View own = language::TownName(translated ? translated : original, GetTownType());
     if (own)
         return own;
     return translated ? translated : cName.shown(MAP_TEXT_TOWN_NAME, place);
 }
 
-const char* town::GetTypeName() const
+utf8::View town::GetTypeName() const
 {
     return townManager::GetTownTypeName(GetTownType());
 }
@@ -1774,7 +1765,7 @@ type_building_id town::UpgradedDwellingID(type_building_id id)
 }
 
 static void InitializeBuildingCosts(i32* costs,
-                                    const std::vector<char*>& resource);
+                                    const TSpreadsheetResource::TStringVector& resource);
 
 i32 town::NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 i32 town::SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
@@ -1821,13 +1812,13 @@ bool town::InitializeBuildingCostsTables()
 }
 
 static void InitializeBuildingCosts(i32* costs,
-                                    const std::vector<char*>& resource)
+                                    const TSpreadsheetResource::TStringVector& resource)
 {
-    costs[WOOD] = atoi(resource[WOOD]);
-    costs[MERCURY] = atoi(resource[MERCURY]);
-    costs[ORE] = atoi(resource[ORE]);
-    costs[SULFUR] = atoi(resource[SULFUR]);
-    costs[CRYSTAL] = atoi(resource[CRYSTAL]);
-    costs[GEMS] = atoi(resource[GEMS]);
-    costs[GOLD] = atoi(resource[GOLD]);
+    costs[WOOD] = utf8::integer(resource[WOOD]);
+    costs[MERCURY] = utf8::integer(resource[MERCURY]);
+    costs[ORE] = utf8::integer(resource[ORE]);
+    costs[SULFUR] = utf8::integer(resource[SULFUR]);
+    costs[CRYSTAL] = utf8::integer(resource[CRYSTAL]);
+    costs[GEMS] = utf8::integer(resource[GEMS]);
+    costs[GOLD] = utf8::integer(resource[GOLD]);
 }

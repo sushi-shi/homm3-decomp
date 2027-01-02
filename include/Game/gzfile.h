@@ -3,7 +3,7 @@
 
 #include <exception>
 
-#include "fixed_ints.h"
+#include "Platform/Utf8.h"
 #include "abstractfile.h"
 
 // Owns a zlib file handle for the lifetime of the stream. Opening a
@@ -13,7 +13,7 @@ public:
     // game::SaveGame catches this by const reference.
     class TOpenFailure : public std::exception {
     };
-    TGzFile(const char* path, const char* mode);
+    TGzFile(utf8::View path, const char* mode);
     ~TGzFile();
     virtual u32 read(void* data, u32 size);
     virtual u32 write(const void* data, u32 size);

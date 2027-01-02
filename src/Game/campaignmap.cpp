@@ -558,8 +558,6 @@ const TCampaignMapTraits (&akCampaignMapTraits)[kNumShadowOfDeathCampaigns] = aC
 
 bool InitializeCampaignMapTraitsTable()
 {
-    static TAutoArrayPtr<char> pAutoTextBuf;
-
     // Callers see read-only regions. Use the writable arrays in map
     // order to fill in their names.
     static TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[kNumShadowOfDeathCampaigns] = {
@@ -592,64 +590,26 @@ bool InitializeCampaignMapTraitsTable()
     if (!pTextResource.get())
         return false;
 
-    // Measure the list of map names first. Each map's block of region
-    // names follows a heading and optional blank lines.
-    u32 strSize = 0;
+    // A heading and optional blank lines precede each block of regions.
     i32 textLine = 1;
-    u32 campaign;
-    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
+    for (u32 campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
-        strSize += strlen(pTextResource->GetText(textLine)) + 1;
-        ++textLine;
+        aCampaignMapTraitsImp[campaign].m_name =
+            ResourceManager::KeepText(pTextResource->GetText(textLine++));
     }
 
-    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
+    for (u32 campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
-        while (strlen(pTextResource->GetText(textLine)) == 0)
+        while (pTextResource->GetText(textLine).empty())
             ++textLine;
         ++textLine;
         for (u32 region = 0;
              region < akCampaignMapTraits[campaign].m_numRegions;
              ++region) {
-            strSize += strlen(pTextResource->GetText(textLine)) + 1;
-            ++textLine;
-        }
-    }
-
-    pAutoTextBuf = TAutoArrayPtr<char>(new char[strSize]);
-    if (!pAutoTextBuf.get())
-        return false;
-
-    char* destination = pAutoTextBuf.get();
-    textLine = 1;
-    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
-            continue;
-        const char* pSrc = pTextResource->GetText(textLine);
-        u32 length = strlen(pSrc) + 1;
-        memcpy(destination, pSrc, length);
-        aCampaignMapTraitsImp[campaign].m_name = destination;
-        destination += length;
-        ++textLine;
-    }
-
-    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
-        if (akCampaignMapTraits[campaign].m_numRegions <= 0)
-            continue;
-        while (strlen(pTextResource->GetText(textLine)) == 0)
-            ++textLine;
-        ++textLine;
-        for (u32 region = 0;
-             region < akCampaignMapTraits[campaign].m_numRegions;
-             ++region) {
-            const char* pSrc = pTextResource->GetText(textLine);
-            u32 length = strlen(pSrc) + 1;
-            memcpy(destination, pSrc, length);
-            aaCampaignMapRegionTraits[campaign][region].m_name = destination;
-            destination += length;
-            ++textLine;
+            aaCampaignMapRegionTraits[campaign][region].m_name =
+                ResourceManager::KeepText(pTextResource->GetText(textLine++));
         }
     }
 

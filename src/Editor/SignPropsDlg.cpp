@@ -4,7 +4,7 @@
 
 #include <assert.h>
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/SignPropsDlg.h"
@@ -29,7 +29,7 @@ i32 TSignPropsDlg::run()
 
 void TSignPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pSign->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pSign->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_MESSAGE_STATIC).setText(SSignPropsDlgText::kMessageStaticStr);

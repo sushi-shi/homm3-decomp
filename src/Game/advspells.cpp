@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "prefs.h"
 #include "includes.h"
 
@@ -125,6 +126,7 @@ void advManager::CastSpell(SpellID whichSpell)
 // roll still costs mana.
 void advManager::SummonBoat(TSkillMastery level)
 {
+    utf8::Text text;
     const TSpellTraits& traits = akSpellTraits[eSpellSummonBoat];
 
     hero* who = gpGame->GetCurrHero();
@@ -134,10 +136,9 @@ void advManager::SummonBoat(TSkillMastery level)
     type_point point(who->mapX, who->mapY, who->mapZ);
     if (GetCell(point)->GroundSet == eTerrainWater) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
                     who->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -225,10 +226,9 @@ void advManager::SummonBoat(TSkillMastery level)
         Reseed();
         WaitEndSample(sample);
     } else if (gpGame->IsLocalHuman(who->playerOwner)) {
-        sprintf(gText,
-                (*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
                 who->get_name());
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+        NormalDialog(text, NORMAL_DIALOG_DEFAULT);
     }
 
     who->UseSpell(who->GetManaCost(eSpellSummonBoat));
@@ -236,6 +236,7 @@ void advManager::SummonBoat(TSkillMastery level)
 
 void advManager::SkuttleBoat(TSkillMastery level)
 {
+    utf8::Text text;
     const TSpellTraits& traits = akSpellTraits[eSpellSkuttleBoat];
 
     {
@@ -279,10 +280,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
         WaitEndSample(sample);
     } else {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
                     who->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
         }
     }
 
@@ -293,6 +293,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 // costs movement and mana even when the terrain blocks the jump.
 void advManager::DimensionDoor(TSkillMastery level)
 {
+    utf8::Text text;
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
     hero* who = gpGame->GetCurrHero();
     if (who->currMobility <= 0) {
@@ -306,10 +307,9 @@ void advManager::DimensionDoor(TSkillMastery level)
     if (who->dWalkSpellsCast
         >= traits.m_mastery_bonus[who->get_spell_level(eSpellDimensionWalk)]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
                     who->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -511,7 +511,7 @@ void advManager::Flight(TSkillMastery level)
 // move also skips the camera change and fade. The local player hears
 // the sound even when drawing is disabled.
 void advManager::TeleportTo(hero* who, type_point destination,
-                            const char* sample_name,
+                            utf8::View sample_name,
                             bool bIsRemoteMove,
                             bool draw_changes,
                             bool is_replay)

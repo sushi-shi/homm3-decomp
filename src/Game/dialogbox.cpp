@@ -138,7 +138,7 @@ bool TDialogBox::Setup(i32 winX, i32 winY,
 
 // Never called.
 // Callers construct an empty text dialog and supply its contents later.
-CTextDialog::CTextDialog(const char* cText, font* pFont, u32 winType)
+CTextDialog::CTextDialog(utf8::View cText, font* pFont, u32 winType)
     : TDialogBox(winType)
 {
     pTextWidget = NULL;
@@ -151,7 +151,7 @@ CTextDialog::CTextDialog(u32 winType)
     pTextWidget = NULL;
 }
 
-bool CTextDialog::Setup(const char* cText, font* pFont)
+bool CTextDialog::Setup(utf8::View cText, font* pFont)
 {
     i32 winX;
     i32 winY;
@@ -173,7 +173,7 @@ bool CTextDialog::Setup(const char* cText, font* pFont)
     return true;
 }
 
-void CTextDialog::CalcDimensions(const char* cText, font* pFont,
+void CTextDialog::CalcDimensions(utf8::View cText, font* pFont,
                                  i32& winX, i32& winY,
                                  i32& winWidth, i32& winHeight)
 {
@@ -199,7 +199,7 @@ i32 CTextDialog::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-void CTextDialog::UpdateText(const char* cNewText)
+void CTextDialog::UpdateText(utf8::View cNewText)
 {
     if (pTextWidget)
         pTextWidget->SetText(cNewText);

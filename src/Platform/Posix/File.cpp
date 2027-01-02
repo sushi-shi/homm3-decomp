@@ -462,21 +462,21 @@ std::string platform::absolutePath(const char* path)
 }
 
 // A host path starts with '/', and one with a drive has it behind that.
-std::string platform::gamePathOf(const std::string& systemPath)
+utf8::Text platform::gamePathOf(const utf8::Text& systemPath)
 {
-    std::string path = systemPath;
+    std::string path = systemPath.bytes();
     if (hasDrive(path)) {
         std::replace(path.begin(), path.end(), '\\', '/');
         path.insert(0, "/");
     }
-    return path;
+    return utf8::Text::fromBytes(std::move(path));
 }
 
-std::string platform::systemPathOf(const std::string& gamePath)
+utf8::Text platform::systemPathOf(utf8::View gamePath)
 {
     const Parsed parsed = parse(gamePath.c_str());
     const std::optional<std::string> found = spellForReading(parsed);
-    return found ? *found : spellForWriting(parsed, false);
+    return utf8::Text::fromBytes(found ? *found : spellForWriting(parsed, false));
 }
 
 // The installed game is never written: "r+" of one of its files opens it

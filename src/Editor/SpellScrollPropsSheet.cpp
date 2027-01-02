@@ -3,13 +3,13 @@
 #include "Editor/common.h"
 
 #include "objnames.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/SpellScrollPropsSheet.h"
 
 TSpellScrollPropsSheet::TSpellScrollPropsSheet(TSpellScroll* pSpellScroll, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name)),
       _m_pSpellScroll(pSpellScroll),
       _m_generalPage(_m_pSpellScroll, mapVersion),
       _m_guardiansPage(_m_pSpellScroll, mapVersion)

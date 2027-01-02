@@ -6,7 +6,7 @@
 
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/HolyGrailPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
@@ -30,7 +30,7 @@ i32 THolyGrailPropsDlg::run()
 
 void THolyGrailPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pHolyGrail->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pHolyGrail->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_RADIUS_STATIC).setText(kPlacementRadiusStaticStr);
@@ -38,7 +38,7 @@ void THolyGrailPropsDlg::onInit()
     _m_radius = _m_pHolyGrail->getRadius();
     Dialog::onInit();
     _m_radiusEdit.setLimit(TDigits<THolyGrail::s_kMaxRadius>::getDigits());
-    _m_radiusEdit.setText(to_string(i32(_m_radius)));
+    _m_radiusEdit.setText(utf8::Text::number(i32(_m_radius)));
     _m_radiusSpin.setRange(0, THolyGrail::s_kMaxRadius);
 }
 
@@ -47,16 +47,14 @@ void THolyGrailPropsDlg::onInit()
 void THolyGrailPropsDlg::onOK()
 {
     Dialog::onOK();
-    i32 value = 0;
-    sscanf(_m_radiusEdit.text().c_str(), "%d", &value);
+    i32 value = utf8::integer(_m_radiusEdit.text());
     _m_radius = ::clamp(0U, u32(value), u32(THolyGrail::s_kMaxRadius));
     _m_bModified = _m_bModified || _m_radius != _m_pHolyGrail->getRadius();
 }
 
 void THolyGrailPropsDlg::OnKillFocusRadiusEdit()
 {
-    i32 value = 0;
-    sscanf(_m_radiusEdit.text().c_str(), "%d", &value);
+    i32 value = utf8::integer(_m_radiusEdit.text());
     if (value > THolyGrail::s_kMaxRadius)
-        _m_radiusEdit.setText(to_string(THolyGrail::s_kMaxRadius));
+        _m_radiusEdit.setText(utf8::Text::number(THolyGrail::s_kMaxRadius));
 }

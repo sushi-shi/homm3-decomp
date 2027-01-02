@@ -4,7 +4,7 @@
 #include "fixed_ints.h"
 #include "includes.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 i32 SafeRandom(i32 min, i32 max);
@@ -17,7 +17,6 @@ void SetDefaultCombatOptions();
 void ReadPrefs();
 void WritePrefsToRegistry();
 void WritePrefs();
-std::string format_string(const char* format, ...);
 u32 get_available_disk_space();
 
 // The game directory and DATA\H3BITMAP.LOD must be there. EarlySetup looks
@@ -34,6 +33,6 @@ EInstallation FindInstallation();
 extern char gcRegAppPath[351];
 extern i32 giShowIntro;
 
-i32 FileSize(char* filename);
+i32 FileSize(utf8::View filename);
 
 #endif

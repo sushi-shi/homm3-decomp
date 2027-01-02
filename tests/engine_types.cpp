@@ -36,7 +36,7 @@ static_assert(sameType<decltype(town::townType), i8>);
 static_assert(sameType<decltype(&game::GetHero), hero* (game::*)(THeroID)>);
 static_assert(sameType<decltype(&armyGroup::CanJoin),
                        i32 (armyGroup::*)(TCreatureType) const>);
-static_assert(sameType<decltype(GetBuildingName), const char*(TTownType, i32)>);
+static_assert(sameType<decltype(GetBuildingName), utf8::View(TTownType, i32)>);
 
 // Adventure and combat paths share storage but use different direction codes.
 static_assert(sizeof(pathCell) == 30 && MAP_DIRECTION_COUNT == 8);

@@ -112,7 +112,7 @@ void Desktop::quit()
         m_mainWindow->close();
 }
 
-void Desktop::dropFile(const std::string& path)
+void Desktop::dropFile(const utf8::Text& path)
 {
     if (!m_waiting.empty())
         front()->onFileDropped(path);

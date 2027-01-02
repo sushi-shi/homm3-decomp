@@ -49,8 +49,8 @@ void editArtifacts(dialogs::Script& script, dialogs::Dialog& panel)
     if (!list.isUsable())
         return;
     for (i32 row = 0; row < list.count(); ++row) {
-        const std::string name = list.cell(row, 0);
-        const std::string location = list.cell(row, 1);
+        const auto name = list.cell(row, 0);
+        const auto location = list.cell(row, 1);
         choose(panel, IDC_ARTIFACTS_LIST, row);
         script.then([](dialogs::Dialog& front) {
             const bool allowed = front.control(IDOK).isEnabled();
@@ -59,7 +59,7 @@ void editArtifacts(dialogs::Script& script, dialogs::Dialog& panel)
         });
         press(panel, IDC_ARTIFACTS_EDIT_BUTTON);
         check(list.selected() == row && list.cell(row, 0) == name && list.cell(row, 1) == location,
-              name + " is not in its place after its editor");
+              name.bytes() + " is not in its place after its editor");
     }
 }
 

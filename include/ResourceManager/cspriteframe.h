@@ -1,6 +1,7 @@
 #ifndef HOMM3_CSPRITEFRAME_H
 #define HOMM3_CSPRITEFRAME_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resource.h"
 
@@ -64,10 +65,10 @@ private:
     CSpriteFrame();
 
 public:
-    CSpriteFrame(const char* name, bool cropped);
-    CSpriteFrame(const char* name, i32 w, i32 h, TPixel* data,
+    CSpriteFrame(utf8::View name, bool cropped);
+    CSpriteFrame(utf8::View name, i32 w, i32 h, TPixel* data,
                  i32 csize, TEncodingMethod encoding = eEncodeRaw);
-    CSpriteFrame(const char* name, i32 w, i32 h, TPixel* data,
+    CSpriteFrame(utf8::View name, i32 w, i32 h, TPixel* data,
                  i32 csize, TEncodingMethod encoding,
                  i32 cw, i32 ch, i32 cx, i32 cy);
     i32 Crop();
@@ -200,8 +201,8 @@ public:
     static u16 div4mask;
 
 private:
-    i32 importPCXFile(const char* filename);
-    i32 importCroppedPCXFile(const char* filename);
+    i32 importPCXFile(utf8::View filename);
+    i32 importCroppedPCXFile(utf8::View filename);
     i32 DataSize;
     i32 ImageSize;
     TEncodingMethod EncodingMethod;

@@ -28,10 +28,10 @@ inline void expectUtf8Fields(std::string& expected, const std::string& saved)
         if (old.find('\0') != std::string::npos || utf8::valid(old.c_str()))
             return;
         const auto text = codepage::decode(old, codepage::WESTERN);
-        if (newSize != text.size() || saved.compare(at + 4, newSize, text) != 0)
+        if (newSize != text.size() || saved.compare(at + 4, newSize, text.bytes()) != 0)
             return;
         std::memcpy(expected.data() + at, &newSize, 4);
-        expected.replace(at + 4, oldSize, text);
+        expected.replace(at + 4, oldSize, text.bytes());
         at += 4 + newSize;
     }
 }

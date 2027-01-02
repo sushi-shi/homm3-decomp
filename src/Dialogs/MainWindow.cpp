@@ -42,7 +42,7 @@ Menu& Menu::submenu(i32 index)
     throw std::out_of_range("there is no such submenu");
 }
 
-void Menu::setTexts(const std::vector<std::string>& texts)
+void Menu::setTexts(const std::vector<utf8::Text>& texts)
 {
     auto text = texts.begin();
     for (MenuItem& item : m_items) {
@@ -69,10 +69,10 @@ void Toolbar::setPictures(Image pictures)
     ++m_version;
 }
 
-std::string Toolbar::label(i32 command) const
+utf8::Text Toolbar::label(i32 command) const
 {
-    const std::string tip = Desktop::current().mainWindow()->tip(command);
-    return tip.empty() ? std::to_string(command) : tip;
+    const utf8::Text tip = Desktop::current().mainWindow()->tip(command);
+    return tip.empty() ? utf8::Text::number(command) : tip;
 }
 
 // A picture stands in its button twice as large as it is.
@@ -122,7 +122,7 @@ i32 StatusBar::addPane(i32 width)
 
 // --- MainWindow ------------------------------------------------------------------------
 
-MainWindow::MainWindow(const std::string& title, i32 menuId, i32 shortcutsId)
+MainWindow::MainWindow(const utf8::Text& title, i32 menuId, i32 shortcutsId)
     : m_title(title),
       m_menu(Desktop::current().resources().menu(menuId)),
       m_shortcuts(Desktop::current().resources().shortcutsOf(shortcutsId))

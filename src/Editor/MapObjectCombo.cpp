@@ -7,7 +7,7 @@
 #include "Editor/MapObjectCombo.h"
 
 void fillObjectCombo(dialogs::Combo& combo, const TGameMap& gameMap, const std::vector<TMapObjectRef>& objects,
-                     std::string (*createStr)(const TGameMap&, const TMapObjectRef&))
+                     utf8::Text (*createStr)(const TGameMap&, const TMapObjectRef&))
 {
     for (u32 i = 0; i < objects.size(); i++) {
         i32 index = combo.add(createStr(gameMap, objects[i]));

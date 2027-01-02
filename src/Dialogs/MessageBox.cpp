@@ -13,7 +13,7 @@ enum { kCross = 32 };
 const DialogTemplate kBox = { 0, "messageBox", 0, 0, 0, "", {} };
 const DialogTemplate kBoxWithoutCancel = { 0, "messageBox", 0, 0, kNoClose, "", {} };
 
-const char* signOf(Sign sign)
+utf8::View signOf(Sign sign)
 {
     switch (sign) {
     case Sign::Information:
@@ -37,13 +37,13 @@ const char* signOf(Sign sign)
 //     +----------------------------------+
 class MessageBox : public Dialog {
 public:
-    MessageBox(const std::string& text, const std::string& title, Buttons buttons, Sign sign)
+    MessageBox(const utf8::Text& text, const utf8::Text& title, Buttons buttons, Sign sign)
         : Dialog(buttons == Buttons::YesNo ? kBoxWithoutCancel : kBox)
     {
         setText(title);
-        const std::vector<std::string> lines = breakLines(text, kWidest);
+        const std::vector<utf8::Text> lines = breakLines(text, kWidest);
         i32 textWidth = 0;
-        for (const std::string& line : lines)
+        for (const utf8::Text& line : lines)
             textWidth = std::max(textWidth, Desktop::current().painter().textWidth(line));
         const i32 textHeight = static_cast<i32>(lines.size()) * kLineHeight;
         const i32 signHeight = sign == Sign::None ? 0 : static_cast<i32>(kSignSize);
@@ -99,7 +99,7 @@ private:
         return { IDYES, IDNO, IDCANCEL };
     }
 
-    static std::string wordOf(i32 id)
+    static utf8::Text wordOf(i32 id)
     {
         const Desktop::Words& words = Desktop::current().words();
         return id == IDOK ? words.ok : id == IDCANCEL ? words.cancel : id == IDYES ? words.yes : words.no;
@@ -108,7 +108,7 @@ private:
 
 }
 
-i32 messageBox(const std::string& text, const std::string& title, Buttons buttons, Sign sign)
+i32 messageBox(const utf8::Text& text, const utf8::Text& title, Buttons buttons, Sign sign)
 {
     return MessageBox(text, title, buttons, sign).run();
 }

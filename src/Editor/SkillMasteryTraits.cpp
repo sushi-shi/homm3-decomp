@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-#include "autoarrayptr.h"
+#include "Editor/TraitNames.h"
 #include "herospec.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -19,23 +19,5 @@ THero::TSkillMasteryTraits* akHeroSkillMasteryTraits = aHeroSkillMasteryTraitsIm
 
 void InitializeSkillMasteryTraitsTable()
 {
-    static TAutoArrayPtr<char> pNames(NULL);
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("skilllev.txt"));
-    if (!pTextResource.get())
-        throw TRuntimeError();
-    i32 size = 0;
-    u32 i;
-    for (i = 0; i < kNumMasteries; i++)
-        size += strlen(pTextResource->GetText(i)) + 1;
-    pNames = TAutoArrayPtr<char>(new char[size]);
-    if (!pNames.get())
-        throw TAllocationFailure();
-    char* p = pNames.get();
-    for (i = 0; i < kNumMasteries; i++) {
-        const char* text = pTextResource->GetText(i);
-        i32 length = strlen(text) + 1;
-        memcpy(p, text, length);
-        aHeroSkillMasteryTraitsImp[i].m_name = p;
-        p += length;
-    }
+    loadTraitNames("skilllev.txt", aHeroSkillMasteryTraitsImp);
 }

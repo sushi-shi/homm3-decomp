@@ -5,7 +5,7 @@
 #ifndef HOMM3_EDITOR_HEROPROPSBIOGRAPHYPAGE_H
 #define HOMM3_EDITOR_HEROPROPSBIOGRAPHYPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "gameversion.h"
 #include "Dialogs/Dialog.h"
@@ -20,7 +20,7 @@ public:
 
     bool wasModified() const { return _m_bModified; }
     // The biography shown while uncustomized (the hero's identity's).
-    void setDefaultBiography(const std::string& biography);
+    void setDefaultBiography(const utf8::Text& biography);
 
     enum { IDD = IDD_HERO_PROPS_BIOGRAPHY };
     dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOM_BIOGRAPHY_CHECK);
@@ -37,8 +37,8 @@ private:
     THero* _m_pNewHero;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
-    std::string _m_defaultBiography;
-    std::string _m_customBiography;
+    utf8::Text _m_defaultBiography;
+    utf8::Text _m_customBiography;
     bool _m_bCustomBiography;
 };
 
