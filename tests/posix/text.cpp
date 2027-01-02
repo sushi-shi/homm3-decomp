@@ -201,19 +201,19 @@ void mapImports()
           "one map with both Russian and UTF-8 fields, positioned by original byte lengths");
 
     const auto mark = [](const std::string& text) { return markOf(text.data(), text.size()); };
-    check(map.originals.at(mark(old)) == mark(utf) && map.originals.at(mark(mixed)) == mark(mixed),
-          "translations of a legacy map match imported fields");
+    check(map.originals.count(mark(old)) && map.originals.count(mark(mixed)),
+          "import leaves the fingerprints of the fields on disk unchanged");
     const auto declare = [](const std::string& catalog) {
         g_file += catalog;
         dword(catalog.size());
         dword(crc32(0, reinterpret_cast<const Bytef*>(catalog.data()), catalog.size()));
-        dword(1);
+        dword(2);
         g_file += "H3MTEXTS";
     };
     g_file.clear();
     dword(1);
     g_file += '\xb9';
-    declare("HOMM3 MAP TEXTS 1\nmap\tpl\t1250\n");
+    declare("HOMM3 MAP TEXTS 2\nmap\tpl\t1250\n");
     check(codepage::decode("a\xff", codepage::UTF8) == "a�",
           "a malformed field declared UTF-8 cannot send a broken sequence into the game");
     check(textimport::Map::fromData(g_file).decode("\xb9") == "ą",
@@ -225,14 +225,14 @@ void mapImports()
     g_file += "\xc4\xa7";
     check(textimport::Map::fromData(g_file).decode("\xc4\xa7") == "ħ",
           "an unmarked file passes valid UTF-8 through");
-    declare("HOMM3 MAP TEXTS 1\nmap\tzh\t936\n");
+    declare("HOMM3 MAP TEXTS 2\nmap\tzh\t936\n");
     TMapFile chinese;
     chinese.readData(g_file, {});
-    check(chinese.originals.at(mark("ħ")) == mark("ħ"), "the catalog reads original bytes independently");
+    check(chinese.originals.count(mark("ħ")), "the catalog reads original bytes independently");
     input.at = 0;
     const TMapInput named{&input, textimport::Map(chinese, {})};
-    check(named.readString() == "魔" && chinese.originals.at(mark("ħ")) == mark("魔"),
-          "a named encoding applies to valid UTF-8 too, including the translation key");
+    check(named.readString() == "魔" && chinese.originals.count(mark("ħ")),
+          "a named encoding applies to valid UTF-8 without changing catalog data");
     input.at = 0;
     check(read_string32(&input) == "ħ", "save text is independent of map import");
 

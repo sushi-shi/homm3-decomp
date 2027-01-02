@@ -330,7 +330,7 @@ def run(args):
             catalog.languages.update(held.languages if held else {})
             catalog.languages.update(found)
             if args.beside:
-                write(args.out or beside(args.map), catalog.write())
+                write(args.out or beside(args.map), catalog.write(given.document))
             else:
                 write(args.out or args.map, map_catalog.with_catalog(given.data, catalog))
     elif args.command == 'remove':

@@ -365,7 +365,7 @@ class Test:
         catalog = self.catalog(language, '1. ')
         catalog.languages['xx'] = {'map.name': (0, 'Nothing')}
         inside = map_catalog.with_catalog(packed(self.plain), catalog)
-        beside = self.catalog(language, '2. ').write()
+        beside = self.catalog(language, '2. ').write(map_text.read(packed(self.plain)))
         for name, prefix, maps in (
                 ('inside', '1. ', {MAP: inside, 'pirates.lang': beside}),
                 ('beside', '2. ', {MAP: packed(self.plain), 'pirates.lang': beside})):
@@ -402,7 +402,7 @@ class Test:
         inside = self.play('campaign-%s-inside' % language, CAMPAIGN, language, {
             'own.h3c': map_catalog.with_catalog(self.campaign_file, catalog)})
         beside = self.play('campaign-%s-beside' % language, CAMPAIGN, language, {
-            'own.h3c': self.campaign_file, 'own.lang': catalog.write()})
+            'own.h3c': self.campaign_file, 'own.lang': catalog.write(map_text.read(self.campaign_file))})
         self.same(inside, beside, ('campaigns', 'briefing'))
         self.same(inside, plain, ('campaigns', 'briefing'), equal=False)
 

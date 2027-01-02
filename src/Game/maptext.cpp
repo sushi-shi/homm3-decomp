@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <charconv>
 #include <map>
 #include <set>
 #include <string>
@@ -48,7 +49,8 @@ struct TTranslation {
     i32 scenario;
     // Of an object or town; x is -1 for the other texts.
     i32 x, y, z;
-    TMark mark;
+    TMark source; // identifies the field on disk
+    TMark mark;   // identifies the UTF-8 original in the game
     utf8::Text text;
 };
 
@@ -143,7 +145,7 @@ public:
     // wanted may be missing in the text; then there are no translations.
     void read(const utf8::Text& from, const utf8::Text& data, const utf8::Text& wanted);
     // Drops the translations of other originals than these; their codes.
-    std::vector<utf8::Text> keepOnly(const std::map<TMark, TMark>& originals);
+    std::vector<utf8::Text> keepOnly(const std::set<TMark>& originals);
     const TTranslation* find(TMark mark, EMapText kind, i32 scenario,
                              i32 x, i32 y, i32 z) const;
 
@@ -178,23 +180,26 @@ bool TCatalog::decode(const utf8::Text& text, utf8::Text& result)
     return true;
 }
 
-// code<TAB>16 hexadecimal digits<TAB>text
+static bool readMark(std::string_view bytes, TMark& mark)
+{
+    const char* end = bytes.data() + bytes.size();
+    const auto result = std::from_chars(bytes.data(), end, mark, 16);
+    return result.ec == std::errc{} && result.ptr == end;
+}
+
+// code<TAB>mark on disk<TAB>mark in UTF-8<TAB>translation
 bool TCatalog::readTranslation(const utf8::Text& line)
 {
-    size_t first = line.find('\t');
-    if (first == utf8::Text::npos || line.size() < first + 18 || line.bytes()[first + 17] != '\t')
+    const size_t first = line.find('\t');
+    const std::string_view bytes = line.bytes();
+    if (first == utf8::Text::npos || bytes.size() < first + 35
+            || bytes[first + 17] != '\t' || bytes[first + 34] != '\t')
         return false;
     TTranslation entry;
     entry.code = line.substr(0, first);
-    entry.mark = 0;
-    for (u32 i = 1; i <= 16; ++i) {
-        constexpr std::string_view digits = "0123456789abcdef";
-        auto digit = digits.find(line.bytes()[first + i]);
-        if (digit == std::string_view::npos)
-            return false;
-        entry.mark = entry.mark << 4 | digit;
-    }
-    if (!decode(line.substr(first + 18), entry.text))
+    if (!readMark(bytes.substr(first + 1, 16), entry.source)
+            || !readMark(bytes.substr(first + 18, 16), entry.mark)
+            || !decode(line.substr(first + 35), entry.text))
         return false;
     readCode(entry);
     m_byMark[entry.mark].push_back(texts.size());
@@ -220,7 +225,7 @@ void TCatalog::read(const utf8::Text& from, const utf8::Text& data, const utf8::
         if (++number == 1) {
             if (utf8::View(line).startsWith("\xef\xbb\xbf"))
                 line = line.substr(3);
-            good = line == "HOMM3 MAP TEXTS 1";
+            good = line == "HOMM3 MAP TEXTS 2";
             continue;
         }
         if (line.empty() || line.bytes()[0] == '#')
@@ -245,15 +250,13 @@ void TCatalog::read(const utf8::Text& from, const utf8::Text& data, const utf8::
     m_byMark.clear();
 }
 
-std::vector<utf8::Text> TCatalog::keepOnly(const std::map<TMark, TMark>& originals)
+std::vector<utf8::Text> TCatalog::keepOnly(const std::set<TMark>& originals)
 {
     std::vector<utf8::Text> dropped;
     std::vector<TTranslation> kept;
     m_byMark.clear();
     for (u32 i = 0; i < texts.size(); ++i) {
-        auto original = originals.find(texts[i].mark);
-        if (original != originals.end()) {
-            texts[i].mark = original->second;
+        if (originals.count(texts[i].source)) {
             m_byMark[texts[i].mark].push_back(kept.size());
             kept.push_back(texts[i]);
         } else {

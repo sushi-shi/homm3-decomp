@@ -1,5 +1,5 @@
-"""Import the same installed scenario twice and edit a mixed-script filename.
-No localized release or language packs are needed.
+"""Exercise UTF-8, declared and manually selected imports on a campaign map.
+No localized release, language pack or standalone map is needed.
 """
 import gzip
 import os
@@ -10,7 +10,7 @@ import sys
 import tempfile
 import zlib
 
-from maps import LOAD, SAVE, in_place
+from maps import LOAD, SAVE, Screen, in_place
 import language_pack
 import map_catalog
 import map_text
@@ -19,6 +19,8 @@ import map_text
 HERO = 'Александр'
 LONG_HERO = 'Александровна'
 RUMOUR = 'Я' * 200
+# Valid as both UTF-8 (ħ) and Windows-1251 (Д`).
+AMBIGUOUS = b'\xc4\xa7'
 
 
 def named_heroes(plain, encoding):
@@ -42,14 +44,18 @@ def named_heroes(plain, encoding):
     return plain
 
 
-def scenario(plain, encoding, translate):
+def scenario(plain, encoding, translate, *, unmarked=False):
     name = 'Русская карта'.encode(encoding)
     # Catalogs and game strings both end at the first NUL in a padded field.
     if encoding == 'cp1251':
         name += b'\0\0'
     fields = {'map.name': name, 'map.description': 'Описание карты'.encode(encoding)}
     fields['rumour.1'] = RUMOUR.encode(encoding)
+    if unmarked:
+        fields['rumour.2'] = AMBIGUOUS
     changed = in_place(named_heroes(plain, encoding), lambda field: fields.get(field.code))
+    if unmarked:
+        return gzip.compress(changed)
     catalog = map_catalog.Catalog('ru', 1251 if encoding == 'cp1251' else 65001)
     if translate:
         catalog.languages['en'] = {'map.name': (map_text.fingerprint(name), 'Translated title')}
@@ -60,7 +66,7 @@ def typed(text):
     return ''.join(f'+100 key-down A U+{ord(letter):04X}\n+100 key-up A\n' for letter in text)
 
 
-def check_save(path):
+def check_save(path, chosen):
     # The game's own gzip trailer has no usable checksum.
     plain = zlib.decompressobj(-15).decompress(path.read_bytes()[10:])
     assert 'Русская карта'.encode() in plain and 'Русская карта'.encode('cp1251') not in plain
@@ -70,9 +76,12 @@ def check_save(path):
         assert struct.pack('<I', len(data)) + data in plain, name
     rumour = RUMOUR.encode()
     assert struct.pack('<I', len(rumour)) + rumour in plain
+    if chosen:
+        data = AMBIGUOUS.decode('cp1251').encode()
+        assert struct.pack('<I', len(data)) + data in plain
 
 
-def play(program, folder, data, content):
+def play(program, folder, data, content, *, choose=False):
     folder.mkdir()
     maps = folder / 'Maps'
     maps.mkdir()
@@ -111,6 +120,14 @@ def play(program, folder, data, content):
 +2000 key Return
 +700 exit 0
 '''
+    load = LOAD
+    if choose:
+        # Cycle the new-game choice through 1250 to 1251. The same spot
+        # on the save and load screens must leave the selected save alone.
+        click = '+500 click 677 115\n'
+        steps = steps.replace('+3000 shot list\n', '+3000 click 677 115\n' + click + '+1000 shot list\n')
+        steps = steps.replace('+1500 click 563 377\n', '+1500 click 563 377\n' + click)
+        load = load.replace('+3000 shot saves\n', '+3000 shot saves\n' + click)
     replay = folder / 'keys.replay'
     env = dict(os.environ, HOMM3_USER_DATA=str(folder), HOMM3_DATA=str(data),
                HOMM3_INPUT_REPLAY=str(replay), HOMM3_INPUT_RECORD='off', HOMM3_SCREENSHOT=str(folder) + '/',
@@ -118,19 +135,29 @@ def play(program, folder, data, content):
 
     def run(script):
         replay.write_text(script, encoding='utf-8')
-        subprocess.run([program, '/s0', '/i0'], cwd=folder, env=env.copy(), check=True, timeout=90)
+        result = subprocess.run([program, '/s0', '/i0'], cwd=folder, env=env.copy(),
+                                stderr=subprocess.PIPE, timeout=90)
+        if result.returncode:
+            sys.stderr.buffer.write(result.stderr)
+            result.check_returncode()
+        return result.stderr
 
-    run(steps)
+    started = run(steps)
+    if choose:
+        assert b': code page 1251: chosen by the player' in started, started
     saved, = folder.glob('*/*.GM1')
     assert saved.name == 'A壱🍎Ź.GM1', saved
-    check_save(saved)
+    check_save(saved, choose)
     listing = (folder / 'list.bmp').read_bytes()
 
     # Start another process so the second save exercises the save reader.
-    run(LOAD + SAVE + '+2000 exit 0\n')
+    loaded = run(load + SAVE + '+2000 exit 0\n')
+    assert b': code page ' not in loaded, loaded
     second, = (path for path in folder.glob('*/*.GM1') if path != saved)
-    check_save(second)
-    return listing
+    check_save(second, choose)
+    # The date and file list can change, so compare just the scenario title.
+    title = Screen(folder / 'saves.bmp').area(418, 44, 260, 28)
+    return listing, title
 
 
 def main(program, install):
@@ -148,7 +175,10 @@ def main(program, install):
         old = play(program, root / 'old', data, scenario(plain, 'cp1251', True))
         new = play(program, root / 'new', data, scenario(plain, 'utf-8', True))
         original = play(program, root / 'original', data, scenario(plain, 'utf-8', False))
-        assert old == new and new != original, 'the list must show the same translation for both originals'
+        for i, screen in enumerate(('new game', 'load game')):
+            assert old[i] == new[i] and new[i] != original[i], screen + ' must show the translated title'
+        unmarked = scenario(plain, 'cp1251', False, unmarked=True)
+        play(program, root / 'choice', data, unmarked, choose=True)
 
 
 if __name__ == '__main__':

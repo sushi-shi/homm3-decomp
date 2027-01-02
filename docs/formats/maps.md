@@ -302,7 +302,7 @@ and editor stop before it, and the editor's next save leaves it out.
    catalog       UTF-8 text, one line for each translation
    size:u32      of the catalog
    check:u32     CRC-32 of the catalog
-   version:u32   1
+   version:u32   2
    "H3MTEXTS"    the last eight bytes of the stream
 ```
 

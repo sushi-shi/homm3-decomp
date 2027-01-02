@@ -122,15 +122,26 @@ the same UTF-8 text ([map_catalog.py](../tools/map_catalog.py) writes it,
 with `#` is a comment.
 
 ```text
-HOMM3 MAP TEXTS 1
-map        en   1252                                the map's own language, its code page
+HOMM3 MAP TEXTS 2
+map        en   1252
 language   fr
-map.name                  ae36c856d1f487d8   L'Archipel des Pirates
-object.5.22.0.sign.text   c03fcdadc9152590   Au nord s'étend la belle ville d'Elysium.
+map.name                  ae36c856d1f487d8   ae36c856d1f487d8   L'Archipel des Pirates
+object.5.22.0.sign.text   c03fcdadc9152590   c03fcdadc9152590   Au nord s'étend la belle ville d'Elysium.
 language   de
 ...
-code                      mark of the original: 64-bit FNV-1a of its bytes
 ```
+
+The `map` line gives the original language and code page. A translation
+line contains the field code, two 64-bit FNV-1a fingerprints and the
+translation. The first fingerprint covers the original bytes in the file
+up to the first NUL. The second covers that same text in UTF-8. For ASCII
+and UTF-8 originals they match.
+
+The catalog tools compute both when they have the source map. The game
+checks the first against the map file to flag stale translations and uses
+the second to look up text during play or after loading a save. Neither
+operation needs to guess an encoding. Regenerate earlier catalogs from
+the original map and translations.
 
 In a scenario the section follows the map's data in the same gzip stream. A
 campaign is a chain of gzip streams, and the section is one more at its end,
@@ -142,17 +153,12 @@ because the sizes in the campaign's header count from its start:
    Isles.h3c    | gzip: header | gzip: map A | gzip: map B | gzip: catalog, footer |
 
    footer, 20 bytes at the end of the last stream:
-      catalog size:u32   CRC-32 of the catalog:u32   version:u32 = 1   "H3MTEXTS"
+      catalog size:u32   CRC-32 of the catalog:u32   version:u32 = 2   "H3MTEXTS"
 ```
 
-The original programs read a map to its last event and a campaign by its sizes,
-and never look further. Tried on a map and a campaign with nine languages:
-
-| Program of Complete 4.0 | |
-| --- | --- |
-| `HEROES3.EXE` | starts the map, shows its messages, a sign and an event, ends turns, saves, and loads the save after a restart; lists and starts the campaign. The port loads that save and shows its texts in the player's language |
-| `h3maped.exe` | opens the map; the file it saves has no section |
-| `h3ccmped.exe` | opens the campaign |
+The original programs read a map to its last event and a campaign by
+its sizes. The original editors discard an embedded section when saving.
+The game writes version 43 saves with UTF-8 text.
 
 ## The code page of a map
 

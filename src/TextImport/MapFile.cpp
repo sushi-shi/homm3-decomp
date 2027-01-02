@@ -5,12 +5,12 @@
 #include "Platform/Report.h"
 #include "Platform/Settings.h"
 
+#include <algorithm>
 #include <iterator>
 
 namespace textimport {
 
 using language::maptext::TMapFile;
-using language::maptext::markOf;
 
 static const char* const kChoicesKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0\\MapCodePages";
@@ -32,7 +32,7 @@ Map Map::fromData(const std::string& data)
 
 Map::Map(TMapFile& file, utf8::View name)
 {
-    const auto fields = std::move(file.fields);
+    auto samples = std::move(file.samples);
     if (codepage::isKnown(file.declaredPage)) {
         page = file.declaredPage;
         source = Source::Named;
@@ -52,11 +52,9 @@ Map::Map(TMapFile& file, utf8::View name)
             source = Source::Chosen;
             why = "chosen by the player";
         } else {
-            std::vector<std::string> samples;
-            for (const auto& field : fields) {
-                if (field.sample && !utf8::valid(field.bytes.c_str()))
-                    samples.push_back(field.bytes);
-            }
+            samples.erase(std::remove_if(samples.begin(), samples.end(), [](const auto& text) {
+                return utf8::valid(text.c_str());
+            }), samples.end());
             if (!samples.empty()) {
                 page = codepage::detect(samples, why);
                 source = page ? Source::Detected : Source::Unknown;
@@ -68,14 +66,6 @@ Map::Map(TMapFile& file, utf8::View name)
             const std::string message = std::string(name.bytes()) + ": code page " + std::to_string(page) + ": " + why;
             platform::noteOnce(message.c_str(), message.c_str());
         }
-    }
-
-    // A catalog matches the field as stored on disk. In the engine the
-    // same text is looked up by the fingerprint of its imported bytes.
-    for (const auto& field : fields) {
-        const auto text = decode(field.bytes);
-        file.originals[markOf(field.bytes.data(), field.bytes.size())] =
-            markOf(text);
     }
 }
 
