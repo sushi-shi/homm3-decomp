@@ -1,6 +1,8 @@
 // Header previews, play and translations share one scan of a source
 // file. Campaign scenarios share the campaign's import decision.
 #include "map_input.h"
+#include <map>
+#include <optional>
 #include "Game/GameSettings.h"
 #include "MapText/MapFile.h"
 #include "resourcemanager.h"
@@ -9,7 +11,7 @@ namespace language::maptext {
 
 struct Source {
     std::shared_ptr<TMapFile> file = std::make_shared<TMapFile>();
-    textimport::Map text;
+    std::optional<textimport::Map> importer;
 
     explicit Source(const TMapOfText& map)
     {
@@ -23,7 +25,6 @@ struct Source {
                 file->there = true;
             }
         }
-        text = textimport::Map(*file, map.file, &gameSettings());
     }
 };
 
@@ -48,7 +49,10 @@ std::shared_ptr<const TMapFile> catalogFile(const TMapOfText& map)
 
 textimport::Map mapImporter(const TMapOfText& map)
 {
-    return language::maptext::source(map).text;
+    auto& source = language::maptext::source(map);
+    if (!source.importer)
+        source.importer.emplace(*source.file, map.file, &gameSettings());
+    return *source.importer;
 }
 
 namespace language {

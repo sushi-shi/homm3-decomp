@@ -114,10 +114,10 @@ class Catalogs(unittest.TestCase):
 
     def test_what_cannot_be_read_is_an_error(self):
         good = self.catalog().write()
-        for bad in (b'', good.replace(b'TEXTS 1', b'TEXTS 2'), good.replace(b'map\ten', b'maps\ten'),
+        for bad in (b'', good.replace(b'TEXTS 2', b'TEXTS 1'), good.replace(b'map\ten', b'maps\ten'),
                     good.replace(b'\\\\', b'\\x'), good + b'map.name\t1\tshort mark\n',
-                    good + b'map.name\t0000000000000001\ttwice\n', good + b'\xff\n',
-                    b'HOMM3 MAP TEXTS 1\nmap.name\t0000000000000001\tno language\n'):
+                    good + b'map.name\t0000000000000001\t0000000000000001\ttwice\n', good + b'\xff\n',
+                    b'HOMM3 MAP TEXTS 2\nmap.name\t0000000000000001\t0000000000000001\tno language\n'):
             with self.assertRaises(map_catalog.Damaged, msg=bad[:60]):
                 map_catalog.read(bad)
 
@@ -286,6 +286,18 @@ class AuthorsTool(unittest.TestCase):
         self.assertEqual(map_texts.Map(self.map, codepage=936).originals['map.name'], title)
         self.map.write_bytes(map_catalog.with_catalog(data, map_catalog.Catalog('zh', 936)))
         self.assertEqual(map_texts.Map(self.map).originals['map.name'], title)
+
+    def test_catalog_matches_the_original_on_disk_and_in_a_utf8_save(self):
+        title = '魔'
+        raw = map_text.fingerprint(title.encode('cp936'))
+        converted = map_text.fingerprint(title.encode())
+        data = member(MapWriter(words={'map.name': title}, codepage='cp936').out)
+        catalog = map_catalog.Catalog('zh', 936)
+        catalog.languages['en'] = {'map.name': (raw, 'Magic')}
+        held = map_catalog.in_file(map_catalog.with_catalog(data, catalog))
+        self.assertEqual(held.languages['en']['map.name'], (raw, 'Magic'))
+        self.assertEqual(held.utf8_marks, {raw: converted})
+        self.assertEqual(map_catalog.read(held.write()), held)
 
     def test_utf8_map_and_translation_with_mixed_scripts(self):
         title = 'Łódź 世界 😃'

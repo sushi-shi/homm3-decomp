@@ -131,7 +131,7 @@ void TMapFile::readSection(utf8::View name, std::string& plain)
     u32 at = plain.size() - footer;
     u32 length = numberAt(plain, at);
     utf8::View problem;
-    if (numberAt(plain, at + 8) != 1)
+    if (numberAt(plain, at + 8) != 2)
         problem = ": its texts have a format that this version of the game does not read";
     else if (length > at || crc32(0, reinterpret_cast<const Bytef*>(plain.data() + at - length),
                                   length) != numberAt(plain, at + 4))
@@ -163,16 +163,12 @@ void TMapFile::collect(const std::string& plain)
         // The game keeps a string up to a NUL.
         if (!end || (end < length && text[end]))
             continue;
-        const auto mark = markOf(text, end);
-        originals.emplace(mark, mark);
-        if (!high)
-            continue;
+        originals.insert(markOf(text, end));
         // A padded string still has a visible prefix. Count it as a
         // text sample only if the rest really is padding.
-        std::string field(text, end);
-        const bool sample = end > 3 && field.find("\xff\xff") == std::string::npos
-            && std::all_of(text + end, text + length, [](char c) { return !c; });
-        fields.push_back({std::move(field), sample});
+        if (high && end > 3 && std::string_view(text, end).find("\xff\xff") == std::string_view::npos
+                && std::all_of(text + end, text + length, [](char c) { return !c; }))
+            samples.emplace_back(text, end);
     }
 }
 

@@ -2,7 +2,7 @@
 #ifndef HOMM3_MAP_TEXT_MAP_FILE_H
 #define HOMM3_MAP_TEXT_MAP_FILE_H
 
-#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -31,19 +31,14 @@ struct TMapFile {
     bool there = false;
     utf8::Text section;        // of the file, a .lang text
     utf8::Text beside;         // the text of NAME.lang
-    // Translation catalogs identify a text by the bytes on disk. Look the
-    // entry up by its UTF-8 fingerprint after importing the map.
-    std::map<TMark, TMark> originals;
+    // A translated entry still belongs to this map if its source mark is present.
+    std::set<TMark> originals;
     void read(utf8::View path, utf8::View name);
     void readData(const std::string& data, utf8::View name);
-    // The catalog describes the source bytes. Only the importer needs
-    // the non-ASCII fields, and only while opening the file.
     i32 declaredPage = 0;
-    struct Field {
-        std::string bytes;
-        bool sample;
-    };
-    std::vector<Field> fields;
+    // Candidates for the importer's encoding detection. A catalog lookup
+    // needs just the set of original marks, even when loading a saved game.
+    std::vector<std::string> samples;
 
 private:
     void readSection(utf8::View name, std::string& plain);
