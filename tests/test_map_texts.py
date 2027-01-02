@@ -296,8 +296,22 @@ class AuthorsTool(unittest.TestCase):
         catalog.languages['en'] = {'map.name': (raw, 'Magic')}
         held = map_catalog.in_file(map_catalog.with_catalog(data, catalog))
         self.assertEqual(held.languages['en']['map.name'], (raw, 'Magic'))
-        self.assertEqual(held.utf8_marks, {raw: converted})
+        self.assertEqual(held.utf8_marks, {('map.name', raw): converted})
         self.assertEqual(map_catalog.read(held.write()), held)
+
+    def test_hero_mark_uses_the_same_scalar_limit_as_the_game(self):
+        for encoding, page in (('utf-8', 65001), ('cp1251', 1251)):
+            with self.subTest(page=page):
+                name = 'Александровна'
+                raw = map_text.fingerprint(name.encode(encoding))
+                words = {'hero.7.name': name, 'map.name': name}
+                data = member(MapWriter(words=words, codepage=encoding).out)
+                catalog = map_catalog.Catalog('ru', page)
+                catalog.languages['en'] = {code: (raw, 'Alex') for code in words}
+                held = map_catalog.in_file(map_catalog.with_catalog(data, catalog))
+                self.assertEqual(held.utf8_marks['hero.7.name', raw], map_text.fingerprint(name[:12].encode()))
+                self.assertEqual(held.utf8_marks.get(('map.name', raw), raw), map_text.fingerprint(name.encode()))
+                self.assertEqual(map_catalog.read(held.write()), held)
 
     def test_utf8_map_and_translation_with_mixed_scripts(self):
         title = 'Łódź 世界 😃'
