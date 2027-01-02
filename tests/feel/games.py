@@ -8,6 +8,7 @@ nothing. The port runs with SDL's dummy sound driver.
 """
 import contextlib
 import hashlib
+import json
 import os
 import pathlib
 import re
@@ -19,18 +20,46 @@ import time
 ORIGINAL_SHA256 = "057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274"
 WIDTH, HEIGHT = 800, 600
 
-# The game's settings, the same in both; a scene or a measure overrides some.
+# Scenes use the names of the original. Each entry gives the port's
+# TOML key and the value for both games. A few only affect the original.
 SETTINGS = {
-    "Animate SpellBook": 1, "Autosave": 1, "Bink Video": 1, "Blackout Computer": 0,
-    "Combat Army Info Level": 0, "Combat Auto Creatures": 1, "Combat Auto Spells": 1,
-    "Combat Ballista": 1, "Combat Catapult": 1, "Combat First Aid Tent": 1,
-    "Combat Shade Level": 0, "Combat Speed": 0, "Computer Walk Speed": 3, "First Time": 0,
-    "Last Music Volume": 5, "Last Sound Volume": 5, "Main Game Full Screen": 1,
-    "Main Game Show Menu": 1, "Main Game X": 0, "Main Game Y": 0, "Move Reminder": 1,
-    "Music Volume": 5, "Network Default Name": "Player", "Quick Combat": 0, "Show Combat Grid": 0,
-    "Show Combat Mouse Hex": 0, "Show Intro": 0, "Show Route": 1, "Sound Volume": 5,
-    "Test Blit": 0, "Test Decomp": 0, "Test Read": 0, "Town Outlines": 1, "Unique System ID": "FEE",
-    "Video Subtitles": 1, "Walk Speed": 2, "Window Scroll Speed": 1,
+    "Animate SpellBook": ("display.animate_spellbook", True),
+    "Autosave": ("game.autosave", True),
+    "Bink Video": ("display.prefer_bink", True),
+    "Blackout Computer": ("adventure.blackout_computer", False),
+    "Combat Army Info Level": ("combat.army_info", 0),
+    "Combat Auto Creatures": ("combat.auto_creatures", True),
+    "Combat Auto Spells": ("combat.auto_spells", True),
+    "Combat Ballista": ("combat.auto_ballista", True),
+    "Combat Catapult": ("combat.auto_catapult", True),
+    "Combat First Aid Tent": ("combat.auto_first_aid_tent", True),
+    "Combat Shade Level": ("combat.shade_grid", False),
+    "Combat Speed": ("combat.speed", 0),
+    "Computer Walk Speed": ("adventure.enemy_speed", 3),
+    "First Time": ("game.first_run", False),
+    "Last Music Volume": (None, 5),
+    "Last Sound Volume": (None, 5),
+    "Main Game Full Screen": ("display.fullscreen", True),
+    "Main Game Show Menu": (None, 1),
+    "Main Game X": (None, 0),
+    "Main Game Y": (None, 0),
+    "Move Reminder": ("adventure.move_reminder", True),
+    "Music Volume": ("audio.music_volume", 5),
+    "Network Default Name": ("network.player_name", "Player"),
+    "Quick Combat": ("adventure.quick_combat", False),
+    "Show Combat Grid": ("combat.show_grid", False),
+    "Show Combat Mouse Hex": ("combat.show_mouse_hex", False),
+    "Show Intro": ("game.show_intro", False),
+    "Show Route": ("adventure.show_route", True),
+    "Sound Volume": ("audio.sound_volume", 5),
+    "Test Blit": ("benchmark.blit", 0),
+    "Test Decomp": ("benchmark.decompress", 0),
+    "Test Read": ("benchmark.read", 0),
+    "Town Outlines": ("display.town_outlines", True),
+    "Unique System ID": ("network.system_id", "FEE"),
+    "Video Subtitles": ("display.video_subtitles", True),
+    "Walk Speed": ("adventure.hero_speed", 2),
+    "Window Scroll Speed": ("adventure.scroll_speed", 1),
 }
 KEY = "New World Computing\\Heroes of Might and Magic\u00ae III\\1.0"
 
@@ -39,15 +68,32 @@ class Failure(Exception):
     pass
 
 
-def registry(path, header, key, app_path, settings, encoding):
-    lines = [header, "", "[" + key + "]"]
-    values = dict(SETTINGS, AppPath=app_path)
+def port_settings(path, settings):
+    settings = settings or {}
+    unknown = settings.keys() - SETTINGS.keys()
+    if unknown:
+        raise Failure(f"No TOML mapping for {sorted(unknown)}")
+    lines = []
+    for name, (key, default) in SETTINGS.items():
+        if key:
+            value = settings.get(name, default)
+            if isinstance(default, bool):
+                value = bool(value)
+            lines.append(f"{key} = {json.dumps(value, ensure_ascii=False)}\n")
+    path.write_text("".join(lines), encoding="utf-8")
+
+
+def registry(path, app_path, settings):
+    lines = ["Windows Registry Editor Version 5.00", "",
+             "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\" + KEY + "]"]
+    values = {name: default for name, (_, default) in SETTINGS.items()}
+    values["AppPath"] = app_path
     values.update(settings or {})
     for name, value in sorted(values.items()):
         text = "dword:%08x" % value if isinstance(value, int) \
             else '"%s"' % value.replace("\\", "\\\\")
         lines.append('"%s"=%s' % (name, text))
-    path.write_bytes("\r\n".join(lines + [""]).encode(encoding))
+    path.write_bytes("\r\n".join(lines + [""]).encode("utf-16"))
 
 
 class Display:
@@ -143,8 +189,7 @@ class Port:
         shutil.rmtree(folder, ignore_errors=True)
         (folder / "user" / "Games").mkdir(parents=True)
         (folder / "shots").mkdir()
-        registry(folder / "user" / "registry.reg", "REGEDIT4",
-                 "HKEY_LOCAL_MACHINE\\SOFTWARE\\" + KEY, "C:\\HEROES3\\", settings, "utf-8")
+        port_settings(folder / "user" / "settings.toml", settings)
         for save in saves:
             shutil.copy(save, folder / "user" / "Games")
         environment = quiet_environment(display)
@@ -250,9 +295,7 @@ class Original:
             shutil.copy(save, games)
         windows = lambda path: "Z:" + str(path).replace("/", "\\")
         settings_file = folder / "settings.reg"
-        registry(settings_file, "Windows Registry Editor Version 5.00",
-                 "HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\" + KEY, windows(self.install) + "\\",
-                 settings, "utf-16")
+        registry(settings_file, windows(self.install) + "\\", settings)
         self._wine(display, "regedit", "/S", windows(settings_file))
         environment = self.environment(display)
         environment.update(FEEL_LOG=windows(memory_log(folder)),

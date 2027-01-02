@@ -382,6 +382,7 @@ i32 EarlySetup()
     gpGame->worldMap.read_base_types();
     AI_initialize();
     language::Startup();
+    WritePrefs();  // Save any defaults and corrections before command-line overrides.
     if (!InterpretCommandLine())
         return 1;
     if (!LoadAnimHeaders())

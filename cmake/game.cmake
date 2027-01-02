@@ -99,6 +99,18 @@ function(homm3_port_cpp target)
   endif()
 endfunction()
 
+# The packages take these texts, browser pages link to them and Mac apps
+# carry them in their bundles. Only the editors use Dear ImGui and its font.
+set(HOMM3_LICENCES "${PROJECT_BINARY_DIR}/licences")
+if(HOMM3_PLATFORM STREQUAL "Web")
+  set(HOMM3_LICENCES "${PROJECT_BINARY_DIR}/Game/licences")
+endif()
+function(homm3_licences target)
+  set(texts "${HOMM3_LICENCES}/toml++.txt" ${ARGN})
+  target_sources(${target} PRIVATE ${texts})
+  set_source_files_properties(${texts} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/licences)
+endfunction()
+
 add_subdirectory(src/Platform Platform)
 add_subdirectory(src/MapText MapText)
 add_subdirectory(src/TextImport TextImport)

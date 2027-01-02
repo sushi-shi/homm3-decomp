@@ -9,6 +9,8 @@
 
 i32 main(i32 argc, char** argv)
 {
+    if (auto status = platform::host::settingsCommand(argc, argv, DefaultSettings))
+        return *status;
     if (!platform::host::startup())
         return 1;
     std::atexit(platform::host::shutdown);

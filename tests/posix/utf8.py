@@ -92,10 +92,8 @@ def play(program, folder, data, content, *, choose=False):
     language_pack.write_lod(pack / 'lang.lod', [('sample.txt', 2, b'Sample\r\n')])
     message = language_pack.Message('save.default_name', b'NEWGAME.gm1', 'translated', 'НОВЫЙ.gm1'.encode())
     language_pack.write_catalog(pack, [message], 'test', 'test')
-    (folder / 'registry.reg').write_text(
-        'REGEDIT4\r\n\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0]\r\n'
-        '"Music Volume"=dword:00000000\r\n"First Time"=dword:00000000\r\n"Show Intro"=dword:00000000\r\n'
-        '"Main Game Full Screen"=dword:00000000\r\n', encoding='utf-8')
+    (folder / 'settings.toml').write_text(
+        '[display]\nfullscreen=false\n[game]\nshow_intro=false\nfirst_run=false\n', encoding='utf-8')
 
     # Open System Options, select the pack, then replace its default save name.
     # Cursor movement, Delete and Backspace must each cross one whole character.
@@ -143,8 +141,11 @@ def play(program, folder, data, content, *, choose=False):
         return result.stderr
 
     started = run(steps)
+    settings = (folder / 'settings.toml').read_text(encoding='utf-8')
+    assert 'language = "Café"' in settings
     if choose:
         assert b': code page 1251: chosen by the player' in started, started
+        assert '"grün.h3m" = 1251' in settings
     saved, = folder.glob('*/*.GM1')
     assert saved.name == 'A壱🍎Ź.GM1', saved
     check_save(saved, choose)

@@ -3,6 +3,7 @@
 #include "map_input.h"
 #include <map>
 #include <optional>
+#include "Game/GameSettings.h"
 #include "MapText/MapFile.h"
 #include "resourcemanager.h"
 
@@ -49,8 +50,10 @@ std::shared_ptr<const TMapFile> catalogFile(const TMapOfText& map)
 textimport::Map mapImporter(const TMapOfText& map)
 {
     auto& source = language::maptext::source(map);
-    if (!source.importer)
-        source.importer.emplace(*source.file, map.file);
+    if (!source.importer) {
+        const auto settings = gameSettings();
+        source.importer.emplace(*source.file, map.file, &settings);
+    }
     return *source.importer;
 }
 
@@ -63,7 +66,8 @@ utf8::Text ImportLabel(const TMapOfText& map)
 
 void SelectNextImport(const TMapOfText& map)
 {
-    mapImporter(map).selectNext(map.file);
+    auto settings = gameSettings();
+    mapImporter(map).selectNext(map.file, settings);
     maptext::sources.erase(maptext::key(map));
     maptext::forget(map.file);
 }

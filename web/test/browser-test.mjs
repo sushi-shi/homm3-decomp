@@ -252,19 +252,19 @@ async function languagesTest(session, base, option, work, packageSite) {
     // The texts of a map in the game, and a saved game whose name has letters
     // of the language, with the map and the settings of the Linux test.
     const maps = linux && path.join(linux, '../language_maps', pack.language);
-    if (!maps || !existsSync(path.join(maps, 'user', 'registry.reg'))) {
+    if (!maps || !existsSync(path.join(maps, 'user', 'settings.toml'))) {
       log(`languages: no reference ${maps}`);
       continue;
     }
     const inGame = await fs.readFile(path.join(maps, 'input.replay'), 'utf8');
-    const settings = await fs.readFile(path.join(maps, 'user', 'registry.reg'), 'base64');
+    const settings = await fs.readFile(path.join(maps, 'user', 'settings.toml'), 'base64');
     const name = `map-${pack.language}`;
     const address = await packageSite(name, path.join(maps, 'game'), option.languages);
     await emptyPlayerFolder();
     await session.send('Page.navigate', { url: `${address}/heroes3.html` });
     await waitFor(session, ['ready'], 120 * 1000);
     await session.evaluate(`new Promise((done) => {
-      Module.FS.writeFile('/user/registry.reg',
+      Module.FS.writeFile('/user/settings.toml',
         Uint8Array.from(atob('${settings}'), (letter) => letter.charCodeAt(0)));
       Module.FS.syncfs(false, (error) => done(String(error)));
     })`);
@@ -549,7 +549,7 @@ async function main() {
     if (only.includes('new-game')) {
       const run = await replay(session, base, 'new-game', path.join(option.replays, 'new-game.replay'), work);
       if (run.status !== 0) failures.push(`new-game ended with ${run.status}`);
-      for (const expected of ['Games/porttest.GM1', 'Games/AUTOSAVE.GM1', 'registry.reg']) {
+      for (const expected of ['Games/porttest.GM1', 'Games/AUTOSAVE.GM1', 'settings.toml']) {
         if (!run.user[expected]) failures.push(`the new game did not write ${expected}`);
       }
       if ((run.shots['mix.wav']?.length || 0) < 1000000) failures.push('new-game: no sound was rendered');

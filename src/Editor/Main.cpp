@@ -9,6 +9,7 @@
 #include "Platform/File.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
+#include "Editor/EditorSettings.h"
 #include "Editor/MapEditor.h"
 #include "Editor/ProgramPictures.h"
 #include "Editor/Resources.h"
@@ -16,6 +17,11 @@
 #include "Editor/SplashWnd.h"
 
 namespace fs = std::filesystem;
+
+std::string DefaultSettings()
+{
+    return MapEditorSettings{}.toToml();
+}
 
 i32 EditorMain(const std::vector<utf8::Text>& arguments)
 {

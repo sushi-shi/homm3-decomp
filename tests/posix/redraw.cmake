@@ -92,11 +92,9 @@ if(PACKS)
     file(COPY "${pack}" DESTINATION "${WORK}/menus-${code}/user/languages")
     # run() copies the start's folder over this one, so the language is
     # chosen there; the next language replaces it.
-    file(READ "${WORK}/start/user/registry.reg" registry)
-    string(REGEX REPLACE "\"Language\"=[^\n]*\n" "" registry "${registry}")
-    string(REPLACE "\"Unique System ID\"" "\"Language\"=\"${code}\"\n\"Unique System ID\""
-           registry "${registry}")
-    file(WRITE "${WORK}/start/user/registry.reg" "${registry}")
+    file(READ "${WORK}/start/user/settings.toml" settings)
+    string(REGEX REPLACE "language = [^\n]*" "language = \"${code}\"" settings "${settings}")
+    file(WRITE "${WORK}/start/user/settings.toml" "${settings}")
     menus(menus-${code})
   endforeach()
 endif()

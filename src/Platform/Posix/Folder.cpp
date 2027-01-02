@@ -149,6 +149,13 @@ bool platform::writeWholeFile(utf8::View path, const std::string& data)
         if (!error)
             file = linked.string();
     }
+    return files::replaceFile(file, data);
+}
+
+bool platform::files::replaceFile(const std::string& file, const std::string& data)
+{
+    namespace fs = std::filesystem;
+    std::error_code error;
     const fs::file_status old = fs::status(file, error);
     const std::string part = file + ".new";
     error.clear();

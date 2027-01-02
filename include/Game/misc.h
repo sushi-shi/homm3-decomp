@@ -11,11 +11,8 @@ i32 SafeRandom(i32 min, i32 max);
 i32 Random(i32 min, i32 max);
 void SRand(i32 iSeed);
 i32 SRandom(i32 iLower, i32 iUpper);
-void CheckConfigFile();
-void SetGameDefaults();
 void SetDefaultCombatOptions();
 void ReadPrefs();
-void WritePrefsToRegistry();
 void WritePrefs();
 u32 get_available_disk_space();
 

@@ -43,7 +43,7 @@ rules from the map that started it.
 | Saved people and towns | [Players, towns, heroes, armies and equipment](save-heroes.md) |
 | Recorded actions | [Event tags, payloads and replay order](replay.md) |
 | Multiplayer messages, RMT*.BIN, orig.dat, diff.dat | [Message layouts and save transfer](network.md), [working filenames](settings.md#multiplayer-working-files) |
-| HiScore.dat and preferences | [Score records, registry settings and editor profiles](settings.md) |
+| HiScore.dat and preferences | [Score records, TOML settings and editor profiles](settings.md) |
 
 ## Archives and resources
 

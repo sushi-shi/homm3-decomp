@@ -44,6 +44,9 @@ std::optional<std::string> forReading(const char* gamePath);
 // Without createsFolders the path alone.
 std::string forWriting(const char* gamePath, bool createsFolders = true);
 
+// Write beside the old file, then replace it only after the write succeeds.
+bool replaceFile(const std::string& hostPath, const std::string& data);
+
 // The host path of a file or folder in the installed game, whether it is there or
 // not.
 std::string installed(const char* gamePath);

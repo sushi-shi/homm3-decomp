@@ -98,8 +98,6 @@ std::optional<std::string> startup(const std::string& userRoot)
     g_session->folder = folder.string();
     g_session->start = (folder / "start").string();
     g_session->log = std::fopen((folder / "session.log").string().c_str(), "w");
-    // The settings are read before the game asks for any file.
-    noteRead(userRoot + "/registry.reg");
     system::installCrashHandler(g_session->folder + "/crash.txt",
                                 g_session->folder + "/last-screen.bmp");
     return (folder / "input.replay.gz").string();

@@ -113,6 +113,23 @@ target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/in
 target_link_libraries(homm3_compare_saves PRIVATE zlib)
 homm3_port_cpp(homm3_compare_saves)
 
+# The templates can be generated without any of the player's files.
+add_test(NAME default_settings
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/default_settings.py"
+          "$<TARGET_FILE:Heroes3>" "$<TARGET_FILE:MapEditor>" "$<TARGET_FILE:CampaignEditor>")
+set_tests_properties(default_settings PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
+set(fixes "")
+if(HOMM3_FIX_BUGS)
+  set(fixes --fixes)
+endif()
+
+# A settings change survives a forced stop before the game exits.
+add_test(NAME settings
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/settings.py"
+          "$<TARGET_FILE:Heroes3>" "${HOMM3_DATA}" ${fixes})
+set_tests_properties(settings PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
 # The game on an installed copy, driven by the replays in replay/. It
 # takes a few minutes of the processor's time and none of a display.
 add_test(NAME gameplay
@@ -127,10 +144,6 @@ set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIME
 # by the port alone: its pictures against the hashes of those that were the
 # original's, pixel for pixel.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(fixes "")
-if(HOMM3_FIX_BUGS)
-  set(fixes --fixes)
-endif()
 add_test(NAME pictures
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/feel/feel.py"
           --port "$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}"

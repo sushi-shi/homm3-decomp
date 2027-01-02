@@ -4,29 +4,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "Platform/Utf8.h"
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 
 #include "misc.h"
 
-#include "combatoptionswindow.h"
+#include "Game/GameSettings.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
 #include "screen.h"
 #include "smackmgr.h"
-#include "systemoptionswindow.h"
 #include "terrain.h"
-#include "text_compare.h"
 #include "wingraph.h"
 #include "Platform/Clock.h"
+#include "Platform/Program.h"
 #include "Platform/Random.h"
-#include "Platform/Settings.h"
 #include "Platform/Folder.h"
 #include "language.h"
-
-static void ReadPrefsFromRegistry();
-void SetDefaultSystemOptions();
 
 // In network games use the clock for local effects such as creature
 // fidgets. That leaves the shared sequence of game rolls unchanged.
@@ -53,364 +48,137 @@ i32 Random(i32 min, i32 max)
     return result;
 }
 
-void GenerateUniqueSystemID()
+static utf8::Text generateSystemId()
 {
-    const i32 numCharacters = 36;
-    static constexpr char characters[] =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-    memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    i32 value = 0;
+    constexpr auto alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    i32 value = Random(1, 999999) + GameTime::Get();
+    const auto third = alphabet[value % 36];
     value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
+    const auto second = alphabet[value % 36];
     value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[1] = characters[value % numCharacters];
-    value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
+    utf8::Text id;
+    id.append('A' + value % 26);
+    id.append(second);
+    id.append(third);
+    return id;
 }
 
-// Mask the switches and restore invalid speed and volume settings to
-// their defaults. Human and computer movement speeds have different ranges.
-void CheckConfigFile()
+// The original options dialogs work with integers, including for switches.
+// Bind them to their typed settings once for load, save and the combat Defaults button.
+template<class Visit>
+static void combatOptions(GameSettings& prefs, Visit visit)
 {
-    gConfig.AnimateSpellBook &= 1;
-    gConfig.ShowRoute &= 1;
-    gConfig.MoveReminder &= 1;
-    gConfig.QuickCombat &= 1;
-    gConfig.VideoSubtitles &= 1;
-    gConfig.TownOutlines &= 1;
-    gConfig.AnimateSpellBook &= 1;
-    gConfig.bCombatShowEntireGrid &= 1;
-    gConfig.bCombatShowMouseHex &= 1;
-    gConfig.iCombatGridLevel &= 1;
-    gConfig.AutoCreatures &= 1;
-    gConfig.AutoSpells &= 1;
-    gConfig.AutoCatapult &= 1;
-    gConfig.AutoBallista &= 1;
-    gConfig.AutoFirstAidTent &= 1;
-    gConfig.AutoSave &= 1;
-    gConfig.BlackoutComputer &= 1;
-    gConfig.wc.bFullScreen &= 1;
-    gbFirstTimeThrough &= 1;
-
-    switch (gConfig.iCombatViewArmy) {
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
-    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
-        break;
-    default:
-        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
-    }
-    switch (gConfig.iCombatSpeed) {
-    case COMBAT_SPEED_SLOW:
-    case COMBAT_SPEED_NORMAL:
-    case COMBAT_SPEED_FAST:
-        break;
-    default:
-        gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
-    }
-    switch (gConfig.WindowScrollSpeed) {
-    case SCROLL_SPEED_SLOW:
-    case SCROLL_SPEED_NORMAL:
-    case SCROLL_SPEED_FAST:
-        break;
-    default:
-        gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
-    }
-    switch (gConfig.walkSpeed[0]) {
-    case TSystemOptionsWindow::HERO_SPEED_CANTER:
-    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
-    case TSystemOptionsWindow::HERO_SPEED_JUMP:
-    case TSystemOptionsWindow::AI_SPEED_BLACKOUT_VALUE:
-        break;
-    default:
-        gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
-    }
-    switch (gConfig.walkSpeed[1]) {
-    case TSystemOptionsWindow::HERO_SPEED_WALK:
-    case TSystemOptionsWindow::HERO_SPEED_CANTER:
-    case TSystemOptionsWindow::HERO_SPEED_GALLOP:
-    case TSystemOptionsWindow::HERO_SPEED_JUMP:
-        break;
-    default:
-        gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
-    }
-    switch (gConfig.musicOn) {
-    case 0: case 1: case 2: case 3: case 4:
-    case 5: case 6: case 7: case 8: case 9:
-        break;
-    default:
-        gConfig.musicOn = 5;
-    }
-    switch (gConfig.soundOn) {
-    case 0: case 1: case 2: case 3: case 4:
-    case 5: case 6: case 7: case 8: case 9:
-        break;
-    default:
-        gConfig.soundOn = 5;
-    }
-
-    gConfig.lastMusicVolume = gConfig.musicOn;
-    gConfig.lastSoundVolume = gConfig.soundOn;
-    if (strlen(gConfig.cUniqueSystemID) < 3)
-        GenerateUniqueSystemID();
+    visit(prefs.showGrid, gConfig.bCombatShowEntireGrid);
+    visit(prefs.showMouseHex, gConfig.bCombatShowMouseHex);
+    visit(prefs.shadeGrid, gConfig.iCombatGridLevel);
+    visit(prefs.armyInfo, gConfig.iCombatViewArmy);
+    visit(prefs.combatSpeed, gConfig.iCombatSpeed);
+    visit(prefs.autoCreatures, gConfig.AutoCreatures);
+    visit(prefs.autoSpells, gConfig.AutoSpells);
+    visit(prefs.autoCatapult, gConfig.AutoCatapult);
+    visit(prefs.autoBallista, gConfig.AutoBallista);
+    visit(prefs.autoFirstAidTent, gConfig.AutoFirstAidTent);
 }
 
-// Setting names shared by the preference reader and writer.
-static const char* const g_prefRegKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0";
-static const char* const g_prefWalkSpeed =
-    "Walk Speed";
-static const char* const g_prefComputerWalkSpeed =
-    "Computer Walk Speed";
-static const char* const g_prefMusicVolume =
-    "Music Volume";
-static const char* const g_prefSoundVolume =
-    "Sound Volume";
-static const char* const g_prefAutosave =
-    "Autosave";
-static const char* const g_prefShowRoute =
-    "Show Route";
-static const char* const g_prefMoveReminder =
-    "Move Reminder";
-static const char* const g_prefQuickCombat =
-    "Quick Combat";
-static const char* const g_prefVideoSubtitles =
-    "Video Subtitles";
-static const char* const g_prefTownOutlines =
-    "Town Outlines";
-static const char* const g_prefAnimateSpellBook =
-    "Animate SpellBook";
-static const char* const g_prefWindowScrollSpeed =
-    "Window Scroll Speed";
-static const char* const g_prefBlackoutComputer =
-    "Blackout Computer";
-static const char* const g_prefLastMusicVolume =
-    "Last Music Volume";
-static const char* const g_prefLastSoundVolume =
-    "Last Sound Volume";
-static const char* const g_prefBinkVideo =
-    "Bink Video";
-static const char* const g_prefFirstTime =
-    "First Time";
-static const char* const g_prefTestDecomp =
-    "Test Decomp";
-static const char* const g_prefTestRead =
-    "Test Read";
-static const char* const g_prefTestBlit =
-    "Test Blit";
-static const char* const g_prefShowCombatGrid =
-    "Show Combat Grid";
-static const char* const g_prefShowCombatMouseHex =
-    "Show Combat Mouse Hex";
-static const char* const g_prefCombatShadeLevel =
-    "Combat Shade Level";
-static const char* const g_prefCombatArmyInfoLevel =
-    "Combat Army Info Level";
-static const char* const g_prefCombatSpeed =
-    "Combat Speed";
-static const char* const g_prefCombatAutoCreatures =
-    "Combat Auto Creatures";
-static const char* const g_prefCombatAutoSpells =
-    "Combat Auto Spells";
-static const char* const g_prefCombatCatapult =
-    "Combat Catapult";
-static const char* const g_prefCombatBallista =
-    "Combat Ballista";
-static const char* const g_prefCombatFirstAidTent =
-    "Combat First Aid Tent";
-static const char* const g_prefNetworkDefaultName =
-    "Network Default Name";
-static const char* const g_prefMainGameFullScreen =
-    "Main Game Full Screen";
-static const char* const g_prefUniqueSystemId =
-    "Unique System ID";
-static const char* const g_prefShowIntro =
-    "Show Intro";
-
-void SetGameDefaults()
+template<class Visit>
+static void preferences(GameSettings& prefs, Visit visit)
 {
-    SetDefaultSystemOptions();
-    SetDefaultCombatOptions();
-    gConfig.lastMusicVolume = gConfig.musicOn = 5;
-    gConfig.lastSoundVolume = gConfig.soundOn = 5;
-    gConfig.AutoSave = 1;
-    gConfig.BlackoutComputer = 0;
-    gConfig.wc.bFullScreen = 1;
-    gbFirstTimeThrough = 1;
-    gConfig.cNetName = language::Tr("player.default_name");
-    GenerateUniqueSystemID();
-}
-
-void SetDefaultSystemOptions()
-{
-    gConfig.AnimateSpellBook = 1;
-    gConfig.ShowRoute = 1;
-    gConfig.MoveReminder = 1;
-    gConfig.QuickCombat = 0;
-    gConfig.VideoSubtitles = 1;
-    gConfig.TownOutlines = 1;
-    gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
-    gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
-    gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
+    visit(prefs.animateSpellbook, gConfig.AnimateSpellBook);
+    visit(prefs.showRoute, gConfig.ShowRoute);
+    visit(prefs.moveReminder, gConfig.MoveReminder);
+    visit(prefs.quickCombat, gConfig.QuickCombat);
+    visit(prefs.videoSubtitles, gConfig.VideoSubtitles);
+    visit(prefs.townOutlines, gConfig.TownOutlines);
+    visit(prefs.scrollSpeed, gConfig.WindowScrollSpeed);
+    visit(prefs.enemySpeed, gConfig.walkSpeed[0]);
+    visit(prefs.heroSpeed, gConfig.walkSpeed[1]);
+    combatOptions(prefs, visit);
+    visit(prefs.musicVolume, gConfig.musicOn);
+    visit(prefs.soundVolume, gConfig.soundOn);
+    visit(prefs.autosave, gConfig.AutoSave);
+    visit(prefs.blackoutComputer, gConfig.BlackoutComputer);
+    visit(prefs.fullscreen, gConfig.wc.bFullScreen);
+    visit(prefs.preferBink, gConfig.PreferBink);
+    visit(prefs.firstRun, gbFirstTimeThrough);
+    visit(prefs.decompress, giTestDecomp);
+    visit(prefs.readTime, giTestRead);
+    visit(prefs.blit, giTestBlit);
 }
 
 void SetDefaultCombatOptions()
 {
-    gConfig.AnimateSpellBook = 1;
-    gConfig.bCombatShowEntireGrid = 0;
-    gConfig.bCombatShowMouseHex = 0;
-    gConfig.iCombatGridLevel = 0;
-    gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
-    gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
-    gConfig.AutoCreatures = 1;
-    gConfig.AutoSpells = 1;
-    gConfig.AutoCatapult = 1;
-    gConfig.AutoBallista = 1;
-    gConfig.AutoFirstAidTent = 1;
+    GameSettings prefs;
+    auto reset = [](const auto& option, i32& current) { current = option.initial; };
+    combatOptions(prefs, reset);
+    reset(prefs.animateSpellbook, gConfig.AnimateSpellBook);
 }
 
-// Save the default value when the setting does not exist.
-static u32 readRegistryDword(platform::Settings key, const char* name,
-                             u32 defaultValue)
+// Keep a hand-written value in the profile until the player edits it.
+static utf8::Text savedPlayerName;
+
+static void readPlayerName(const GameSettings& settings)
 {
-    u32 value;
-    u32 size = sizeof(value);
-    if (!platform::readSetting(key, name, &value, &size)) {
-        value = defaultValue;
-        platform::writeNumber(key, name, &value);
+    const auto& setting = settings.playerName;
+    auto name = setting.get();
+    // Complete allowed a longer profile name than its multiplayer name box.
+    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : 30;
+    if (name.characters() > limit) {
+#if HOMM3_FIX_BUGS
+        setting.warn("is too long. Shortening to " + utf8::Text::number(limit) + " characters.");
+        name.truncate(limit);
+#else
+        setting.warn("is too long. The limit is " + utf8::Text::number(limit)
+                     + " characters. Using '" + setting.initial + "'.");
+        name = setting.initial;
+#endif
     }
-    return value;
+    gConfig.cNetName = std::move(name);
+    savedPlayerName = gConfig.cNetName;
 }
 
-// The first music volume query checks whether preferences exist at all.
-// If it fails, install the defaults. Otherwise reread it with the other
-// settings, reusing cbData for values of the same size.
-static void ReadPrefsFromRegistry()
-{
-    platform::Settings key;
-    u32 cbData;
-
-    if (platform::createSettings(g_prefRegKey, &key)) {
-        giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
-
-        cbData = 4;
-        if (!platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
-            gConfig = {};
-            SetGameDefaults();
-            platform::closeSettings(key);
-            WritePrefs();
-            return;
-        }
-
-        platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData);
-        platform::readSetting(key, g_prefSoundVolume, &gConfig.soundOn, &cbData);
-        platform::readSetting(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume, &cbData);
-        platform::readSetting(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume, &cbData);
-        platform::readSetting(key, g_prefWalkSpeed, &gConfig.walkSpeed[1], &cbData);
-        platform::readSetting(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0], &cbData);
-        platform::readSetting(key, g_prefShowRoute, &gConfig.ShowRoute, &cbData);
-        platform::readSetting(key, g_prefMoveReminder, &gConfig.MoveReminder, &cbData);
-        platform::readSetting(key, g_prefQuickCombat, &gConfig.QuickCombat, &cbData);
-        platform::readSetting(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles, &cbData);
-        platform::readSetting(key, g_prefTownOutlines, &gConfig.TownOutlines, &cbData);
-        platform::readSetting(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook, &cbData);
-        platform::readSetting(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed, &cbData);
-        platform::readSetting(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer, &cbData);
-        platform::readSetting(key, g_prefFirstTime, &gbFirstTimeThrough, &cbData);
-        platform::readSetting(key, g_prefTestDecomp, &giTestDecomp, &cbData);
-        platform::readSetting(key, g_prefTestRead, &giTestRead, &cbData);
-        platform::readSetting(key, g_prefTestBlit, &giTestBlit, &cbData);
-        platform::readSetting(key, g_prefBinkVideo, &gConfig.PreferBink, &cbData);
-
-        cbData = 4;
-        platform::readSetting(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
-        gConfig.cUniqueSystemID[3] = 0;
-        char playerName[4 * kMaxPlayerNameLength + 1] = {};
-        cbData = sizeof(playerName) - 1;
-        if (platform::readSetting(key, g_prefNetworkDefaultName, playerName, &cbData)) {
-            auto name = utf8::Text::fromBytes(playerName);
-            name.truncate(kMaxPlayerNameLength);
-            gConfig.cNetName = name;
-        }
-        cbData = 4;
-        platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
-        platform::readSetting(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
-        platform::readSetting(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex, &cbData);
-        platform::readSetting(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel, &cbData);
-        platform::readSetting(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy, &cbData);
-        platform::readSetting(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures, &cbData);
-        platform::readSetting(key, g_prefCombatAutoSpells, &gConfig.AutoSpells, &cbData);
-        platform::readSetting(key, g_prefCombatCatapult, &gConfig.AutoCatapult, &cbData);
-        platform::readSetting(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
-        platform::readSetting(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
-        platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
-        platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
-
-        platform::closeSettings(key);
-    }
-    CheckConfigFile();
-}
-
-// Name the three network transfer files using the local system ID.
 void ReadPrefs()
 {
     gConfig = {};
-    ReadPrefsFromRegistry();
-    gConfig.cCurRemoteReceive = language::FormatText("RMT%sRC.BIN",
-        utf8::View::parse(gConfig.cUniqueSystemID));
-    gConfig.cRemoteReceiveDiff = language::FormatText("RMT%sRD.BIN",
-        utf8::View::parse(gConfig.cUniqueSystemID));
-    gConfig.cCurRemoteSend = language::FormatText("RMT%sSC.BIN",
-        utf8::View::parse(gConfig.cUniqueSystemID));
-    WritePrefsToRegistry();
+    auto settings = gameSettings();
+    preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
+
+    readPlayerName(settings);
+    gConfig.lastMusicVolume = gConfig.musicOn;
+    gConfig.lastSoundVolume = gConfig.soundOn;
+
+    // /i overrides the intro for this run alone.
+    giShowIntro = settings.showIntro.get();
+
+    auto id = settings.systemId.get();
+    if (id.size() != 3 || id.bytes().front() < 'A' || id.bytes().front() > 'Z'
+            || id.findFirstNotOf("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != utf8::Text::npos) {
+        if (!id.empty())
+            settings.systemId.warn("must start with A-Z followed by two letters A-Z or digits. Generating a new ID.");
+        id = generateSystemId();
+    }
+    gConfig.cUniqueSystemID = id;
+    gConfig.cCurRemoteReceive = language::FormatText("RMT%sRC.BIN", id);
+    gConfig.cRemoteReceiveDiff = language::FormatText("RMT%sRD.BIN", id);
+    gConfig.cCurRemoteSend = language::FormatText("RMT%sSC.BIN", id);
 }
 
-void WritePrefsToRegistry()
+std::string DefaultSettings()
 {
-    platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeNumber(key, g_prefMusicVolume, &gConfig.musicOn);
-        platform::writeNumber(key, g_prefSoundVolume, &gConfig.soundOn);
-        platform::writeNumber(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume);
-        platform::writeNumber(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume);
-        platform::writeNumber(key, g_prefWalkSpeed, &gConfig.walkSpeed[1]);
-        platform::writeNumber(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0]);
-        platform::writeNumber(key, g_prefShowRoute, &gConfig.ShowRoute);
-        platform::writeNumber(key, g_prefMoveReminder, &gConfig.MoveReminder);
-        platform::writeNumber(key, g_prefQuickCombat, &gConfig.QuickCombat);
-        platform::writeNumber(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles);
-        platform::writeNumber(key, g_prefTownOutlines, &gConfig.TownOutlines);
-        platform::writeNumber(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook);
-        platform::writeNumber(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed);
-        platform::writeNumber(key, g_prefBinkVideo, &gConfig.PreferBink);
-        platform::writeNumber(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer);
-        platform::writeNumber(key, g_prefFirstTime, &gbFirstTimeThrough);
-        platform::writeNumber(key, g_prefTestDecomp, &giTestDecomp);
-        platform::writeNumber(key, g_prefTestRead, &giTestRead);
-        platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
-        platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
-        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName.c_str(),
-                            gConfig.cNetName.size());
-        platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
-        platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
-        platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
-        platform::writeNumber(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel);
-        platform::writeNumber(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy);
-        platform::writeNumber(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures);
-        platform::writeNumber(key, g_prefCombatAutoSpells, &gConfig.AutoSpells);
-        platform::writeNumber(key, g_prefCombatCatapult, &gConfig.AutoCatapult);
-        platform::writeNumber(key, g_prefCombatBallista, &gConfig.AutoBallista);
-        platform::writeNumber(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
-        platform::writeNumber(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
-        platform::writeNumber(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
-        platform::closeSettings(key);
-    }
+    return GameSettings{}.toToml();
 }
 
 void WritePrefs()
 {
-    WritePrefsToRegistry();
+    auto settings = gameSettings();
+    preferences(settings, [](auto& option, i32 current) {
+        option.set(static_cast<decltype(option.get())>(current));
+    });
+    settings.systemId.set(gConfig.cUniqueSystemID);
+    if (gConfig.cNetName != savedPlayerName) {
+        savedPlayerName = gConfig.cNetName;
+        settings.playerName.set(savedPlayerName);
+    }
+    settings.save();
 }
 
 i32 FileSize(utf8::View filename)

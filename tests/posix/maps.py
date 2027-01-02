@@ -274,11 +274,10 @@ class Test:
             os.makedirs(os.path.dirname(os.path.join(user, file)), exist_ok=True)
             pathlib.Path(user, file).write_bytes(content)
         if self.settings:
-            settings = self.settings + b'"Language"="%s"\r\n' % language.encode()
+            settings = re.sub(r'^language = .*$', f'language = "{language}"', self.settings, flags=re.M)
             if player:
-                settings = re.sub(rb'("Network Default Name"=)"[^"]*"',
-                                  lambda old: old[1] + b'"%s"' % player, settings)
-            pathlib.Path(user, 'registry.reg').write_bytes(settings)
+                settings = re.sub(r'^player_name = .*$', f'player_name = "{player}"', settings, flags=re.M)
+            pathlib.Path(user, 'settings.toml').write_text(settings, encoding='utf-8')
         pathlib.Path(work, 'input.replay').write_text(replay + END)
         environment = dict(
             os.environ, HOMM3_DATA=data, HOMM3_USER_DATA=user, SDL_VIDEODRIVER='dummy',
@@ -503,11 +502,10 @@ class Test:
         maps, areas = {'own.h3m': self.own_map(1)}, {'players': OWN_SCREENS['players']}
 
         def shown(name):
-            name = name.encode()
-            work = self.play('names-' + name.hex(), START + '+500 key Escape\n' + PLAYERS, 'de',
+            work = self.play('names-' + name.encode().hex(), START + '+500 key Escape\n' + PLAYERS, 'de',
                              maps, player=name)
-            settings = pathlib.Path(work, 'user', 'registry.reg').read_bytes()
-            self.check(b'"Network Default Name"="%s"' % name in settings,
+            settings = pathlib.Path(work, 'user', 'settings.toml').read_text(encoding='utf-8')
+            self.check(f'player_name = "{name}"' in settings,
                        '%s: the settings have another name' % os.path.basename(work))
             return work
 
@@ -583,7 +581,7 @@ class Test:
 
     def run(self):
         first = self.play('first', FIRST)
-        self.settings = pathlib.Path(first, 'user', 'registry.reg').read_bytes()
+        self.settings = pathlib.Path(first, 'user', 'settings.toml').read_text(encoding='utf-8')
         self.play('english', START + WALK, '', {MAP: packed(self.plain)})
         whole = [code for code, (_, texts) in self.languages.items() if texts]
         cases = [(self.pack, code) for code in whole]

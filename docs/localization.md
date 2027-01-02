@@ -286,9 +286,9 @@ Selecting a language:
 4. selects the pack's `messages.mo` for `language::Tr` and its
    `characters.bin` for the text layer, and the pack's
    keyboard for text entry, and follows the save dialog's default name;
-5. saves the pack's folder name in the settings: the registry value
-   `Language` of the game's key (`registry.reg` in the player's folder on
-   the port), so the game starts in that language next time.
+5. saves the pack's folder name in `game.language` in
+   [settings.toml](formats/settings.md#game-settings), so the game
+   starts in that language next time.
 
 Everything on the screen at that moment changes with it. System Options
 draws the adventure screen around it again, with the status line showing
@@ -360,7 +360,7 @@ code that no source defines, an unused one and a second one of the same name
 fail the `messages` test, and so does **any other string literal with words**
 in the game's sources that [locales/not_translated.txt](../locales/not_translated.txt)
 does not cover with a reviewed reason (names of files and pictures, the
-debug log, registry keys). Text of the game's own text files is not
+debug log, TOML keys). Text of the game's own text files is not
 repeated in the registry. Its code is its place, `genrltxt.txt:343` or
 `help.txt:633:1` with a column.
 

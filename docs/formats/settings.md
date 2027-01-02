@@ -32,45 +32,153 @@ score pushes tenth place down to that row. A score outside the top ten
 goes directly there, as does a result marked as cheated. Equal scores
 stay in their earlier order. A score of -1 marks an empty place.
 
+## Generate default settings
+
+Use `--write-default-settings FILE` to create a new UTF-8 TOML file with
+every option and its initial value. The program refuses to overwrite an
+existing file. The command needs no game data and does not open a window
+or read your current settings. Omit `FILE` to write to standard output.
+
+```sh
+heroes3 --write-default-settings
+heroes3 --write-default-settings settings.toml
+heroes3-map-editor --write-default-settings map-editor.toml
+heroes3-campaign-editor --write-default-settings campaign-editor.toml
+```
+
+On Windows all three programs are GUI applications. They do not attach
+to the parent console. In Command Prompt, supply a new filename to keep
+the output and redirect standard error to capture any error message.
+
+```bat
+"Heroes III.exe" --write-default-settings settings.toml 2> game-errors.txt
+"Heroes III Map Editor.exe" --write-default-settings map-editor.toml 2> map-errors.txt
+"Heroes III Campaign Editor.exe" --write-default-settings campaign-editor.toml 2> campaign-errors.txt
+```
+
+You can also redirect standard output with `> defaults.toml` when you
+omit `FILE`. The shell can overwrite that file before the program runs.
+
+Run these commands in the [player's folder](../porting.md#game-paths) to
+install a missing profile, or in another folder to make a copy for reference.
+In a Nix checkout, use `nix run .#play -- --write-default-settings` for the
+game, or replace `.#play` with `.#map-editor` or `.#campaign-editor`.
+
+The game leaves `network.system_id` empty in the template. The first
+start generates a local ID and runs the video test. The map editor shows
+`left` and `top` as comments. Uncomment both to choose a window position.
+An older profile gets new options at their defaults on its next save.
+
+### Adding an option
+
+Declare the field in [GameSettings](../../include/Game/GameSettings.h)
+or [EditorSettings](../../include/Editor/EditorSettings.h).
+
+```cpp
+Flag fullscreen = field("display", "fullscreen", true);
+Number musicVolume = range<0, 9, 5>("audio", "music_volume");
+```
+
+[Settings](../../include/Platform/Settings.h) uses each declaration to
+load the value and generate the template. A flag accepts only a `bool`,
+so `gameSettings().fullscreen.set(1)` fails to compile. The three
+arguments to `range` are the minimum, maximum and default. The compiler
+checks the default against the bounds. The same bounds appear as a comment
+in the template and apply when the game reads or changes the value.
+
+Use `.get()` and `.set(value)` for the new field. If a dialog keeps a
+separate integer in `gConfig`, bind it in
+[the preferences visitor](../../src/Game/misc.cpp) for loading and saving.
+The generator and the spelling suggestions use the same declarations.
+The constructor of each complete profile calls `checkUnknown()` after
+C++ has initialized every field, including any inherited fields.
+
 ## Game settings
 
-[ReadPrefs and WritePrefsToRegistry](../../src/Game/misc.cpp) use named
-Windows registry values. [The in-memory preferences](../../include/Game/prefs.h)
-also contain derived fields. Reading that structure as a file would
-lose the value names and their types.
+The game reads `settings.toml` in the [player's folder](../porting.md#game-paths).
+Close the game before editing it. The profiles use UTF-8 on every platform,
+including language folder names, map filenames and the editors' recent
+paths. You can start with just the settings you want to change.
 
-```text
-   HKEY_LOCAL_MACHINE
-     SOFTWARE
-       New World Computing
-         Heroes of Might and Magic\xAE III
-           1.0
-             Music Volume          REG_DWORD
-             Show Route            REG_DWORD
-             Unique System ID      REG_SZ
-             Network Default Name  REG_SZ
-             CDDrive               REG_SZ
-             ...
+```toml
+[audio]
+music_volume = 5
+sound_volume = 7
+
+[adventure]
+hero_speed = 2
+enemy_speed = 3
+show_route = true
+
+[display]
+fullscreen = false
+
+[game]
+show_intro = false
+autosave = true
+language = "de"
 ```
 
-Here `\xAE` denotes a single byte in the Windows name. The numeric
-preferences include the remaining sound levels, speeds, combat and
-interface switches, video options and window coordinates. The reader
-uses four bytes for a DWORD. The multi-value key has no fixed order.
+A missing entry uses the declared default without a warning. Switches
+take `true` or `false`. Run
+`--write-default-settings` to see the defaults and ranges for this build.
+For `combat.army_info` use 0 for none, 1 for verbose or 2 for compact.
 
-```text
-   CheckConfigFile           accepted values      fallback
-   Walk Speed                2..5                 3
-   Computer Walk Speed       1..4                 2
-   Window Scroll Speed       0..2                 1
-   Combat Speed              0..2                 0
-   Music Volume              0..9                 5
-   Sound Volume              0..9                 5
+`game.language` names a [language pack](../localization.md). An empty
+string selects English. The first run tests video playback and saves
+its result. The `network` table holds the player's name and system ID.
+The profile default is `Player` in all languages. A name longer than 30
+Unicode scalar values uses that default for this run. With `HOMM3_FIX_BUGS`
+the game keeps the first 20 characters, matching the network name box.
+Both builds log a warning and keep the original spelling in the file
+until the player edits the name.
+
+The [map importer](../map-texts.md#the-code-page-of-a-map) reads overrides
+by filename for the game and both editors. A page selected here applies
+to every field unless the map declares its own encoding. In automatic
+mode, valid UTF-8 fields pass through unchanged. Quote the filename so the
+dot stays part of the key.
+
+```toml
+[map_code_pages]
+"arrogance.h3m" = 1251
 ```
 
-Many switches keep only bit 0. For example, a stored Show Route value
-of 2 becomes off. The two last-volume values are set to the current
-volumes during this check.
+[Settings.cpp](../../src/Platform/Settings.cpp) opens the profile for
+each settings operation. The game saves the profile when an options
+dialog closes or an action such as F4 changes a setting. It writes a
+temporary file beside the old one and replaces it after the
+write and close succeed. A crash before that replacement leaves the
+previous settings in place. Changes in a dialog that is still open can
+be lost.
+
+### Warnings and errors
+
+A value of the wrong type or a number outside its range falls back to
+the declared default. The game saves these corrections at startup.
+Unknown keys and sections are ignored and kept on disk. A close match
+can suggest a spelling. The game never renames a key automatically.
+
+Look in `session.log` in the newest game session under `sessions`.
+All three programs also write warnings to standard error. On Windows,
+use `2> warnings.txt` in Command Prompt to capture them, especially for
+the editors. The file and line refer to the text as it was read, before
+any changes were saved.
+
+```text
+settings.toml:3: warning: audio.music_volume must be an integer from 0 to 9, got 99. Using 5.
+settings.toml:8: warning: Unknown setting 'game.autosvae'. Did you mean 'game.autosave'?
+```
+
+Under `[map_code_pages]`, keys are filenames. Quote the full name and
+use `0` to return to automatic detection. The other choices are `1250`,
+`1251`, `1252`, `936` and `950`. An invalid override is ignored.
+
+A TOML syntax error leaves the entire file untouched. Fix the line in the
+error message and restart to enable saving again. A successful rewrite
+preserves unrelated entries but drops comments and reformats the text.
+If two copies of the game use the same folder, the last save can
+overwrite the other copy's changes.
 
 ## Multiplayer working files
 
@@ -99,26 +207,38 @@ Its release logging method is empty. `Heroes3.hlp` is handed to
 
 ## Editor profiles
 
-[The map editor](../../src/Editor/MapEditor.cpp) and
-[the campaign editor](../../src/CampaignEditor/CampaignEditor.cpp)
-each have a key under New World Computing. The map editor's has these
-entries.
+The map editor writes `map-editor.toml` and the campaign editor writes
+`campaign-editor.toml` in the player's folder. Each editor keeps its own
+four most recent files in `files.recent`, newest first. The map editor
+also keeps its view, editing options and window placement.
 
-```text
-   Settings           Zoom   Grid   Passability   Animation   Cycling
-                      Autosave   SpecialTileFreq                 numbers
-   Layout             ToolBar   ModeBar   StatusBar     1 if it is shown
-                      Width   Height   Maximized        the window
-                      Left   Top
-   Recent File List   File1 to File4                    the newest first
+```toml
+[files]
+recent = ["Maps/Arrogance.h3m", "Maps/Faeries.h3m"]
+
+[view]
+grid = true
+animation = false
+cycling = false
+
+[editing]
+autosave_minutes = 5
+special_tile_frequency = 4
+
+[window]
+width = 1200
+height = 900
+maximized = false
 ```
 
-The original's `Layout` has `WindowPlacement` and `ControlBars` instead, bytes
-of Windows and MFC, which this editor leaves alone.
+Set `view.zoom` to 0 for full size, 1 for half size or 2 for quarter size.
+Set `editing.autosave_minutes` to 0 to turn autosave off. The generated
+template shows the allowed range for each of the editing options.
 
-[Options](../../src/Editor/Options.cpp) resets an invalid zoom to full
-size, an autosave interval over 60 minutes to off and a special tile
-frequency above 8 to 4. [The main frame](../../src/Editor/MainFrame.cpp)
-saves the layout and [RecentFiles.cpp](../../src/Editor/RecentFiles.cpp) the
-last files. These values affect the editor window and leave the H3M
-unchanged.
+The map editor saves options when you accept the dialog and
+[toolbar visibility](../../src/Editor/MainFrame.cpp) when you toggle it.
+Both editors save [recent files](../../src/Editor/RecentFiles.cpp)
+when the list changes. The map editor saves its window size and position
+[on normal exit](../../src/Editor/Main.cpp). After a crash the window may
+reopen at its previous size and position. These preferences leave the
+H3M unchanged.

@@ -32,6 +32,7 @@
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
+#include "Editor/EditorSettings.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Report.h"
@@ -42,8 +43,6 @@ bool InitializeCreatureTypeTraitsTable();
 namespace {
 // The version that the original's program has in its resources.
 constexpr utf8::View kProductVersion = "3.00";
-
-const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List";
 
 // The original's window was no larger than the campaign map, 456 by 600
 // pixels. Here the dialogs open inside the window, so it has room for the
@@ -121,7 +120,7 @@ TEditorPictures::TEditorPictures()
 }
 
 TCampaignEditorApp::TCampaignEditorApp(const TEditorPictures& pictures)
-    : _m_icon(pictures.m_icon), _m_recentFiles(kRecentFilesKey), _m_document(&_m_recentFiles),
+    : _m_icon(pictures.m_icon), _m_recentFiles(campaignEditorSettings()), _m_document(&_m_recentFiles),
       _m_mainFrame(this, &_m_document, pictures.m_toolBar)
 {
     onCommand(ID_APP_ABOUT, &TCampaignEditorApp::OnAppAbout);
@@ -261,6 +260,11 @@ static void run(dialogs::WindowPainter& painter, const utf8::Text& campaign, con
         desktop.frame();
     if (!painter.savePicture(picture))
         throw TRuntimeError("cannot write " + picture);
+}
+
+std::string DefaultSettings()
+{
+    return CampaignEditorSettings{}.toToml();
 }
 
 // heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]

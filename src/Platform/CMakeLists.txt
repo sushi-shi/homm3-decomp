@@ -34,6 +34,13 @@ target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
 target_link_libraries(Platform PUBLIC ${HOMM3_PLATFORM_LIBRARIES} zlib)
 homm3_port_cpp(Platform)
 
+set(HOMM3_TOMLPLUSPLUS "$ENV{HOMM3_TOMLPLUSPLUS}" CACHE PATH "Source folder of toml++ 3.4.0")
+if(NOT EXISTS "${HOMM3_TOMLPLUSPLUS}/include/toml++/toml.hpp")
+  message(FATAL_ERROR "Set HOMM3_TOMLPLUSPLUS to the toml++ source folder")
+endif()
+target_include_directories(Platform SYSTEM PRIVATE "${HOMM3_TOMLPLUSPLUS}/include")
+configure_file("${HOMM3_TOMLPLUSPLUS}/LICENSE" "${HOMM3_LICENCES}/toml++.txt" COPYONLY NO_SOURCE_PERMISSIONS)
+
 # The program's entry: main starts the platform, then the game's AppMain.
 add_library(PosixMain OBJECT Posix/Main.cpp)
 target_link_libraries(PosixMain PRIVATE Platform)

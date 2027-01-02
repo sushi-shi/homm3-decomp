@@ -322,8 +322,8 @@ void autosave(const std::string& name)
 // The settings of an earlier run go first; they are read once.
 void options()
 {
-    if (platform::fileExists("registry.reg"))
-        platform::deleteFile("registry.reg");
+    if (platform::fileExists("map-editor.toml"))
+        platform::deleteFile("map-editor.toml");
     SOptions::load();
     check(SOptions::kZoom == eZoom100 && SOptions::kSpecialTileFrequency == SOptions::kDefaultSpecialTileFrequency,
           "the options before anything is saved");

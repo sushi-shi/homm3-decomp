@@ -9,25 +9,15 @@
 #include "Platform/File.h"
 #include "Platform/Utf8.h"
 #include "Platform/Folder.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 
-static utf8::Text getName(i32 index)
+TRecentFiles::TRecentFiles(const EditorSettings& settings)
+    : _m_fileName(settings.fileName), _m_files(settings.recentFiles.get())
 {
-    return "File" + utf8::Text::number(index + 1);
-}
-
-TRecentFiles::TRecentFiles(const utf8::Text& key) : _m_key(key)
-{
-    platform::Settings settings;
-    if (!platform::openSettingsToRead(_m_key.c_str(), &settings))
-        return;
-    for (i32 index = 0; index < kMaxFiles; index++) {
-        char pathName[4096] = "";
-        u32 size = sizeof(pathName);
-        if (platform::readSetting(settings, getName(index).c_str(), pathName, &size) && pathName[0] != '\0')
-            _m_files.push_back(utf8::Text::fromBytes(pathName));
+    if (_m_files.size() > kMaxFiles) {
+        settings.recentFiles.warn("has too many entries. Ignoring the excess.");
+        _m_files.resize(kMaxFiles);
     }
-    platform::closeSettings(settings);
 }
 
 utf8::Text TRecentFiles::getDisplayName(i32 index, const utf8::Text& folder) const
@@ -85,14 +75,9 @@ void TRecentFiles::remove(const utf8::Text& pathName)
     _write();
 }
 
-// A name without a file has an empty text.
 void TRecentFiles::_write() const
 {
-    platform::Settings settings;
-    platform::createSettings(_m_key.c_str(), &settings);
-    for (u32 index = 0; index < kMaxFiles; index++) {
-        const utf8::Text pathName = index < _m_files.size() ? _m_files[index] : utf8::Text();
-        platform::writeText(settings, getName(index).c_str(), pathName.c_str(), pathName.size() + 1);
-    }
-    platform::closeSettings(settings);
+    EditorSettings settings(_m_fileName);
+    settings.recentFiles.set(_m_files);
+    settings.save();
 }

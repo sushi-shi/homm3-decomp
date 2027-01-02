@@ -15,6 +15,10 @@
 
 namespace platform::host {
 
+// A request for default settings runs in place of startup. Return the exit
+// status for this command, or nothing to continue starting the program.
+std::optional<i32> settingsCommand(i32 argc, char** argv, std::string (*defaults)());
+
 // Startup and shutdown of everything below. startup reads HOMM3_DATA,
 // HOMM3_USER_DATA, HOMM3_INPUT_REPLAY, HOMM3_INPUT_RECORD,
 // HOMM3_REPLAY_PACE and HOMM3_SCREENSHOT; Session.h describes what a

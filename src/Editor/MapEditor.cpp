@@ -11,6 +11,7 @@
 #include "Platform/Clock.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
+#include "Editor/EditorSettings.h"
 #include "Editor/EditorData.h"
 #include "messages.h"
 #include "Editor/MapDocDlgs.h"
@@ -25,7 +26,6 @@
 
 namespace {
 constexpr utf8::View kVersion = "4.0";
-const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Recent File List";
 constexpr utf8::View kAutosavePathName = "autosave.h3m";
 constexpr utf8::View kAutosaveLock = "autosave.lock";
 
@@ -79,7 +79,7 @@ TMapEditorApp::TMapEditorApp()
     : _m_document(kAutosavePathName),
       _m_bOwnsAutosave(platform::holdFile(kAutosaveLock)),
       _m_ownsAutosaveTime(platform::milliseconds()),
-      _m_recentFiles(kRecentFilesKey),
+      _m_recentFiles(mapEditorSettings()),
       _m_animationTime(platform::milliseconds()),
       _m_mainFrame(this)
 {

@@ -28,6 +28,11 @@
         url = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz";
         hash = "sha256-CuEeHIhNvUYhIEgsRDHHt0e1scO8dcBkoWnP6sL4wdg=";
       };
+      # The TOML reader and writer, compiled in the platform layer.
+      tomlplusplus = pkgs.fetchzip {
+        url = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz";
+        hash = "sha256-h5tbO0Rv2tZezY58yUbyRVpsfRjY3i+5TPkkxr6La8M=";
+      };
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
       linuxBuild = preset: host: pkgs.writeShellApplication {
@@ -42,6 +47,7 @@
           # The game is built without overflow checks, as it was (cmake/game.cmake).
           export NIX_HARDENING_ENABLE="${linuxHardening}"
           export HOMM3_IMGUI=${imgui}
+          export HOMM3_TOMLPLUSPLUS=${tomlplusplus}
           export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake --preset ${preset}
           cmake --build --preset ${preset} "$@"
@@ -144,6 +150,7 @@
         export HOMM3_WEB_SDL3=${sdl3Web}
         export HOMM3_WEB_FFMPEG=${ffmpegWeb}
         export HOMM3_IMGUI=${imgui}
+        export HOMM3_TOMLPLUSPLUS=${tomlplusplus}
         export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
         export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
       '';
@@ -183,6 +190,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
+        HOMM3_TOMLPLUSPLUS = tomlplusplus;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
@@ -201,6 +209,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         HOMM3_IMGUI = imgui;
+        HOMM3_TOMLPLUSPLUS = tomlplusplus;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
@@ -208,6 +217,7 @@
         dontStrip = true;
         installPhase = ''
           install -Dm755 -t "$out/bin" ${file}
+          install -Dm644 -t "$out/share/licenses/${pname}" licences/toml++.txt
         '';
       };
       heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
@@ -215,7 +225,7 @@
       # text with every copy.
       linuxEditor = arguments: (linuxProgram arguments).overrideAttrs (program: {
         installPhase = program.installPhase + ''
-          install -Dm644 -t "$out/share/licenses/${arguments.pname}" licences/*
+          install -Dm644 -t "$out/share/licenses/${arguments.pname}" "licences/Dear ImGui.txt" "licences/Source Sans 3.txt"
         '';
       });
       mapEditor = linuxEditor {
@@ -294,6 +304,7 @@
         src = linuxSource;
         nativeBuildInputs = linuxTools ++ [ llvmMingw ];
         HOMM3_IMGUI = imgui;
+        HOMM3_TOMLPLUSPLUS = tomlplusplus;
         configurePhase = ''
           runHook preConfigure
           cmake -S . -B build -G Ninja \
@@ -318,6 +329,7 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          install -Dm644 -t "$out/bin/licences" build/licences/toml++.txt
           install -Dm755 -t "$mapEditor/bin" "build/Editor/Heroes III Map Editor.exe"
           install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
           install -Dm644 -t "$mapEditor/bin/licences" build/licences/*
@@ -353,6 +365,7 @@
           Heroes of Might and Magic III Complete on Linux.
 
             nix run .#play [-- /path/to/Heroes3]    play; the folder is remembered
+            nix run .#play -- --write-default-settings [FILE]    print defaults or create a new file
             nix run .#play -- --replay SESSION      watch a recorded session again
             nix run .#play -- --replay SESSION --fast
 
@@ -388,6 +401,7 @@
           while [ $# -gt 0 ]; do
             case "$1" in
               -h|--help) usage; exit 0 ;;
+              --write-default-settings) exec ${heroes3}/bin/heroes3 "$@" ;;
               --replay) replay="''${2:-}"; shift 2 || { usage >&2; exit 2; } ;;
               --fast) fast=1; shift ;;
               # A folder, or what looks like a path rather than the game's own
@@ -501,7 +515,7 @@
           echo "Built build/windows/Heroes III.exe"
           echo "Built build/windows/Heroes III Map Editor.exe"
           echo "Built build/windows/Heroes III Campaign Editor.exe"
-          echo "The licences in build/windows/licences belong to every copy of the editors"
+          echo "The licences in build/windows/licences belong to the game and the editors"
         '';
       };
     in {
@@ -537,6 +551,7 @@
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
           HOMM3_IMGUI = imgui;
+          HOMM3_TOMLPLUSPLUS = tomlplusplus;
           hardeningDisable = [ "fortify" "stackprotector" ];
         };
         # tests/feel by hand.

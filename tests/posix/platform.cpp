@@ -6,17 +6,21 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cerrno>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
 #include <thread>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "../../src/Platform/Desktop/InstalledGame.h"
 #include "../../src/Platform/Files.h"
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
+#include "../../src/Platform/Session.h"
 #include "Platform/File.h"
 #include "Platform/Utf8.h"
 #include "Platform/Folder.h"
@@ -412,6 +416,173 @@ void checkFileNames()
     std::filesystem::remove_all(folder);
 }
 
+struct TestSettings final : platform::Settings {
+    explicit TestSettings(utf8::View fileName = {}) : Settings(fileName) { checkUnknown(); }
+    Number music = range<0, 9, 5>("audio", "music_volume");
+    Number sound = range<0, 9, 5>("audio", "sound_volume");
+    Flag fullscreen = field("display", "fullscreen", true);
+    Flag subtitles = field("display", "subtitles", false);
+    Text player = field("network", "player_name", utf8::Text{});
+    Strings recent = field("files", "recent", std::vector<utf8::Text>{});
+    OptionalNumber left = optionalNumber("window", "left", 0);
+    NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251,
+                                    [](i32 page) { return page == 0 || page == 1251; });
+    Number newOption = field("other.settings", "new_option", 42);
+};
+
+template<class Field, class Value, class = void>
+constexpr bool accepts = false;
+
+template<class Field, class Value>
+constexpr bool accepts<Field, Value, std::void_t<decltype(std::declval<Field&>().set(std::declval<Value>()))>> = true;
+
+static_assert(std::is_constructible_v<TestSettings, utf8::View>);
+static_assert(!std::is_constructible_v<TestSettings, const char*>);
+static_assert(!std::is_constructible_v<TestSettings, std::string>);
+static_assert(accepts<decltype(TestSettings::fullscreen), bool>);
+static_assert(!accepts<decltype(TestSettings::fullscreen), i32>);
+static_assert(accepts<decltype(TestSettings::music), i32>);
+static_assert(!accepts<decltype(TestSettings::music), bool>);
+static_assert(accepts<decltype(TestSettings::player), utf8::Text>);
+static_assert(!accepts<decltype(TestSettings::player), std::string>);
+static_assert(!accepts<decltype(TestSettings::player), const char*>);
+static_assert(!accepts<decltype(TestSettings::player), i32>);
+
+void checkSettingWarnings(const std::string& folder)
+{
+    const auto recording = platform::session::startup(platform::host::userRoot());
+    check(recording.has_value(), "a session log for the settings warnings");
+    if (!recording)
+        return;
+
+    writeFile(folder + "warnings.toml",
+              "fullscreen = false\n"
+              "[audio]\n"
+              "music_volume = 99\n"
+              "sound_volme = 3\n"
+              "[display]\n"
+              "fullscreen = 'false'\n"
+              "subtitels = true\n"
+              "plugin_option = 8\n"
+              "[files]\n"
+              "recent = ['Maps/Gem.h3m',\n"
+              "          42]\n"
+              "[map_code_pages]\n"
+              "\"a.b.h3m\" = 1251\n"
+              "\"bad.h3m\" = true\n"
+              "\"unknown.h3m\" = 9876\n"
+              "\"auto.h3m\" = 0\n"
+              "[window]\n"
+              "left = 1.5\n"
+              "[netwrok]\n"
+              "player_name = 'Terry'\n");
+    TestSettings settings("warnings.toml");
+    check(settings.music.get() == 5 && settings.fullscreen.get() && !settings.left.get()
+              && settings.recent.get() == std::vector<utf8::Text>{ "Maps/Gem.h3m" }
+              && settings.pages.get("a.b.h3m") == 1251 && settings.pages.get("auto.h3m") == 0
+              && !settings.pages.get("unknown.h3m"), "only invalid values fall back");
+    settings.music.set(4);
+    check(settings.save() && settings.toToml().find("plugin_option = 8") != std::string::npos
+              && settings.toToml().find("subtitels = true") != std::string::npos,
+          "unknown entries survive a save without applying suggestions");
+
+    std::ifstream input(std::filesystem::path(*recording).parent_path() / "session.log");
+    const std::string log(std::istreambuf_iterator<char>(input), {});
+    auto warned = [&](const char* text) { return log.find(text) != std::string::npos; };
+    check(warned("warnings.toml:3: warning: audio.music_volume must be an integer from 0 to 9, got 99. Using 5.")
+              && warned("warnings.toml:6: warning: display.fullscreen must be true or false")
+              && warned("warnings.toml:11: warning: files.recent")
+              && warned("warnings.toml:14: warning: map_code_pages.\"bad.h3m\"")
+              && warned("warnings.toml:15: warning: map_code_pages.\"unknown.h3m\" has unsupported value 9876")
+              && warned("warnings.toml:18: warning: window.left"),
+          "bad values, optional numbers and individual list entries have source lines");
+    check(log.find("warnings.toml:1:") < log.find("warnings.toml:3:")
+              && log.find("warnings.toml:3:") < log.find("warnings.toml:4:")
+              && log.find("warnings.toml:4:") < log.find("warnings.toml:6:"), "warnings follow the input lines");
+    check(warned("Unknown setting 'fullscreen'. Did you mean 'display.fullscreen'?")
+              && warned("Unknown setting 'audio.sound_volme'. Did you mean 'audio.sound_volume'?")
+              && warned("Unknown setting 'display.subtitels'. Did you mean 'display.subtitles'?")
+              && warned("Unknown section 'netwrok'. Did you mean 'network'?"),
+          "suggestions cover a missing letter, transposed letters and a misplaced key");
+    check(warned("Unknown setting 'display.plugin_option'.") && !warned("plugin_option'. Did you mean")
+              && !warned("a.b.h3m") && !warned("Using 4.") && !warned("new_option"),
+          "no guess for unrelated names and no warnings for map names, later changes or omitted options");
+}
+
+void checkSettings(const std::string& folder)
+{
+    const std::string path = folder + "settings.toml";
+    writeFile(path,
+              "# A file edited by hand\n"
+              "[audio]\nmusic_volume = 3\nsound_volume = 4294967296\n"
+              "[display]\nfullscreen = false\nsubtitles = 1\n"
+              "[network]\nplayer_name = 'Игрок'\n"
+              "[other]\nuntouched = -7\n");
+    TestSettings game("settings.toml");
+    check(game.music.get() == 3 && game.sound.get() == 5 && !game.fullscreen.get() && !game.subtitles.get()
+              && game.player.get() == "Игрок",
+          "typed TOML values and the defaults for an out-of-range integer and a mistyped switch");
+
+    // A field added to the declaration needs no corresponding generator code.
+    const std::string defaults = TestSettings{}.toToml();
+    writeFile(folder + "defaults.toml", defaults.c_str());
+    TestSettings generated("defaults.toml");
+    const std::string newEntry = "new_option = " + std::to_string(game.newOption.initial);
+    check(defaults.find("[\"other.settings\"]\n" + newEntry) != std::string::npos
+              && defaults.find("# 0 to 9") != std::string::npos
+              && generated.newOption.get() == game.newOption.get() && generated.music.get() == game.music.initial
+              && !generated.left.get() && !generated.pages.get("sample.h3m"),
+          "a new field has the same default at runtime and in the template, examples stay inactive");
+
+    game.music.set(10);
+    check(game.music.get() == game.music.initial, "an invalid volume falls back to the declared default");
+    game.music.set(7);
+    game.fullscreen.set(true);
+    game.pages.set("a.b.h3m", 1251);
+    check(game.save(), "save the profile");
+    std::ifstream saved(path, std::ios::binary);
+    const std::string updated(std::istreambuf_iterator<char>(saved), {});
+    saved.close();
+    check(updated.find(newEntry) != std::string::npos, "a partial profile gains the new option on save");
+    TestSettings next("settings.toml");
+    check(next.music.get() == 7 && next.fullscreen.get() && next.pages.get("a.b.h3m") == 1251
+              && next.toToml().find("untouched = -7") != std::string::npos,
+          "the next run sees the whole group, literal map names and unrelated settings");
+
+    // A failed replacement leaves the complete file intact.
+    std::filesystem::create_directory(path + ".new");
+    game.music.set(9);
+    check(!game.save() && TestSettings("settings.toml").music.get() == 7,
+          "a failed replacement keeps the last complete file");
+    std::filesystem::remove(path + ".new");
+    check(game.save() && TestSettings("settings.toml").music.get() == 9,
+          "the next save retries a failed write");
+
+    const std::vector<utf8::Text> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
+    errno = EACCES;  // A missing profile must be writable regardless of an earlier error.
+    TestSettings editor("map-editor.toml");
+    TestSettings campaign("campaign-editor.toml");
+    editor.recent.set(maps);
+    editor.left.set(std::optional<i32>(-1200));
+    campaign.recent.set({ "Maps/Queen.h3c" });
+    check(editor.save() && campaign.save(), "each editor saves its own settings");
+    TestSettings opened("map-editor.toml");
+    check(opened.recent.get() == maps && opened.left.get() == -1200
+              && TestSettings("campaign-editor.toml").recent.get() == std::vector<utf8::Text>{ "Maps/Queen.h3c" }
+              && TestSettings("settings.toml").music.get() == 9,
+          "both recent file lists and the game survive independent saves");
+
+    writeFile(path, "[unfinished\n");
+    TestSettings broken("settings.toml");
+    broken.music.set(5);
+    check(!broken.save(), "a parse error prevents writing defaults over a broken file");
+    std::ifstream file(path, std::ios::binary);
+    std::string line;
+    check(std::getline(file, line) && line == "[unfinished", "the player can still fix that file");
+
+    checkSettingWarnings(folder);
+}
+
 // Language folders and map names use the same UTF-8 spelling
 // in directory listings and on disk.
 void checkProfilePaths(const std::string& root)
@@ -462,21 +633,7 @@ void checkEditorStart()
     check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");
     check(!platform::holdFile("held.lock"), "only once");
 
-    // The game has its settings in the same file as the editor.
-    platform::Settings settings;
-    u32 number = 5;
-    u32 size = sizeof(number);
-    platform::createSettings("Editor", &settings);
-    platform::writeNumber(settings, "Zoom", &number);
-    writeFile(root + "/player/registry.reg",
-              "REGEDIT4\r\n\r\n[HKEY_LOCAL_MACHINE\\Game]\r\n\"Music Volume\"=dword:00000003\r\n");
-    platform::writeNumber(settings, "Zoom", &number);
-    platform::closeSettings(settings);
-    const bool isThere = platform::openSettingsToRead("Game", &settings);
-    check(isThere && platform::readSetting(settings, "Music Volume", &number, &size) && number == 3,
-          "a setting that another program wrote meanwhile stays");
-    if (isThere)
-        platform::closeSettings(settings);
+    checkSettings(root + "/player/");
     platform::host::shutdown();
     // Windows keeps the held file until the program ends.
     std::error_code error;

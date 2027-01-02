@@ -39,6 +39,7 @@
 #include "CampaignEditor/Town.h"
 #include "Dialogs/Script.h"
 #include "Platform/File.h"
+#include "Editor/EditorSettings.h"
 #include "Platform/Folder.h"
 
 using namespace dialogs;
@@ -203,7 +204,8 @@ void testUnchanged(const std::string& dataFolder)
         writeBytes(path, shipped.m_data);
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        TRecentFiles recentFiles("Test");
+        CampaignEditorSettings settings("test.toml");
+        TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), shipped.m_name + " opens");
         try {
@@ -251,7 +253,8 @@ void testForeignValues(const std::string& dataFolder)
 
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
-        TRecentFiles recentFiles("Test");
+        CampaignEditorSettings settings("test.toml");
+        TRecentFiles recentFiles(settings);
         TCampaignDoc doc(&recentFiles);
         check(doc.OnOpenDocument(path), "a campaign with foreign values opens");
         script.then([](Dialog& front) {
@@ -607,7 +610,8 @@ void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string
     writeBytes(path, shipped.m_data);
     Script script;
     const Desktop desktop(script, kCampaignEditorResources);
-    TRecentFiles recentFiles("Test");
+    CampaignEditorSettings settings("test.toml");
+    TRecentFiles recentFiles(settings);
     TCampaignDoc doc(&recentFiles);
     doc.OnOpenDocument(path);
     TCampaign expected = shipped.m_campaign;
@@ -682,6 +686,21 @@ void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string
     check(doc.OnSaveDocument(path), "the campaign is saved");
     const TLoadedCampaign loaded = loadCampaignFile(path);
     checkSame(shipped.m_name, save(expected, doc.getVersion()), save(loaded.first, loaded.second));
+}
+
+void testRecentFiles()
+{
+    CampaignEditorSettings settings("recent-test.toml");
+    std::vector<utf8::Text> paths = { "", utf8::Text::fromBytes(std::string(4096, 'a')), "one.h3c", "two.h3c", "three.h3c" };
+    settings.recentFiles.set(paths);
+    paths.resize(TRecentFiles::kMaxFiles);
+    TRecentFiles recent(settings);
+    check(recent.getFiles() == paths, "only the file count limits the recent list");
+
+    recent.add("Maps/Café.h3c");
+    CampaignEditorSettings next("recent-test.toml");
+    check(next.recentFiles.get() == recent.getFiles() && recent.getFiles().front() == "Maps/Café.h3c",
+          "the UTF-8 path is remembered with exactly its original spelling");
 }
 
 void testEdits(const std::string& dataFolder)
@@ -951,8 +970,8 @@ void testCommands(const std::string& dataFolder)
     answer(script, IDNO, "Save changes to");
     app.Run();
     check(script.isDone(), "every step was taken");
-    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List")
-                   .getFiles().size(),
+    CampaignEditorSettings nextStart("campaign-editor.toml");
+    checkEqual(TRecentFiles(nextStart).getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
 }
 
@@ -1019,6 +1038,7 @@ i32 main(i32 argc, char** argv)
         testForeignValues(dataFolder);
     } else if (kind == "edits") {
         testEdits(dataFolder);
+        testRecentFiles();
     } else if (kind == "commands") {
         testCommands(dataFolder);
         testRussian();

@@ -790,7 +790,8 @@ stopped responding or read beyond its table.
 
 ## Settings
 
-The options stay where the game keeps its own, in `registry.reg` of the
-player's folder, under the original's names
-([Editor profiles](formats/settings.md#editor-profiles)). They are written as they
-change, as a page can be closed at any time.
+The map editor saves its options, layout and recent files in
+`map-editor.toml` in the player's folder. The campaign editor keeps
+its recent files in `campaign-editor.toml`. Both save changes as they
+happen so the player can close a browser tab at any time.
+[Editor profiles](formats/settings.md#editor-profiles) shows an example.

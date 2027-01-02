@@ -178,8 +178,8 @@ even in a mixed file. The importer chooses the source in this order.
    original encoding. `65001` means UTF-8.
 2. The new game scenario list offers a button for ambiguous maps. Each
    press cycles the choice, refreshes the header and repeats the selection
-   for all players. The choice is kept by map filename. The save and load
-   lists never offer this button.
+   for all players. The choice is kept by map filename in `[map_code_pages]`
+   in `settings.toml`. The save and load lists never offer this button.
 3. [Encoding.cpp](../src/TextImport/Encoding.cpp) looks for Chinese
    character pairs, runs of Cyrillic letters, and distinctive letters of
    Central and Western European languages.

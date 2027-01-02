@@ -31,6 +31,7 @@ target_sources(GameRules PRIVATE
   ../Editor/rmg_voronoi.cpp)
 
 add_executable(Heroes3)
+homm3_licences(Heroes3)
 homm3_game_cpp(Heroes3)
 
 target_sources(Heroes3 PRIVATE

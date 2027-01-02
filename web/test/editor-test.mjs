@@ -244,10 +244,10 @@ async function stepsTest(context, renderer) {
   const player = new Player(session, path.join(work, name, 'pictures'));
   if (option.editor === 'map') {
     await visit(session, address);
-    const bytes = await fs.readFile(path.join(option.steps, 'settings.reg'), 'base64');
-    await session.evaluate(`Module.FS.writeFile('/user/registry.reg',
+    const bytes = await fs.readFile(path.join(option.steps, 'map-editor.toml'), 'base64');
+    await session.evaluate(`Module.FS.writeFile('/user/map-editor.toml',
       Uint8Array.from(atob('${bytes}'), (letter) => letter.charCodeAt(0)))`);
-    if (!await isStored(session, '/user/registry.reg')) throw new Error('the browser did not keep the settings');
+    if (!await isStored(session, '/user/map-editor.toml')) throw new Error('the browser did not keep the settings');
   }
   // Under a replay the page starts by itself.
   await session.send('Page.navigate', { url: `${address}?renderer=${renderer}&replay=clock.replay` });
@@ -452,7 +452,7 @@ async function autosaveTest({ session, address, base }, player, check, change) {
   check(!await exists(session, '/user/autosave.h3m'), 'a saved map leaves no autosave');
   const kept = await copyOut(session, '/user');
   check(gunzipSync(kept['Maps/Recovered.h3m']).includes('Autosaved'), 'with its changes');
-  check(/^"Autosave"=dword:00000001/m.test(kept['registry.reg'].toString('latin1')), 'the options are kept');
+  check(/^autosave_minutes = 1$/m.test(kept['map-editor.toml'].toString('utf8')), 'the options are kept');
 }
 
 // The picture has a pixel for every pixel of the page, whatever its size.

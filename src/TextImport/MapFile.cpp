@@ -3,7 +3,7 @@
 #include "TextImport/Encoding.h"
 #include "MapText/MapFile.h"
 #include "Platform/Report.h"
-#include "Platform/Settings.h"
+#include "TextImport/MapSettings.h"
 
 #include <algorithm>
 #include <iterator>
@@ -12,15 +12,22 @@ namespace textimport {
 
 using language::maptext::TMapFile;
 
-static const char* const kChoicesKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0\\MapCodePages";
+MapSettings::MapSettings(utf8::View fileName)
+    : Settings(fileName),
+      mapImports(numberTable("map_code_pages", "arrogance.h3m", codepage::CYRILLIC, [](i32 page) {
+          return !page || (page != codepage::UTF8 && codepage::isKnown(page));
+      }))
+{
+}
 
 Map::Map(const utf8::Text& filename)
 {
     const auto name = filename.substr(filename.findLastOf("/\\") + 1);
     TMapFile file;
     file.read(filename, name);
-    *this = Map(file, name);
+    // Editor imports read the shared choices without constructing a game profile.
+    const MapSettings settings("settings.toml");
+    *this = Map(file, name, &settings);
 }
 
 Map Map::fromData(const std::string& data)
@@ -30,22 +37,14 @@ Map Map::fromData(const std::string& data)
     return Map(file, {});
 }
 
-Map::Map(TMapFile& file, utf8::View name)
+Map::Map(TMapFile& file, utf8::View name, const MapSettings* settings)
 {
     auto samples = std::move(file.samples);
     if (codepage::isKnown(file.declaredPage)) {
         page = file.declaredPage;
         source = Source::Named;
     } else {
-        i32 chosen = 0;
-        platform::Settings key;
-        if (!name.empty() && platform::openSettingsToRead(kChoicesKey, &key)) {
-            u32 size = sizeof(chosen);
-            if (!platform::readSetting(key, utf8::Text::lowerAscii(name).c_str(), &chosen, &size)
-                    || !codepage::isKnown(chosen))
-                chosen = 0;
-            platform::closeSettings(key);
-        }
+        const i32 chosen = settings ? settings->mapImports.get(utf8::Text::lowerAscii(name)).value_or(0) : 0;
         utf8::Text why;
         if (chosen) {
             page = chosen;
@@ -103,7 +102,7 @@ utf8::Text Map::label() const
     return {};
 }
 
-void Map::selectNext(utf8::View name) const
+void Map::selectNext(utf8::View name, MapSettings& settings) const
 {
     const i32 chosen = source == Source::Chosen ? page : 0;
     u32 next = 0;
@@ -112,12 +111,8 @@ void Map::selectNext(utf8::View name) const
     do
         next = (next + 1) % std::size(choices);
     while (choices[next].page == page);
-    const i32 selected = choices[next].page;
-    platform::Settings key;
-    if (platform::createSettings(kChoicesKey, &key)) {
-        platform::writeNumber(key, utf8::Text::lowerAscii(name).c_str(), &selected);
-        platform::closeSettings(key);
-    }
+    settings.mapImports.set(utf8::Text::lowerAscii(name), choices[next].page);
+    settings.save();
 }
 
 }

@@ -17,7 +17,7 @@
 #include "resourceptr.h"
 #include "textresource.h"
 #include "Dialogs/Desktop.h"
-#include "Platform/Settings.h"
+#include "Editor/EditorSettings.h"
 #include "messages.h"
 #include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditor.h"
@@ -292,23 +292,6 @@ bool isRecentFileCommand(i32 command)
 {
     return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles;
 }
-
-const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Layout";
-const char kToolBarEntry[] = "ToolBar";
-const char kModeBarEntry[] = "ModeBar";
-const char kStatusBarEntry[] = "StatusBar";
-const char kWidthEntry[] = "Width";
-const char kHeightEntry[] = "Height";
-const char kMaximizedEntry[] = "Maximized";
-const char kLeftEntry[] = "Left";
-const char kTopEntry[] = "Top";
-
-u32 readLayout(platform::Settings settings, const char* name, u32 value)
-{
-    u32 size = sizeof(value);
-    platform::readSetting(settings, name, &value, &size);
-    return value;
-}
 }  // namespace
 
 // Name the menus, add the bars and size the status panes. The
@@ -368,61 +351,46 @@ void TMainFrame::createView(TMapDoc* pDocument)
 
 dialogs::WindowSize TMainFrame::loadWindowSize()
 {
-    dialogs::WindowSize size = { 1200, 900 };
-    platform::Settings settings;
-    if (!platform::openSettingsToRead(kLayoutKey, &settings))
-        return size;
-    size.width = readLayout(settings, kWidthEntry, size.width);
-    size.height = readLayout(settings, kHeightEntry, size.height);
-    size.maximized = readLayout(settings, kMaximizedEntry, 0) != 0;
-    dialogs::Point place;
-    u32 left = sizeof(place.x);
-    u32 top = sizeof(place.y);
-    if (platform::readSetting(settings, kLeftEntry, &place.x, &left)
-        && platform::readSetting(settings, kTopEntry, &place.y, &top))
-        size.place = place;
-    platform::closeSettings(settings);
+    const auto settings = mapEditorSettings();
+    dialogs::WindowSize size = { settings.width.get(), settings.height.get() };
+    size.maximized = settings.maximized.get();
+    const auto left = settings.left.get();
+    const auto top = settings.top.get();
+    if (left && top)
+        size.place = dialogs::Point{ *left, *top };
+    else if (left || top)
+        (left ? settings.left : settings.top).warn("needs both window coordinates. Centering the window.");
     return size;
 }
 
 void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
 {
-    platform::Settings settings;
-    platform::createSettings(kLayoutKey, &settings);
-    const u32 maximized = size.maximized;
-    platform::writeNumber(settings, kWidthEntry, &size.width);
-    platform::writeNumber(settings, kHeightEntry, &size.height);
-    platform::writeNumber(settings, kMaximizedEntry, &maximized);
+    auto settings = mapEditorSettings();
+    settings.width.set(size.width);
+    settings.height.set(size.height);
+    settings.maximized.set(size.maximized);
     if (size.place) {
-        platform::writeNumber(settings, kLeftEntry, &size.place->x);
-        platform::writeNumber(settings, kTopEntry, &size.place->y);
+        settings.left.set(std::optional<i32>(size.place->x));
+        settings.top.set(std::optional<i32>(size.place->y));
     }
-    platform::closeSettings(settings);
+    settings.save();
 }
 
 void TMainFrame::_loadLayout()
 {
-    platform::Settings settings;
-    if (!platform::openSettingsToRead(kLayoutKey, &settings))
-        return;
-    _m_toolBar.show(readLayout(settings, kToolBarEntry, 1) != 0);
-    _m_modeBar.show(readLayout(settings, kModeBarEntry, 1) != 0);
-    statusBar().show(readLayout(settings, kStatusBarEntry, 1) != 0);
-    platform::closeSettings(settings);
+    const auto settings = mapEditorSettings();
+    _m_toolBar.show(settings.toolbar.get());
+    _m_modeBar.show(settings.modeBar.get());
+    statusBar().show(settings.statusBar.get());
 }
 
 void TMainFrame::_saveLayout()
 {
-    platform::Settings settings;
-    platform::createSettings(kLayoutKey, &settings);
-    const auto write = [settings](const char* name, bool bShown) {
-        const u32 shown = bShown;
-        platform::writeNumber(settings, name, &shown);
-    };
-    write(kToolBarEntry, _m_toolBar.isVisible());
-    write(kModeBarEntry, _m_modeBar.isVisible());
-    write(kStatusBarEntry, statusBar().isVisible());
-    platform::closeSettings(settings);
+    auto settings = mapEditorSettings();
+    settings.toolbar.set(_m_toolBar.isVisible());
+    settings.modeBar.set(_m_modeBar.isVisible());
+    settings.statusBar.set(statusBar().isVisible());
+    settings.save();
 }
 
 void TMainFrame::showDocumentName(const utf8::Text& name)

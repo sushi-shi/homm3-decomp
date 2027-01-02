@@ -128,10 +128,9 @@ sources are C++17.
 - [Program.h](../include/Platform/Program.h) and
   [Report.h](../include/Platform/Report.h): the game's entry after the
   program's own, and the debug build's reports.
-- [Settings.h](../include/Platform/Settings.h): the game's settings,
-  registry values in the original and `registry.reg` in the player's
-  folder here, in REGEDIT4 text: `misc.cpp`'s preferences and
-  `language.cpp`'s language.
+- [Settings.h](../include/Platform/Settings.h) reads and writes
+  [TOML settings](formats/settings.md#game-settings) for the game and
+  each editor in the player's folder.
 - [Network.h](../include/Platform/Network.h): games with other computers:
   a connection of the kinds the game's screen offers, the sessions on it,
   hosting, joining and leaving one, its players, and what they send. The
@@ -184,8 +183,9 @@ is a host path and is only matched for case, as the resource tests do.
 
 `HOMM3_DATA` names the installation (or its `Data` folder).
 `HOMM3_USER_DATA` names the player's folder; it defaults to
-`$XDG_DATA_HOME/homm3`, that is `~/.local/share/homm3`. The registry is
-the file `registry.reg` there, in REGEDIT4 text.
+`$XDG_DATA_HOME/homm3`, usually `~/.local/share/homm3`. The game keeps
+its preferences there in `settings.toml`. Each editor has its own file,
+`map-editor.toml` or `campaign-editor.toml`.
 
 ### The game's threads
 
@@ -333,9 +333,12 @@ This configures, builds and tests the `linux` preset in `build/linux`
 with nixpkgs' Clang, SDL3 and FFmpeg. Arguments go to the build step.
 Clang is also the compiler of the Windows and browser builds, and GCC has
 no switch for its warning on the game's narrow enum bit-fields. Without
-Nix, use Clang, SDL3 3.4 and FFmpeg development files, CMake 3.20 or newer
-and the source of Dear ImGui 1.93.1 in a folder that `HOMM3_IMGUI` names
-([the editors' dialogs](dialogs.md#the-font-and-dear-imgui)):
+Nix, use Clang, SDL3 3.4 and FFmpeg development files and CMake 3.20 or
+newer. Set `HOMM3_IMGUI` to the source folder of Dear ImGui 1.93.1 for
+[the editors' dialogs](dialogs.md#the-font-and-dear-imgui). Set
+`HOMM3_TOMLPLUSPLUS` to the unpacked source folder of
+[toml++ 3.4.0](https://github.com/marzer/tomlplusplus/tree/v3.4.0).
+Only the platform layer includes its headers.
 
 ```sh
 nix develop .#linux                 # or a host with them
@@ -410,11 +413,13 @@ float expressions as double too; its C library is musl, not glibc.
 
 | Test | Checks |
 | --- | --- |
-| `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution |
+| `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state, path resolution and TOML persistence |
 | `names` | the order of names and the absolute form of paths, against the results of the Microsoft runtime that the original called |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
+| `default_settings` | All three programs print defaults and create a new file without game data, checked with Python 3.11 or later |
+| `settings` | F4, a forced stop and a restart, checked with Python 3.11 or later |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games and settings); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
@@ -477,7 +482,8 @@ Windows gets the same program as Linux and the Mac, for 64-bit processors:
 cross-compiles it on Linux with a pinned release of llvm-mingw (Clang and
 its C++ library, the compiler family of the other builds) and links SDL3
 and a small FFmpeg statically, so the result is one `Heroes III.exe` that
-needs no other file but the installed game. The build fails if the
+uses the files of the installed game. Include the `licences` folder beside
+it when copying it. The build fails if the
 program imports a library that is not part of Windows.
 `tools/windows/build.sh` makes the same program on a Mac.
 
@@ -523,16 +529,17 @@ for a release build, with gzip at level 6 in the last column.
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.8 MB | 2.7 MB |
-| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.1 MB | 2.1 MB |
-| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.5 MB | 1.4 MB |
+| `heroes3.html` | `heroes3.wasm`, 9.1 MB | 2.8 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.5 MB | 2.1 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.8 MB | 1.5 MB |
 
-The folder `licences` there belongs to the editors. By hand:
+The `licences` folder includes toml++ for all three programs and the
+editors' font and Dear ImGui. To build by hand, run
 
 ```sh
 nix develop .#wasm                  # Emscripten, Node, Chromium, the
                                     # HOMM3_WEB_SDL3 and HOMM3_WEB_FFMPEG builds
-                                    # and Dear ImGui in HOMM3_IMGUI
+                                    # Dear ImGui in HOMM3_IMGUI and toml++ in HOMM3_TOMLPLUSPLUS
 emcmake cmake --preset wasm
 cmake --build --preset wasm
 HOMM3_DATA=/path/to/Heroes3 ctest --preset wasm
@@ -659,8 +666,8 @@ well ahead of its clock.
 It is `/user`, Emscripten's IndexedDB file system. It is
 read back from IndexedDB before the program starts, and written to it
 whenever the program closes a file it changed there (`autoPersist`) and when
-it ends. Saved games and `registry.reg` therefore survive a reload; the test
-checks it. A browser that does not keep the files, because its disk is full or
+it ends. The browser tests check that saved games and TOML settings
+survive a reload. A browser that does not keep the files, because its disk is full or
 the window is a private one, gets a red note in the corner of the page.
 
 The game and the editors have this folder in common, also when they are open in
@@ -1266,8 +1273,8 @@ the spell book, wait, defend, ballista, melee, flying), auto and quick
 combat, retreat, the meeting and hero screens (artifacts to the backpack
 and between heroes), a level-up choice (Tutorial), spell book, view
 world, underground, kingdom overview, puzzle map, scenario information,
-adventure options, digging, every system option (all persisted in
-`registry.reg` across a restart), save and load from each place the game
+adventure options, digging, every system option (including persistence across
+a restart), save and load from each place the game
 offers, restart scenario, quitting to the main menu and to the desktop,
 high scores, credits, a campaign start with its bonus choice and video,
 hot seat with two humans, the random map generator and the Tutorial.

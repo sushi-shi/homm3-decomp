@@ -63,21 +63,14 @@ const int kFontSize = sizeof(kFont);
 
 # What is around the window in a page of a browser (ImGui/Browser.h).
 set(browser ImGui/NoBrowser.cpp)
-# The licences of both ask for their text with every copy of a program. The
-# packages take the folder, a page links to it, and an application of the Mac
-# has it inside.
-set(licences "${PROJECT_BINARY_DIR}/licences")
 if(HOMM3_PLATFORM STREQUAL "Web")
   set(browser ImGui/WebBrowser.cpp)
-  set(licences "${PROJECT_BINARY_DIR}/Game/licences")
 endif()
-set(HOMM3_LICENCES "${licences}" CACHE INTERNAL "The licence texts of the editors")
+
 configure_file("${HOMM3_IMGUI}/LICENSE.txt" "${HOMM3_LICENCES}/Dear ImGui.txt" COPYONLY NO_SOURCE_PERMISSIONS)
 configure_file(Fonts/OFL.txt "${HOMM3_LICENCES}/Source Sans 3.txt" COPYONLY NO_SOURCE_PERMISSIONS)
-function(homm3_licences target)
-  set(texts "${HOMM3_LICENCES}/Dear ImGui.txt" "${HOMM3_LICENCES}/Source Sans 3.txt")
-  target_sources(${target} PRIVATE ${texts})
-  set_source_files_properties(${texts} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/licences)
+function(homm3_editor_licences target)
+  homm3_licences(${target} "${HOMM3_LICENCES}/Dear ImGui.txt" "${HOMM3_LICENCES}/Source Sans 3.txt")
 endfunction()
 
 add_library(DialogPainter STATIC

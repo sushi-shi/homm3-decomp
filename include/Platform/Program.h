@@ -7,6 +7,10 @@
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
 
+// Each program can describe all its options before opening a window or
+// looking for an installation. The result is a standalone TOML file.
+std::string DefaultSettings();
+
 // The game after its entry (kbwin.cpp): the platform's entry calls it with
 // the arguments alone, without the program's name.
 i32 PLATFORM_CALL AppMain(utf8::Text commandLine);

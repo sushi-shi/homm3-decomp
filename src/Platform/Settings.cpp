@@ -1,354 +1,441 @@
-// Settings.h over a file in the player's folder, registry.reg, in the text
-// format of REGEDIT4:
-//
-//     REGEDIT4
-//
-//     [HKEY_LOCAL_MACHINE\Software\New World Computing\...\1.0]
-//     "Music Volume"=dword:00000005
-//     "AppPath"="C:\\HEROES3\\"
-//     "Unique System ID"=hex:41,42,43,00
-//
-// Key and value names compare without regard to ASCII case, as in the
-// registry. The file is rewritten after every change, and read again before
-// it: the game and the editors keep their settings in the same one and can run
-// at the same time.
 #include "Platform/Settings.h"
-#include "Platform/Utf8.h"
 
+#include "Files.h"
 #include "Host.h"
+#include "Session.h"
+
+#define TOML_EXCEPTIONS 0
+#include <toml++/toml.hpp>
 
 #include <cerrno>
-#include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <fstream>
-#include <system_error>
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <sstream>
-#include <string>
-#include <vector>
-
-struct platform::SettingsKey {
-    std::string path;
-};
-
-namespace {
-
-const char kRoot[] = "HKEY_LOCAL_MACHINE\\";
-
-// The registry's types of value. The game writes texts and numbers; an
-// edited file may hold others, which are kept.
-enum : std::uint32_t { REG_NONE = 0, REG_SZ = 1, REG_BINARY = 3, REG_DWORD = 4 };
-
-struct Value {
-    std::uint32_t type = REG_NONE;
-    std::vector<u8> data;
-};
-
-std::string folded(const std::string& text)
-{
-    std::string result = text;
-    for (char& value : result) {
-        if (value >= 'A' && value <= 'Z')
-            value = static_cast<char>(value - 'A' + 'a');
-    }
-    return result;
-}
-
-struct Key {
-    std::string name;
-    // Value name folded -> (spelling, value), in the order they were set.
-    std::map<std::string, std::pair<std::string, Value>> values;
-};
-
-using Keys = std::map<std::string, Key>;
-
-std::string filePath()
-{
-    return platform::host::userRoot() + "/registry.reg";
-}
-
-std::string quoted(const std::string& text)
-{
-    std::string result = "\"";
-    for (char value : text) {
-        if (value == '\\' || value == '"')
-            result += '\\';
-        result += value;
-    }
-    return result + "\"";
-}
-
-bool unquote(const std::string& line, std::string::size_type& at, std::string& out)
-{
-    if (at >= line.size() || line[at] != '"')
-        return false;
-    out.clear();
-    for (++at; at < line.size(); ++at) {
-        if (line[at] == '\\' && at + 1 < line.size()) {
-            out += line[++at];
-            continue;
-        }
-        if (line[at] == '"') {
-            ++at;
-            return true;
-        }
-        out += line[at];
-    }
-    return false;
-}
-
-void save(const Keys& keys)
-{
-    // Written beside the old file and renamed over it, so that a run that
-    // ends here leaves the settings it had.
-    const std::string next = filePath() + ".new";
-    std::ofstream file(next, std::ios::binary | std::ios::trunc);
-    file << "REGEDIT4\r\n";
-    for (const auto& entry : keys) {
-        const Key& key = entry.second;
-        file << "\r\n[" << key.name << "]\r\n";
-        for (const auto& item : key.values) {
-            const std::string& name = item.second.first;
-            const Value& value = item.second.second;
-            file << quoted(name) << "=";
-            if (value.type == REG_SZ) {
-                std::string text(value.data.begin(), value.data.end());
-                std::string::size_type end = text.find('\0');
-                file << quoted(text.substr(0, end));
-            } else if (value.type == REG_DWORD && value.data.size() == 4) {
-                char hex[16];
-                std::uint32_t number = value.data[0] | (value.data[1] << 8) | (value.data[2] << 16)
-                    | (static_cast<std::uint32_t>(value.data[3]) << 24);
-                std::snprintf(hex, sizeof(hex), "dword:%08x", static_cast<u32>(number));
-                file << hex;
-            } else {
-                file << "hex";
-                if (value.type != REG_BINARY)
-                    file << "(" << value.type << ")";
-                file << ":";
-                for (std::size_t i = 0; i < value.data.size(); ++i) {
-                    char hex[4];
-                    std::snprintf(hex, sizeof(hex), "%02x", value.data[i]);
-                    file << (i ? "," : "") << hex;
-                }
-            }
-            file << "\r\n";
-        }
-    }
-    file.close();
-    // Not std::rename, which replaces no file on Windows.
-    std::error_code error;
-    if (!file)
-        error = std::make_error_code(std::errc::io_error);
-    else
-        std::filesystem::rename(next, filePath(), error);
-    if (error)
-        platform::host::report("settings", "cannot write %s: %s", filePath().c_str(), error.message().c_str());
-}
-
-// A number of the file in hexadecimal; false when text is not one.
-bool number(const std::string& text, u32& result)
-{
-    char* end = nullptr;
-    result = std::strtoul(text.c_str(), &end, 16);
-    return !text.empty() && *end == '\0';
-}
-
-// The value after the "=" of a line; false when it is none of the forms
-// save writes.
-bool parse(const std::string& text, Value& value)
-{
-    u32 parsed;
-    if (text[0] == '"') {
-        std::string string;
-        std::string::size_type at = 0;
-        if (!unquote(text, at, string) || at != text.size() || !utf8::valid(string.c_str()))
-            return false;
-        value.type = REG_SZ;
-        value.data.assign(string.begin(), string.end());
-        value.data.push_back(0);
-        return true;
-    }
-    if (text.compare(0, 6, "dword:") == 0) {
-        if (!number(text.substr(6), parsed))
-            return false;
-        value.type = REG_DWORD;
-        for (i32 i = 0; i < 4; ++i)
-            value.data.push_back(static_cast<u8>(parsed >> (8 * i)));
-        return true;
-    }
-    std::string::size_type colon = text.find(':');
-    if (text.compare(0, 3, "hex") != 0 || colon == std::string::npos)
-        return false;
-    value.type = REG_BINARY;
-    if (colon != 3) {
-        if (text[3] != '(' || text[colon - 1] != ')'
-            || !number(text.substr(4, colon - 5), parsed))
-            return false;
-        value.type = static_cast<std::uint32_t>(parsed);
-    }
-    std::istringstream bytes(text.substr(colon + 1));
-    std::string byte;
-    while (std::getline(bytes, byte, ',')) {
-        if (!number(byte, parsed) || parsed > 0xff)
-            return false;
-        value.data.push_back(static_cast<u8>(parsed));
-    }
-    return true;
-}
-
-// A line that cannot be read is reported and lost at the next change; no
-// file yet means a player who starts for the first time.
-Keys load()
-{
-    Keys keys;
-    std::ifstream file(filePath(), std::ios::binary);
-    if (!file) {
-        if (errno != ENOENT)
-            platform::host::report("settings", "cannot read %s: %s", filePath().c_str(),
-                                std::strerror(errno));
-        return keys;
-    }
-    std::string line;
-    Key* key = nullptr;
-    for (i32 count = 1; std::getline(file, line); ++count) {
-        if (!line.empty() && line.back() == '\r')
-            line.pop_back();
-        if (line.empty() || line == "REGEDIT4")
-            continue;
-        if (line.size() > 2 && line[0] == '[' && line.back() == ']') {
-            std::string name = line.substr(1, line.size() - 2);
-            key = &keys[folded(name)];
-            key->name = name;
-            continue;
-        }
-        std::string::size_type at = 0;
-        std::string name;
-        Value value;
-        if (key && unquote(line, at, name) && at + 1 < line.size() && line[at] == '='
-            && parse(line.substr(at + 1), value))
-            key->values[folded(name)] = std::make_pair(name, value);
-        else
-            platform::host::report("settings", "%s line %d is not a setting: %s", filePath().c_str(),
-                                count, line.c_str());
-    }
-    return keys;
-}
-
-// The player's settings, read when the game first asks for one.
-Keys& stored()
-{
-    static Keys keys = load();
-    return keys;
-}
-
-// The same, about to be changed, with what other programs wrote meanwhile.
-Keys& storedNow()
-{
-    Keys& keys = stored();
-    std::error_code error;
-    if (std::filesystem::exists(filePath(), error))
-        keys = load();
-    return keys;
-}
-
-// The value of that name, or null.
-const Value* find(platform::Settings settings, const char* name)
-{
-    const Keys& keys = stored();
-    Keys::const_iterator key = keys.find(folded(settings->path));
-    if (key == keys.end())
-        return nullptr;
-    auto value = key->second.values.find(folded(name));
-    return value == key->second.values.end() ? nullptr : &value->second.second;
-}
-
-void store(platform::Settings settings, const char* name, const Value& value)
-{
-    Keys& keys = storedNow();
-    Key& key = keys[folded(settings->path)];
-    key.name = settings->path;
-    key.values[folded(name)] = std::make_pair(std::string(name), value);
-    save(keys);
-}
-
-}
+#include <string_view>
+#include <utility>
 
 namespace platform {
 
-bool openSettings(const char* path, Settings* settings)
+// Settings use lowercase ASCII names. Allow one insertion, deletion,
+// substitution or swap of adjacent letters when suggesting a correction.
+static bool closeSpelling(std::string_view input, std::string_view name)
 {
-    std::string full = std::string(kRoot) + path;
-    if (stored().count(folded(full)) == 0)
+    if (input.size() < name.size())
+        std::swap(input, name);
+    if (input.size() - name.size() > 1)
         return false;
-    *settings = new SettingsKey { full };
-    return true;
-}
-
-bool openSettingsToRead(const char* path, Settings* settings)
-{
-    return openSettings(path, settings);
-}
-
-bool createSettings(const char* path, Settings* settings)
-{
-    if (openSettings(path, settings))
-        return true;
-    std::string full = std::string(kRoot) + path;
-    Keys& keys = storedNow();
-    keys[folded(full)].name = full;
-    save(keys);
-    *settings = new SettingsKey { full };
-    return true;
-}
-
-void closeSettings(Settings settings)
-{
-    delete settings;
-}
-
-bool readSetting(Settings settings, const char* name, void* data, u32* size)
-{
-    const Value* value = find(settings, name);
-    if (!value)
-        return false;
-    u32 room = *size;
-    *size = static_cast<u32>(value->data.size());
-    if (room < *size) {
-        host::report("settings", "\"%s\" has %u bytes where the game reads %u", name, *size, room);
-        return false;
+    while (!name.empty() && input.front() == name.front()) {
+        input.remove_prefix(1);
+        name.remove_prefix(1);
     }
-    std::memcpy(data, value->data.data(), *size);
+    if (name.empty())
+        return true;
+    if (input.size() != name.size())
+        return input.substr(1) == name;
+    return input.substr(1) == name.substr(1)
+        || (input.size() >= 2 && input[0] == name[1] && input[1] == name[0] && input.substr(2) == name.substr(2));
+}
+
+struct Settings::Data {
+    std::string path;
+    toml::table tables;
+    std::map<std::string, std::string> templateSections;
+    // Only a parsed profile needs these while its fields are initialized.
+    // An empty section allows arbitrary filenames. A field may have bounds.
+    struct Input {
+        std::map<std::string, std::map<std::string, std::string>> declared;
+        std::multimap<unsigned, std::string> warnings;
+    };
+    std::unique_ptr<Input> loading;
+    bool writable = true;
+
+    void logWarning(unsigned line, const std::string& message) const
+    {
+        host::log("%s:%u: warning: %s", path.c_str(), line, message.c_str());
+    }
+
+    void warning(const toml::source_region& source, std::string message) const
+    {
+        // A quoted TOML key can contain escaped newlines and other controls.
+        for (char& ch : message)
+            if (static_cast<unsigned char>(ch) < 32)
+                ch = '?';
+        if (loading)
+            loading->warnings.emplace(source.begin.line, std::move(message));
+        else
+            logWarning(source.begin.line, message);
+    }
+
+    void unknown(const toml::key& key, const std::string& section, bool isSection = false) const
+    {
+        const std::string name(key.str());
+        std::string lower = name;
+        for (char& ch : lower)
+            if (ch >= 'A' && ch <= 'Z')
+                ch += 'a' - 'A';
+
+        // Prefer an exact name in the wrong table over a spelling guess.
+        // Never guess between equally good corrections.
+        std::string match;
+        int best = 2;
+        auto consider = [&](const std::string& group, const std::string& candidate) {
+            const int distance = lower == candidate ? 0 : 1;
+            if (distance && ((!section.empty() && section != group) || !closeSpelling(lower, candidate)))
+                return;
+            if (distance < best) {
+                best = distance;
+                match = group.empty() ? candidate : group + "." + candidate;
+            } else if (distance == best) {
+                match.clear();
+            }
+        };
+        for (const auto& [group, names] : loading->declared) {
+            if (isSection)
+                consider("", group);
+            else
+                for (const auto& entry : names)
+                    consider(group, entry.first);
+        }
+
+        std::string message = isSection ? "Unknown section '" : "Unknown setting '";
+        message += (section.empty() ? name : section + "." + name) + "'.";
+        if (!match.empty())
+            message += " Did you mean '" + match + "'?";
+        warning(key.source(), message);
+    }
+
+    template<class T>
+    void invalid(const toml::node& input, const std::string& key, const std::string& bounds, const T& fallback) const
+    {
+        if (const auto* items = input.as_array(); items && std::is_same_v<T, toml::array>) {
+            for (const auto& item : *items)
+                if (!item.is_string())
+                    warning(item.source(), key + " requires strings. Ignoring this entry.");
+            return;
+        }
+
+        std::ostringstream text;
+        text << key << " must be ";
+        if constexpr (std::is_same_v<T, i32>) {
+            if (bounds.empty())
+                text << "a 32-bit integer";
+            else
+                text << "an integer from " << bounds;
+        } else if constexpr (std::is_same_v<T, bool>) {
+            text << "true or false";
+        } else if constexpr (std::is_same_v<T, std::string>) {
+            text << "a string";
+        } else {
+            text << "an array of strings";
+        }
+        text << ", got ";
+        if (input.is_number() || input.is_boolean())
+            text << toml::toml_formatter(input);
+        else
+            text << (input.is_array() ? "an " : "a ") << input.type();
+        if constexpr (std::is_same_v<T, toml::array>)
+            text << ". Using an empty list.";
+        else
+            text << ". Using " << toml::value{fallback} << ".";
+        warning(input.source(), text.str());
+    }
+
+    template<class T>
+    void set(const char* section, const std::string& name, T value)
+    {
+        const auto input = tables[section][name];
+        // During loading only missing or invalid values are written.
+        if (input && loading)
+            invalid(*input.node(), std::string(section) + "." + name, loading->declared.at(section).at(name), value);
+        auto* table = tables[section].as_table();
+        if (!table)
+            table = tables.insert_or_assign(section, toml::table{}).first->second.as_table();
+        table->insert_or_assign(name, std::move(value));
+    }
+};
+
+Settings::Settings(utf8::View fileName) : data(std::make_unique<Data>())
+{
+    if (!fileName)
+        return;
+    data->path = host::userRoot() + "/" + fileName.c_str();
+    session::noteRead(data->path);
+    std::ifstream file(data->path, std::ios::binary);
+    if (!file) {
+        std::error_code error;
+        if (std::filesystem::exists(data->path, error) || error) {
+            data->writable = false;
+            host::report("settings", "cannot read %s", data->path.c_str());
+        }
+        return;
+    }
+
+    auto parsed = toml::parse(file, data->path);
+    if (!parsed) {
+        // Leave the player's file available for repair, even on a first run
+        // that would ordinarily save all the defaults.
+        data->writable = false;
+        std::ostringstream message;
+        message << parsed.error();
+        host::report("settings", "%s", message.str().c_str());
+        return;
+    }
+    data->tables = std::move(parsed).table();
+    data->loading = std::make_unique<Data::Input>();
+}
+
+Settings::~Settings() = default;
+
+bool Settings::isTemplate() const
+{
+    return data->path.empty();
+}
+
+void Settings::declare(const char* section, const char* name, const char* bounds)
+{
+    if (!data->loading)
+        return;
+    auto [it, first] = data->loading->declared.try_emplace(section);
+    const auto table = data->tables[section];
+    if (first && table && !table.is_table())
+        data->warning(table.node()->source(), std::string(section) + " must be a table. Using defaults.");
+    if (name)
+        it->second.emplace(name, bounds ? bounds : "");
+}
+
+void Settings::checkUnknown()
+{
+    if (!data->loading)
+        return;
+    const auto& declared = data->loading->declared;
+    for (const auto& [section, contents] : data->tables) {
+        const std::string group(section.str());
+        const auto known = declared.find(group);
+        if (known == declared.end()) {
+            data->unknown(section, "", contents.is_table() || contents.is_array_of_tables());
+            continue;
+        }
+        const auto& names = known->second;
+        if (names.empty() || !contents.is_table())
+            continue;
+        for (const auto& [key, value] : *contents.as_table())
+            if (!names.count(std::string(key.str())))
+                data->unknown(key, group);
+    }
+
+    // Report in file order regardless of the order of field declarations.
+    for (const auto& [line, message] : data->loading->warnings)
+        data->logWarning(line, message);
+    data->loading.reset();
+}
+
+void Settings::warn(const char* section, const char* name, const std::string& reason) const
+{
+    const auto entry = data->tables[section][name];
+    if (entry && entry.node()->source().begin.line)
+        data->warning(entry.node()->source(), std::string(section) + "." + name + " " + reason);
+}
+
+Settings::OptionalNumber Settings::optionalNumber(const char* section, const char* name, i32 example)
+{
+    declare(section, name);
+    if (data->tables[section][name] && !number(section, name))
+        warn(section, name, "must be a 32-bit integer. Ignoring this value.");
+    describe(section, name, nullptr, example);
+    return OptionalNumber(*this, section, name, std::nullopt);
+}
+
+Settings::NumberTable Settings::numberTable(const char* section, const char* exampleName, i32 exampleValue,
+                                            bool (*valid)(i32))
+{
+    NumberTable entries(*this, section, valid);
+    declare(section, nullptr);
+    if (const auto* table = data->tables[section].as_table()) {
+        for (const auto& [key, value] : *table) {
+            const std::string name(key.str());
+            if (entries.get(utf8::View::parse(name.c_str())))
+                continue;
+            const std::string field = std::string(section) + ".\"" + name + "\"";
+            if (value.is_table())
+                data->warning(key.source(), field + " is a table. Quote the full filename including the extension.");
+            else if (auto n = number(section, name))
+                data->warning(key.source(), field + " has unsupported value " + std::to_string(*n)
+                              + ". Ignoring this entry.");
+            else
+                data->warning(key.source(), field + " must be a 32-bit integer. Ignoring this entry.");
+        }
+    }
+    describe(section, exampleName, nullptr, exampleValue);
+    return entries;
+}
+
+std::optional<i32> Settings::NumberTable::get(utf8::View name) const
+{
+    const auto value = owner.number(section, name.c_str());
+    if (value && valid && !valid(*value))
+        return std::nullopt;
+    return value;
+}
+
+void Settings::NumberTable::set(utf8::View name, i32 value)
+{
+    owner.data->set(section, name.c_str(), value);
+}
+
+std::optional<i32> Settings::number(const char* section, const std::string& name) const
+{
+    auto entry = data->tables[section][name];
+    return entry.is_integer() ? entry.value<i32>() : std::nullopt;
+}
+
+bool Settings::read(const char* section, const char* name, i32& value) const
+{
+    const auto input = number(section, name);
+    if (input)
+        value = *input;
+    return input.has_value();
+}
+
+void Settings::read(const char* section, const char* name, std::optional<i32>& value) const
+{
+    value = number(section, name);
+}
+
+bool Settings::read(const char* section, const char* name, bool& value) const
+{
+    const auto input = data->tables[section][name].value_exact<bool>();
+    if (input)
+        value = *input;
+    return input.has_value();
+}
+
+bool Settings::read(const char* section, const char* name, utf8::Text& value) const
+{
+    auto input = data->tables[section][name].value_exact<std::string>();
+    if (input)
+        value = utf8::Text::fromBytes(std::move(*input));
+    return input.has_value();
+}
+
+bool Settings::read(const char* section, const char* name, std::vector<utf8::Text>& values) const
+{
+    const auto* array = data->tables[section][name].as_array();
+    if (!array)
+        return false;
+    values.clear();
+    for (const auto& entry : *array)
+        if (auto value = entry.value_exact<std::string>())
+            values.push_back(utf8::Text::fromBytes(std::move(*value)));
+    return values.size() == array->size();
+}
+
+void Settings::write(const char* section, const char* name, std::optional<i32> value)
+{
+    if (value) {
+        data->set(section, name, *value);
+    } else if (auto* table = data->tables[section].as_table()) {
+        table->erase(name);
+    }
+}
+
+void Settings::write(const char* section, const char* name, i32 value)
+{
+    data->set(section, name, value);
+}
+
+void Settings::write(const char* section, const char* name, bool value)
+{
+    data->set(section, name, value);
+}
+
+void Settings::write(const char* section, const char* name, const utf8::Text& value)
+{
+    data->set(section, name, value.bytes());
+}
+
+void Settings::write(const char* section, const char* name, const std::vector<utf8::Text>& values)
+{
+    toml::array array;
+    for (const auto& value : values)
+        array.push_back(value.bytes());
+    data->set(section, name, std::move(array));
+}
+
+// Let toml++ quote both the keys and the values, including literal map
+// names with dots. Only examples and explanations need comment markers.
+void Settings::describe(const char* section, const char* name, const char* help, std::optional<i32> example)
+{
+    if (!isTemplate())
+        return;
+    toml::table line;
+    if (example)
+        line.insert(name, *example);
+    else
+        line.insert(name, data->tables[section][name]);
+    std::ostringstream text;
+    if (example)
+        text << "# ";
+    text << toml::toml_formatter(line, toml::format_flags::allow_unicode_strings);
+    if (help)
+        text << "  # " << help;
+    data->templateSections[section] += text.str() + '\n';
+}
+
+std::string Settings::toToml() const
+{
+    std::ostringstream file;
+    if (isTemplate()) {
+        for (const auto& [section, text] : data->templateSections) {
+            if (file.tellp() > 0)
+                file << '\n';
+            toml::table header;
+            header.insert(section, toml::table{});
+            file << toml::toml_formatter(header, toml::format_flags::allow_unicode_strings) << '\n' << text;
+        }
+    } else {
+        file << toml::toml_formatter(data->tables, toml::format_flags::allow_unicode_strings) << '\n';
+    }
+    return file.str();
+}
+
+bool Settings::save()
+{
+    if (isTemplate() || !data->writable)
+        return false;
+    if (!files::replaceFile(data->path, toToml()))
+        return false;
+    session::noteWritten(data->path);
     return true;
 }
 
-bool settingIsText(Settings settings, const char* name)
+std::optional<i32> host::settingsCommand(i32 argc, char** argv, std::string (*defaults)())
 {
-    const Value* value = find(settings, name);
-    return value && value->type == REG_SZ;
-}
+    if (argc < 2 || std::strcmp(argv[1], "--write-default-settings") != 0)
+        return std::nullopt;
+    if (argc > 3) {
+        log("usage: %s --write-default-settings [FILE]", argv[0]);
+        return 2;
+    }
 
-void writeNumber(Settings settings, const char* name, const void* number)
-{
-    const u8* bytes = static_cast<const u8*>(number);
-    Value value;
-    value.type = REG_DWORD;
-    value.data.assign(bytes, bytes + 4);
-    store(settings, name, value);
-}
-
-// The size often leaves out the terminator; the registry adds one.
-void writeText(Settings settings, const char* name, const char* text, u32 size)
-{
-    Value value;
-    value.type = REG_SZ;
-    value.data.assign(text, text + size);
-    if (value.data.empty() || value.data.back() != 0)
-        value.data.push_back(0);
-    store(settings, name, value);
+    const std::string text = defaults();
+    // Exclusive creation protects an existing profile, even a broken one.
+    std::FILE* out = argc == 3 ? std::fopen(argv[2], "wbx") : stdout;
+    if (!out) {
+        log("cannot create %s: %s", argv[2], std::strerror(errno));
+        return 1;
+    }
+    const auto written = std::fwrite(text.data(), 1, text.size(), out);
+    const int result = argc == 3 ? std::fclose(out) : std::fflush(out);
+    if (written != text.size() || result != 0) {
+        if (argc == 3)
+            std::remove(argv[2]);
+        log("could not write default settings");
+        return 1;
+    }
+    return 0;
 }
 
 }
