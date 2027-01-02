@@ -134,8 +134,9 @@ language   de
 The `map` line gives the original language and code page. A translation
 line contains the field code, two 64-bit FNV-1a fingerprints and the
 translation. The first fingerprint covers the original bytes in the file
-up to the first NUL. The second covers that same text in UTF-8. For ASCII
-and UTF-8 originals they match.
+up to the first NUL. The second covers the UTF-8 text that the game
+keeps. A hero name contributes its first twelve characters. The same bytes
+in a map title contribute the whole title.
 
 The catalog tools compute both when they have the source map. The game
 checks the first against the map file to flag stale translations and uses

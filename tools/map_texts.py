@@ -47,9 +47,6 @@ FIELDS = {'region': 'the region\'s text on the campaign map', 'text': 'its text'
           'epilogue': 'the subtitles of the film after the scenario',
           'proposal': 'what the first visit says', 'progress': 'what later visits say',
           'completion': 'what is said when the quest is done'}
-# The longest texts of the game: the name of a hero, and what a record of the
-# map can hold.
-HERO_NAME = 12
 
 
 class Refused(Exception):
@@ -82,14 +79,9 @@ def note_of(code):
         what = 'hero %s: %s' % (parts[1], field)
     else:
         what = '%s: %s' % (kind, field)
-    if is_hero_name(code):
-        what += '; at most %d letters' % HERO_NAME
+    if map_catalog.is_hero_name(code):
+        what += '; at most %d letters' % map_catalog.HERO_NAME
     return scenario + what
-
-
-def is_hero_name(code):
-    return code.split('#')[0].endswith('.name') and re.search(r'\.(hero|start|prison)\.|\bhero\.', code) \
-        is not None
 
 
 def read_file(path):
@@ -140,7 +132,10 @@ class Map:
         game."""
         both = map_catalog.Catalog(self.language, self.codepage)
         for held in (self.beside, self.inside):
-            for language, texts in (held.languages if held else {}).items():
+            if not held:
+                continue
+            both.utf8_marks.update(held.utf8_marks)
+            for language, texts in held.languages.items():
                 both.languages.setdefault(language, {}).update(texts)
         return both
 
@@ -214,8 +209,8 @@ def problems(code, original, translation, lacking):
     if (sorted(language_pack.CONVERSION.findall(original.encode('utf-8')))
             != sorted(language_pack.CONVERSION.findall(translation.encode('utf-8')))):
         found.append('other conversions (%s, %d) than the original')
-    if is_hero_name(code) and len(translation) > HERO_NAME:
-        found.append('%d letters; the name of a hero has at most %d' % (len(translation), HERO_NAME))
+    if map_catalog.is_hero_name(code) and len(translation) > map_catalog.HERO_NAME:
+        found.append('%d letters; the name of a hero has at most %d' % (len(translation), map_catalog.HERO_NAME))
     if len(translation.encode()) >= map_text.LONGEST:
         found.append('longer than the game reads')
     return found

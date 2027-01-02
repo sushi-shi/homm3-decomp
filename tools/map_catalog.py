@@ -57,6 +57,15 @@ WESTERN = (0x85, 0x91, 0x92, 0x93, 0x94, 0x96, 0x97)
 LANGUAGE = re.compile(r'[a-z]{2,3}(-[a-z]{2,4})?$')
 
 
+# THeroName in include/Game/heroid.h counts Unicode scalar values.
+HERO_NAME = 12
+
+
+def is_hero_name(code):
+    return code.split('#')[0].endswith('.name') and re.search(r'\.(hero|start|prison)\.|\bhero\.', code) \
+        is not None
+
+
 class Damaged(Exception):
     """The catalog cannot be read."""
 
@@ -118,17 +127,25 @@ class Catalog:
     def lines(self, document=None):
         out = [FIRST_LINE, 'map\t%s\t%d' % (self.language, self.codepage)]
         marks = self.utf8_marks.copy()
-        if document and self.codepage != 65001:
-            originals = {mark for texts in self.languages.values() for mark, _ in texts.values()}
+        if document:
+            translated = {code for texts in self.languages.values() for code in texts}
             for field in document.shown():
+                if field.code not in translated:
+                    continue
+                hero = is_hero_name(field.code)
+                if not hero and (self.codepage == 65001 or field.data.isascii()):
+                    continue
                 source = map_text.fingerprint(field.data)
-                if source in originals and not field.data.isascii():
-                    text = decode(field.data, self.codepage)
-                    marks[source] = map_text.fingerprint(text.encode())
+                text = decode(field.data, self.codepage)
+                if hero:
+                    text = text[:HERO_NAME]
+                # The same bytes can also occur in an uncapped field.
+                marks[field.code, source] = map_text.fingerprint(text.encode())
         for language, texts in sorted(self.languages.items()):
             out.append('language\t' + language)
-            out.extend('%s\t%016x\t%016x\t%s' % (code, mark, marks.get(mark, mark), escaped(text))
-                       for code, (mark, text) in texts.items())
+            for code, (mark, text) in texts.items():
+                converted = marks.get((code, mark), mark)
+                out.append('%s\t%016x\t%016x\t%s' % (code, mark, converted, escaped(text)))
         return out
 
     def write(self, document=None):
@@ -162,7 +179,7 @@ def read(data):
                 raise Damaged('line %d: %s twice' % (number, fields[0]))
             source, utf8 = int(fields[1], 16), int(fields[2], 16)
             if source != utf8:
-                catalog.utf8_marks[source] = utf8
+                catalog.utf8_marks[fields[0], source] = utf8
             texts[fields[0]] = source, unescaped(fields[3], number)
         else:
             raise Damaged('line %d cannot be read' % number)
