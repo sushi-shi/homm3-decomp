@@ -60,10 +60,9 @@ struct GameSettings final : textimport::MapSettings {
     Text systemId = field("network", "system_id", utf8::Text{}, "Leave empty to generate a new ID.");
 };
 
-inline GameSettings& gameSettings()
+inline GameSettings gameSettings()
 {
-    static GameSettings settings("settings.toml");
-    return settings;
+    return GameSettings("settings.toml");
 }
 
 #endif

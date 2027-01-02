@@ -7,7 +7,8 @@
 #include "Platform/Settings.h"
 
 struct EditorSettings : platform::Settings {
-    using Settings::Settings;
+    explicit EditorSettings(utf8::View name) : Settings(name), fileName(name) {}
+    const utf8::Text fileName;
     Strings recentFiles = field("files", "recent", std::vector<utf8::Text>{});
 };
 
@@ -38,16 +39,14 @@ struct MapEditorSettings final : EditorSettings {
     OptionalNumber top = optionalNumber("window", "top", 0);
 };
 
-inline MapEditorSettings& mapEditorSettings()
+inline MapEditorSettings mapEditorSettings()
 {
-    static MapEditorSettings settings("map-editor.toml");
-    return settings;
+    return MapEditorSettings("map-editor.toml");
 }
 
-inline CampaignEditorSettings& campaignEditorSettings()
+inline CampaignEditorSettings campaignEditorSettings()
 {
-    static CampaignEditorSettings settings("campaign-editor.toml");
-    return settings;
+    return CampaignEditorSettings("campaign-editor.toml");
 }
 
 #endif

@@ -71,7 +71,6 @@ public:
 
     std::string toToml() const;
 
-    // Skip unchanged files. A failed write can be retried on the next save.
     bool save();
 
 protected:

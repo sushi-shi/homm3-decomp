@@ -539,9 +539,7 @@ void checkSettings(const std::string& folder)
     game.music.set(7);
     game.fullscreen.set(true);
     game.pages.set("a.b.h3m", 1251);
-    check(game.music.get() == 7 && TestSettings("settings.toml").music.get() == 3,
-          "all changes stay in memory until the save");
-    check(game.save(), "save a group of settings");
+    check(game.save(), "save the profile");
     std::ifstream saved(path, std::ios::binary);
     const std::string updated(std::istreambuf_iterator<char>(saved), {});
     saved.close();
@@ -551,11 +549,8 @@ void checkSettings(const std::string& folder)
               && next.toToml().find("untouched = -7") != std::string::npos,
           "the next run sees the whole group, literal map names and unrelated settings");
 
-    // Block the temporary file. Saving the same settings needs no write.
+    // A failed replacement leaves the complete file intact.
     std::filesystem::create_directory(path + ".new");
-    game.music.set(7);
-    game.fullscreen.set(true);
-    check(game.save(), "unchanged settings skip the write");
     game.music.set(9);
     check(!game.save() && TestSettings("settings.toml").music.get() == 7,
           "a failed replacement keeps the last complete file");

@@ -26,7 +26,7 @@ Map::Map(const utf8::Text& filename)
     TMapFile file;
     file.read(filename, name);
     // Editor imports read the shared choices without constructing a game profile.
-    static const MapSettings settings("settings.toml");
+    const MapSettings settings("settings.toml");
     *this = Map(file, name, &settings);
 }
 

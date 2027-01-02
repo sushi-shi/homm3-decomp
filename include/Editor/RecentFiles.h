@@ -17,7 +17,7 @@ class TRecentFiles {
 public:
     enum { kMaxFiles = 4 };
 
-    explicit TRecentFiles(EditorSettings& settings);
+    explicit TRecentFiles(const EditorSettings& settings);
 
     // Game paths (Platform/File.h).
     const std::vector<utf8::Text>& getFiles() const { return _m_files; }
@@ -37,7 +37,7 @@ private:
     void _erase(const utf8::Text& pathName);
     void _write() const;
 
-    EditorSettings& _m_settings;
+    utf8::Text _m_fileName;
     std::vector<utf8::Text> _m_files;
 };
 
