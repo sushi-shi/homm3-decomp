@@ -14,6 +14,7 @@
 #include "singleselectionwindow.h"
 #include "same_type.h"
 #include <stddef.h>
+#include <type_traits>
 
 namespace {
 
@@ -27,6 +28,22 @@ static_assert(sizeof(intptr_t) == sizeof(void*) && sizeof(uintptr_t) == sizeof(v
 // Numeric and borrowed text payloads have separate fields.
 static_assert(sameType<decltype(message::extra), intptr_t>);
 static_assert(sameType<decltype(message::text), utf8::View>);
+
+// These records are copied as bytes. A view or owning string here would
+// leave an address in a score file or a message sent to another process.
+static_assert(std::is_trivially_copyable_v<highScoreManager::HighScoreRec>);
+static_assert(std::is_trivially_copyable_v<SGameSetupOptions>);
+static_assert(std::is_trivially_copyable_v<CNetPlayerHandlerPlayer>);
+static_assert(std::is_trivially_copyable_v<CChatMsg>);
+static_assert(std::is_trivially_copyable_v<THeroRecord>);
+static_assert(std::is_trivially_copyable_v<CTradeRequestMsg>);
+static_assert(sameType<decltype(highScoreManager::HighScoreRec::m_playerName), utf8::FixedText<40>>);
+static_assert(sameType<decltype(highScoreManager::HighScoreRec::m_land), utf8::FixedText<60>>);
+static_assert(sameType<decltype(SGameSetupOptions::cFilename), utf8::Field<GAME_FILENAME_SIZE>>);
+static_assert(sameType<decltype(SGameSetupOptions::m_path), utf8::Field<GAME_DIRECTORY_SIZE>>);
+static_assert(sameType<decltype(CNetPlayerInfo::sName), utf8::FixedText<kMaxPlayerNameLength>>);
+static_assert(sameType<decltype(CChatMsg::m_sMsg), utf8::FixedText<CHAT_LINE_LIMIT>>);
+static_assert(sameType<decltype(THeroRecord::m_name), THeroName>);
 
 static_assert(sizeof(highScoreManager::HighScoreRec) == 420);
 static_assert(offsetof(highScoreManager::HighScoreRec, m_score) == 404);

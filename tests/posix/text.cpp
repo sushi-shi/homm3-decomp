@@ -5,6 +5,7 @@
 #include <zlib.h>
 
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "bitmap16.h"
@@ -13,7 +14,7 @@
 #include "MapText/MapFile.h"
 #include "heroid.h"
 #include "map_input.h"
-#include <type_traits>
+#include "netmsg.h"
 #include "Platform/Utf8.h"
 #include "font.h"
 #include "messages.h"
@@ -300,6 +301,15 @@ void typedText()
     const THeroName full("🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎Z");
     check(View(full).characters() == 12 && View(full).size() == 48,
           "twelve four-byte characters fit the network record");
+    Text chat;
+    for (int i = 0; i < CHAT_LINE_LIMIT + 1; ++i)
+        chat += "🍎";
+    const CChatMsg fullLine(chat);
+    check(View(fullLine.m_sMsg).characters() == CHAT_LINE_LIMIT
+              && fullLine.m_size == sizeof(CNetMsg) + 4 * CHAT_LINE_LIMIT + 1,
+          "a full chat line transmits 127 four-byte characters and the terminator");
+    const CChatMsg shortLine("Ж");
+    check(shortLine.m_size == sizeof(CNetMsg) + 3, "a short chat line omits unused capacity");
     check(!View::parse("\xff") && Text::fromBytes("\xff") == "�", "raw bytes enter explicitly");
 }
 
