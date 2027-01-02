@@ -30,9 +30,9 @@ static TCombatWindow* g_combatWindow = NULL;
 void CheckCombatCheatCode(utf8::Text& chatString)
 {
     // Combat keeps its own copies of the encoded commands.
-    static const char bluePillCode[] = "ajpoyhrcvyy";
-    static const char redPillCode[] = "ajperqcvyy";
-    static const char allSpellsCode[] = "ajpgurervfabfcbba";
+    static constexpr utf8::View bluePillCode = "ajpoyhrcvyy";
+    static constexpr utf8::View redPillCode = "ajperqcvyy";
+    static constexpr utf8::View allSpellsCode = "ajpgurervfabfcbba";
     hero* currentHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     i32 spell;

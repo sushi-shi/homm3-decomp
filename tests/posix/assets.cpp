@@ -32,6 +32,7 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/Movie.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "bitmap24.h"
 #include "bitmap816.h"
@@ -56,8 +57,8 @@ void check(bool passed, const std::string& name, const char* what)
 
 std::string resolved(const std::string& path)
 {
-    char buffer[4096];
-    return platform::resolvePath(path.c_str(), buffer, sizeof(buffer)) ? buffer : "";
+    const auto gamePath = utf8::View::parse(path.c_str());
+    return platform::fileExists(gamePath) ? platform::systemPathOf(gamePath).bytes() : "";
 }
 
 u32 little(const u8* bytes)

@@ -271,7 +271,7 @@ void font::DrawWideCharacter(const TGlyph& glyph, Bitmap16Bit* bmp, i32 x, i32 y
         const auto subject = language::FormatText("glyph %04x %.20s", code, get_Name());
         const auto line = language::FormatText("no glyph in %.20s for U+%04X",
                                                get_Name(), characters->unicode(code));
-        platform::reportProblem(subject.c_str(), line.c_str());
+        platform::reportProblem(subject, line);
         DrawCharacter('?', bmp, x, y, color);
         return;
     }

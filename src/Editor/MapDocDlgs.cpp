@@ -33,7 +33,7 @@ utf8::Text getFolder(const utf8::Text& name)
 utf8::Text getFolderToSave(const TMapDoc& doc)
 {
     const utf8::Text& pathName = doc.getPathName();
-    return pathName.empty() || platform::fileIsInstalled(pathName.c_str()) ? platform::playersFolder("Maps")
+    return pathName.empty() || platform::fileIsInstalled(pathName) ? platform::playersFolder("Maps")
                                                                            : getFolder(platform::systemPathOf(pathName));
 }
 
@@ -191,7 +191,7 @@ static bool saveMap(TMapDoc* pDoc, const utf8::Text& pathName)
 bool saveMapDocument(TMapDoc* pDoc)
 {
     const utf8::Text pathName = pDoc->getPathName();
-    if (pathName.empty() || !platform::fileIsWritable(pathName.c_str()))
+    if (pathName.empty() || !platform::fileIsWritable(pathName))
         return saveMapDocumentAs(pDoc);
     return saveMap(pDoc, pathName);
 }

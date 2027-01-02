@@ -227,7 +227,7 @@ void type_map_creation_bar::increment(i32 amount)
 bool SavedGameExists(utf8::View filename)
 {
     auto path = "games\\" + filename + suffix;
-    return platform::fileExists(path.c_str());
+    return platform::fileExists(path);
 }
 
 bool SaveValid(utf8::View filename)
@@ -3485,11 +3485,11 @@ void TSingleSelectionWindow::GetHeaders(
     const auto directory = get_file_directory();
     const auto pattern = directory + "\\" + fileSpec[GetFileSpecNbr()];
     platform::FoundFile found;
-    auto search = platform::findFirst(pattern.c_str(), &found);
+    auto search = platform::findFirst(pattern, &found);
     if (search != -1) {
         do {
             GameSelectionHeadersStruct header;
-            if (GetHeader(directory, utf8::View::parse(found.name), &header) == 0
+            if (GetHeader(directory, found.name, &header) == 0
                     && (!IsMultiPlayer() || header.m_header.maxNumHumanPlayers >= 2))
                 headers.push_back(std::move(header));
         } while (platform::findNext(search, &found));
@@ -3560,7 +3560,7 @@ i32 TSingleSelectionWindow::GetHeader(utf8::View dir, utf8::View cFilename,
     memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
            sizeof(pHeader->m_heroAvailability));
     auto path = dir + "\\" + cFilename;
-    platform::FileHandle hFile = platform::openForReading(path.c_str());
+    platform::FileHandle hFile = platform::openForReading(path);
     if (hFile != platform::noFile) {
         platform::getFileTime(hFile, &pHeader->m_fileTime);
         platform::closeFile(hFile);
@@ -5264,13 +5264,9 @@ static utf8::Text getRandomMapName()
 {
     platform::FoundFile fileinfo;
 
-    platform::changeFolder("random_maps");
-    intptr_t findHandle = platform::findFirst("*.h3m",
-                                      &fileinfo);
-    if (findHandle == -1) {
-        platform::changeFolder("..");
+    const auto findHandle = platform::findFirst("random_maps\\*.h3m", &fileinfo);
+    if (findHandle == -1)
         return "random_map_1.h3m";
-    }
 
     const i32 numNames = 15;
     utf8::Text names[numNames];
@@ -5284,14 +5280,13 @@ static utf8::Text getRandomMapName()
 
     do {
         for (i = 0; i < numNames; ++i) {
-            if (compareIgnoringCase(names[i], utf8::View::parse(fileinfo.name)) == 0) {
+            if (compareIgnoringCase(names[i], fileinfo.name) == 0) {
                 times[i] = fileinfo.time_write;
                 break;
             }
         }
     } while (platform::findNext(findHandle, &fileinfo));
 
-    platform::changeFolder("..");
     platform::closeFind(findHandle);
 
     i32 which = 0;
@@ -5840,7 +5835,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
     const auto path = get_file_directory() + "\\" + mapFileNameMsg->m_mapFileName;
-    if (platform::fileExists(path.c_str())) {
+    if (platform::fileExists(path)) {
         GameSelectionHeadersStruct mapHeader;
         GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
@@ -7260,7 +7255,7 @@ void TSingleSelectionWindow::OnDeleteFile()
     NormalDialog(text, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    platform::deleteFile(("games\\" + fileName).c_str());
+    platform::deleteFile("games\\" + fileName);
     i32 i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (m_fileHeaders[i].m_setup.cFilename == fileName)

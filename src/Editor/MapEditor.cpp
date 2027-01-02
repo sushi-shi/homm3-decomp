@@ -149,7 +149,7 @@ bool TMapEditorApp::_loadDocument(const utf8::Text& pathName)
 bool TMapEditorApp::_openDocument(const utf8::Text& pathName)
 {
     const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
-    if (platform::isSameFile(pathName.c_str(), _m_document.getPathName().c_str()) && !bReplaced)
+    if (platform::isSameFile(pathName, _m_document.getPathName()) && !bReplaced)
         return true;
     if (!saveModifiedMap(&_m_document) || !_loadDocument(pathName)) {
 #if HOMM3_FIX_BUGS
@@ -260,7 +260,7 @@ void TMapEditorApp::OnFileRecent(i32 id)
     const utf8::Text pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
     bool bRemove = !_openDocument(pathName);
 #if HOMM3_FIX_BUGS
-    bRemove = !platform::fileExists(pathName.c_str());
+    bRemove = !platform::fileExists(pathName);
 #endif
     if (bRemove)
         _m_recentFiles.remove(pathName);

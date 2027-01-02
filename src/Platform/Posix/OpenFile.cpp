@@ -74,17 +74,17 @@ i32 platform::files::descriptor(FileHandle file)
     return !file || file == noFile ? -1 : static_cast<OpenFile*>(file)->descriptor;
 }
 
-platform::FileHandle platform::openForReading(const char* path)
+platform::FileHandle platform::openForReading(utf8::View path)
 {
-    return handle(openExisting(path, O_RDONLY));
+    return handle(openExisting(path.c_str(), O_RDONLY));
 }
 
-platform::FileHandle platform::openForAccess(const char* path, u32 access, bool create)
+platform::FileHandle platform::openForAccess(utf8::View path, u32 access, bool create)
 {
     i32 flags = !(access & kWrite) ? O_RDONLY : (access & kRead) ? O_RDWR : O_WRONLY;
     if (create)
-        return handle(openAt(files::forWriting(path), flags | O_CREAT | O_EXCL));
-    return handle(openExisting(path, flags));
+        return handle(openAt(files::forWriting(path.c_str()), flags | O_CREAT | O_EXCL));
+    return handle(openExisting(path.c_str(), flags));
 }
 
 void platform::closeFile(FileHandle file)
@@ -161,14 +161,14 @@ platform::FileDate platform::localFileDate(const FileTime& changed)
     return { parts.tm_year + 1900, parts.tm_mon + 1, parts.tm_mday, parts.tm_hour, parts.tm_min };
 }
 
-i32 platform::openDescriptor(const char* path)
+i32 platform::openDescriptor(utf8::View path)
 {
-    return openExisting(path, O_RDONLY);
+    return openExisting(path.c_str(), O_RDONLY);
 }
 
-i32 platform::createDescriptor(const char* path)
+i32 platform::createDescriptor(utf8::View path)
 {
-    return openAt(files::forWriting(path), O_CREAT | O_TRUNC | O_WRONLY);
+    return openAt(files::forWriting(path.c_str()), O_CREAT | O_TRUNC | O_WRONLY);
 }
 
 i32 platform::readDescriptor(i32 descriptor, void* data, u32 size)

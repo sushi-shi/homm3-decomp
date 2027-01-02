@@ -219,7 +219,7 @@ bool TCampaignDoc::OnSaveDocument(const utf8::Text& pathName)
 // A campaign whose file is read-only or gone gets a new one.
 bool TCampaignDoc::_save()
 {
-    if (_m_pathName.empty() || !platform::fileIsWritable(_m_pathName.c_str()))
+    if (_m_pathName.empty() || !platform::fileIsWritable(_m_pathName))
         return _saveAs();
     if (!OnSaveDocument(_m_pathName))
         return false;
@@ -294,7 +294,7 @@ void TCampaignDoc::OnExportScenarioMaps()
         if (pMap == NULL)
             continue;
         const utf8::Text pathName = getFolderToSave() + pMap->m_fileName;
-        if (platform::fileExists(pathName.c_str())) {
+        if (platform::fileExists(pathName)) {
             const auto prompt = language::FormatText(kFileExistsFmtStr, getShownName(pathName));
             if (showMessage(prompt, dialogs::Buttons::YesNo) == IDNO)
                 continue;

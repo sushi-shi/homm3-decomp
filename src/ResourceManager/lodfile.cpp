@@ -48,7 +48,7 @@ i32 LODFile::create(utf8::View filename)
         return 1;
 
     LODHeader newHeader;
-    fileptr = platform::openFile(filename.c_str(), "wb+");
+    fileptr = platform::openFile(filename, "wb+");
     if (!fileptr)
         return 3;
 
@@ -288,10 +288,10 @@ i32 LODFile::open(utf8::View filename, i32 flags)
         clear();
 
     if (flags & 1)
-        fileptr = platform::openFile(filename.c_str(),
+        fileptr = platform::openFile(filename,
             "rb");
     else
-        fileptr = platform::openFile(filename.c_str(),
+        fileptr = platform::openFile(filename,
             "rb+");
     if (!fileptr)
         return 1;

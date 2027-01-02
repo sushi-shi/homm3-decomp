@@ -90,7 +90,7 @@ void save(const Picture& picture, const std::string& name)
 std::vector<u8> fileOf(const char* name)
 {
     std::vector<u8> bytes;
-    if (FILE* file = platform::openFile(name, "rb")) {
+    if (FILE* file = platform::openFile(utf8::View::parse(name), "rb")) {
         u8 block[4096];
         while (const size_t count = fread(block, 1, sizeof(block), file))
             bytes.insert(bytes.end(), block, block + count);

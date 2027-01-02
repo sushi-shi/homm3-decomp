@@ -5,7 +5,7 @@
 #include "gzfile.h"
 
 TGzFile::TGzFile(utf8::View path, const char* mode)
-    : m_file(platform::openGzFile(path.c_str(), mode))
+    : m_file(platform::openGzFile(path, mode))
 {
     if (m_file == NULL)
         throw TOpenFailure();

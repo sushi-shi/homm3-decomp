@@ -36,6 +36,7 @@
 
 #include "../../src/Platform/Host.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "csprite.h"
 #include "lodfile.h"
@@ -540,8 +541,8 @@ void compareFrame(const std::string& file, const CSprite& sprite, i32 group, i32
 
 std::string resolved(const std::string& path)
 {
-    char buffer[4096];
-    return platform::resolvePath(path.c_str(), buffer, sizeof(buffer)) ? buffer : "";
+    const auto gamePath = utf8::View::parse(path.c_str());
+    return platform::fileExists(gamePath) ? platform::systemPathOf(gamePath).bytes() : "";
 }
 
 // Frames of one name in several files, which the game's cache tells apart

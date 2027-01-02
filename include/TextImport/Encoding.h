@@ -29,7 +29,7 @@ bool isDoubleByte(i32 codePage);
 // The page of texts that do not name it, or 0 where they do not tell. The
 // texts of one map belong together, so give all of them. why says what decided it, for
 // the log. Text without a byte above 0x7f tells nothing.
-i32 detect(const std::vector<std::string>& texts, std::string& why);
+i32 detect(const std::vector<std::string>& texts, utf8::Text& why);
 
 }
 

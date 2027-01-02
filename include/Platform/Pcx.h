@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_PCX_H
 #define HOMM3_PLATFORM_PCX_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "Platform/Rgb.h"
 
@@ -41,9 +42,9 @@ struct imgdes {
 };
 
 // Each returns 0, or a negative number when it fails.
-i32 pcxinfo(const char* name, PcxData* data);
+i32 pcxinfo(utf8::View name, PcxData* data);
 i32 allocimage(imgdes* image, i32 width, i32 length, i32 bitsPerPixel);
-i32 loadpcx(const char* name, imgdes* image);
+i32 loadpcx(utf8::View name, imgdes* image);
 // Turns the picture upside down. The two images must be the same one.
 i32 flipimage(imgdes* source, imgdes* target);
 

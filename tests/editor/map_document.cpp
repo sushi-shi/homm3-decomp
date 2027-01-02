@@ -273,25 +273,25 @@ void autosave(const std::string& name)
         TMapDoc::autosaveAll();
         platform::sleep(2 * minute);
         TMapDoc::autosaveAll();
-        check(!platform::fileExists(path.c_str()), "autosave starts switched off");
+        check(!platform::fileExists(path), "autosave starts switched off");
         TMapDoc::setAutosaveInterval(5);
         TMapDoc::autosaveAll();
-        check(!platform::fileExists(path.c_str()), "five minutes have not passed");
+        check(!platform::fileExists(path), "five minutes have not passed");
         platform::sleep(4 * minute);
         TMapDoc::autosaveAll();
-        check(!platform::fileExists(path.c_str()), "the file belongs to another document");
+        check(!platform::fileExists(path), "the file belongs to another document");
         // The intervals count from the opening of the map.
         doc.setOwnsAutosave(true);
         platform::sleep(3 * minute);
         TMapDoc::autosaveAll();
-        check(!platform::fileExists(path.c_str()), "the next interval has not passed");
+        check(!platform::fileExists(path), "the next interval has not passed");
         platform::sleep(minute);
         doc.startTerrainPlacementOp(false, eTerrainSand);
         TMapDoc::autosaveAll();
-        check(!platform::fileExists(path.c_str()), "no autosave in the middle of a stroke");
+        check(!platform::fileExists(path), "no autosave in the middle of a stroke");
         doc.endTerrainPlacementOp();
         TMapDoc::autosaveAll();
-        check(platform::fileExists(path.c_str()) && doc.IsModified(), "the changed map is saved, and still changed");
+        check(platform::fileExists(path) && doc.IsModified(), "the changed map is saved, and still changed");
 
         // Another editor's document finds the file.
         TMapDoc other(path);
@@ -304,7 +304,7 @@ void autosave(const std::string& name)
         check(owner.getPathName().empty(), "the recovered map has no name");
         owner.setOwnsAutosave(false);
     }
-    check(!platform::fileExists(path.c_str()), "the owner takes the file away when it closes");
+    check(!platform::fileExists(path), "the owner takes the file away when it closes");
     {
         TMapDoc doc(path);
         doc.setOwnsAutosave(true);
@@ -312,9 +312,9 @@ void autosave(const std::string& name)
         doc.SetModifiedFlag(true);
         platform::sleep(5 * minute);
         TMapDoc::autosaveAll();
-        check(platform::fileExists(path.c_str()), "the next map is saved too");
+        check(platform::fileExists(path), "the next map is saved too");
         doc.OnSaveDocument("saved.map");
-        check(!platform::fileExists(path.c_str()), "a map that the player saved needs no recovery");
+        check(!platform::fileExists(path), "a map that the player saved needs no recovery");
     }
     TMapDoc::setAutosaveInterval(0);
 }

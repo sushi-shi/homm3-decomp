@@ -3265,7 +3265,7 @@ i32 NewfullMap::readObjectType(TMapInput input,
         text = language::FormatText(language::Tr("map.error.mask_missing"),
                 tempObjectType.ImageName,
                 gQuickViewText[tempObjectType.Type]);
-        platform::showNotice(NULL, text.c_str(), language::Tr("map.error.title").c_str(), platform::noticePlain);
+        platform::showNotice(NULL, text, language::Tr("map.error.title"), platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3541,7 +3541,7 @@ i32 NewfullMap::readMapObjects(TMapInput input, i32 mapVersion)
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                platform::showNotice(NULL, text.c_str(), language::Tr("map.error.title").c_str(), platform::noticePlain);
+                platform::showNotice(NULL, text, language::Tr("map.error.title"), platform::noticePlain);
             }
         }
 

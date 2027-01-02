@@ -1248,7 +1248,7 @@ static i32 DoSinglePlayerWindow()
                     gpGame->sSetup.cFilename,
                     gpGame->sMapHeader.iVersion,
                     MAP_FORMAT_SHADOW_OF_DEATH);
-            platform::showNotice(NULL, message.c_str(), "DoSingleSelectionWindow",
+            platform::showNotice(NULL, message, "DoSingleSelectionWindow",
                                  platform::noticePlain);
         }
 #endif
@@ -2573,7 +2573,7 @@ void ShutDown(utf8::View cInExitMessage)
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
         const auto title = bEarlySetupDone ? language::Tr("exit.error.title") : language::Tr("startup.error.title");
-        platform::showNotice(NULL, cInExitMessage.c_str(), title.c_str(), platform::noticeError);
+        platform::showNotice(NULL, cInExitMessage, title, platform::noticeError);
     }
 
     AI_shut_down();

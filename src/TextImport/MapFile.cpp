@@ -45,7 +45,7 @@ Map::Map(TMapFile& file, utf8::View name, const MapSettings* settings)
         source = Source::Named;
     } else {
         const i32 chosen = settings ? settings->mapImports.get(utf8::Text::lowerAscii(name)).value_or(0) : 0;
-        std::string why;
+        utf8::Text why;
         if (chosen) {
             page = chosen;
             source = Source::Chosen;
@@ -62,8 +62,8 @@ Map::Map(TMapFile& file, utf8::View name, const MapSettings* settings)
                 page = codepage::systemDefault();
         }
         if (!name.empty() && source != Source::None) {
-            const std::string message = std::string(name.bytes()) + ": code page " + std::to_string(page) + ": " + why;
-            platform::noteOnce(message.c_str(), message.c_str());
+            const auto message = name + ": code page " + utf8::Text::number(page) + ": " + why;
+            platform::noteOnce(message, message);
         }
     }
 }

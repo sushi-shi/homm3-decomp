@@ -1166,13 +1166,13 @@ bool InitConnection(utf8::View address)
 
     switch (iMPNetProtocol) {
         case MP_TCP:
-            return platform::openConnection(platform::connectionTcpIp, address.c_str());
+            return platform::openConnection(platform::connectionTcpIp, address);
         case MP_IPX:
-            return platform::openConnection(platform::connectionIpx, address.c_str());
+            return platform::openConnection(platform::connectionIpx, address);
         case MP_MODEM:
-            return platform::openConnection(platform::connectionModem, address.c_str());
+            return platform::openConnection(platform::connectionModem, address);
         case MP_SERIAL:
-            return platform::openConnection(platform::connectionSerial, address.c_str());
+            return platform::openConnection(platform::connectionSerial, address);
         case MP_SINGLE:
         case MP_HOTSEAT:
             break;

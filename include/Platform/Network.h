@@ -64,11 +64,11 @@ const u32 allPlayers = 0;
 
 // address names the computer to look for sessions on; null looks on the
 // local network. False if there is no such connection.
-bool PLATFORM_CALL openConnection(ConnectionKind kind, const char* address);
+bool PLATFORM_CALL openConnection(ConnectionKind kind, utf8::View address);
 // Leaves the session first.
 void PLATFORM_CALL closeConnection();
-// The address that others can join this computer by. False if it has none.
-bool PLATFORM_CALL ownAddress(char* address, u32 size);
+// The address that others can join this computer by. Empty if it has none.
+utf8::Text PLATFORM_CALL ownAddress();
 
 // Waits that long for sessions to answer. With 0 it gives those that have
 // answered so far, and the search goes on.
@@ -77,9 +77,9 @@ std::vector<NetworkSession> PLATFORM_CALL findSessions(u32 milliseconds);
 // Both enter the session as self, whose name and release are set, and set
 // its id. A null password is none. When the host leaves, another player
 // becomes the host.
-bool PLATFORM_CALL hostSession(const char* name, const char* password, i32 maxPlayers,
+bool PLATFORM_CALL hostSession(utf8::View name, utf8::View password, i32 maxPlayers,
                                NetworkPlayer* self);
-JoinResult PLATFORM_CALL joinSession(u32 session, const char* password, NetworkPlayer* self);
+JoinResult PLATFORM_CALL joinSession(u32 session, utf8::View password, NetworkPlayer* self);
 
 // Changes with the event networkBecameHost.
 bool PLATFORM_CALL isSessionHost();

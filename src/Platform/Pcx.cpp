@@ -23,7 +23,7 @@ enum { kOk = 0, kCannotOpen = -4, kNotPcx = -16, kBadDepth = -26, kBadSize = -1 
 const std::size_t kHeaderBytes = 128;
 const std::size_t kPaletteBytes = 769;
 
-bool readWhole(const char* name, std::vector<u8>& bytes)
+bool readWhole(utf8::View name, std::vector<u8>& bytes)
 {
     std::FILE* file = platform::openFile(name, "rb");
     if (!file)
@@ -42,11 +42,11 @@ i32 word(const std::vector<u8>& bytes, std::size_t at)
     return bytes[at] | (bytes[at + 1] << 8);
 }
 
-i32 parseHeader(const char* name, const std::vector<u8>& bytes, PcxData& data)
+i32 parseHeader(utf8::View name, const std::vector<u8>& bytes, PcxData& data)
 {
     std::memset(&data, 0, sizeof(data));
     if (bytes.size() < kHeaderBytes || bytes[0] != 10 || bytes[2] != 1) {
-        platform::host::report("PCX", "%s is not a PCX picture", name);
+        platform::host::report("PCX", "%s is not a PCX picture", name.c_str());
         return kNotPcx;
     }
     data.PCXvers = bytes[1];
@@ -60,7 +60,7 @@ i32 parseHeader(const char* name, const std::vector<u8>& bytes, PcxData& data)
     if (word(bytes, 8) < word(bytes, 4) || word(bytes, 10) < word(bytes, 6)
         || data.BPPixel != 8 || (data.Nplanes != 1 && data.Nplanes != 3)
         || static_cast<u32>(data.BytesPerLine) < data.width) {
-        platform::host::report("PCX", "%s: %ux%u with %d planes of %d bits cannot be read", name,
+        platform::host::report("PCX", "%s: %ux%u with %d planes of %d bits cannot be read", name.c_str(),
                                data.width, data.length, data.Nplanes, data.BPPixel);
         return kNotPcx;
     }
@@ -108,11 +108,11 @@ void readPalette(const std::vector<u8>& bytes, i32 version, RGBQUAD* palette)
 
 }
 
-i32 pcxinfo(const char* name, PcxData* data)
+i32 pcxinfo(utf8::View name, PcxData* data)
 {
     std::vector<u8> bytes;
     if (!readWhole(name, bytes)) {
-        platform::host::report("PCX", "%s cannot be read", name);
+        platform::host::report("PCX", "%s cannot be read", name.c_str());
         return kCannotOpen;
     }
     return parseHeader(name, bytes, *data);
@@ -138,12 +138,12 @@ i32 allocimage(imgdes* image, i32 width, i32 length, i32 bitsPerPixel)
     return kOk;
 }
 
-i32 loadpcx(const char* name, imgdes* image)
+i32 loadpcx(utf8::View name, imgdes* image)
 {
     std::vector<u8> bytes;
     PcxData data;
     if (!readWhole(name, bytes)) {
-        platform::host::report("PCX", "%s cannot be read", name);
+        platform::host::report("PCX", "%s cannot be read", name.c_str());
         return kCannotOpen;
     }
     i32 status = parseHeader(name, bytes, data);
@@ -151,13 +151,13 @@ i32 loadpcx(const char* name, imgdes* image)
         return status;
     if (!image->ibuff || data.width != image->endx + 1 || data.length != image->endy + 1
         || (data.Nplanes == 1) != (image->colors == 256)) {
-        platform::host::report("PCX", "%s does not fit its image", name);
+        platform::host::report("PCX", "%s does not fit its image", name.c_str());
         return kBadSize;
     }
     std::size_t line = static_cast<std::size_t>(data.BytesPerLine);
     std::vector<u8> rows(line * static_cast<std::size_t>(data.Nplanes) * data.length);
     if (!unpack(bytes, rows))
-        platform::host::log("%s ends before its last row", name);
+        platform::host::log("%s ends before its last row", name.c_str());
     for (std::size_t y = 0; y < data.length; ++y) {
         const u8* in = &rows[y * line * static_cast<std::size_t>(data.Nplanes)];
         u8* out = image->ibuff + (data.length - 1 - y) * image->buffwidth;

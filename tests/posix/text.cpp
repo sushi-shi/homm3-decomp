@@ -140,7 +140,7 @@ void codePages()
           "Western quotation marks around Chinese text");
     check(font::originalGlyph(U'’') == 0x92 && font::originalGlyph(U'é') == 0xe9
               && !font::originalGlyph(U'🍎'), "stock bitmap glyphs");
-    std::string why;
+    utf8::Text why;
     std::vector<std::string> texts;
     texts.push_back("Welcome, hero!");
     check(codepage::detect(texts, why) == 0, "plain letters name no page");

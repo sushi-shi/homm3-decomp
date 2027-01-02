@@ -259,14 +259,6 @@ std::optional<std::string> spellForReading(const Parsed& parsed)
     return std::nullopt;
 }
 
-std::string lowered(const std::string& text)
-{
-    std::string result = text;
-    for (char& value : result)
-        value = static_cast<char>(foldCase(value));
-    return result;
-}
-
 bool wildcard(const char* pattern, const char* name)
 {
     if (*pattern == '\0')
@@ -384,7 +376,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             folders.push_back(spelled);
     }
 
-    std::vector<std::string> seen;
+    std::vector<utf8::Text> seen;
     for (const std::string& folder : folders) {
         DIR* listing = opendir(folder.c_str());
         // The game lists folders that need not exist.
@@ -392,10 +384,10 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             continue;
         platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
-            const std::string name = item->d_name;
-            if (!matches(pattern.c_str(), name.c_str()) || !utf8::valid(name.c_str()))
+            const auto name = utf8::View::parse(item->d_name);
+            if (!name || !matches(pattern.c_str(), name.c_str()))
                 continue;
-            std::string key = lowered(name);
+            const auto key = utf8::Text::lowerAscii(name);
             if (std::find(seen.begin(), seen.end(), key) != seen.end())
                 continue;
             struct stat status;
@@ -417,28 +409,14 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     }
     // NTFS lists a folder in the order of its upper-cased names.
     std::sort(entries.begin(), entries.end(), [](const Entry& left, const Entry& right) {
-        return lowered(left.name) < lowered(right.name);
+        return utf8::Text::lowerAscii(left.name) < utf8::Text::lowerAscii(right.name);
     });
     return entries;
 }
 
-bool platform::resolvePath(const char* path, char* buffer, size_t size)
+utf8::Text platform::absolutePath(utf8::View path)
 {
-    Parsed parsed = parse(path);
-    const std::optional<std::string> found = spellForReading(parsed);
-    std::string result = found ? *found : spellForWriting(parsed, false);
-    if (hasDrive(result))
-        result.insert(0, "/");
-    if (result.size() >= size)
-        return false;
-    result.copy(buffer, result.size());
-    buffer[result.size()] = 0;
-    return found.has_value();
-}
-
-std::string platform::absolutePath(const char* path)
-{
-    std::string text = withSlashes(path);
+    std::string text = withSlashes(path.c_str());
     const bool trailing = !text.empty() && text.back() == '/';
     std::string drive;
     if (text.empty() || text[0] != '/') {
@@ -458,7 +436,7 @@ std::string platform::absolutePath(const char* path)
         result += "/" + component;
     if (components.empty() || trailing)
         result += "/";
-    return result;
+    return utf8::Text::fromBytes(std::move(result));
 }
 
 // A host path starts with '/', and one with a drive has it behind that.
@@ -481,9 +459,9 @@ utf8::Text platform::systemPathOf(utf8::View gamePath)
 
 // The installed game is never written: "r+" of one of its files opens it
 // for reading only, which is all the game does with them.
-FILE* platform::openFile(const char* path, const char* mode)
+FILE* platform::openFile(utf8::View path, const char* mode)
 {
-    const Parsed parsed = parse(path);
+    const Parsed parsed = parse(path.c_str());
     const Access access = accessOf(mode);
     if (access == Access::Create) {
         const std::string written = spellForWriting(parsed, true);
@@ -509,9 +487,9 @@ void platform::beforeLoading()
 // zlib opens the file itself: its mode is not one of fopen's. A saved
 // game's "wb6+" has the compression level in it, and a Mac's fopen
 // ignores the level and all that follows.
-gzFile platform::openGzFile(const char* path, const char* mode)
+gzFile platform::openGzFile(utf8::View path, const char* mode)
 {
-    const Parsed parsed = parse(path);
+    const Parsed parsed = parse(path.c_str());
     if (accessOf(mode) != Access::Create) {
         const std::optional<std::string> found = spellForReading(parsed);
         return found ? gzopen(found->c_str(), mode) : nullptr;

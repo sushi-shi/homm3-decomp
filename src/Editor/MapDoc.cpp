@@ -815,14 +815,14 @@ TMapDoc::~TMapDoc()
 
 void TMapDoc::deleteAutosave()
 {
-    if (_m_bOwnsAutosave && platform::fileExists(_m_autosavePathName.c_str()))
-        platform::deleteFile(_m_autosavePathName.c_str());
+    if (_m_bOwnsAutosave && platform::fileExists(_m_autosavePathName))
+        platform::deleteFile(_m_autosavePathName);
 }
 
 // A document offers once.
 bool TMapDoc::offerAutosave()
 {
-    bool bOffer = _m_bOfferAutosave && _m_bOwnsAutosave && platform::fileExists(_m_autosavePathName.c_str());
+    bool bOffer = _m_bOfferAutosave && _m_bOwnsAutosave && platform::fileExists(_m_autosavePathName);
     _m_bOfferAutosave = false;
     return bOffer;
 }

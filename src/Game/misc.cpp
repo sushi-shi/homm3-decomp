@@ -183,11 +183,9 @@ void WritePrefs()
 
 i32 FileSize(utf8::View filename)
 {
-    FILE* stream = platform::openFile(filename.c_str(), "r+b");
-    if (!stream) {
-        if (!stream)
-            FileError(filename);
-    }
+    FILE* stream = platform::openFile(filename, "r+b");
+    if (!stream)
+        FileError(filename);
     fseek(stream, 0, SEEK_END);
     i32 size = ftell(stream);
     fseek(stream, 0, SEEK_SET);

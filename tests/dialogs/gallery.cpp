@@ -17,6 +17,7 @@
 #include "Dialogs/WindowPainter.h"
 #include "Editor/Resources.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "captions.h"
 #include "messages.h"
 #include "resourcemanager.h"
@@ -50,9 +51,8 @@ public:
         if (!game || !*game)
             return;
         auto folder = utf8::Text::fromBytes(game);
-        char found[4096];
-        if (platform::resolvePath((folder + "/Data").c_str(), found, sizeof(found)))
-            folder = utf8::Text::fromBytes(found);
+        if (platform::fileExists(folder + "/Data"))
+            folder += "/Data";
         ResourceManager::SetPath(folder + "/");
         ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
         ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;

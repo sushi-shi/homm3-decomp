@@ -32,7 +32,7 @@ bool File::Close()
 
 bool File::Exists(utf8::View sFilename)
 {
-    return platform::fileExists(sFilename.c_str());
+    return platform::fileExists(sFilename);
 }
 
 bool File::Delete(utf8::View sFilename)
@@ -40,7 +40,7 @@ bool File::Delete(utf8::View sFilename)
     if (!Exists(sFilename))
         return false;
 
-    if (platform::deleteFile(sFilename.c_str()))
+    if (platform::deleteFile(sFilename))
         return true;
     return false;
 }
@@ -55,11 +55,11 @@ bool File::Open(utf8::View sFilename, FileMode mode)
     }
 
     if (Exists(sFilename)) {
-        m_hFile = platform::openForAccess(sFilename.c_str(), mode, false);
+        m_hFile = platform::openForAccess(sFilename, mode, false);
     } else {
         if (mode == modeRead)
             return false;
-        m_hFile = platform::openForAccess(sFilename.c_str(), mode, true);
+        m_hFile = platform::openForAccess(sFilename, mode, true);
     }
 
     if (m_hFile == platform::noFile) {

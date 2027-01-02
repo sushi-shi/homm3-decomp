@@ -16,7 +16,7 @@ i32 g_pointerCount = 0;
 
 bool openWindow(const WindowSetup& setup)
 {
-    return window::open(setup.title, setup.fullScreen);
+    return window::open(setup.title.c_str(), setup.fullScreen);
 }
 
 void closeWindow()

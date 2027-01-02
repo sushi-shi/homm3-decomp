@@ -1,12 +1,12 @@
 #ifndef HOMM3_PLATFORM_LOCALE_H
 #define HOMM3_PLATFORM_LOCALE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 namespace platform {
 
 // The language requested first by the system, as an ISO 639 code.
-std::string preferredLanguage();
+utf8::Text preferredLanguage();
 
 }
 

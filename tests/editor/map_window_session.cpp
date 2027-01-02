@@ -354,7 +354,8 @@ void map_window::session(dialogs::WindowPainter& window)
     TMainFrame::saveWindowSize(window.size());
     check(window.size().width == 1200 && window.size().height == 900, "a window tells its size");
     // What an earlier run left.
-    for (const char* name : { "session.h3m", "words.txt", "Maps\\Carpe Diem.h3m" })
+    constexpr utf8::View leftovers[] = { "session.h3m", "words.txt", "Maps\\Carpe Diem.h3m" };
+    for (const auto name : leftovers)
         if (platform::fileExists(name) && !platform::fileIsInstalled(name))
             platform::deleteFile(name);
     Session session(window, map_test::mapPath(kMap));

@@ -3,11 +3,11 @@
 #include <SDL3/SDL_locale.h>
 #include <SDL3/SDL_stdinc.h>
 
-std::string platform::preferredLanguage()
+utf8::Text platform::preferredLanguage()
 {
     int count = 0;
     SDL_Locale** locales = SDL_GetPreferredLocales(&count);
-    const std::string first = count ? locales[0]->language : "";
+    const auto first = utf8::Text::fromBytes(count ? locales[0]->language : "");
     SDL_free(locales);
     return first;
 }

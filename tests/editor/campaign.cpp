@@ -33,6 +33,7 @@
 #include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignVersion.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "shipped_campaigns.h"
 
 namespace {
@@ -659,16 +660,15 @@ i32 main(i32 argc, char** argv)
     }
 
     // The installation folder holds Data; accept that folder itself too.
-    std::string dataFolder = argv[2];
-    char resolved[4096];
-    if (platform::resolvePath((dataFolder + "/Data").c_str(), resolved, sizeof(resolved)))
-        dataFolder = resolved;
-    dataFolder += '/';
+    auto dataFolder = utf8::Text::fromBytes(argv[2]);
+    if (platform::fileExists(dataFolder + "/Data"))
+        dataFolder += "/Data";
+    dataFolder += "/";
     const auto workFolder = utf8::Text::fromBytes(argv[3]);
     std::filesystem::remove_all(workFolder.bytes());
     std::filesystem::create_directories(workFolder.bytes());
 
-    ResourceManager::SetPath(utf8::Text::fromBytes(dataFolder));
+    ResourceManager::SetPath(dataFolder);
     ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     if (!ResourceManager::Open(false, true, NULL)) {
         fprintf(stderr, "%s: the archives do not open\n", dataFolder.c_str());
@@ -680,11 +680,11 @@ i32 main(i32 argc, char** argv)
 
     const std::string kind = argv[1];
     if (kind == "files")
-        testFiles(dataFolder, workFolder);
+        testFiles(dataFolder.bytes(), workFolder);
     else if (kind == "edits")
-        testEdits(dataFolder, workFolder);
+        testEdits(dataFolder.bytes(), workFolder);
     else if (kind == "formats")
-        testFormats(dataFolder, workFolder);
+        testFormats(dataFolder.bytes(), workFolder);
     else
         check(false, kind, "no such test");
 

@@ -13,7 +13,7 @@ std::string DefaultSettings();
 
 // The game after its entry (kbwin.cpp): the platform's entry calls it with
 // the arguments alone, without the program's name.
-i32 PLATFORM_CALL AppMain(const char* commandLine);
+i32 PLATFORM_CALL AppMain(utf8::Text commandLine);
 
 // An editor after its entry, with the arguments that follow the program's
 // name. The folders of the installed game and of the player are open

@@ -36,7 +36,7 @@ u32 numberAt(const std::string& data, u32 at)
 
 bool readWhole(utf8::View path, std::string& data)
 {
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     if (!file)
         return false;
     char buffer[4096];
@@ -109,7 +109,7 @@ bool isTextByte(u8 c)
 std::string stampOf(utf8::View path)
 {
     std::string stamp;
-    platform::FileHandle file = platform::openForReading(path.c_str());
+    platform::FileHandle file = platform::openForReading(path);
     if (file != platform::noFile) {
         platform::FileTime time;
         platform::getFileTime(file, &time);
@@ -137,7 +137,7 @@ void TMapFile::readSection(utf8::View name, std::string& plain)
                                   length) != numberAt(plain, at + 4))
         problem = ": its texts are damaged and are not used";
     if (problem) {
-        platform::reportProblem(name.c_str(), (name + problem).c_str());
+        platform::reportProblem(name, name + problem);
         return;
     }
     section = utf8::Text::fromBytes(plain.substr(at - length, length));
