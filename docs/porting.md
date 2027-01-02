@@ -523,13 +523,14 @@ with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
 a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
 Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
 swresample, nothing else). Emscripten keeps the system libraries it
-builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
-a `.js` file of 0.2 MB and its program:
+builds in `build/emscripten-cache`. Each page in `build/wasm/Game` loads a
+`.js` file of about 0.2 MB. The table gives the measured WebAssembly sizes
+for a release build, with gzip at level 6 in the last column.
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.4 MB | 2.5 MB |
-| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.6 MB | 2.1 MB |
+| `heroes3.html` | `heroes3.wasm`, 9.1 MB | 2.8 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.5 MB | 2.1 MB |
 | `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.8 MB | 1.5 MB |
 
 The `licences` folder includes toml++ for all three programs and the
