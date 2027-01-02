@@ -351,7 +351,7 @@ void TMainFrame::createView(TMapDoc* pDocument)
 
 dialogs::WindowSize TMainFrame::loadWindowSize()
 {
-    const auto settings = mapEditorSettings();
+    const auto& settings = mapEditorSettings();
     dialogs::WindowSize size = { settings.width.get(), settings.height.get() };
     size.maximized = settings.maximized.get();
     const auto left = settings.left.get();
@@ -365,7 +365,7 @@ dialogs::WindowSize TMainFrame::loadWindowSize()
 
 void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
 {
-    auto settings = mapEditorSettings();
+    auto& settings = mapEditorSettings();
     settings.width.set(size.width);
     settings.height.set(size.height);
     settings.maximized.set(size.maximized);
@@ -378,7 +378,7 @@ void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
 
 void TMainFrame::_loadLayout()
 {
-    const auto settings = mapEditorSettings();
+    const auto& settings = mapEditorSettings();
     _m_toolBar.show(settings.toolbar.get());
     _m_modeBar.show(settings.modeBar.get());
     statusBar().show(settings.statusBar.get());
@@ -386,7 +386,7 @@ void TMainFrame::_loadLayout()
 
 void TMainFrame::_saveLayout()
 {
-    auto settings = mapEditorSettings();
+    auto& settings = mapEditorSettings();
     settings.toolbar.set(_m_toolBar.isVisible());
     settings.modeBar.set(_m_modeBar.isVisible());
     settings.statusBar.set(statusBar().isVisible());

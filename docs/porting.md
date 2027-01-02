@@ -418,7 +418,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
 | `default_settings` | All three programs print defaults and create a new file without game data, checked with Python 3.11 or later |
-| `settings` | F4, a forced stop and a restart, checked with Python 3.11 or later |
+| `settings` | F4, a forced stop and a restart with no rewrite, checked with Python 3.11 or later |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games and settings); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |

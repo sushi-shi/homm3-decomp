@@ -144,10 +144,10 @@ dot stays part of the key.
 "arrogance.h3m" = 1251
 ```
 
-[Settings.cpp](../../src/Platform/Settings.cpp) opens the profile for
-each settings operation. The game saves the profile when an options
-dialog closes or an action such as F4 changes a setting. It writes a
-temporary file beside the old one and replaces it after the
+[Settings.cpp](../../src/Platform/Settings.cpp) keeps the parsed file in
+memory. The game saves changes when an options dialog closes or a direct
+action such as F4 changes a setting. It skips unchanged saves. A save
+writes a temporary file beside the old one and replaces it after the
 write and close succeed. A crash before that replacement leaves the
 previous settings in place. Changes in a dialog that is still open can
 be lost.

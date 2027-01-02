@@ -107,7 +107,7 @@ static void preferences(GameSettings& prefs, Visit visit)
 
 void SetDefaultCombatOptions()
 {
-    GameSettings prefs;
+    auto& prefs = gameSettings();
     auto reset = [](const auto& option, i32& current) { current = option.initial; };
     combatOptions(prefs, reset);
     reset(prefs.animateSpellbook, gConfig.AnimateSpellBook);
@@ -139,7 +139,7 @@ static void readPlayerName(const GameSettings& settings)
 void ReadPrefs()
 {
     gConfig = {};
-    auto settings = gameSettings();
+    auto& settings = gameSettings();
     preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
 
     readPlayerName(settings);
@@ -169,7 +169,7 @@ std::string DefaultSettings()
 
 void WritePrefs()
 {
-    auto settings = gameSettings();
+    auto& settings = gameSettings();
     preferences(settings, [](auto& option, i32 current) {
         option.set(static_cast<decltype(option.get())>(current));
     });

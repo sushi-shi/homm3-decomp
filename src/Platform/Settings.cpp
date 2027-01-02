@@ -50,6 +50,7 @@ struct Settings::Data {
         std::multimap<unsigned, std::string> warnings;
     };
     std::unique_ptr<Input> loading;
+    bool changed = false;
     bool writable = true;
 
     void logWarning(unsigned line, const std::string& message) const
@@ -147,6 +148,8 @@ struct Settings::Data {
     void set(const char* section, const std::string& name, T value)
     {
         const auto input = tables[section][name];
+        if (input == value)
+            return;
         // During loading only missing or invalid values are written.
         if (input && loading)
             invalid(*input.node(), std::string(section) + "." + name, loading->declared.at(section).at(name), value);
@@ -154,6 +157,7 @@ struct Settings::Data {
         if (!table)
             table = tables.insert_or_assign(section, toml::table{}).first->second.as_table();
         table->insert_or_assign(name, std::move(value));
+        changed = true;
     }
 };
 
@@ -337,7 +341,8 @@ void Settings::write(const char* section, const char* name, std::optional<i32> v
     if (value) {
         data->set(section, name, *value);
     } else if (auto* table = data->tables[section].as_table()) {
-        table->erase(name);
+        if (table->erase(name))
+            data->changed = true;
     }
 }
 
@@ -405,9 +410,12 @@ bool Settings::save()
 {
     if (isTemplate() || !data->writable)
         return false;
+    if (!data->changed)
+        return true;
     if (!files::replaceFile(data->path, toToml()))
         return false;
     session::noteWritten(data->path);
+    data->changed = false;
     return true;
 }
 

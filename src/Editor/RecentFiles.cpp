@@ -11,8 +11,8 @@
 #include "Platform/Folder.h"
 #include "Editor/EditorSettings.h"
 
-TRecentFiles::TRecentFiles(const EditorSettings& settings)
-    : _m_fileName(settings.fileName), _m_files(settings.recentFiles.get())
+TRecentFiles::TRecentFiles(EditorSettings& settings)
+    : _m_settings(settings), _m_files(settings.recentFiles.get())
 {
     if (_m_files.size() > kMaxFiles) {
         settings.recentFiles.warn("has too many entries. Ignoring the excess.");
@@ -77,7 +77,6 @@ void TRecentFiles::remove(const utf8::Text& pathName)
 
 void TRecentFiles::_write() const
 {
-    EditorSettings settings(_m_fileName);
-    settings.recentFiles.set(_m_files);
-    settings.save();
+    _m_settings.recentFiles.set(_m_files);
+    _m_settings.save();
 }

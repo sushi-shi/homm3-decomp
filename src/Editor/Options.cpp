@@ -25,7 +25,7 @@ const u32& kSpecialTileFrequency = specialTileFrequencyImp;
 
 void load()
 {
-    const auto settings = mapEditorSettings();
+    const auto& settings = mapEditorSettings();
     zoomImp = settings.zoom.get();
     bGridImp = settings.grid.get();
     bPassabilityImp = settings.passability.get();
@@ -72,7 +72,7 @@ void setSpecialTileFrequency(u32 frequency)
 
 void save()
 {
-    auto settings = mapEditorSettings();
+    auto& settings = mapEditorSettings();
     settings.zoom.set(kZoom);
     settings.grid.set(kGrid);
     settings.passability.set(kPassability);

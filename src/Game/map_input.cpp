@@ -50,10 +50,8 @@ std::shared_ptr<const TMapFile> catalogFile(const TMapOfText& map)
 textimport::Map mapImporter(const TMapOfText& map)
 {
     auto& source = language::maptext::source(map);
-    if (!source.importer) {
-        const auto settings = gameSettings();
-        source.importer.emplace(*source.file, map.file, &settings);
-    }
+    if (!source.importer)
+        source.importer.emplace(*source.file, map.file, &gameSettings());
     return *source.importer;
 }
 
@@ -66,8 +64,7 @@ utf8::Text ImportLabel(const TMapOfText& map)
 
 void SelectNextImport(const TMapOfText& map)
 {
-    auto settings = gameSettings();
-    mapImporter(map).selectNext(map.file, settings);
+    mapImporter(map).selectNext(map.file, gameSettings());
     maptext::sources.erase(maptext::key(map));
     maptext::forget(map.file);
 }
