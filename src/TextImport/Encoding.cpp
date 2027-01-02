@@ -220,8 +220,6 @@ i32 detect(const std::vector<std::string>& texts, std::string& why)
         why = line;
         return big5 ? TRADITIONAL_CHINESE : SIMPLIFIED_CHINESE;
     }
-    if (!counts.letters)
-        return 0;
     if (counts.letters > 3 && mostly(counts.beside, counts.letters)
             && counts.cyrillic * 10 >= counts.letters * 9) {
         sprintf(line, "%d of %d letters stand beside another", counts.beside, counts.letters);
