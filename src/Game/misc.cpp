@@ -132,7 +132,7 @@ static void readPlayerName(const GameSettings& settings)
 #endif
     }
     strcpy(gConfig.cNetName, name.c_str());
-    savedPlayerName = name;
+    savedPlayerName = gConfig.cNetName;
 }
 
 void ReadPrefs()
