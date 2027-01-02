@@ -274,7 +274,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widget_id++,
-        gpGame->iGameType >= GAME_TYPE_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        gpGame->iGameType >= GAME_TYPE_SOD ? utf8::View("AltrArt2.pcx") : utf8::View("AltarArt.pcx"),
         widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);

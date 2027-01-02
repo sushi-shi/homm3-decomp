@@ -76,7 +76,7 @@ void TOptionsDlg::OnAutosaveCheck()
 {
     const bool bAutosave = _m_autosaveCheck.check() != 0;
     _enableMinutes(bAutosave);
-    _m_minutesEdit.setText(bAutosave ? "5" : "0");
+    _m_minutesEdit.setText(utf8::Text::number(bAutosave ? 5 : 0));
 }
 
 // Clamp the typed period when the edit loses the focus.

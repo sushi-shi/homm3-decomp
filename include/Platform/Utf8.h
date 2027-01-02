@@ -27,6 +27,38 @@ i32 length(const char* at);
 i32 lengthBefore(const char* text, i32 position);
 size_t fit(std::string_view text, size_t capacity);
 
+// In C++17 a string literal and a buffer supplied as const char (&)[N]
+// have the same type. Clang's enable_if admits the conversion only for
+// constant, well-formed UTF-8. Runtime input goes through SDL in parse
+// or fromBytes. Neither may leave embedded NULs in a C string.
+namespace detail {
+template<size_t N>
+constexpr bool literalText(const char (&text)[N])
+{
+    if (text[N - 1] != '\0')
+        return false;
+    for (size_t i = 0; i < N - 1;) {
+        const auto first = static_cast<u8>(text[i++]);
+        if (!first)
+            return false;
+        if (first < 0x80)
+            continue;
+        if (first < 0xc2 || first > 0xf4)
+            return false;
+        // Exclude overlong sequences, surrogates and values above U+10FFFF.
+        const auto second = static_cast<u8>(text[i]);
+        if ((first == 0xe0 && second < 0xa0) || (first == 0xed && second > 0x9f)
+                || (first == 0xf0 && second < 0x90) || (first == 0xf4 && second > 0x8f))
+            return false;
+        const int trailing = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+        for (int n = 0; n < trailing; ++n)
+            if ((text[i++] & 0xc0) != 0x80)
+                return false;
+    }
+    return true;
+}
+}
+
 // Borrowed, NUL-terminated UTF-8. Literals and owned text can be borrowed
 // directly. A pointer from a C API must cross the encoding boundary first.
 class Text;
@@ -36,9 +68,9 @@ public:
     constexpr View() = default;
     constexpr View(std::nullptr_t) {}
     template<size_t N>
-    constexpr View(const char (&literal)[N]) : m_data(literal) {}
-    template<size_t N>
-    View(char (&)[N]) = delete;
+    __extension__ constexpr View(const char (&literal)[N])
+        __attribute__((enable_if(detail::literalText(literal), "use a UTF-8 literal or convert bytes explicitly")))
+        : m_data(literal, N - 1) {}
     View(const Text& text [[clang::lifetimebound]]);
 
     static View parse(const char* bytes);
@@ -60,6 +92,7 @@ public:
     }
 
 private:
+    template<size_t, size_t> friend class Field;
     std::string_view m_data;
 };
 
@@ -72,9 +105,9 @@ public:
     template<size_t N, size_t Limit>
     Text(const Field<N, Limit>& field) : Text(View(field)) {}
     template<size_t N>
-    Text(const char (&literal)[N]) : m_bytes(literal) {}
-    template<size_t N>
-    Text(char (&)[N]) = delete;
+    __extension__ Text(const char (&literal)[N])
+        __attribute__((enable_if(detail::literalText(literal), "use a UTF-8 literal or convert bytes explicitly")))
+        : m_bytes(literal, N - 1) {}
 
     static Text fromBytes(std::string bytes);
     static Text number(i64 value)
@@ -162,6 +195,7 @@ void copy(char (&destination)[N], std::string_view text)
 template<size_t N, size_t Limit>
 class Field {
 public:
+    static_assert(N > 0 && Limit < N, "fields need room for the terminator");
     static constexpr size_t limit = Limit;
     Field() = default;
     explicit Field(View text) { *this = text; }
@@ -173,7 +207,12 @@ public:
         copy(m_data, bytes);
         return *this;
     }
-    operator View() const [[clang::lifetimebound]] { return m_data; }
+    operator View() const [[clang::lifetimebound]]
+    {
+        View view;
+        view.m_data = m_data;
+        return view;
+    }
     const char* c_str() const { return m_data; }
     size_t size() const { return View(*this).size(); }
     bool empty() const { return !m_data[0]; }

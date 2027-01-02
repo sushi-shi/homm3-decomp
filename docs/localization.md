@@ -460,12 +460,28 @@ as they enter the program. Loose text overrides must be UTF-8.
 
 [`utf8::Text`](../include/Platform/Utf8.h) owns a string. `utf8::View` borrows
 one for the lifetime of the owner. Tables, widgets and formatting use the
-same pair of types. A literal can be borrowed directly. At file and library
-boundaries, `View::parse` accepts a valid C string and `Text::fromBytes`
-owns the input, replacing malformed sequences with U+FFFD. In the other
-direction `.bytes()` and `.c_str()` make the conversion explicit.
-`size()` counts bytes and `characters()` counts Unicode scalar values.
-`FixedText<N>` reserves space for N such values and a terminating zero.
+same pair of types. The Clang C++17 build checks literals at compile
+time. A literal can initialize either type directly. A pointer, runtime
+array or `std::string` needs an explicit conversion at the file or
+library boundary.
+
+- `View::parse` borrows a valid NUL-terminated C string. It returns a
+  null view for malformed UTF-8. An empty string has a non-null view.
+- `Text::fromBytes` takes ownership of the bytes up to the first NUL,
+  replacing malformed sequences with U+FFFD. It never guesses an encoding.
+- `.bytes()` and `.c_str()` give a library access to the encoded bytes.
+  `size()` counts bytes and `characters()` counts Unicode scalar values.
+  `FixedText<N>` reserves space for N such values and a terminating zero.
+
+Borrow the text only while its owner is alive and unchanged. Give a literal
+its type before passing it through a forwarding template.
+
+```cpp
+utf8::Text name = "Александр";
+utf8::View label = name;
+auto line = language::FormatText("%s %d", label, 7);
+auto level = language::FormatText("%s %d", utf8::View("Level"), 7);
+```
 
 The original bitmap fonts keep their pictures in numbered slots. `glyphs=`
 maps the upper 128 slots to Unicode values. `wide=1` selects the separate

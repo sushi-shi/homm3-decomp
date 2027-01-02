@@ -73,7 +73,7 @@ Windows' types that the interface and the game's records use, such as
 sources are C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile`,
-  `platform::resolvePath` and `platform::absolutePath` for game paths
+  `platform::systemPathOf` and `platform::absolutePath` for game paths
   (below).
 - [GzFile.h](../include/Platform/GzFile.h): `platform::openGzFile`,
   zlib's `gzopen` of a game path: saved games, maps and campaigns.
@@ -152,9 +152,8 @@ Windows header is left in the game. The game's code is unchanged apart from the 
 
 ### Game paths
 
-The game names files the Windows way, relative to its current folder:
-`.\DATA\h3bitmap.lod`, or `*.GM1` after `chdir("games")`. On the port a
-game path has two roots:
+The game uses relative Windows paths such as `.\DATA\h3bitmap.lod` and
+`games\*.GM1`. Each game path has two roots.
 
 ```text
 game path        games\Save1.GM1
@@ -169,12 +168,11 @@ character. The game and the editors use the same path for display and access.
 Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
 in two entries is missing. A new file in the player's folder takes the
-spelling of the installed folder it mirrors (`Games`). The game's
-current folder is the port's own: `chdir` and `_getcwd` change and report
-it, as `C:\HEROES3` and its subfolders, while the process's working
-folder stays where it was. Folder listings (`_findfirst`,
-`FindFirstFile`) merge both roots, the player's names hiding the same
-installed ones, in the order NTFS lists them (by upper-case name).
+spelling of the installed folder it mirrors (`Games`). The game resolves
+paths relative to its own virtual folder, initially `C:\HEROES3`. Opening
+a map, campaign or save leaves both the game and process working folders
+unchanged. Folder listings merge both roots, with the player's names
+taking precedence over installed ones.
 
 The installed game is never written. A write mode (`w`, `a`,
 `CREATE_ALWAYS`, `O_CREAT`) creates the file in the player's folder,

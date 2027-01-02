@@ -42,13 +42,13 @@ bool InitializeCreatureTypeTraitsTable();
 
 namespace {
 // The version that the original's program has in its resources.
-const char kProductVersion[] = "3.00";
+constexpr utf8::View kProductVersion = "3.00";
 
 // The original's window was no larger than the campaign map, 456 by 600
 // pixels. Here the dialogs open inside the window, so it has room for the
 // scenario properties sheet too.
 enum { kWindowWidth = 900, kWindowHeight = 740 };
-const char kWindowTitle[] = "Heroes of Might and Magic III Campaign Editor";
+constexpr utf8::View kWindowTitle = "Heroes of Might and Magic III Campaign Editor";
 
 class CAboutDlg : public dialogs::Dialog {
 public:

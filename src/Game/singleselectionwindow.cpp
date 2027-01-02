@@ -6332,7 +6332,7 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
                 language::PlayerName(pPlayer->sName, true));
     else
         sOut = language::FormatText((*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
-                "????????????");
+                utf8::View("????????????"));
     chatMan.SystemMsg(sOut);
     DrawWindow(false);
     Update();

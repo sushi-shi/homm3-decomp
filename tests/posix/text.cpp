@@ -262,6 +262,19 @@ void typedText()
     static_assert(!std::is_convertible_v<TMapInput, TAbstractFile*>);
     static_assert(std::is_trivially_copyable_v<THeroName>);
 
+    static_assert(!std::is_convertible_v<const char (&)[32], Text>);
+    static_assert(!std::is_convertible_v<const char (&)[32], View>);
+    static_assert(!std::is_convertible_v<std::string_view, Text>);
+    static_assert(!std::is_convertible_v<std::string_view, View>);
+    static_assert(utf8::detail::literalText("Aж夏🍎�"));
+    static_assert(!utf8::detail::literalText("a\0b"));
+    static_assert(!utf8::detail::literalText("\x80"));
+    static_assert(!utf8::detail::literalText("\xc0\x80"));
+    static_assert(!utf8::detail::literalText("\xe2\x82"));
+    static_assert(!utf8::detail::literalText("\xe0\x80\x80"));
+    static_assert(!utf8::detail::literalText("\xed\xa0\x80"));
+    static_assert(!utf8::detail::literalText("\xf0\x80\x80\x80"));
+    static_assert(!utf8::detail::literalText("\xf4\x90\x80\x80"));
     static_assert(!std::is_convertible_v<char (&)[32], Text>);
     static_assert(!std::is_convertible_v<char (&)[32], View>);
     static_assert(!std::is_convertible_v<const char*, Field<16>>);
@@ -486,16 +499,16 @@ void messages()
               && problem.bytes().find("kingdom.golems") != std::string::npos,
           "a catalog for another English text is refused");
 
-    check(language::FormatText("%6.3s %c %-3s", "Aж🍎Z", U'雪', "界") == "   Aж🍎 雪 界  ",
+    check(language::FormatText("%6.3s %c %-3s", utf8::View("Aж🍎Z"), U'雪', utf8::View("界")) == "   Aж🍎 雪 界  ",
           "string precision, width and character conversions use Unicode scalars");
     check(language::FormatText("%+d %04X %0.1f %03d %ld", 9, 0x3a, 4.25, -2, 57L) == "+9 003A 4.2 -02 57",
           "signed numbers, glyphs, percentages, padding and random seeds");
-    check(language::FormatText("%s and 100%%", "Ж%") == "Ж% and 100%", "text arguments stay literal");
-    check(language::FormatText("Level %d %s", 7, "Knight") == "Level 7 Knight",
+    check(language::FormatText("%s and 100%%", utf8::View("Ж%")) == "Ж% and 100%", "text arguments stay literal");
+    check(language::FormatText("Level %d %s", 7, utf8::View("Knight")) == "Level 7 Knight",
           "arguments in the game's order");
-    check(language::FormatText("%2$s %1$02d 100%%", 7, "Knight") == "Knight 07 100%",
+    check(language::FormatText("%2$s %1$02d 100%%", 7, utf8::View("Knight")) == "Knight 07 100%",
           "numbered arguments");
-    check(language::FormatText("%3$s: %1$s", "a", 5, "c") == "c: a", "an argument left out");
+    check(language::FormatText("%3$s: %1$s", utf8::View("a"), 5, utf8::View("c")) == "c: a", "an argument left out");
     utf8::Text longText;
     for (int i = 0; i < 200; ++i)
         longText += "Ж";

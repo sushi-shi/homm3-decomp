@@ -3251,8 +3251,8 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
-            ? "CSGRCK.DEF"
-            : "SGEXPL.DEF");
+            ? utf8::View("CSGRCK.DEF")
+            : utf8::View("SGEXPL.DEF"));
     gpCombatManager->Extent = SLimitData(
         destX - explosion->GetWidth() / 2,
         destY - explosion->GetHeight() / 2,

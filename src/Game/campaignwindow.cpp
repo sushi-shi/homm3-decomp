@@ -151,7 +151,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
 
     Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
         SCREEN_HEIGHT, BACKGROUND_ID,
-        campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
+        campaignSet == CAMPAIGN_SET_SOD ? utf8::View("campbkx2.pcx") : utf8::View("campback.pcx"),
         widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def"));

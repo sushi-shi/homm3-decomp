@@ -902,8 +902,8 @@ void combatManager::LoadIcons()
                     akHeroClassTraits[Heroes[side]->hero_class].m_townType][
                     akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
-                ? "CmFlagL.def"
-                : "CmFlagR.def");
+                ? utf8::View("CmFlagL.def")
+                : utf8::View("CmFlagR.def"));
             SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
                 iPlayer[side]);
         } else {

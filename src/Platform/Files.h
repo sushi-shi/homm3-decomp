@@ -1,7 +1,7 @@
 // The game's file system on the host. C++17, platform only.
 //
 // The game names files the Windows way, relative to its current folder
-// (".\DATA\h3bitmap.lod", or "*.GM1" after changeFolder("games")), or under
+// (".\DATA\h3bitmap.lod" or "games\*.GM1"), or under
 // the folder currentFolder reports, kGameFolder. Such a game path has two
 // roots: the player's folder, which holds everything the game writes, and the
 // installed game, which is only read.
