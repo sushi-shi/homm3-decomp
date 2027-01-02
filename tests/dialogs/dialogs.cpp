@@ -549,7 +549,7 @@ void checkFiles()
         first<List>(front).choose(5);
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / std::filesystem::u8path("\xC3\xA4gypten.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / std::filesystem::u8path("\xC3\xA4gypten.h3c")).u8string(),
                "the path of the file");
 
     question.purpose = FileQuestion::Purpose::Save;
@@ -564,7 +564,7 @@ void checkFiles()
         first<Edit>(front).type("Old/Gem");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / "Old" / "Gem.h3c").u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Old" / "Gem.h3c").u8string(),
                "a name without an extension gets it, and no file is replaced without a question");
     script.then([](Dialog& front) { front.pressKey({ Key::Escape }); });
     check(!askForFile(question), "Escape gives no file");
@@ -577,7 +577,7 @@ void checkFiles()
         checkEqual(first<Edit>(front).text(), "日.h3c", "a selected name in UTF-8");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "is the one of the list all the same");
 
     question.purpose = FileQuestion::Purpose::Save;
@@ -587,13 +587,13 @@ void checkFiles()
         checkEqual(first<Edit>(front).text(), "日.h3c", "a suggested name in UTF-8");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "stays as it is, too");
     script.then([](Dialog& front) {
         first<Edit>(front).type("Part 1. Dawn");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / "Part 1. Dawn.h3c").u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Part 1. Dawn.h3c").u8string(),
                "a dot in a name begins no extension");
     check(script.isDone(), "after every step");
 }
@@ -642,7 +642,7 @@ void checkSystemFiles()
     checkEqual(question.filters[0].text + "|" + question.filters[0].extension, "Campaigns (*.h3c)|h3c", "a filter in one piece");
     script.m_answers = { { Result::Chosen, gem }, { Result::Chosen, gem + ".h3c" } };
     script.then([](Dialog& front) { press(front, IDNO); });
-    checkEqual(askForFile(question).value_or(""), gem + ".h3c",
+    checkEqual(askForFile(question).value_or(utf8::Text{}), gem + ".h3c",
                "a No to an extension of the library's asks again, and the system has asked about a whole name");
     script.m_answers = { { Result::Cancelled, "" } };
     check(!askForFile(question), "Cancel");
@@ -651,7 +651,7 @@ void checkSystemFiles()
         first<Edit>(front).type("New");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or("").bytes(), (folder.path() / "New.h3c").u8string(), "without a dialog of its own the library's opens");
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "New.h3c").u8string(), "without a dialog of its own the library's opens");
     check(script.isDone() && script.m_answers.empty(), "after every step");
 }
 

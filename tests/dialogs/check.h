@@ -2,6 +2,7 @@
 #define HOMM3_TESTS_CHECK_H
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 #include <stdio.h>
 
@@ -15,6 +16,12 @@ inline void check(bool passed, const std::string& what)
         fprintf(stderr, "FAIL: %s\n", what.c_str());
         ++g_failures;
     }
+}
+
+template <size_t N>
+void checkEqual(const utf8::Text& value, const char (&expected)[N], const std::string& what)
+{
+    check(value.bytes() == expected, what);
 }
 
 template <class Value, class Expected>

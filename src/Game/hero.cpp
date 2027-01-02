@@ -2653,19 +2653,19 @@ utf8::Text hero::get_luck_description() const
         tracked_bonus++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
-        result += language::FormatText(cLuckInfo[10], "-1");
+        result += language::FormatText(cLuckInfo[10], utf8::View("-1"));
         tracked_bonus--;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
-        result += language::FormatText(cLuckInfo[10], "+1");
+        result += language::FormatText(cLuckInfo[10], utf8::View("+1"));
         tracked_bonus++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
-        result += language::FormatText(cLuckInfo[10], "+2");
+        result += language::FormatText(cLuckInfo[10], utf8::View("+2"));
         tracked_bonus += 2;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
-        result += language::FormatText(cLuckInfo[10], "+3");
+        result += language::FormatText(cLuckInfo[10], utf8::View("+3"));
         tracked_bonus += 3;
     }
     if (flags & HERO_FLAG_EMPTY_PYRAMID) {
@@ -3148,7 +3148,7 @@ THeroScreenWindow::THeroScreenWindow()
 #endif
 
     utf8::View backgroundName =
-        gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
+        gpGame->iGameType >= GAME_TYPE_SOD ? utf8::View("heroscr4.pcx") : utf8::View("heroscr3.pcx");
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(

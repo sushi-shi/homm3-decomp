@@ -2825,13 +2825,9 @@ bool game::SaveGame(utf8::View filename, bool bDetermineSuffix,
     }
 
     if (xferFile) {
-        cBuf = language::FormatText("%s%s",
-                ".\\DATA\\",
-                cBuf2);
+        cBuf = ".\\DATA\\" + cBuf2;
     } else {
-        cBuf = language::FormatText("%s%s",
-                gcGamePath,
-                cBuf2);
+        cBuf = gcGamePath + cBuf2;
         // Compare only the first eight characters of the reserved names.
         if (compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
@@ -2928,13 +2924,9 @@ i32 game::LoadGame(utf8::View filename, i32 bIsOrigData, i32 bIsQuickLoad)
     utf8::Text cBuf;
     gbGameOver = 0;
     if (compareIgnoringCase(filename, "RMT", 3) == 0) {
-        cBuf = language::FormatText("%s%s",
-                ".\\DATA\\",
-                filename);
+        cBuf = ".\\DATA\\" + filename;
     } else {
-        cBuf = language::FormatText("%s%s",
-                gcGamePath,
-                filename);
+        cBuf = gcGamePath + filename;
     }
 
     DEBUG_TRACE(("Loading game: [%s]", cBuf));
@@ -7613,10 +7605,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
 
     SaveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
-    utf8::Text cFileName;
-    cFileName = language::FormatText("%s%s",
-            ".\\DATA\\",
-            gConfig.cCurRemoteSend);
+    auto cFileName = ".\\DATA\\" + gConfig.cCurRemoteSend;
 
     if (inGame) {
         File file;
@@ -8196,10 +8185,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
         data = newSave;
     }
 
-    utf8::Text cFileName;
-    cFileName = language::FormatText("%s%s",
-            ".\\DATA\\",
-            gConfig.cCurRemoteReceive);
+    auto cFileName = ".\\DATA\\" + gConfig.cCurRemoteReceive;
     i32 handle = platform::createDescriptor(cFileName);
     if (handle == -1)
         FileError(cFileName);

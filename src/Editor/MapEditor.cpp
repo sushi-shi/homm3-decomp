@@ -24,10 +24,10 @@
 #include "Editor/Tile.h"
 
 namespace {
-const char kVersion[] = "4.0";
+constexpr utf8::View kVersion = "4.0";
 const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Recent File List";
-const char kAutosavePathName[] = "autosave.h3m";
-const char kAutosaveLock[] = "autosave.lock";
+constexpr utf8::View kAutosavePathName = "autosave.h3m";
+constexpr utf8::View kAutosaveLock = "autosave.lock";
 
 // A step of the animations, and the time between two tries to take the autosave
 // file over from an editor that has ended, in milliseconds.

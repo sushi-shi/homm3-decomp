@@ -523,11 +523,8 @@ i32 CHotSeatEdit::OnKeyPress(message& msg)
 // Only names beginning with RMT qualify as temporary saves.
 void DeleteTempSaveGame(utf8::View filename)
 {
-    utf8::Text cBuf;
-    if (!compareIgnoringCase(filename, "RMT", 3)) {
-        cBuf = language::FormatText("%s%s", ".\\DATA\\", filename);
-        platform::deleteFile(cBuf);
-    }
+    if (!compareIgnoringCase(filename, "RMT", 3))
+        platform::deleteFile(".\\DATA\\" + filename);
 }
 
 const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
