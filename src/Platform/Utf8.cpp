@@ -4,16 +4,6 @@
 
 namespace utf8 {
 
-i32 next(const char*& at)
-{
-    const char* start = at;
-    const u32 value = SDL_StepUTF8(&at, nullptr);
-    // An invalid sequence consumes one byte. A literal U+FFFD takes three.
-    if (value == SDL_INVALID_UNICODE_CODEPOINT && at == start + 1)
-        return -1;
-    return static_cast<i32>(value);
-}
-
 bool valid(const char* text)
 {
     while (*text)
