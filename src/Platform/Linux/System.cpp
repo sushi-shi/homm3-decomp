@@ -54,17 +54,6 @@ std::vector<fs::path> platform::desktop::usualPlaces()
     };
 }
 
-// Linux takes any bytes for a name.
-std::string platform::system::hostName(const std::string& gameName)
-{
-    return gameName;
-}
-
-std::string platform::system::gameName(const std::string& hostName)
-{
-    return hostName;
-}
-
 // The executable mappings place the addresses of the backtrace.
 void platform::desktop::describeAddresses(i32 descriptor)
 {

@@ -58,7 +58,8 @@ def add(out, code, encoding, maps, known, folder=FOLDER):
             'locales/maps/%s is not there' % code)
         catalog = map_catalog.Catalog('en', 1252)
         texts = catalog.languages[code] = {}
-        for text in map_text.read(data).shown():
+        document = map_text.read(data)
+        for text in document.shown():
             mark, translation, note = entries.get(text.code, (None, '', reason))
             status, _, detail = note.partition(': ')
             if mark is None:
@@ -81,5 +82,5 @@ def add(out, code, encoding, maps, known, folder=FOLDER):
                              detail, origin))
         if texts:
             with open(os.path.join(target, name + '.lang'), 'wb') as file:
-                file.write(catalog.write())
+                file.write(catalog.write(document))
     return coverage, letters

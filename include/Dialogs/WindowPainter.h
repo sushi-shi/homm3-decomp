@@ -2,6 +2,8 @@
 #ifndef HOMM3_DIALOGS_WINDOWPAINTER_H
 #define HOMM3_DIALOGS_WINDOWPAINTER_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Canvas.h"
 #include "Dialogs/Desktop.h"
 
@@ -28,7 +30,7 @@ public:
     virtual void setIcon(const std::vector<Image>& sizes) = 0;
     // Writes the last picture into a PNG file: all of it, or the part that a
     // dialog's window takes. False if it cannot.
-    virtual bool savePicture(const std::string& path, const Dialog* dialog = nullptr) = 0;
+    virtual bool savePicture(const utf8::Text& path, const Dialog* dialog = nullptr) = 0;
     // Where a control was in the last picture, counted from the window's
     // corner as SDL counts the pointer's place.
     virtual Rect placeOf(const Control& control) const = 0;
@@ -38,7 +40,7 @@ public:
 // small that a dialog of the size of room is cut (roomForDialogs in Layout.h),
 // unless the screen is that small. Throws std::runtime_error if the system
 // gives none.
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size, const Rect& room = {});
+std::unique_ptr<WindowPainter> openWindow(const utf8::Text& title, const WindowSize& size, const Rect& room = {});
 
 }
 

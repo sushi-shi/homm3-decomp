@@ -27,12 +27,12 @@ static void initialize_creature_bank_level(
 {
     i32 column = 2;
     i32 i;
-    traits.m_chance = atoi(resource[column++]);
-    traits.m_guards.numTroops[0] = atoi(resource[column++]);
+    traits.m_chance = utf8::integer(resource[column++]);
+    traits.m_guards.numTroops[0] = utf8::integer(resource[column++]);
     column++;
-    traits.m_upgradeChance = atoi(resource[column++]);
+    traits.m_upgradeChance = utf8::integer(resource[column++]);
     for (i = 1; i < CREATURE_BANK_GUARD_TYPE_COUNT; i++) {
-        traits.m_guards.numTroops[i] = atoi(resource[column++]);
+        traits.m_guards.numTroops[i] = utf8::integer(resource[column++]);
         column++;
         if (traits.m_guards.numTroops[i] == 0)
             traits.m_guards.armies[i] = eCreatureNone;
@@ -40,17 +40,17 @@ static void initialize_creature_bank_level(
 
     column++;
     for (i = 0; i < NUM_RESOURCES; i++)
-        traits.m_resources[i] = atoi(resource[column++]);
+        traits.m_resources[i] = utf8::integer(resource[column++]);
 
-    traits.m_rewardCreatures = atoi(resource[column++]);
+    traits.m_rewardCreatures = utf8::integer(resource[column++]);
     column++;
     if (traits.m_rewardCreatures == 0)
         traits.m_rewardCreature = eCreatureNone;
 
-    traits.m_treasureArtifacts = atoi(resource[column++]);
-    traits.m_minorArtifacts = atoi(resource[column++]);
-    traits.m_majorArtifacts = atoi(resource[column++]);
-    traits.m_relicArtifacts = atoi(resource[column++]);
+    traits.m_treasureArtifacts = utf8::integer(resource[column++]);
+    traits.m_minorArtifacts = utf8::integer(resource[column++]);
+    traits.m_majorArtifacts = utf8::integer(resource[column++]);
+    traits.m_relicArtifacts = utf8::integer(resource[column++]);
 }
 
 bool initialize_creature_bank_traits()

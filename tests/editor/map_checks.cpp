@@ -62,10 +62,10 @@ void map_test::validation(const std::string& expectedPath)
         const std::auto_ptr<TGameMap> map = load(name);
         const std::string before = unpackedBytes(*map);
         TMapValidationFunc validate(*map);
-        const std::string notes = headlines(validate());
+        const std::string notes = headlines(validate().bytes());
         checkSame(before, unpackedBytes(*map), name + " after its validation");
         const auto found = expected.find(name);
-        const std::string wanted = found != expected.end() ? found->second : headlines(kThereAreNoProblemsWithMapStr);
+        const std::string wanted = found != expected.end() ? found->second : headlines(kThereAreNoProblemsWithMapStr.bytes());
         if (notes != wanted)
             fail("the notes of %s are\n%s", name.c_str(), notes.c_str());
         expected.erase(name);
@@ -91,7 +91,7 @@ std::string withLine(const std::string& text, std::size_t line, const std::strin
 // the map's own text fits it.
 void map_test::texts()
 {
-    const std::string path = "texts.txt";
+    const utf8::Text path = "texts.txt";
     TMapDoc doc("autosave.map");
     std::string other;
     std::size_t bytes = 0;
@@ -110,9 +110,9 @@ void map_test::texts()
         check(doc.IsModified() && doc.canUndo(), name + ": the import can be undone");
 
         // The second line is the map's name.
-        writeFile(path, withLine(text, 1, "Another name"));
+        writeFile(path, withLine(text, 1, "Łódź 世界 🍎"));
         doc.importText(path);
-        check(doc.getPMap()->getName() == "Another name", name + " has a new name");
+        check(doc.getPMap()->getName() == "Łódź 世界 🍎", name + " has a new name");
         doc.undo();
         checkSame(before, unpackedBytes(*doc.getPMap()), name + " without the new name");
 

@@ -4,7 +4,7 @@
 
 #include "gzfile.h"
 
-TGzFile::TGzFile(const char* path, const char* mode)
+TGzFile::TGzFile(utf8::View path, const char* mode)
     : m_file(platform::openGzFile(path, mode))
 {
     if (m_file == NULL)

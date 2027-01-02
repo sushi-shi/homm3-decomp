@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -16,7 +17,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
-#include "charset.h"
+#include "Platform/Utf8.h"
 #include "owntext.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
@@ -27,7 +28,7 @@
 #include "winmgr.h"
 #include "Platform/OpenFile.h"
 
-const char* const HISCORE_FILENAME =
+const utf8::View HISCORE_FILENAME =
     "HiScore.dat";
 i32 iLastSpot[SCORE_TABLE_COUNT] = { -1, -1 };
 
@@ -241,8 +242,8 @@ public:
 
     CHighScoreEdit(i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
-        const char* textString, const char* textFontName, i32 colorIndex,
-        font::EJustify justification, const char* backgroundIconName,
+        utf8::View textString, utf8::View textFontName, i32 colorIndex,
+        font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
         i32 iReadType, i32 textInsetX, i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -364,7 +365,7 @@ public:
     bool OnOK()
     {
         if (field1->status & widget::WIDGET_ACTIVE) {
-            if (!strlen(field1->GetText()))
+            if (field1->GetText().empty())
                 return false;
         }
         return true;
@@ -378,21 +379,19 @@ public:
 
 void highScoreManager::ResetHighScores()
 {
-    memset(m_highScores, 0, sizeof(m_highScores));
+    for (auto& table : m_highScores)
+        for (auto& row : table)
+            row = {};
     for (i32 i = 0; i < SCORE_ROWS; ++i) {
-        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0],
-                sizeof(m_highScores[SCORE_STANDARD][i].m_playerName));
-        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1],
-                sizeof(m_highScores[SCORE_STANDARD][i].m_land));
-        m_highScores[SCORE_STANDARD][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
-        m_highScores[SCORE_STANDARD][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
+        m_highScores[SCORE_STANDARD][i].m_playerName = gHighScoreStandardDefault[i][0];
+        m_highScores[SCORE_STANDARD][i].m_land = gHighScoreStandardDefault[i][1];
+        m_highScores[SCORE_STANDARD][i].m_days = utf8::integer(gHighScoreStandardDefault[i][2]);
+        m_highScores[SCORE_STANDARD][i].m_score = utf8::integer(gHighScoreStandardDefault[i][3]);
 
-        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0],
-                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_playerName));
-        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1],
-                sizeof(m_highScores[SCORE_CAMPAIGN][i].m_land));
-        m_highScores[SCORE_CAMPAIGN][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
-        m_highScores[SCORE_CAMPAIGN][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);
+        m_highScores[SCORE_CAMPAIGN][i].m_playerName = gHighScoreCampaignDefault[i][0];
+        m_highScores[SCORE_CAMPAIGN][i].m_land = gHighScoreCampaignDefault[i][1];
+        m_highScores[SCORE_CAMPAIGN][i].m_days = utf8::integer(gHighScoreCampaignDefault[i][2]);
+        m_highScores[SCORE_CAMPAIGN][i].m_score = utf8::integer(gHighScoreCampaignDefault[i][3]);
     }
 }
 
@@ -405,18 +404,14 @@ highScoreManager::~highScoreManager()
 {
 }
 
-// CampHigh.txt supplies the defaults before this read. A short
-// HiScore.dat overwrites only the bytes the read returns.
+// Only a complete pair of UTF-8 score tables replaces the defaults.
 i32 highScoreManager::Open(i32 newPriority)
 {
-    char path[GAME_PATH_SIZE];
-    sprintf(path,
-            "%s%s",
-            ".\\DATA\\",
-            HISCORE_FILENAME);
+    auto path = ".\\DATA\\" + HISCORE_FILENAME;
     i32 file = platform::openDescriptor(path);
     if (file != -1) {
-        platform::readDescriptor(file, m_highScores, sizeof(m_highScores));
+        if (platform::readDescriptor(file, m_highScores, sizeof(m_highScores)) != sizeof(m_highScores))
+            ResetHighScores();
         platform::closeDescriptor(file);
     }
     return 0;
@@ -440,12 +435,8 @@ void highScoreManager::ViewHiScore()
 // Save both lists after adding a result or restoring the defaults.
 void WriteHighScores()
 {
-    char cBuf[GAME_PATH_SIZE];
-    sprintf(cBuf,
-        "%s%s",
-        ".\\DATA\\",
-        HISCORE_FILENAME);
-    i32 file = platform::createDescriptor(cBuf);
+    const auto path = ".\\DATA\\" + HISCORE_FILENAME;
+    i32 file = platform::createDescriptor(path);
     if (file == -1) {
         FileError(HISCORE_FILENAME);
     } else {
@@ -463,7 +454,7 @@ void WriteHighScores()
 //     before    A   B   C   D    ...    J    K
 //     after     A   B  new  C    ...    I    J
 i32 highScoreManager::AddScoreToHighScore(i32 iScore, i32 iDays,
-    i32 iDiffRating, i32 iHighScoreType, const char* cLand)
+    i32 iDiffRating, i32 iHighScoreType, utf8::View cLand)
 {
     i32 rank;
     bool cheater = gpGame->bIsCheater == 1;
@@ -494,16 +485,15 @@ i32 highScoreManager::AddScoreToHighScore(i32 iScore, i32 iDays,
     gpMouseManager->ShowPointer(false);
 
     {
-        CHSInputDlg hsDlg(40);
+        CHSInputDlg hsDlg(HighScoreRec::nameLimit + 1);
         hsDlg.field1->SetText(gpGame->GetLocalPlayer()->GetName());
         hsDlg.DoModal(false);
 
-        memset(&scores[spot], 0, sizeof(scores[spot]));
-        strcpy(scores[spot].m_playerName, hsDlg.field1->GetText());
+        scores[spot] = {};
+        scores[spot].m_playerName = hsDlg.field1->GetText();
     }
 
-    strcpy(scores[spot].m_land,
-        cheater ? (*GameText)[GENERAL_TEXT_CHEATER] : cLand);
+    scores[spot].m_land = cheater ? (*GameText)[GENERAL_TEXT_CHEATER] : cLand;
     scores[spot].m_score = iScore;
     scores[spot].m_days = iDays;
     scores[spot].m_difficultyRating = iDiffRating;
@@ -531,12 +521,12 @@ TCreatureType highScoreManager::GetMonType(i32 iScore, i32 iScoreType)
 
 // Both the initial display and the reset action obtain each creature
 // image through the map's object types.
-static const char* highScoreCreatureImageName(i32 index, i32 scoreType)
+static utf8::View highScoreCreatureImageName(i32 index, i32 scoreType)
 {
     i32 score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     TCreatureType monsterType = highScoreManager::GetMonType(score, scoreType);
     CObjectType* type = gpGame->worldMap.get_type(MONSTER, monsterType);
-    return type->ImageName.c_str();
+    return type->ImageName;
 }
 
 // Build both lists up front. Only the selected list starts visible.
@@ -628,6 +618,7 @@ THighScoreWindow::~THighScoreWindow()
 //      campaign    Rank   Player    Campaign    [    Score    ]
 void THighScoreWindow::Update()
 {
+    utf8::Text text;
     GetWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
     GetWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
@@ -679,16 +670,15 @@ void THighScoreWindow::Update()
         highScoreManager::HighScoreRec& currentRec =
             gpHighScoreManager->m_highScores[bIsStandard][i];
 
-        sprintf(gText, "%d",
-                i + 1);
+        text = utf8::Text::number(i + 1);
         medFont->DrawBoundedString(
-            gText, gpWindowManager->screenBitmap,
+            text, gpWindowManager->screenBitmap,
             0x58, 0x35 + i * 0x32, 0x3a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         // The rows of the game's own list follow the language, and so does
         // "Cheater". A player confirmed the name in a row.
-        const char* playerName = currentRec.m_playerName;
-        const char* land = language::Shown(currentRec.m_land, bIsStandard ? MAP_TEXT_NAME
+        utf8::View playerName = currentRec.m_playerName;
+        utf8::View land = language::Shown(currentRec.m_land, bIsStandard ? MAP_TEXT_NAME
                                                                           : MAP_TEXT_CAMPAIGN_NAME,
                                            TMapOfText());
         const language::TTable texts = { "genrltxt.txt", language::NO_COLUMN };
@@ -696,7 +686,7 @@ void THighScoreWindow::Update()
         const i32 row = language::HighScoreRow(currentRec.m_playerName, currentRec.m_land,
                                                first, SCORE_ROWS);
         if (row >= 0) {
-            char** own = bIsStandard ? gHighScoreStandardDefault[row - first]
+            const auto* own = bIsStandard ? gHighScoreStandardDefault[row - first]
                                      : gHighScoreCampaignDefault[row - first];
             playerName = own[0];
             land = own[1];
@@ -714,19 +704,16 @@ void THighScoreWindow::Update()
             0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
-        sprintf(gText, "%d",
-                bIsStandard ? currentRec.m_days : currentRec.m_score);
+        text = utf8::Text::number(bIsStandard ? currentRec.m_days : currentRec.m_score);
         medFont->DrawBoundedString(
-            gText, gpWindowManager->screenBitmap,
+            text, gpWindowManager->screenBitmap,
             0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
         if (bIsStandard) {
-            sprintf(gText,
-                    "%d",
-                    currentRec.m_score);
+            text = utf8::Text::number(currentRec.m_score);
             medFont->DrawBoundedString(
-                gText, gpWindowManager->screenBitmap,
+                text, gpWindowManager->screenBitmap,
                 0x259, 0x35 + i * 0x32, 0x34, 0x1a, color,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }

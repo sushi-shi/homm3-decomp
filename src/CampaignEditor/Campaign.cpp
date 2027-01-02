@@ -2,6 +2,8 @@
 // starting options and bonuses a scenario offers, what crosses over from
 // the previous scenario, and the export and import of the campaign's texts.
 #include "CampaignEditor/common.h"
+#include "Editor/StringUtil.h"
+#include "Platform/Utf8.h"
 
 #include <string.h>
 
@@ -27,8 +29,8 @@ public:
 
     u32 getNumScenarios() const { return getNumRegions(akCampaignMapTraits[m_type]); }
 
-    void setName(const string& newName);
-    void setDescription(const string& newDescription);
+    void setName(const utf8::Text& newName);
+    void setDescription(const utf8::Text& newDescription);
     void setMusic(i32 newMusic);
     void setScenarioMap(i32 scenario, auto_ptr<TCampaignScenarioMap> pMap);
     void removeScenarioMap(i32 scenario);
@@ -40,8 +42,8 @@ public:
     void exportText(ostream& stream, i32 version) const;
 
     i32 m_type;
-    string m_name;
-    string m_description;
+    utf8::Text m_name;
+    utf8::Text m_description;
     bool m_bDifficultyChoice;
     i32 m_music;
     vector<TScenario> m_scenarios;
@@ -451,24 +453,22 @@ TCampaign::_TImpl::_TImpl(i32 type)
 //     (empty line)
 void TCampaign::_TImpl::importText(istream& stream, i32 version)
 {
-    string line;
+    utf8::Text line;
     getline(stream, line);
-    if (line != string(kNameStr) + ':')
+    if (line != utf8::Text(kNameStr) + ":")
         throw TImportTextFailure();
     getline(stream, line);
-    if (line.size() > s_kMaxNameLen)
-        line.erase(s_kMaxNameLen);
+    line.truncate(s_kMaxNameLen);
     setName(line);
     getline(stream, line);
     if (!line.empty())
         throw TImportTextFailure();
     getline(stream, line);
-    if (line != string(kDescriptionStr) + ':')
+    if (line != utf8::Text(kDescriptionStr) + ":")
         throw TImportTextFailure();
     getline(stream, line);
-    if (line.size() > s_kMaxDescriptionLen)
-        line.erase(s_kMaxDescriptionLen);
-    replace(line.begin(), line.end(), '\t', '\n');
+    line.truncate(s_kMaxDescriptionLen);
+    replaceAll(line, "\t", "\n");
     setDescription(line);
     getline(stream, line);
     if (!line.empty())
@@ -488,12 +488,11 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
         if (!line.empty())
             throw TImportTextFailure();
         getline(stream, line);
-        if (line != string(kRightClickTextStr) + ':')
+        if (line != utf8::Text(kRightClickTextStr) + ":")
             throw TImportTextFailure();
         getline(stream, line);
-        if (line.size() > TScenario::s_kMaxRegionDescLen)
-            line.erase(TScenario::s_kMaxRegionDescLen);
-        replace(line.begin(), line.end(), '\t', '\n');
+        line.truncate(TScenario::s_kMaxRegionDescLen);
+        replaceAll(line, "\t", "\n");
         rScenario.setRegionDesc(line);
         if (rScenario.getPrologue() != NULL) {
             const TScenarioPrologue* pPrologue = rScenario.getPrologue();
@@ -501,10 +500,10 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
             if (!line.empty())
                 throw TImportTextFailure();
             getline(stream, line);
-            if (line != string(kPrologueStr) + ':')
+            if (line != utf8::Text(kPrologueStr) + ":")
                 throw TImportTextFailure();
             getline(stream, line);
-            replace(line.begin(), line.end(), '\t', '\n');
+            replaceAll(line, "\t", "\n");
             auto_ptr<TScenarioPrologue> pNewPrologue(
                 new TScenarioPrologue(pPrologue->getMovie(), pPrologue->getMusic(), line));
             if (pNewPrologue.get() == NULL)
@@ -517,18 +516,17 @@ void TCampaign::_TImpl::importText(istream& stream, i32 version)
             if (!line.empty())
                 throw TImportTextFailure();
             getline(stream, line);
-            if (line != string(kEpilogueStr) + ':')
+            if (line != utf8::Text(kEpilogueStr) + ":")
                 throw TImportTextFailure();
             getline(stream, line);
-            replace(line.begin(), line.end(), '\t', '\n');
+            replaceAll(line, "\t", "\n");
             auto_ptr<TScenarioPrologue> pNewEpilogue(
                 new TScenarioPrologue(pEpilogue->getMovie(), pEpilogue->getMusic(), line));
             if (pNewEpilogue.get() == NULL)
                 throw TAllocationFailure();
             rScenario.setEpilogue(pNewEpilogue);
         }
-        getline(stream, line);
-        if (!line.empty())
+        if (!getline(stream, line) || !line.empty())
             throw TImportTextFailure();
     }
 }
@@ -538,8 +536,8 @@ void TCampaign::_TImpl::exportText(ostream& stream, i32 version) const
 {
     stream << kNameStr << ':' << '\n' << m_name << '\n' << '\n';
     {
-        string description = m_description;
-        replace(description.begin(), description.end(), '\n', '\t');
+        utf8::Text description = m_description;
+        replaceAll(description, "\n", "\t");
         stream << kDescriptionStr << ':' << '\n' << description << '\n' << '\n';
     }
     for (u32 scenario = 0; scenario < getNumScenarios(); scenario++) {
@@ -550,32 +548,32 @@ void TCampaign::_TImpl::exportText(ostream& stream, i32 version) const
         stream << '\n' << pMap->m_name << " - " << akCampaignMapTraits[m_type].m_akRegionTraits[scenario].m_name
                << '\n' << '\n';
         {
-            string regionDesc = rScenario.getRegionDesc();
-            replace(regionDesc.begin(), regionDesc.end(), '\n', '\t');
+            utf8::Text regionDesc = rScenario.getRegionDesc();
+            replaceAll(regionDesc, "\n", "\t");
             stream << kRightClickTextStr << ':' << '\n' << regionDesc << '\n';
         }
         if (rScenario.getPrologue() != NULL) {
             const TScenarioPrologue* pPrologue = rScenario.getPrologue();
-            string text = pPrologue->getText();
-            replace(text.begin(), text.end(), '\n', '\t');
+            utf8::Text text = pPrologue->getText();
+            replaceAll(text, "\n", "\t");
             stream << '\n' << kPrologueStr << ':' << '\n' << text << '\n';
         }
         if (rScenario.getEpilogue() != NULL) {
             const TScenarioPrologue* pEpilogue = rScenario.getEpilogue();
-            string text = pEpilogue->getText();
-            replace(text.begin(), text.end(), '\n', '\t');
+            utf8::Text text = pEpilogue->getText();
+            replaceAll(text, "\n", "\t");
             stream << '\n' << kEpilogueStr << ':' << '\n' << text << '\n';
         }
         stream << '\n';
     }
 }
 
-void TCampaign::_TImpl::setName(const string& newName)
+void TCampaign::_TImpl::setName(const utf8::Text& newName)
 {
     m_name = newName;
 }
 
-void TCampaign::_TImpl::setDescription(const string& newDescription)
+void TCampaign::_TImpl::setDescription(const utf8::Text& newDescription)
 {
     m_description = newDescription;
 }
@@ -704,12 +702,12 @@ void TCampaign::importText(istream& stream, i32 version)
     _m_pImpl->importText(stream, version);
 }
 
-void TCampaign::setName(const string& newName)
+void TCampaign::setName(const utf8::Text& newName)
 {
     _m_pImpl->setName(newName);
 }
 
-void TCampaign::setDescription(const string& newDescription)
+void TCampaign::setDescription(const utf8::Text& newDescription)
 {
     _m_pImpl->setDescription(newDescription);
 }
@@ -759,12 +757,12 @@ i32 TCampaign::getType() const
     return _m_pImpl->m_type;
 }
 
-const string& TCampaign::getName() const
+const utf8::Text& TCampaign::getName() const
 {
     return _m_pImpl->m_name;
 }
 
-const string& TCampaign::getDescription() const
+const utf8::Text& TCampaign::getDescription() const
 {
     return _m_pImpl->m_description;
 }
@@ -865,7 +863,7 @@ TScenarioPrologue::TScenarioPrologue()
 {
 }
 
-TScenarioPrologue::TScenarioPrologue(i32 movie, i32 music, const string& text)
+TScenarioPrologue::TScenarioPrologue(i32 movie, i32 music, const utf8::Text& text)
     : m_movie(movie), m_music(music), m_text(text)
 {
 }
@@ -873,7 +871,7 @@ TScenarioPrologue::TScenarioPrologue(i32 movie, i32 music, const string& text)
 // A prologue record: the movie byte, the music byte, then the text.
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
 {
-    string text;
+    utf8::Text text;
     i32 movie = readValue<i8>(stream);
     i32 music = readValue<i8>(stream);
     stream >> text;
@@ -901,7 +899,7 @@ public:
     {
         m_pMap = auto_ptr<TCampaignScenarioMap>();
         m_difficulty = TScenario::eDifficultyNormal;
-        m_regionDesc = string();
+        m_regionDesc = utf8::Text();
         m_pPrologue = auto_ptr<TScenarioPrologue>();
         m_pEpilogue = auto_ptr<TScenarioPrologue>();
         m_crossover = TScenarioCrossover();
@@ -918,7 +916,7 @@ public:
     vector<bool> m_prerequisites;
     i32 m_regionColor;
     i32 m_difficulty;
-    string m_regionDesc;
+    utf8::Text m_regionDesc;
     auto_ptr<TScenarioPrologue> m_pPrologue;
     auto_ptr<TScenarioPrologue> m_pEpilogue;
     TScenarioCrossover m_crossover;
@@ -1002,7 +1000,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {
-                        const map<i32, string>& heroes = pPlayer->getHeroes();
+                        const map<i32, utf8::Text>& heroes = pPlayer->getHeroes();
                         if (heroes.find(hero) == heroes.end())
                             pBonusOptions->removeBonus(i);
                     }
@@ -1097,7 +1095,7 @@ void TScenario::setDifficulty(i32 newDifficulty)
     _m_pImpl->m_difficulty = newDifficulty;
 }
 
-void TScenario::setRegionDesc(const string& newRegionDesc)
+void TScenario::setRegionDesc(const utf8::Text& newRegionDesc)
 {
     _m_pImpl->m_regionDesc = newRegionDesc;
 }
@@ -1142,7 +1140,7 @@ i32 TScenario::getDifficulty() const
     return _m_pImpl->m_difficulty;
 }
 
-const string& TScenario::getRegionDesc() const
+const utf8::Text& TScenario::getRegionDesc() const
 {
     return _m_pImpl->m_regionDesc;
 }
@@ -1215,15 +1213,15 @@ void TCampaignScenarioMap::TPlayerInfo::setMainTown(i32 townType)
     m_mainTownType = townType;
 }
 
-void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<i32, string>& newHeroes)
+void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<i32, utf8::Text>& newHeroes)
 {
     m_heroes = newHeroes;
 }
 
 // bAnyVersion admits intermediate formats. The map must still be old
 // enough for the edition the campaign targets.
-TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, i32 campaignVersion,
-                                           bool bAnyVersion)
+TCampaignScenarioMap::TCampaignScenarioMap(const utf8::Text& fileName, streambuf* pStreamBuf, i32 campaignVersion,
+                                           bool bAnyVersion, const textimport::Map& text)
     : m_fileName(fileName)
 {
     i32 maxVersion = campaignVersion == eCampaignVersionShadowOfDeath
@@ -1231,7 +1229,7 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
         : campaignVersion == eCampaignVersionArmageddonsBlade
             ? MAP_FORMAT_ARMAGEDDONS_BLADE
             : MAP_FORMAT_RESTORATION_OF_ERATHIA;
-    TRawIStream stream(pStreamBuf);
+    TRawIStream stream(pStreamBuf, text);
     try {
         i32 version = readValue<i32>(stream);
         if (version > maxVersion
@@ -1248,7 +1246,7 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
         for (map<i32, TGameMapHeader::TCustomHero>::const_iterator pHero = customHeroes.begin();
              pHero != customHeroes.end(); ++pHero) {
             if (!pHero->second.m_name.empty())
-                m_heroNames.insert(map<i32, string>::value_type(pHero->first, pHero->second.m_name));
+                m_heroNames.insert(map<i32, utf8::Text>::value_type(pHero->first, pHero->second.m_name));
         }
         for (u32 player = 0; player < kNumPlayers; player++) {
             const TGameMapHeader::TPlayerSlot& slot = header.m_aPlayer[player];
@@ -1261,13 +1259,13 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
                     info.setMainTown(slot.m_mainTownType);
                     info.setBGenerateHeroAtMainTown(slot.m_bGenerateHero);
                 }
-                map<i32, string> heroes;
+                map<i32, utf8::Text> heroes;
                 for (vector<TGameMapHeader::THeroIdentity>::const_iterator pHero = slot.m_heroes.begin();
                      pHero != slot.m_heroes.end(); ++pHero) {
-                    string name = pHero->m_name;
+                    utf8::Text name = pHero->m_name;
                     if (name.empty())
                         name = getHeroName(pHero->m_heroID);
-                    heroes.insert(map<i32, string>::value_type(pHero->m_heroID, name));
+                    heroes.insert(map<i32, utf8::Text>::value_type(pHero->m_heroID, name));
                 }
                 info.setHeroes(heroes);
                 info.setBHasRandomHero(slot.m_bRandomHero);
@@ -1283,9 +1281,9 @@ TCampaignScenarioMap::~TCampaignScenarioMap()
 }
 
 // A hero's custom name in the map, else the hero's own.
-string TCampaignScenarioMap::getHeroName(i32 hero) const
+utf8::Text TCampaignScenarioMap::getHeroName(i32 hero) const
 {
-    map<i32, string>::const_iterator it = m_heroNames.find(hero);
+    map<i32, utf8::Text>::const_iterator it = m_heroNames.find(hero);
     if (it != m_heroNames.end())
         return it->second;
     return akHeroTraits[hero].m_name;

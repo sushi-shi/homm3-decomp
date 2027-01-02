@@ -1,6 +1,6 @@
-// Reads what the file of a map or a campaign says about its texts
-// (mapcodepage.h). It needs no language, so the editors have it too.
-#include "platform.h"
+// The map and campaign containers and their UTF-8 translation catalogs.
+#include <algorithm>
+#include <utility>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,12 +10,7 @@
 #include "Platform/File.h"
 #include "Platform/OpenFile.h"
 #include "Platform/Report.h"
-#include "Platform/Settings.h"
-
-#include "mapcodepage.h"
-
-#include "codepage.h"
-#include "resourcemanager.h"
+#include "MapText/MapFile.h"
 
 namespace language {
 namespace maptext {
@@ -29,20 +24,6 @@ TMark markOf(const char* text, u32 length)
     return mark;
 }
 
-std::string lowerCase(const std::string& text)
-{
-    std::string result = text;
-    for (u32 i = 0; i < result.size(); ++i)
-        if (result[i] >= 'A' && result[i] <= 'Z')
-            result[i] += 'a' - 'A';
-    return result;
-}
-
-bool startsWith(const std::string& text, const char* beginning)
-{
-    return strncmp(text.c_str(), beginning, strlen(beginning)) == 0;
-}
-
 // --- a map's file ----------------------------------------------------------
 
 u32 numberAt(const std::string& data, u32 at)
@@ -53,9 +34,9 @@ u32 numberAt(const std::string& data, u32 at)
     return number;
 }
 
-bool readWhole(const std::string& path, std::string& data)
+bool readWhole(utf8::View path, std::string& data)
 {
-    FILE* file = platform::openFile(path.c_str(), "rb");
+    FILE* file = platform::openFile(path, "rb");
     if (!file)
         return false;
     char buffer[4096];
@@ -63,6 +44,15 @@ bool readWhole(const std::string& path, std::string& data)
     while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
         data.append(buffer, count);
     fclose(file);
+    return true;
+}
+
+bool readCatalog(utf8::View path, utf8::Text& data)
+{
+    std::string bytes;
+    if (!readWhole(path, bytes))
+        return false;
+    data = utf8::Text::fromBytes(std::move(bytes));
     return true;
 }
 
@@ -116,10 +106,10 @@ bool isTextByte(u8 c)
     return c >= ' ' || c == '\n' || c == '\r' || c == '\t';
 }
 
-std::string stampOf(const std::string& path)
+std::string stampOf(utf8::View path)
 {
     std::string stamp;
-    platform::FileHandle file = platform::openForReading(path.c_str());
+    platform::FileHandle file = platform::openForReading(path);
     if (file != platform::noFile) {
         platform::FileTime time;
         platform::getFileTime(file, &time);
@@ -133,30 +123,30 @@ std::string stampOf(const std::string& path)
 // own behind a campaign's maps.
 //
 //     | map or nothing | .lang text | length  crc32  version  H3MTEXTS |
-void TMapFile::readSection(const std::string& name, std::string& plain)
+void TMapFile::readSection(utf8::View name, std::string& plain)
 {
     const u32 footer = 20;
     if (plain.size() < footer || plain.compare(plain.size() - 8, 8, "H3MTEXTS") != 0)
         return;
     u32 at = plain.size() - footer;
     u32 length = numberAt(plain, at);
-    const char* problem = NULL;
-    if (numberAt(plain, at + 8) != 1)
+    utf8::View problem;
+    if (numberAt(plain, at + 8) != 2)
         problem = ": its texts have a format that this version of the game does not read";
     else if (length > at || crc32(0, reinterpret_cast<const Bytef*>(plain.data() + at - length),
                                   length) != numberAt(plain, at + 4))
         problem = ": its texts are damaged and are not used";
     if (problem) {
-        platform::reportProblem(name.c_str(), (name + problem).c_str());
+        platform::reportProblem(name, name + problem);
         return;
     }
-    section = plain.substr(at - length, length);
+    section = utf8::Text::fromBytes(plain.substr(at - length, length));
     plain.resize(at - length);
 }
 
 // Every string of the map, wherever it is: four bytes of length and that many
 // bytes of text. Some other numbers look the same and do no harm.
-void TMapFile::collect(const std::string& plain, std::vector<std::string>& foreign)
+void TMapFile::collect(const std::string& plain)
 {
     for (u32 i = 0; i + 4 < plain.size(); ++i) {
         // The high bytes first: nearly all places end here.
@@ -174,105 +164,63 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
         if (!end || (end < length && text[end]))
             continue;
         originals.insert(markOf(text, end));
-        // Bits that stand for creatures or cells are no letters.
-        std::string whole(text, end);
-        if (high && end == length && length > 3 && whole.find("\xff\xff") == std::string::npos)
-            foreign.push_back(whole);
+        // A padded string still has a visible prefix. Count it as a
+        // text sample only if the rest really is padding.
+        if (high && end > 3 && std::string_view(text, end).find("\xff\xff") == std::string_view::npos
+                && std::all_of(text + end, text + length, [](char c) { return !c; }))
+            samples.emplace_back(text, end);
     }
 }
 
-extern const char* const kChoicesKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0\\MapCodePages";
-
-void TMapFile::read(const std::string& from, const std::string& name)
+void TMapFile::read(utf8::View from, utf8::View name)
 {
     path = from;
-    const std::string::size_type dot = name.rfind('.');
-    besidePath = path.substr(0, path.size() - (dot == std::string::npos ? 0 : name.size() - dot)) + ".lang";
+    const size_t dot = name.rfind('.');
+    besidePath = path.substr(0, path.size() - (dot == utf8::Text::npos ? 0 : name.size() - dot)) + ".lang";
     stamp = stampOf(path) + stampOf(besidePath);
     std::string data;
     there = readWhole(path, data);
-    if (!there) {
-        // The game's own campaigns lie in its archives.
-        LODFile* resource = ResourceManager::PointToBitmapResource(name.c_str());
-        if (resource) {
-            data.resize(ResourceManager::GetBitmapResourceSize(name.c_str()));
-            if (!data.empty())
-                ResourceManager::ReadFromResource(resource, &data[0], data.size());
-            there = true;
-        }
-    }
-    std::vector<std::string> foreign;
+    readCatalog(besidePath, beside);
+    readData(data, name);
+}
+
+static i32 catalogPage(const utf8::Text& line, utf8::Text& language)
+{
+    const auto tab = line.find('\t', 4);
+    if (tab == utf8::Text::npos)
+        return 0;
+    language = line.substr(4, tab - 4);
+    return utf8::integer(utf8::View(line).suffix(tab + 1));
+}
+
+bool readMapLine(const utf8::Text& line, utf8::Text& language)
+{
+    return catalogPage(line, language) != 0;
+}
+
+static i32 pageNamedIn(const utf8::Text& catalog)
+{
+    const auto at = catalog.find("\nmap\t") + 1;
+    utf8::Text language;
+    return at ? catalogPage(catalog.substr(at, catalog.find('\n', at) - at), language) : 0;
+}
+
+void TMapFile::readData(const std::string& data, utf8::View name)
+{
     u32 at = 0;
     while (at < data.size()) {
         std::string plain;
         bool good = nextStream(data, at, plain);
         if (at >= data.size())
             readSection(name, plain);
-        collect(plain, foreign);
+        collect(plain);
         if (!good)
             break;
     }
-    readWhole(besidePath, beside);
-    plainLetters = foreign.empty();
-    detected = codepage::detect(foreign, why);
-
-    platform::Settings key;
-    if (platform::openSettingsToRead(kChoicesKey, &key)) {
-        u32 size = sizeof(chosen);
-        if (!platform::readSetting(key, lowerCase(name).c_str(), &chosen, &size)
-                || !codepage::isKnown(chosen))
-            chosen = 0;
-        platform::closeSettings(key);
-    }
-}
-
-bool readMapLine(const std::string& line, std::string& language, i32& codePage)
-{
-    const std::string::size_type tab = line.find('\t', 4);
-    if (tab == std::string::npos)
-        return false;
-    language = line.substr(4, tab - 4);
-    codePage = atoi(line.c_str() + tab);
-    return codepage::isKnown(codePage);
-}
-
-i32 TMapFile::codePage(i32 named, i32 otherwise, EMapCodePage& source) const
-{
-    if (named) {
-        source = MAP_CODE_PAGE_NAMED;
-        return named;
-    }
-    if (plainLetters) {
-        source = MAP_CODE_PAGE_NONE;
-        return 0;
-    }
-    if (chosen) {
-        source = MAP_CODE_PAGE_CHOSEN;
-        return chosen;
-    }
-    source = detected ? MAP_CODE_PAGE_DETECTED : MAP_CODE_PAGE_UNKNOWN;
-    return detected ? detected : otherwise;
-}
-
-// The page that a .lang text names, or 0.
-static i32 pageNamedIn(const std::string& catalog)
-{
-    const std::string::size_type at = catalog.find("\nmap\t") + 1;
-    std::string language;
-    i32 codePage;
-    return at && readMapLine(catalog.substr(at, catalog.find('\n', at) - at), language, codePage) ? codePage : 0;
+    declaredPage = pageNamedIn(section);
+    if (!declaredPage)
+        declaredPage = pageNamedIn(beside);
 }
 
 }
-
-i32 CodePageOfFile(const std::string& path, const std::string& name)
-{
-    maptext::TMapFile file;
-    file.read(path, name);
-    const i32 named = maptext::pageNamedIn(file.section);
-    EMapCodePage source;
-    return file.codePage(named ? named : maptext::pageNamedIn(file.beside), 0, source);
-}
-
 }

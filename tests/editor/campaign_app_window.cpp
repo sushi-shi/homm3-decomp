@@ -104,13 +104,13 @@ private:
     // A pixel with the name of a region in its tip.
     SDL_FPoint pixelOf(i32 scenario)
     {
-        const std::string name =
+        const utf8::Text name =
             m_app.getDocument().getCampaign()->getMapTraits().m_akRegionTraits[scenario].m_name;
         for (i32 y = 0; y < m_map.getPicture().GetHeight(); y += 4)
             for (i32 x = 0; x < m_map.getPicture().GetWidth(); x += 4)
                 if (m_map.getTip({ x, y }).find(name) != std::string::npos)
                     return placeOf({ x, y });
-        throw std::logic_error("the map has no region " + name);
+        throw std::logic_error("the map has no region " + name.bytes());
     }
 
     void useMap()
@@ -314,9 +314,9 @@ i32 main(i32 argc, char** argv)
         return 1;
     const TResourceManagerSession resourceManager;
     InitializeTraitsTables();
-    const std::string path = platform::gamePathOf(workFolder) + "/Campaign.h3c";
+    const auto path = platform::gamePathOf(utf8::Text::fromBytes(workFolder)) + "/Campaign.h3c";
     i32 scenario = -1;
-    for (const TOpenCampaign& shipped : openShippedCampaigns(platform::gamePathOf(platform::host::dataRoot()) + "/Data/")) {
+    for (const TOpenCampaign& shipped : openShippedCampaigns(platform::gamePathOf(utf8::Text::fromBytes(platform::host::dataRoot())).bytes() + "/Data/")) {
         scenario = findScenario(shipped.m_campaign);
         if (scenario != -1) {
             printf("%s, scenario %d\n", shipped.m_name.c_str(), scenario);

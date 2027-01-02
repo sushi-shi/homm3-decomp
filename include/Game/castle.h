@@ -1,6 +1,7 @@
 #ifndef HOMM3_CASTLE_H
 #define HOMM3_CASTLE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resourcedisplay.h"
 #include "town_type.h"
@@ -8,9 +9,9 @@
 class town;
 
 // Help and rollover messages for the town hall.
-extern const char* cHallInfo[10];
+extern utf8::View cHallInfo[10];
 
-const char* GetBuildingName(TTownType townType, i32 buildingId);
+utf8::View GetBuildingName(TTownType townType, i32 buildingId);
 i32 CanBuy(const town* currTown, i32 buildingId);
 
 // SetupCastle fills one row. The town window lays out the same slots.

@@ -1,6 +1,7 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
@@ -34,13 +35,13 @@ enum ESoundChannel {
 #define PICKUP_SAMPLE_COUNT 7
 #define CALENDAR_SAMPLE_TIMEOUT_MS 30000
 
-SAMPLE2 LoadPlaySample(const char* cSampleName);
+SAMPLE2 LoadPlaySample(utf8::View cSampleName);
 void ClearMemSample(SAMPLE2 sample2);
 
 // With a negative timeout, WaitEndSample and WaitSample wait up to
 // four seconds. The launch_sample worker waits up to ten.
 void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
-void launch_sample(const char* sample_name, i32 max_time = -1,
+void launch_sample(utf8::View sample_name, i32 max_time = -1,
                    i32 channel = SOUND_CHANNEL_EFFECTS);
 
 // ConvertVolume scales music and effects with separate settings.
@@ -102,7 +103,7 @@ public:
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     i32 MusicPlaying();
-    void StartMP3(const char* filename, i32 loopCount = MILES_LOOP_FOREVER,
+    void StartMP3(utf8::View filename, i32 loopCount = MILES_LOOP_FOREVER,
                   bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();

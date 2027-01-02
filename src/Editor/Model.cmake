@@ -10,7 +10,6 @@ target_sources(EditorModel PRIVATE
   src/Editor/Colors.cpp
   src/Editor/EditorData.cpp
   src/Editor/Event.cpp
-  src/Editor/FormattedStdString.cpp
   src/Editor/GameMap.cpp
   src/Editor/GameMapHeader.cpp
   src/Editor/GameMapMask.cpp

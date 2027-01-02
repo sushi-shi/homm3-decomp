@@ -33,6 +33,8 @@ using map_test::unpackedBytes;
 i32 g_checked = 0;
 
 std::string written(const std::string& value) { return "\"" + value + "\""; }
+std::string written(const utf8::Text& value) { return written(value.bytes()); }
+std::string written(utf8::View value) { return written(std::string(value.bytes())); }
 std::string written(const char* value) { return written(std::string(value)); }
 template <class Value>
 std::string written(Value value) { return std::to_string(static_cast<long long>(value)); }
@@ -146,7 +148,7 @@ void chooseWith(Dialog& dialog, i32 id, intptr_t data)
     choose(dialog, id, index);
 }
 
-std::string textOf(const Dialog& dialog, i32 id) { return dialog.control(id).text(); }
+std::string textOf(const Dialog& dialog, i32 id) { return dialog.control(id).text().bytes(); }
 bool isUsable(const Dialog& dialog, i32 id) { return dialog.control(id).isUsable(); }
 
 // --- The pages that all heroes have -------------------------------------------
@@ -177,7 +179,7 @@ void editCreatures(Dialog& front)
     checkEqual(textOf(army, IDC_TYPE_COMBO1), kSelNoneStr, "an army that is not custom shows no stacks");
     press(page, IDC_CUSTOMIZE_CHECK);
     checkEqual(textOf(army, IDC_TYPE_COMBO1) + textOf(army, IDC_QTY_EDIT1),
-               std::string(akCreatureTypeTraits[eCreaturePikeman].m_name) + "250", "a custom one has them again");
+               std::string(akCreatureTypeTraits[eCreaturePikeman].m_name.bytes()) + "250", "a custom one has them again");
     press(page, IDC_GROUPED_RADIO);
 }
 
@@ -278,7 +280,7 @@ Artifacts editArtifacts(Dialog& front, Dialog& artifacts, Script& script)
     checkEqual(list.cell(0, 1), kBackpackStr, "in the order of the places");
     list.clickColumn(0);
     for (i32 row = 1; row < list.count(); ++row)
-        expect(!comesBefore(list.cell(row, 0), list.cell(row - 1, 0), 1252), "in the order of the names");
+        expect(!comesBefore(list.cell(row, 0), list.cell(row - 1, 0)), "in the order of the names");
 
     i32 row = 0;
     while (list.cell(row, 0) != akArtifactTraits[neck].m_name)

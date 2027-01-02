@@ -2,6 +2,8 @@
 #ifndef HOMM3_DIALOGS_CONTROLPAINTER_H
 #define HOMM3_DIALOGS_CONTROLPAINTER_H
 
+#include "Platform/Utf8.h"
+
 #include "Canvas.h"
 #include "Dialogs/Desktop.h"
 #include "Dialogs/MainWindow.h"
@@ -45,7 +47,7 @@ private:
     struct Memory {
         bool isUsed = false;
         // The text that the edit's buffer came from, and the buffer.
-        std::string bytes;
+        utf8::Text bytes;
         std::string typed;
         bool isTyping = false;
         bool hadFocus = false;
@@ -89,7 +91,7 @@ private:
     void paintGroup(const Control& group, const Area& area);
     void paintSymbol(const Control& symbol, const Area& area);
     // The text itself, of an edit or of a combo with an edit.
-    void paintTyped(Control& control, const Area& area, i32 limit, bool digits, std::function<void(std::string)> type);
+    void paintTyped(Control& control, const Area& area, i32 limit, bool digits, std::function<void(utf8::Text)> type);
     void paintEdit(Edit& edit, const Area& area);
     void paintSpin(Spin& spin, const Area& area);
     void paintCombo(Combo& combo, const Area& area);

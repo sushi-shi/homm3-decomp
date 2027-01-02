@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "terrain.h"
 #include "game.h"
 #include "sacrifice_window.h"
@@ -114,14 +115,14 @@ public:
 
     type_artifact_offering_widget(i32 new_x, i32 new_y, i32 new_width, i32 new_height,
                                   i32 new_item_number, i32 new_id,
-                                  const char* image);
+                                  utf8::View image);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_artifact_offering_widget::type_artifact_offering_widget(
     i32 new_x, i32 new_y, i32 new_width, i32 new_height, i32 new_item_number,
-    i32 new_id, const char* image)
+    i32 new_id, utf8::View image)
     : iconWidget(new_x, new_y, new_width, new_height, new_id, image)
 {
     m_itemNumber = new_item_number;
@@ -147,7 +148,7 @@ public:
     bool m_leftPane;
 
     type_army_slot_widget(i32 new_x, i32 new_y, i32 new_w, i32 new_h,
-                          i32 new_slot, i32 new_id, const char* image,
+                          i32 new_slot, i32 new_id, utf8::View image,
                           bool _left_pane);
 
     virtual bool handle_click(bool down_click, bool right_click);
@@ -155,7 +156,7 @@ public:
 
 type_army_slot_widget::type_army_slot_widget(
     i32 new_x, i32 new_y, i32 new_w, i32 new_h, i32 new_slot,
-    i32 new_id, const char* image, bool _left_pane)
+    i32 new_id, utf8::View image, bool _left_pane)
     : iconWidget(new_x, new_y, new_w, new_h, new_id, image)
 {
     m_slot = new_slot;
@@ -273,7 +274,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widget_id++,
-        gpGame->iGameType >= GAME_TYPE_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        gpGame->iGameType >= GAME_TYPE_SOD ? utf8::View("AltrArt2.pcx") : utf8::View("AltarArt.pcx"),
         widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);
@@ -440,7 +441,7 @@ void type_sacrifice_window::create_creature_widgets(
         {334, 109}, {417, 305}
     };
     textWidget* currentTextWidget;
-    std::string buffer;
+    utf8::Text buffer;
     creature_widgets.reserve(60);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -449,12 +450,12 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(backgroundBorder);
     creature_widgets.push_back(backgroundBorder);
 
-    buffer = format_string(
+    buffer = language::FormatText(
         (*GameText)[GENERAL_TEXT_HERO_CREATURES_FORMAT],
         current_hero->get_name());
 
     currentTextWidget = new textWidget(
-        28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",
+        28, 21, 256, 18, buffer, "smalfont.fnt",
         font::HEADING, widget_id++, font::CENTER_JUSTIFIED);
     Widgets.push_back(currentTextWidget);
     creature_widgets.push_back(currentTextWidget);
@@ -648,18 +649,18 @@ type_sacrifice_window::~type_sacrifice_window()
     delete_widgets();
 }
 
-static std::string convert_with_commas(i32 value)
+static utf8::Text convert_with_commas(i32 value)
 {
     i32 position;
     i32 digits = 0;
-    std::string result;
-    result = format_string(
+    utf8::Text result;
+    result = language::FormatText(
         "%d", value);
 
-    position = result.length();
+    position = result.size();
     while (position--) {
         if (++digits == 4) {
-            result.insert(result.begin() + position + 1, ',');
+            result.insert(position + 1, ",");
             digits = 1;
         }
     }
@@ -668,14 +669,14 @@ static std::string convert_with_commas(i32 value)
 
 void type_sacrifice_window::update_experience()
 {
-    std::string result;
+    utf8::Text result;
     result = convert_with_commas(
         hero::GetExperience(current_hero->Level + 1)
         - current_hero->experience);
-    experience_widget->SetText(result.c_str());
+    experience_widget->SetText(result);
 
     result = convert_with_commas(total_experience);
-    experience_total_widget->SetText(result.c_str());
+    experience_total_widget->SetText(result);
     sacrifice_button->enable(total_experience > 0);
 }
 
@@ -705,7 +706,7 @@ static void update_offering(iconWidget* artifact_widget,
         value_widget->set_visible(false);
         value_widget->set_help_text(NULL, NULL, true);
     } else {
-        value_widget->SetText(convert_with_commas(offering.value).c_str());
+        value_widget->SetText(convert_with_commas(offering.value));
         value_widget->set_visible(true);
         value_widget->set_help_text(
             gSacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
@@ -813,7 +814,7 @@ void type_sacrifice_window::update_creature_offering(
         i32 total_hits = static_cast<i32>(
             static_cast<float>(creature.m_amount * sacrifice_value(creatureType))
             * current_hero->GetExperienceBonusFactor());
-        std::string result;
+        utf8::Text result;
 
         creature.m_sourceIconWidget->SetIconFrame(
             creatureType + CREATURE_PORTRAIT_FIRST_FRAME);
@@ -823,17 +824,17 @@ void type_sacrifice_window::update_creature_offering(
         } else {
             result = convert_with_commas(available);
         }
-        creature.m_creatureCountText->SetText(result.c_str());
+        creature.m_creatureCountText->SetText(result);
         creature.m_creatureCountText->set_visible(true);
 
         creature.m_offeringIconWidget->SetIconFrame(
             creatureType + CREATURE_PORTRAIT_FIRST_FRAME);
         creature.m_offeringIconWidget->set_visible(creature.m_amount > 0);
         result = convert_with_commas(total_hits);
-        result = format_string(
+        result = language::FormatText(
             (*GameText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE_FORMAT],
-            result.c_str());
-        creature.m_experienceText->SetText(result.c_str());
+            result);
+        creature.m_experienceText->SetText(result);
         creature.m_experienceText->set_visible(creature.m_amount > 0);
     }
 
@@ -846,12 +847,12 @@ void type_sacrifice_window::update_creature_offering(
         return;
     }
 
-    std::string help_text;
-    help_text = format_string(
+    utf8::Text help_text;
+    help_text = language::FormatText(
         (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT],
         GetArmyName(creatureType));
-    creature.m_sourceSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
-    creature.m_offeringSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
+    creature.m_sourceSelectionFrame->set_help_text(help_text, NULL, true);
+    creature.m_offeringSelectionFrame->set_help_text(help_text, NULL, true);
 }
 
 void type_sacrifice_window::set_creature_mode()
@@ -1005,8 +1006,7 @@ void type_sacrifice_window::backpack_click(
             NormalDialog(
                 current_hero
                     ->get_backpack_error(
-                        holding_artifact.type)
-                    .c_str(),
+                        holding_artifact.type),
                 NORMAL_DIALOG_DEFAULT);
         } else {
             update_backpack();
@@ -1479,11 +1479,11 @@ void type_sacrifice_window::creature_click(
         if (current_hero->heroArmy.armies[slot] == eCreatureNone) {
             creature_name_widget->set_visible(false);
         } else {
-            std::string buffer;
-            buffer = format_string(
+            utf8::Text buffer;
+            buffer = language::FormatText(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE_FORMAT],
                 GetArmyName(current_hero->heroArmy.armies[slot]));
-            creature_name_widget->SetText(buffer.c_str());
+            creature_name_widget->SetText(buffer);
             creature_name_widget->set_visible(true);
             creature_offerings[slot].m_offeringSelectionFrame->set_visible(true);
             creature_offerings[slot].m_sourceSelectionFrame->set_visible(true);
@@ -1520,7 +1520,7 @@ void type_sacrifice_window::DoModal(bool fadeIn)
 
 void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 {
-    const char* helpText = current_widget->get_help_text();
+    utf8::View helpText = current_widget->get_help_text();
     if (!helpText)
         rollover_widget->SetText("");
     else
@@ -1563,14 +1563,14 @@ public:
 
     type_transformer_slot(i32 new_x, i32 new_y, i32 new_w, i32 new_h,
                           i32 new_group, i32 new_slot, i32 new_id,
-                          const char* image);
+                          utf8::View image);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
 type_transformer_slot::type_transformer_slot(
     i32 new_x, i32 new_y, i32 new_w, i32 new_h, i32 new_group,
-    i32 new_slot, i32 new_id, const char* image)
+    i32 new_slot, i32 new_id, utf8::View image)
     : iconWidget(new_x, new_y, new_w, new_h, new_id, image)
 {
     m_slot = new_slot;
@@ -1751,45 +1751,45 @@ void type_skeleton_window::update(i32 group, i32 index)
         return;
     }
 
-    std::string result;
-    const char* name = GetArmyName(
+    utf8::Text result;
+    utf8::View name = GetArmyName(
         type, armies[group]->numTroops[index]);
 
     army_widget[group][index]->SetIconFrame(
         type + CREATURE_PORTRAIT_FIRST_FRAME);
-    result = format_string(
+    result = language::FormatText(
         "%d",
         armies[group]->numTroops[index]);
-    army_label[group][index]->SetText(result.c_str());
+    army_label[group][index]->SetText(result);
     army_widget[group][index]->set_visible(true);
     army_label[group][index]->set_visible(true);
 
     if (group == 0) {
-        result = format_string(
+        result = language::FormatText(
             (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT], name);
     } else {
         if (g_skeletonTransformerTargets[type] != type) {
-            result = format_string(
+            result = language::FormatText(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT],
                 name, GetArmyName(
                     g_skeletonTransformerTargets[type], armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
-            result = format_string(
+            result = language::FormatText(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT],
                 name);
         } else {
-            result = format_string(
+            result = language::FormatText(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY_FORMAT],
                 name);
         }
     }
 
-    army_widget[group][index]->set_help_text(result.c_str(), NULL, true);
-    select_border[group][index]->set_help_text(result.c_str(), NULL, true);
-    result = format_string(
+    army_widget[group][index]->set_help_text(result, NULL, true);
+    select_border[group][index]->set_help_text(result, NULL, true);
+    result = language::FormatText(
         "%d %s",
         armies[group]->numTroops[index], name);
-    army_label[group][index]->set_help_text(result.c_str(), NULL, true);
+    army_label[group][index]->set_help_text(result, NULL, true);
 }
 
 void type_skeleton_window::creature_click(
@@ -1866,7 +1866,7 @@ i32 type_skeleton_window::ExitDialog(message& msg)
 
 void type_skeleton_window::handle_widget_hover(widget* current_widget)
 {
-    const char* helpText = current_widget->get_help_text();
+    utf8::View helpText = current_widget->get_help_text();
     if (!helpText)
         rollover_widget->SetText("");
     else
@@ -1987,6 +1987,7 @@ i32 type_skeleton_window::exit_click(message& msg)
 
 i32 type_skeleton_window::sacrifice(message& msg)
 {
+    utf8::Text text;
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         NormalDialog(gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].RightClick,
@@ -2006,10 +2007,9 @@ i32 type_skeleton_window::sacrifice(message& msg)
             if (creatureType == g_skeletonTransformerTargets[creatureType])
                 continue;
 
-            sprintf(gText,
-                    "%skill.82M",
+            text = language::FormatText("%skill.82M",
                     akCreatureTypeTraits[creatureType].cSamplePrefix);
-            sample* new_sample = ResourceManager::GetSample(gText);
+            sample* new_sample = ResourceManager::GetSample(text);
             window->death_samples.push_back(new_sample);
             gpSoundManager->MemorySample(new_sample);
             window->armies[1]->armies[i] = g_skeletonTransformerTargets[creatureType];

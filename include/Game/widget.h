@@ -1,6 +1,7 @@
 #ifndef HOMM3_WIDGET_H
 #define HOMM3_WIDGET_H
 
+#include "Platform/Utf8.h"
 #include <stddef.h>
 
 #include "fixed_ints.h"
@@ -117,13 +118,14 @@ public:
     void force_update();
     void hide();
     void show();
-    const char* get_help_text() const;
-    const char* get_rclick_text() const;
-    void set_help_text(const char* text, const char* rclick, bool copyText);
+    utf8::View get_help_text() const;
+    utf8::View get_rclick_text() const;
+    void set_help_text(utf8::View text, utf8::View rclick, bool copyText);
     void set_visible(bool arg);
     void sleep(bool go_to_sleep);
     bool is_asleep() const;
     i32 send_message(widget::ECommands command, intptr_t extra);
+    void send_text(utf8::View text);
     static void clear_hover_widget();
 
     virtual void OnSetFocus() {}
@@ -143,9 +145,10 @@ public:
     i16 height;
 
 protected:
-    char* RollOver;
-    char* RightClick;
-    bool freeText;
+    utf8::View RollOver;
+    utf8::View RightClick;
+    utf8::Text ownedRollOver;
+    utf8::Text ownedRightClick;
 
 public:
     i32 m_sleepCount;
@@ -161,13 +164,13 @@ inline void widget::clear_hover_widget()
     last_hover_widget = NULL;
 }
 
-inline const char* widget::get_help_text() const
+inline utf8::View widget::get_help_text() const
 {
     return RollOver;
 }
 
 // Fall back to the rollover text when there is no separate right-click help.
-inline const char* widget::get_rclick_text() const
+inline utf8::View widget::get_rclick_text() const
 {
     if (RightClick)
         return RightClick;

@@ -6,6 +6,7 @@
 // edition; Armageddon's Blade added the link id, the biography and the
 // sex, Shadow of Death the spells and primary skills.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -164,16 +165,16 @@ void THeroPrototype::TPrimarySkills::write(TRawOStream* pOStream, i32 version) c
         *pOStream << static_cast<u8>((*this)[i]);
 }
 
-void THeroPrototype::setName(const std::string& newName)
+void THeroPrototype::setName(const utf8::Text& newName)
 {
-    assert(newName.size() <= s_kMaxNameLen);
-    assert(newName.find('\n') == std::string::npos);
-    assert(newName.find('\t') == std::string::npos);
+    assert(newName.characters() <= s_kMaxNameLen);
+    assert(newName.find('\n') == utf8::Text::npos);
+    assert(newName.find('\t') == utf8::Text::npos);
     if (newName != getName())
         _m_pImpl->m_name = newName;
 }
 
-void THeroPrototype::setBiography(const std::string& newBiography)
+void THeroPrototype::setBiography(const utf8::Text& newBiography)
 {
     if (newBiography != getBiography())
         _m_pImpl->m_biography = newBiography;
@@ -403,7 +404,7 @@ void THero::read(TRawIStream* pIStream, i32 version)
     *pIStream >> flag;
     _m_bCustomName = flag != 0;
     if (_m_bCustomName) {
-        std::string name;
+        utf8::Text name;
         *pIStream >> name;
         setName(name);
     }
@@ -459,7 +460,7 @@ void THero::read(TRawIStream* pIStream, i32 version)
         *pIStream >> flag;
         _m_bCustomBiography = flag != 0;
         if (_m_bCustomBiography) {
-            std::string biography;
+            utf8::Text biography;
             *pIStream >> biography;
             setBiography(biography);
         }
@@ -495,7 +496,7 @@ void THero::read(TRawIStream* pIStream, i32 version)
     *pIStream >> aReserved;
 }
 
-void THero::setName(const std::string& newName)
+void THero::setName(const utf8::Text& newName)
 {
     _m_name = newName;
 }
@@ -520,7 +521,7 @@ void THero::setArtifacts(const THeroPrototype::TArtifactContainer& newArtifacts)
     _m_artifacts = newArtifacts;
 }
 
-void THero::setBiography(const std::string& newBiography)
+void THero::setBiography(const utf8::Text& newBiography)
 {
     _m_biography = newBiography;
 }
@@ -549,25 +550,24 @@ void THero::setSex(i32 newSex)
 void THero::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     if (_m_bCustomName) {
         getline(*pIStream, line);
-        if (line != std::string(kNameStr) + ':')
+        if (line != utf8::Text(kNameStr) + ":")
             throw TImportTextFailure();
         getline(*pIStream, line);
-        if (line.size() > THeroPrototype::s_kMaxNameLen)
-            line.erase(THeroPrototype::s_kMaxNameLen);
-        replace(line.begin(), line.end(), '\t', ' ');
+        line.truncate(THeroPrototype::s_kMaxNameLen);
+        replaceAll(line, "\t", " ");
         if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();
         setName(line);
     }
     if (version >= GAME_VERSION_AB && _m_bCustomBiography) {
         getline(*pIStream, line);
-        if (line != std::string(kBiographyStr) + ':')
+        if (line != utf8::Text(kBiographyStr) + ":")
             throw TImportTextFailure();
         getline(*pIStream, line);
-        replace(line.begin(), line.end(), '\t', '\n');
+        replaceAll(line, "\t", "\n");
         _m_biography = line;
     }
 }
@@ -674,8 +674,8 @@ void THero::exportText(std::ostream* pOStream, EGameVersion version) const
     if (_m_bCustomName)
         *pOStream << kNameStr << ':' << '\n' << getName() << '\n';
     if (version >= GAME_VERSION_AB && _m_bCustomBiography) {
-        std::string biography = _m_biography;
-        replace(biography.begin(), biography.end(), '\n', '\t');
+        utf8::Text biography = _m_biography;
+        replaceAll(biography, "\n", "\t");
         *pOStream << kBiographyStr << ':' << '\n' << biography << '\n';
     }
 }
@@ -745,7 +745,7 @@ void TIdentifiedHero::setHeroID(THeroID newHeroID)
     _m_heroID = newHeroID;
 }
 
-std::string TNonRandomHero::getTypeName() const
+utf8::Text TNonRandomHero::getTypeName() const
 {
     return getClassTraits().m_name;
 }

@@ -24,7 +24,6 @@ target_sources(EditorWindows PRIVATE
   src/Editor/RoadToolkit.cpp
   src/Editor/SplashWnd.cpp
   src/Editor/TerrainToolkit.cpp
-  src/Editor/TextCodePage.cpp
   src/Editor/TileHRuler.cpp
   src/Editor/TileVRuler.cpp
   src/Editor/ToolkitBase.cpp

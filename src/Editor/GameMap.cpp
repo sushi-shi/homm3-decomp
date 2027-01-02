@@ -19,6 +19,7 @@
 #include "artifact.h"
 #include "herotraits.h"
 #include "Platform/Random.h"
+#include "Platform/Utf8.h"
 #include "Editor/Array.h"
 #include "Editor/BitsetIterator.h"
 #include "Editor/BlackBox.h"
@@ -367,7 +368,8 @@ public:
     static const TObjectFactory* _s_pObjectFactory;
 
     _TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
-    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion);
+    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text);
     ~_TImpl();
 
     void importText(istream* pIStream);
@@ -395,10 +397,10 @@ public:
     }
     TMapObjectRef getLinkableObjectRef(i32 linkID) const;
 
-    const string& getName() const { return _m_pProperties->m_name; }
-    void setName(const string& newName);
-    const string& getDesc() const { return _m_pProperties->m_desc; }
-    void setDesc(const string& newDesc);
+    const utf8::Text& getName() const { return _m_pProperties->m_name; }
+    void setName(const utf8::Text& newName);
+    const utf8::Text& getDesc() const { return _m_pProperties->m_desc; }
+    void setDesc(const utf8::Text& newDesc);
     TDifficulty getDifficulty() const { return _m_pProperties->m_difficulty; }
     void setDifficulty(TDifficulty newDifficulty) { _m_pProperties->m_difficulty = newDifficulty; }
     u32 getMaxHeroLevel() const { return _m_pProperties->m_maxHeroLevel; }
@@ -674,8 +676,8 @@ private:
             return pEvents;
         }
 
-        string m_name;
-        string m_desc;
+        utf8::Text m_name;
+        utf8::Text m_desc;
         TDifficulty m_difficulty;
         u32 m_maxHeroLevel;
         TRefCountingPtr<TArray<TPlayerInfo, kNumPlayers> > m_paPlayer;
@@ -1073,23 +1075,22 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // cells, the object types and the objects (a town's visiting hero follows
 // it at its location), the timed events, then the players, teams,
 // conditions and the heroes the edition and the map leave available.
-TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
+TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text)
     : _m_pClient(pClient), _m_version(version)
 {
     assert(_m_pClient != NULL);
     assert(pStreamBuf != NULL);
-    TRawIStream stream(pStreamBuf);
+    TRawIStream stream(pStreamBuf, text);
     TGameMapHeader header(stream, fileVersion);
     readMapReserved(stream);
     _m_size = TSize(find(_s_akDimension, _s_akDimension + s_kNumSizes, header.m_dimension) - _s_akDimension);
     assert((i32)_m_size >= (i32)0 && (i32)_m_size < (i32)s_kNumSizes);
     _m_bTwoLayer = header.m_bTwoLayer;
     _m_pProperties->m_name = header.m_name;
-    if (_m_pProperties->m_name.size() > s_kMaxNameLen)
-        _m_pProperties->m_name.erase(s_kMaxNameLen);
+    _m_pProperties->m_name.truncate(s_kMaxNameLen);
     _m_pProperties->m_desc = header.m_desc;
-    if (_m_pProperties->m_desc.size() > s_kMaxDescLen)
-        _m_pProperties->m_desc.erase(s_kMaxDescLen);
+    _m_pProperties->m_desc.truncate(s_kMaxDescLen);
     _m_pProperties->m_difficulty = TDifficulty(header.m_difficulty);
     _m_pProperties->m_maxHeroLevel = header.m_maxHeroLevel;
     for (map<i32, TGameMapHeader::TCustomHero>::const_iterator pCustomHero = header.m_customHeroes.begin();
@@ -1255,18 +1256,18 @@ TGameMap::_TImpl::~_TImpl()
     assert(_m_aLayer.size() == (_m_bTwoLayer ? 2 : 1));
 }
 
-void TGameMap::_TImpl::setName(const string& newName)
+void TGameMap::_TImpl::setName(const utf8::Text& newName)
 {
-    assert(newName.size() <= s_kMaxNameLen);
-    assert(newName.find('\n') == std::string::npos);
-    assert(newName.find('\t') == std::string::npos);
+    assert(newName.characters() <= s_kMaxNameLen);
+    assert(newName.find('\n') == utf8::Text::npos);
+    assert(newName.find('\t') == utf8::Text::npos);
     _m_pProperties->m_name = newName;
 }
 
-void TGameMap::_TImpl::setDesc(const string& newDesc)
+void TGameMap::_TImpl::setDesc(const utf8::Text& newDesc)
 {
-    assert(newDesc.size() <= s_kMaxDescLen);
-    assert(newDesc.find('\t') == std::string::npos);
+    assert(newDesc.characters() <= s_kMaxDescLen);
+    assert(newDesc.find('\t') == utf8::Text::npos);
     _m_pProperties->m_desc = newDesc;
 }
 
@@ -2394,16 +2395,15 @@ struct TFirstOccurenceLess {
 void TGameMap::_TImpl::importText(istream* pIStream)
 {
     assert(pIStream != NULL);
-    static const string kSectionStart("===== ");
-    static const string kSectionEnd(" =====");
-    string line;
+    static const utf8::Text kSectionStart("===== ");
+    static const utf8::Text kSectionEnd(" =====");
+    utf8::Text line;
     getline(*pIStream, line);
     if (line != kSectionStart + kMapNameStr + kSectionEnd)
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxNameLen)
-        line.erase(s_kMaxNameLen);
-    replace(line.begin(), line.end(), '\t', ' ');
+    line.truncate(s_kMaxNameLen);
+    replaceAll(line, "\t", " ");
     setName(line);
     getline(*pIStream, line);
     if (!line.empty())
@@ -2412,9 +2412,8 @@ void TGameMap::_TImpl::importText(istream* pIStream)
     if (line != kSectionStart + kMapDescriptionStr + kSectionEnd)
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxDescLen)
-        line.erase(s_kMaxDescLen);
-    replace(line.begin(), line.end(), '\t', '\n');
+    line.truncate(s_kMaxDescLen);
+    replaceAll(line, "\t", "\n");
     setDesc(line);
     getline(*pIStream, line);
     if (!line.empty())
@@ -2477,22 +2476,21 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                 THeroPrototype& editedPrototype = (*_m_pProperties->m_aHeroPrototype)[heroID];
                 if (bCustomName) {
                     getline(*pIStream, line);
-                    if (line != string(kNameStr) + ':')
+                    if (line != utf8::Text(kNameStr) + ":")
                         throw TImportTextFailure();
                     getline(*pIStream, line);
-                    if (line.size() > THeroPrototype::s_kMaxNameLen)
-                        line.erase(THeroPrototype::s_kMaxNameLen);
-                    replace(line.begin(), line.end(), '\t', ' ');
+                    line.truncate(THeroPrototype::s_kMaxNameLen);
+                    replaceAll(line, "\t", " ");
                     if (_isspace(line))
                         throw TImportTextFailure();
                     editedPrototype.setName(line);
                 }
                 if (bCustomBiography) {
                     getline(*pIStream, line);
-                    if (line != string(kBiographyStr) + ':')
+                    if (line != utf8::Text(kBiographyStr) + ":")
                         throw TImportTextFailure();
                     getline(*pIStream, line);
-                    replace(line.begin(), line.end(), '\t', '\n');
+                    replaceAll(line, "\t", "\n");
                     editedPrototype.setBiography(line);
                 }
             }
@@ -2548,7 +2546,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                 if (c != ' ')
                     throw TImportTextFailure();
                 getline(*pIStream, line);
-                if (line != string("***") + obj.getTypeName() + string("***"))
+                if (line != utf8::Text("***") + obj.getTypeName() + utf8::Text("***"))
                     throw TImportTextFailure();
                 TGameObject* pObj = getPLayer(layerNum)->getPObject(*iter);
                 try {
@@ -2574,11 +2572,11 @@ void TGameMap::_TImpl::importText(istream* pIStream)
 void TGameMap::_TImpl::exportText(ostream* pOStream) const
 {
     assert(pOStream != NULL);
-    static const string kSectionStart("===== ");
-    static const string kSectionEnd(" =====");
+    static const utf8::Text kSectionStart("===== ");
+    static const utf8::Text kSectionEnd(" =====");
     *pOStream << kSectionStart + kMapNameStr + kSectionEnd << '\n' << getName() << "\n\n";
-    string desc = getDesc();
-    replace(desc.begin(), desc.end(), '\n', '\t');
+    utf8::Text desc = getDesc();
+    replaceAll(desc, "\n", "\t");
     *pOStream << kSectionStart + kMapDescriptionStr + kSectionEnd << '\n' << desc << "\n\n";
     *pOStream << kSectionStart + kRumorsStr + kSectionEnd << '\n';
     for (vector<TRumor>::const_iterator pRumor = getRumors().begin(); pRumor != getRumors().end(); pRumor++) {
@@ -2613,8 +2611,8 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
                 if (bCustomName)
                     *pOStream << kNameStr << ':' << '\n' << prototype.getName() << '\n';
                 if (bCustomBiography) {
-                    string biography = prototype.getBiography();
-                    replace(biography.begin(), biography.end(), '\n', '\t');
+                    utf8::Text biography = prototype.getBiography();
+                    replaceAll(biography, "\n", "\t");
                     *pOStream << kBiographyStr << ':' << '\n' << biography << '\n';
                 }
             }
@@ -2633,7 +2631,7 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
                     loc -= obj.getTriggerLoc();
                 *pOStream << "\n(" << static_cast<i32>(loc.x()) << ", " << static_cast<i32>(loc.y()) << ", "
                           << static_cast<i32>(layerNum) << ") "
-                          << string("***") + obj.getTypeName() + string("***") << '\n';
+                          << utf8::Text("***") + obj.getTypeName() + utf8::Text("***") << '\n';
                 obj.exportText(pOStream, getVersion());
             }
         }
@@ -2772,7 +2770,7 @@ void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, i32 version)
             prototype.setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
         bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom) {
-            string biography;
+            utf8::Text biography;
             *pIStream >> biography;
             prototype.setBiography(biography);
         }
@@ -3792,8 +3790,9 @@ TGameMap::TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwo
 {
 }
 
-TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
-    : _m_pImpl(_TImpl(pClient, version, pStreamBuf, fileVersion))
+TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion,
+           const textimport::Map& text)
+    : _m_pImpl(_TImpl(pClient, version, pStreamBuf, fileVersion, text))
 {
 }
 
@@ -3817,12 +3816,12 @@ TGameMap::TLayer* TGameMap::getPLayer(u32 num)
     return _m_pImpl->getPLayer(num);
 }
 
-void TGameMap::setName(const string& newName)
+void TGameMap::setName(const utf8::Text& newName)
 {
     _m_pImpl->setName(newName);
 }
 
-void TGameMap::setDesc(const string& newDesc)
+void TGameMap::setDesc(const utf8::Text& newDesc)
 {
     _m_pImpl->setDesc(newDesc);
 }
@@ -4064,12 +4063,12 @@ const TGameMap::TLayer* TGameMap::getPLayer(u32 num) const
     return _m_pImpl->getPLayer(num);
 }
 
-const string& TGameMap::getName() const
+const utf8::Text& TGameMap::getName() const
 {
     return _m_pImpl->getName();
 }
 
-const string& TGameMap::getDesc() const
+const utf8::Text& TGameMap::getDesc() const
 {
     return _m_pImpl->getDesc();
 }

@@ -2,6 +2,7 @@
 // the file's own, but for the exceptions below, which the original editor
 // has too.
 #include "map_test.h"
+#include "utf8_fields.h"
 
 #include <algorithm>
 #include <array>
@@ -108,7 +109,7 @@ Layout layoutOf(const std::string& map)
 {
     TracingBuf traced(map);
     Client client;
-    readMap(&client, &traced);
+    readMap(&client, &traced, textimport::Map::fromData(map));
     Layout layout;
     const std::vector<std::size_t>& places = traced.objects();
     const std::size_t end = places.at(0) - 4;
@@ -326,6 +327,7 @@ void map_test::roundTrip()
             != std::end(kUnsortedBackpack);
         if (backpack)
             expected = withSortedBackpack(expected);
+        expectUtf8Fields(expected, saved);
         if (expected != saved) {
             for (const std::string& object : droppedObjects(layoutOf(file), layoutOf(saved)))
                 std::printf("%s: lost %s\n", name.c_str(), object.c_str());
@@ -338,7 +340,7 @@ void map_test::roundTrip()
         packing += packed == pack(file);
 
         // The saved map loads as the same one, from a file of the player's.
-        const std::string copy = mapPath("copy.map");
+        const auto copy = mapPath("copy.map");
         saveMap(*load(name), copy);
         checkSame(pack(saved), readFile(copy), name + " in a file");
         checkSame(saved, unpackedBytes(*load("copy.map")), name + " loaded again");

@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -940,9 +941,9 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
 void advManager::OnDeadPlayer(CMapChange* pMapChange)
 {
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
-    sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+    utf8::Text text = language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             gpGame->GetPlayerName(change->m_playerPos));
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+    NormalDialog(text, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                  RES_COLOR, change->m_playerPos, const_no_resource, -1,
                  NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
 }

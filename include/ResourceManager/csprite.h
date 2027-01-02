@@ -1,6 +1,7 @@
 #ifndef HOMM3_CSPRITE_H
 #define HOMM3_CSPRITE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "bitmap16.h"
 #include "csequence.h"
@@ -81,7 +82,7 @@ private:
     CSprite();
 
 public:
-    CSprite(const char* name, i32 sprtype, i32 w, i32 h);
+    CSprite(utf8::View name, i32 sprtype, i32 w, i32 h);
     virtual ~CSprite();
 
     i32 GetWidth() const { return Width; }
@@ -89,11 +90,11 @@ public:
     i32 GetHeight() const { return Height; }
     void AllocateSeq(i32 seqnum, i32 numFrames);
     i32 AddFrame(i32 seqnum, CSpriteFrame* frame);
-    void AddFrame(i32 seqnum, const char* name);
-    i32 AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+    void AddFrame(i32 seqnum, utf8::View name);
+    i32 AddFrame(i32 seqnum, utf8::View name, i32 w, i32 h,
                  u8* data, i32 csize, TEncodingMethod encoding,
                  i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY);
-    i32 AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+    i32 AddFrame(i32 seqnum, utf8::View name, i32 w, i32 h,
                  u8* data, i32 csize, TEncodingMethod encoding);
     void clear();
 
@@ -357,10 +358,10 @@ public:
     {
         return seqnum < numSequences && validSeqMask[seqnum];
     }
-    static i32 GetSpriteType(const char* name);
-    static i32 GetSequenceID(i32 type, const char* name);
-    static const char* GetSequenceName(i32 type, i32 num);
-    static const char* GetSpriteTypeName(const i32 type);
+    static i32 GetSpriteType(utf8::View name);
+    static i32 GetSequenceID(i32 type, utf8::View name);
+    static utf8::View GetSequenceName(i32 type, i32 num);
+    static utf8::View GetSpriteTypeName(const i32 type);
 };
 
 inline void CSprite::Draw(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,

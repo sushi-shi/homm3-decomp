@@ -2,6 +2,7 @@
 #define HOMM3_HEROID_H
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 // The file byte 0xff represents eHeroNone. A hero's id and portrait
 // both index akHeroTraits. Names in the dialog come from hotraits.txt.
@@ -175,7 +176,9 @@ const i32 ROE_CATHERINE_ID = 128;
 const i32 ROE_SECOND_SPECIAL_ID = 129;
 const i32 HERO_ID_NONE_BYTE = 0xff;
 
-const i32 kMaxHeroNameLength = 12;
+// A hero has the same name on the map, in the game and on a guest's
+// machine. Twelve Unicode scalars can take up to 48 bytes.
+using THeroName = utf8::FixedText<12>;
 
 // General Kendal's portrait and biography follow the playable heroes.
 const i32 GENERAL_KENDAL_PORTRAIT = kNumHeroes;

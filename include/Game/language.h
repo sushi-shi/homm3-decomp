@@ -5,13 +5,11 @@
 #ifndef HOMM3_LANGUAGE_H
 #define HOMM3_LANGUAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
 #include "messages.h"
-
-class CharacterSet;
 
 namespace language {
 
@@ -19,43 +17,31 @@ namespace language {
 // selected language's release does it. False where it is the English one.
 bool TypedKey(i32& code, i32 qualifier);
 
-// The Windows code page of the selected language's text.
-i32 CodePage();
-
 // Where the selected language's button lies in its window, for a button
 // that has not the English one's size, as Polish ones of the main menu. The
 // button is drawn and pressed there. False where the English place serves.
-bool PlaceOf(const char* picture, i32& x, i32& y, i32& width, i32& height);
+bool PlaceOf(utf8::View picture, i32& x, i32& y, i32& width, i32& height);
 
 // English is language 0.
 i32 Count();
 i32 Current();
 
-// The language's name as its release writes it, in its code page.
-const char* Name(i32 index);
+// The language's name in UTF-8.
+utf8::View Name(i32 index);
 
 // The language's code, such as "fr" or "zh-cn", the folder of its pack in small
 // letters; "en" for English.
-std::string Code(i32 index);
+utf8::Text Code(i32 index);
 
 // A file of a language's pack, or nothing in English.
-std::string FileOf(i32 index, const std::string& name);
+utf8::Text FileOf(i32 index, const utf8::Text& name);
 // The same of the selected language.
-std::string PackFile(const std::string& name);
+utf8::Text PackFile(const utf8::Text& name);
 // A message of the program in a language (messages.h), or in English where the
 // language has none.
-const char* MessageOf(i32 index, const char* code);
+utf8::View MessageOf(i32 index, utf8::View code);
 // The catalogs of maps in that pack.
-std::vector<std::string> PackMaps();
-
-// The characters of a double-byte code page from an installed pack, or NULL.
-const CharacterSet* CharactersOf(i32 codePage);
-// Whether an installed language draws this character of a code page that is not
-// the selected one's.
-bool DrawsForeign(i32 codePage, i32 code);
-// Whether the selected language's fonts are known to draw this letter above
-// 0x7F. English says no: its title font has damaged small letters with accents.
-bool Draws(i32 letter);
+std::vector<utf8::Text> PackMaps();
 
 // Switch the game's text, fonts and pictures now and remember the choice.
 // Open windows show the change when they are drawn again.

@@ -17,7 +17,9 @@
 #include "Dialogs/WindowPainter.h"
 #include "Editor/Resources.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "captions.h"
+#include "messages.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
@@ -31,7 +33,7 @@ namespace {
 
 struct Program {
     const Resources& resources;
-    const char* textFile;
+    utf8::View textFile;
     const std::vector<CaptionRow>& captions;
     const std::vector<std::vector<i32>>& menus;
 };
@@ -48,27 +50,26 @@ public:
     {
         if (!game || !*game)
             return;
-        std::string folder = game;
-        char found[4096];
-        if (platform::resolvePath((folder + "/Data").c_str(), found, sizeof(found)))
-            folder = found;
-        ResourceManager::SetPath((folder + "/").c_str());
+        auto folder = utf8::Text::fromBytes(game);
+        if (platform::fileExists(folder + "/Data"))
+            folder += "/Data";
+        ResourceManager::SetPath(folder + "/");
         ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
         ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;
         if (!ResourceManager::Open(false, true, &error))
-            throw std::runtime_error("no installed game in " + folder);
+            throw std::runtime_error("no installed game in " + folder.bytes());
         m_text = ResourceManager::GetText(program.textFile);
     }
 
     bool isThere() const { return m_text != nullptr; }
 
-    std::string row(i32 index, i32 number = 1) const
+    utf8::Text row(i32 index, i32 number = 1) const
     {
-        std::string text = m_text->GetText(index);
+        utf8::Text text = m_text->GetText(index);
         for (const char* mark : { "%d", "%s" }) {
-            const size_t place = text.find(mark);
-            if (place != std::string::npos)
-                text.replace(place, 2, mark[1] == 'd' ? std::to_string(number) : "Red");
+            const size_t place = text.find(utf8::View::parse(mark));
+            if (place != utf8::Text::npos)
+                text.replace(place, 2, mark[1] == 'd' ? utf8::Text::number(number) : "Red");
         }
         return text;
     }
@@ -87,7 +88,7 @@ Image colorful(i32 width, i32 height)
     return imageFrom15Bit(pixels.data(), width, height, width);
 }
 
-std::string captionFor(const Program& program, const Texts& texts, i32 dialog, const Control* control)
+utf8::Text captionFor(const Program& program, const Texts& texts, i32 dialog, const Control* control)
 {
     const i32 id = control ? control->id() : 0;
     for (const CaptionRow& row : program.captions)
@@ -98,16 +99,19 @@ std::string captionFor(const Program& program, const Texts& texts, i32 dialog, c
     if (!control->text().empty())
         return control->text();
     // The radio buttons of the teams stand under their numbers.
-    if (texts.isThere())
-        return control->kind() == Kind::Text && !control->has(kFrame) ? "(text)"
-               : control->kind() == Kind::PushButton                  ? "(button)"
-                                                                      : "";
-    return id == IDC_STATIC || control->has(kFrame) ? "" : std::to_string(id);
+    if (texts.isThere()) {
+        if (control->kind() == Kind::Text && !control->has(kFrame))
+            return "(text)";
+        if (control->kind() == Kind::PushButton)
+            return "(button)";
+        return "";
+    }
+    return id == IDC_STATIC || control->has(kFrame) ? "" : utf8::Text::number(id);
 }
 
 void fillItems(ItemControl& items, i32 count)
 {
-    static const char* const kNames[] = { "Archer", "Marksman", "Griffin", "Royal Griffin", "Swordsman", "Crusader",
+    static const utf8::View kNames[] = { "Archer", "Marksman", "Griffin", "Royal Griffin", "Swordsman", "Crusader",
                                           "Monk", "Zealot", "Cavalier", "Champion", "Angel", "Archangel" };
     for (i32 index = 0; index < count; ++index)
         items.add(kNames[index % 12]);
@@ -142,10 +146,10 @@ private:
             static_cast<Button&>(control).setCheck(control.has(kGroupStart));
             break;
         case Kind::Edit:
-            control.setText(control.has(kDigits)  ? "25"
-                            : control.has(kLines) ? "The guards of this place let nobody pass who does not carry the red key.\r\n\r\n"
-                                                    "They will tell where it was seen last, for a price."
-                                                  : "A name");
+            control.setText(control.has(kDigits)  ? utf8::View("25")
+                            : control.has(kLines) ? utf8::View("The guards of this place let nobody pass who does not carry the red key.\r\n\r\n"
+                                                    "They will tell where it was seen last, for a price.")
+                                                  : utf8::View("A name"));
             break;
         case Kind::Combo:
             fillItems(static_cast<Combo&>(control), 12);
@@ -175,14 +179,14 @@ private:
         }
         case Kind::TabStrip:
             for (const char* text : { "Proposal", "Progress", "Completion" })
-                static_cast<TabStrip&>(control).add(text);
+                static_cast<TabStrip&>(control).add(utf8::View::parse(text));
             break;
         case Kind::Table: {
             auto& table = static_cast<Table&>(control);
             table.addColumn("Name", table.innerWidth() * 2 / 3);
             table.addColumn("Location", table.innerWidth() / 3);
             for (const char* text : { "Centaur Axe", "Shield of the Dwarven Lords", "Helm of the Alabaster Unicorn" })
-                table.setCell(table.insert(table.count(), text), 1, "Backpack");
+                table.setCell(table.insert(table.count(), utf8::View::parse(text)), 1, "Backpack");
             table.select(1);
             break;
         }
@@ -229,7 +233,7 @@ private:
 
     static void setTexts(const Program& program, const Texts& texts, Menu& menu, size_t& next)
     {
-        std::vector<std::string> rows;
+        std::vector<utf8::Text> rows;
         for (i32 row : program.menus.at(next++))
             rows.push_back(texts.row(row));
         menu.setTexts(rows);
@@ -238,17 +242,17 @@ private:
                 setTexts(program, texts, *item.submenu, next);
     }
 
-    std::string prompt(i32 command) const override { return "Command " + std::to_string(command); }
-    std::string tip(i32 command) const override { return std::to_string(command); }
+    utf8::Text prompt(i32 command) const override { return "Command " + utf8::Text::number(command); }
+    utf8::Text tip(i32 command) const override { return utf8::Text::number(command); }
     void nothing() {}
 };
 
 struct Options {
-    std::string save;
+    utf8::Text save;
     bool misfits = false;
 };
 
-bool save(WindowPainter& painter, Desktop& desktop, const std::string& path, const Dialog* dialog)
+bool save(WindowPainter& painter, Desktop& desktop, const utf8::Text& path, const Dialog* dialog)
 {
     // Dear ImGui is done with a new window after a few pictures.
     for (i32 picture = 0; picture < 4; ++picture)
@@ -275,7 +279,7 @@ i32 listMisfits(const Program& program, const Dialog& dialog, const char* name)
     return count;
 }
 
-i32 show(const Program& program, const Options& options, const std::string& wanted)
+i32 show(const Program& program, const Options& options, const utf8::Text& wanted)
 {
     const Texts texts(program, getenv("HOMM3_DATA"));
     if (options.misfits && !texts.isThere()) {
@@ -295,16 +299,15 @@ i32 show(const Program& program, const Options& options, const std::string& want
     i32 shown = 0;
     i32 wrong = 0;
     for (const DialogTemplate& shape : program.resources.dialogs) {
-        if (wanted != "all" && wanted != shape.name && wanted != std::to_string(shape.id))
+        if (wanted != "all" && wanted != shape.name && wanted != utf8::Text::number(shape.id))
             continue;
         ++shown;
         GalleryDialog dialog(program, texts, shape.id);
         if (options.misfits)
-            wrong += listMisfits(program, dialog, shape.name);
+            wrong += listMisfits(program, dialog, shape.name.c_str());
         if (!options.save.empty()) {
             dialog.open();
-            char name[16];
-            snprintf(name, sizeof(name), "/%03d_", shape.id);
+            const auto name = language::FormatText("/%03d_", shape.id);
             const bool saved = save(*painter, desktop, options.save + name + shape.name + ".png", &dialog);
             dialog.close(IDCANCEL);
             if (!saved)
@@ -326,12 +329,14 @@ i32 show(const Program& program, const Options& options, const std::string& want
 
 int main(int argc, char** argv)
 {
-    const std::vector<std::string> arguments(argv + 1, argv + argc);
+    std::vector<utf8::Text> arguments;
+    for (i32 i = 1; i < argc; ++i)
+        arguments.push_back(utf8::Text::fromBytes(argv[i]));
     const Program* program = nullptr;
-    std::string wanted = "all";
+    utf8::Text wanted = "all";
     Options options;
     for (size_t index = 0; index < arguments.size(); ++index) {
-        const std::string& argument = arguments[index];
+        const utf8::Text& argument = arguments[index];
         if (index == 0)
             program = argument == "map" ? &kPrograms[0] : argument == "campaign" ? &kPrograms[1] : nullptr;
         else if (argument == "--save" && index + 1 < arguments.size())

@@ -6,7 +6,6 @@
 #include <string.h>
 #include <vector>
 
-#include "autoarrayptr.h"
 #include "creaturetype.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -23,8 +22,8 @@ public:
     {
     }
 
-    virtual const char* getBaseCreatureName() const { return akCreatureTypeTraits[_m_baseType].m_name; }
-    virtual const char* getUpgradeCreatureName() const { return akCreatureTypeTraits[_m_upgradeType].m_name; }
+    virtual utf8::View getBaseCreatureName() const { return akCreatureTypeTraits[_m_baseType].m_name; }
+    virtual utf8::View getUpgradeCreatureName() const { return akCreatureTypeTraits[_m_upgradeType].m_name; }
 
 private:
     TCreatureType _m_baseType;
@@ -38,47 +37,27 @@ public:
 
     static void initialize();
 
-    virtual const char* getBaseCreatureName() const { return _s_akBaseName[_m_type]; }
-    virtual const char* getUpgradeCreatureName() const { return _s_akUpgradeName[_m_type]; }
+    virtual utf8::View getBaseCreatureName() const { return _s_akBaseName[_m_type]; }
+    virtual utf8::View getUpgradeCreatureName() const { return _s_akUpgradeName[_m_type]; }
 
 private:
-    static const char* _s_akBaseName[TTown::s_kNumGeneratorTypes];
-    static const char* _s_akUpgradeName[TTown::s_kNumGeneratorTypes];
+    static utf8::View _s_akBaseName[TTown::s_kNumGeneratorTypes];
+    static utf8::View _s_akUpgradeName[TTown::s_kNumGeneratorTypes];
 
     TTown::TGeneratorType _m_type;
 };
 
-const char* TIndeterminateGeneratorTraits::_s_akBaseName[TTown::s_kNumGeneratorTypes];
-const char* TIndeterminateGeneratorTraits::_s_akUpgradeName[TTown::s_kNumGeneratorTypes];
+utf8::View TIndeterminateGeneratorTraits::_s_akBaseName[TTown::s_kNumGeneratorTypes];
+utf8::View TIndeterminateGeneratorTraits::_s_akUpgradeName[TTown::s_kNumGeneratorTypes];
 
 void TIndeterminateGeneratorTraits::initialize()
 {
-    static TAutoArrayPtr<char> pNames(NULL);
-    {
-        TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("crgenerc.txt"));
-        if (!pTextResource.get())
-            throw TRuntimeError();
-        i32 size = 0;
-        u32 i;
-        for (i = 0; i < TTown::s_kNumGeneratorTypes * 2; i++)
-            size += strlen(pTextResource->GetText(i)) + 1;
-        pNames = TAutoArrayPtr<char>(new char[size]);
-        if (!pNames.get())
-            throw TAllocationFailure();
-        char* p = pNames.get();
-        for (i = 0; i < TTown::s_kNumGeneratorTypes * 2; i++) {
-            const char* text = pTextResource->GetText(i);
-            i32 length = strlen(text) + 1;
-            memcpy(p, text, length);
-            p += length;
-        }
-    }
-    const char* p = pNames.get();
-    for (u32 type = 0; type < TTown::s_kNumGeneratorTypes; type++) {
-        _s_akBaseName[type] = p;
-        p += strlen(p) + 1;
-        _s_akUpgradeName[type] = p;
-        p += strlen(p) + 1;
+    TResourcePtr<TTextResource> text(ResourceManager::GetText("crgenerc.txt"));
+    if (!text.get())
+        throw TRuntimeError();
+    for (u32 type = 0; type < TTown::s_kNumGeneratorTypes; ++type) {
+        _s_akBaseName[type] = ResourceManager::KeepText(text->GetText(2 * type));
+        _s_akUpgradeName[type] = ResourceManager::KeepText(text->GetText(2 * type + 1));
     }
 }
 
@@ -471,32 +450,12 @@ bool TTown::TTypeTraits::hasMageGuildLevel(u32 level) const
 
 void InitializeTownTypeTraitsTable()
 {
-    {
-        static TAutoArrayPtr<char> pTypeNames(NULL);
-        TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("towntype.txt"));
-        if (!pTextResource.get())
-            throw TRuntimeError();
-        i32 size = 0;
-        u32 i;
-        for (i = 0; i < kNumTownTypes; i++)
-            size += strlen(pTextResource->GetText(i)) + 1;
-        pTypeNames = TAutoArrayPtr<char>(new char[size]);
-        if (!pTypeNames.get())
-            throw TAllocationFailure();
-        char* p = pTypeNames.get();
-        for (i = 0; i < kNumTownTypes; i++) {
-            const char* text = pTextResource->GetText(i);
-            i32 length = strlen(text) + 1;
-            memcpy(p, text, length);
-            aTownTypeTraitsImp[i].m_pName = p;
-            p += length;
-        }
-    }
-    static TAutoArrayPtr<char> pRandomName(new char[strlen(kRandomTownStr) + 1]);
-    if (!pRandomName.get())
-        throw TAllocationFailure();
-    strcpy(pRandomName.get(), kRandomTownStr);
-    aTownTypeTraitsImp[kNumTownTypes].m_pName = pRandomName.get();
+    TResourcePtr<TTextResource> towns(ResourceManager::GetText("towntype.txt"));
+    if (!towns.get())
+        throw TRuntimeError();
+    for (i32 i = 0; i < kNumTownTypes; ++i)
+        aTownTypeTraitsImp[i].m_pName = ResourceManager::KeepText(towns->GetText(i));
+    aTownTypeTraitsImp[kNumTownTypes].m_pName = kRandomTownStr;
 
     enum TTextTableID {
         eTextTableNone = -1,
@@ -505,40 +464,15 @@ void InitializeTownTypeTraitsTable()
         eTextTableDwelling,
         kNumTextTables
     };
-    const char* akTextTableName[kNumTextTables];
+    utf8::View akTextTableName[kNumTextTables];
     akTextTableName[eTextTableNeutral] = "bldgneut.txt";
     akTextTableName[eTextTableSpecial] = "bldgspec.txt";
     akTextTableName[eTextTableDwelling] = "dwelling.txt";
-    static TAutoArrayPtr<char> apTextTable[kNumTextTables];
-    std::vector<char*> aapBldgTextEntry[kNumTextTables];
-    for (u32 table = 0; table < kNumTextTables; table++) {
-        TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet(akTextTableName[table]));
-        if (!pSpreadsheet.get())
+    TResourcePtr<TSpreadsheetResource> tables[kNumTextTables];
+    for (u32 table = 0; table < kNumTextTables; ++table) {
+        tables[table] = ResourceManager::GetSpreadsheet(akTextTableName[table]);
+        if (!tables[table].get())
             throw TRuntimeError();
-        u32 numRows = pSpreadsheet->GetNumberOfRows();
-        i32 size = 0;
-        u32 row;
-        for (row = 0; row < numRows; row++)
-            if (pSpreadsheet->GetNumberOfColumns(row) >= 2)
-                size += strlen(pSpreadsheet->GetRow(row)[0]) + strlen(pSpreadsheet->GetRow(row)[1]) + 2;
-        apTextTable[table] = TAutoArrayPtr<char>(new char[size]);
-        if (!apTextTable[table].get())
-            throw TAllocationFailure();
-        aapBldgTextEntry[table].reserve(numRows);
-        char* p = apTextTable[table].get();
-        for (row = 0; row < numRows; row++) {
-            aapBldgTextEntry[table].push_back(p);
-            if (pSpreadsheet->GetNumberOfColumns(row) >= 2) {
-                const char* text = pSpreadsheet->GetRow(row)[0];
-                u32 length = strlen(text) + 1;
-                memcpy(p, text, length);
-                p += length;
-                text = pSpreadsheet->GetRow(row)[1];
-                length = strlen(text) + 1;
-                memcpy(p, text, length);
-                p += length;
-            }
-        }
     }
 
     struct TBuildingTextRef {
@@ -721,9 +655,9 @@ void InitializeTownTypeTraitsTable()
         for (u32 building = 0; building < kNumBuildings; building++) {
             const TBuildingTextRef& kBuildingTextRef = akTypeTextRef[building];
             if (kBuildingTextRef.m_tableID != eTextTableNone) {
-                const char* pName = aapBldgTextEntry[kBuildingTextRef.m_tableID][kBuildingTextRef.m_index];
-                aBuildingTraits[building].m_pName = pName;
-                aBuildingTraits[building].m_pDescription = pName + strlen(pName) + 1;
+                const auto& row = tables[kBuildingTextRef.m_tableID]->GetRow(kBuildingTextRef.m_index);
+                aBuildingTraits[building].m_pName = ResourceManager::KeepText(row[0]);
+                aBuildingTraits[building].m_pDescription = ResourceManager::KeepText(row[1]);
             }
         }
     }

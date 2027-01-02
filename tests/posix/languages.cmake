@@ -186,13 +186,13 @@ foreach(code IN LISTS codes)
 endforeach()
 
 # A pack the game cannot show is refused with the reason and left out of the
-# switch: an older format (language.ini), a newer one, an unknown code page.
+# switch: the first format, a newer one, and the last pre-UTF-8 format.
 set(directory "${WORK}/refused")
 set(folders "${directory}/user/languages")
 file(MAKE_DIRECTORY "${directory}/shots")
 file(WRITE "${folders}/old/language.ini" "name=Old\ncodepage=1252\n")
 file(WRITE "${folders}/new/pack.ini" "format=99\nname=New\ncodepage=1252\n")
-file(WRITE "${folders}/page/pack.ini" "format=5\nname=Page\ncodepage=1253\n")
+file(WRITE "${folders}/previous/pack.ini" "format=5\nname=Previous\ncodepage=1253\n")
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -E env
     "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
@@ -203,9 +203,9 @@ execute_process(
   WORKING_DIRECTORY "${directory}"
   RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output TIMEOUT 900)
 foreach(line
-    "old.language.ini: the pack has format 2 and this game reads format 5"
-    "new.pack.ini: the pack has format 99 and this game reads format 5"
-    "page.pack.ini: this game does not know the pack's code page 1253")
+    "old.language.ini: the pack has format 2 and this game reads format 6"
+    "new.pack.ini: the pack has format 99 and this game reads format 6"
+    "previous.pack.ini: the pack has format 5 and this game reads format 6")
   if(NOT output MATCHES "${line}")
     message(FATAL_ERROR "no report \"${line}\" in\n${output}")
   endif()

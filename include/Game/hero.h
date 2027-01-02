@@ -7,6 +7,7 @@
 #include <string>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 #include "adventureobjecttype.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -137,8 +138,8 @@ public:
         type = eArtifactSpellScroll;
         spell = new_spell;
     }
-    void get_rollover_text(char* buffer) const;
-    std::string get_description() const;
+    void get_rollover_text(utf8::Text& buffer) const;
+    utf8::Text get_description() const;
 };
 
 // Retreat and surrender affect the garrison and the hero's return to the tavern.
@@ -193,7 +194,7 @@ public:
     // lack this field, and campaign setup clears it for crossover heroes.
     i32 m_mapIdentifier;
     i8 playerOwner;
-    char name[kMaxHeroNameLength + 1];
+    THeroName name;
     THeroClass hero_class;
     u8 portrait;
     i32 targetX;
@@ -348,7 +349,7 @@ public:
     {
         return m_hasCustomBiography;
     }
-    void set_custom_bio(const char* biography)
+    void set_custom_bio(utf8::View biography)
     {
         m_hasCustomBiography = true;
         m_biography = biography;
@@ -442,7 +443,7 @@ public:
     // Insert at the requested position, or use the first free slot for -1.
     bool add_to_backpack(const type_artifact& artifact, i32 slot = -1);
     void DestroySiegeWeaponArtifact(TCreatureType creature_type);
-    std::string get_backpack_error(TArtifact artifact) const;
+    utf8::Text get_backpack_error(TArtifact artifact) const;
     // Try to equip the item first, then use the backpack. The two flags
     // control the combination offer and the victory check.
     bool GiveArtifact(const type_artifact& artifact, bool allowAssembly = true,
@@ -450,9 +451,9 @@ public:
     void UseSpell(i32 cost);
     void hire(i32 iPlayer, type_point point);
     // The name on the screen. The field name holds the map's bytes.
-    const char* get_name() const;
+    utf8::View get_name() const;
     bool has_default_name() const;
-    const char* get_class_name() const;
+    utf8::View get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
     bool IsWieldingArtifact(TArtifact whichArtifact) const;
@@ -460,11 +461,11 @@ public:
     bool remove_artifact(TArtifact artifact);
     void TransferArtifacts(hero* src);
     bool IsMobile() const;
-    const char* GetSpecificAbilityText();
-    const char* GetSpecificAbilityTextShort();
+    utf8::View GetSpecificAbilityText();
+    utf8::View GetSpecificAbilityTextShort();
     i32 get_value_of_spell(SpellID spell) const;
-    std::string get_luck_description() const;
-    std::string get_morale_description() const;
+    utf8::Text get_luck_description() const;
+    utf8::Text get_morale_description() const;
     i32 GetLuck(const hero* otherHero, bool on_cursed_ground,
                 bool apply_limits) const;
     i32 GetMorale(const hero* otherHero, bool on_cursed_ground,
@@ -579,13 +580,12 @@ public:
 
     bool IsMale() const;
     TCreatureType getNecromancyCreature();
-    const char* get_biography() const;
+    utf8::View get_biography() const;
     bool hasCombinationArtifactComponents(i32 combination);
     bool assembleCombinationArtifact(i32 combination, i32 slot);
     void offerCombinationArtifactAssembly(i32 slot);
     boat* find_summonable_boat() const;
     void PlaceInMap(i32 iPlayer, type_point point, bool reset_flags);
-    void loadUnversioned(TAbstractFile* infile);
     i32 load(TAbstractFile* infile, i32 saveVersion);
     i32 save(TAbstractFile* outfile);
 };
@@ -762,32 +762,26 @@ inline bool hero::SpellIsAvailable(i32 spell) const
     return available_spells[spell];
 }
 
-// A hero in CTradeRequestMsg and CHeroUpdateMsg. The original sends the whole
-// object, 1170 bytes. A current std::string is larger than the 16 bytes of
-// Visual C++ 6.0's, so the record keeps those 16 bytes and leaves them zero.
-// The original reads that as an empty string. The receiver keeps its own copy
-// of the biography, which came with the map.
-//
-//   +------+----+--------+-----------+--------+
-//   | head | id | middle | biography |  tail  |
-//   +------+----+--------+-----------+--------+
+// Heroes in CTradeRequestMsg and CHeroUpdateMsg carry their full name.
+// The receiver keeps its copy of the biography that came with the map.
 // A hero has private members, so C++ leaves offsetof to the compiler. All of
 // ours give the member's place.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 struct THeroRecord {
-    enum { BIOGRAPHY_SIZE = 16 };
     u8 m_head[offsetof(hero, id)];
     THeroID id;
-    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
-    u8 m_biography[BIOGRAPHY_SIZE];
+    u8 m_identity[offsetof(hero, name) - offsetof(hero, id) - sizeof(THeroID)];
+    THeroName m_name;
+    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, hero_class)];
     u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(MapText)];
 
     THeroRecord& operator=(const hero& source)
     {
         const u8* bytes = reinterpret_cast<const u8*>(&source);
-        memcpy(this, bytes, offsetof(hero, m_biography));
-        memset(m_biography, 0, sizeof(m_biography));
+        memcpy(this, bytes, offsetof(hero, name));
+        m_name = source.name;
+        memcpy(m_middle, bytes + offsetof(hero, hero_class), sizeof(m_middle));
         memcpy(m_tail, bytes + sizeof(hero) - sizeof(m_tail), sizeof(m_tail));
         return *this;
     }
@@ -796,7 +790,9 @@ struct THeroRecord {
 inline hero& hero::operator=(const THeroRecord& record)
 {
     u8* bytes = reinterpret_cast<u8*>(this);
-    memcpy(bytes, &record, offsetof(hero, m_biography));
+    memcpy(bytes, &record, offsetof(hero, name));
+    name = record.m_name;
+    memcpy(bytes + offsetof(hero, hero_class), record.m_middle, sizeof(record.m_middle));
     memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
     return *this;
 }
@@ -902,7 +898,7 @@ public:
     void update_slot(TArtifactSlot slot);
     void update_all_slots();
 private:
-    void HeroMessageUpdate(char* cText);
+    void HeroMessageUpdate(utf8::View cText);
     void UpdateHeroScreenStatusBar(struct message& msg);
     void UpdateHeroLocator(i32 iWhich);
 public:

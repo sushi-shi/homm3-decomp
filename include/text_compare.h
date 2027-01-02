@@ -14,6 +14,7 @@
 #include <stddef.h>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 inline i32 foldCase(char letter)
 {
@@ -40,6 +41,16 @@ inline i32 compareIgnoringCase(const char* left, const char* right, size_t count
         --count;
     }
     return count > 0 ? foldCase(*left) - foldCase(*right) : 0;
+}
+
+inline i32 compareIgnoringCase(utf8::View left, utf8::View right)
+{
+    return compareIgnoringCase(left.c_str(), right.c_str());
+}
+
+inline i32 compareIgnoringCase(utf8::View left, utf8::View right, size_t count)
+{
+    return compareIgnoringCase(left.c_str(), right.c_str(), count);
 }
 
 #endif

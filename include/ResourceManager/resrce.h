@@ -1,6 +1,7 @@
 #ifndef HOMM3_RESRCE_H
 #define HOMM3_RESRCE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 
 // Several formats share a type code. Both bitmap names mean an
@@ -52,12 +53,12 @@ class resource {
 public:
     typedef char TResourceName[13];
 
-    resource(const char* newName, EResourceType newType);
+    resource(utf8::View newName, EResourceType newType);
     virtual ~resource();
 
     EResourceType get_resType() const { return resType; }
 
-    const char* get_Name() const { return Name; }
+    utf8::View get_Name() const { return Name; }
 
     i32 AddRef() { return ++ReferenceCount; }
 
@@ -70,7 +71,7 @@ public:
     inline i32 GetReferenceCount() const;
 
 private:
-    TResourceName Name;
+    utf8::Field<sizeof(TResourceName)> Name;
     EResourceType resType;
     i32 ReferenceCount;
 

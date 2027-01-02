@@ -6,7 +6,7 @@
 #include <algorithm>
 
 #include "Editor/EditTimedEventSheet.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsTimedEventsPage.h"
@@ -56,7 +56,7 @@ i32 TMapSpecsTimedEventsPage::_addToEventListBox(u32 eventNum)
             break;
     }
     i32 index = _m_eventsList.insert(
-        pos, TFormattedStdString(kTimedEventNameFmtStr, firstOccurence + 1, event.getName().c_str()));
+        pos, language::FormatText(kTimedEventNameFmtStr, firstOccurence + 1, event.getName()));
     _m_eventsList.setItemData(index, eventNum);
     return index;
 }

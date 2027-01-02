@@ -28,17 +28,14 @@ BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
 // Armageddon's Blade checks the expansion archive first. openBink opens a
 // clip at the current position in the selected archive.
-platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOptions)
+platform::BinkMovie BinkManager::GetBinkFilePtr(utf8::View filename, i32 binkOptions)
 {
     i32 i;
-    char name[40];
-
-    strcpy(name, filename);
-    strcat(name, ".bik");
+    const auto name = filename + ".bik";
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(utf8::View::parse(g_armageddonSmackIndex[i].filename), name) == 0) {
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return platform::openBink(g_expansionVideoFile, binkOptions);
@@ -47,7 +44,7 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
     }
 
     for (i = 0; i < g_installedSmackCount; i++) {
-        if (compareIgnoringCase(g_installedSmackIndex[i].filename, name) == 0) {
+        if (compareIgnoringCase(utf8::View::parse(g_installedSmackIndex[i].filename), name) == 0) {
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             gpSoundManager->service_sounds();
             return platform::openBink(g_installedVideoFile, binkOptions);
@@ -56,7 +53,7 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(utf8::View::parse(g_armageddonSmackIndex[i].filename), name) == 0) {
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return platform::openBink(g_expansionVideoFile, binkOptions);

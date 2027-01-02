@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "terrain.h"
 
 #include <set>
@@ -129,7 +130,7 @@ bool combatManager::automate_catapult()
     return true;
 }
 
-const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
+const utf8::View combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
     "win battle", "losecombat", "defend castle",
     "retreat battle", "surrender battle", "losecastle"
 };
@@ -631,6 +632,7 @@ bool combatManager::is_computer_action(const army* currentArmy) const
 
 i32 combatManager::ProcessCombatMsg(message& msg)
 {
+    utf8::Text text;
     i32 gridIndex;
     i32 mouseX = msg.mouseX;
     i32 mouseY = msg.mouseY;
@@ -845,11 +847,10 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                                && cell[gridIndex].obstacleIndex != -1) {
                         TObstacle& obstacle =
                             Obstacles[cell[gridIndex].obstacleIndex];
-                        sprintf(gText,
-                                "Obstacle name: %s, owner: %d, visible:%s",
+                        text = language::FormatText("Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.info->FileName, obstacle.owner,
-                                obstacle.is_visible ? "true" : "false");
-                        mainWindow->combat_message(gText, false, false);
+                                obstacle.is_visible ? utf8::View("true") : "false");
+                        mainWindow->combat_message(text, false, false);
                         lastCellIndex = gridIndex;
                         return MESSAGE_DISPATCH_CONSUME;
                     }
@@ -1414,7 +1415,7 @@ void combatManager::show_eagle_eye(i32 winning_group, i32 dialog_timeout)
     if (!winningHero)
         return;
 
-    std::string msg;
+    utf8::Text msg;
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
 
@@ -1426,7 +1427,7 @@ void combatManager::show_eagle_eye(i32 winning_group, i32 dialog_timeout)
         reward.resource = RES_SPELL;
         reward.qualifier = spell;
         if (rewards.size() == 0) {
-            msg = format_string((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->get_name(),
+            msg = language::FormatText((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->get_name(),
                                 akSpellTraits[spell].m_name);
         } else {
             // Insert " and " before the last spell on each page.
@@ -1442,10 +1443,9 @@ void combatManager::show_eagle_eye(i32 winning_group, i32 dialog_timeout)
             || x == EagleEyeSpellLearned[winning_group].end()) {
             msg += ".";
             launch_sample(
-                format_string("pickup%02d.82M",
-                              SRandom(1, PICKUP_SAMPLE_COUNT))
-                    .c_str());
-            extended_dialog(msg.c_str(), rewards, DIALOG_CENTER, DIALOG_CENTER,
+                language::FormatText("pickup%02d.82M",
+                              SRandom(1, PICKUP_SAMPLE_COUNT)));
+            extended_dialog(msg, rewards, DIALOG_CENTER, DIALOG_CENTER,
                             dialog_timeout);
             rewards.clear();
         }
@@ -1457,7 +1457,7 @@ void combatManager::show_looted_artifacts(
 {
     std::vector<type_artifact>::iterator artifact = looted_artifacts.begin();
     // Never read. The empty string is constructed and destroyed.
-    std::string msg;
+    utf8::Text msg;
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
 
@@ -1471,9 +1471,8 @@ void combatManager::show_looted_artifacts(
         if (artifact == looted_artifacts.end()
             || rewards.size() == TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT) {
             launch_sample(
-                format_string("pickup%02d.82M",
-                              SRandom(1, PICKUP_SAMPLE_COUNT))
-                    .c_str());
+                language::FormatText("pickup%02d.82M",
+                              SRandom(1, PICKUP_SAMPLE_COUNT)));
             extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards,
                             DIALOG_CENTER, DIALOG_CENTER, dialog_timeout);
             rewards.clear();
@@ -1673,9 +1672,9 @@ i32 combatManager::get_surrender_cost()
 i32 combatManager::DoSurrender()
 {
     giSurrenderCost = get_surrender_cost();
-    sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
+    utf8::Text text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
             Heroes[opposite_combat_side(currControl)]->get_name(), giSurrenderCost);
-    NormalDialog(gText, NORMAL_DIALOG_YESNO);
+    NormalDialog(text, NORMAL_DIALOG_YESNO);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
@@ -1819,9 +1818,9 @@ void combatManager::CheckGetAIMove()
             if (!auto_retreat_on) {
                 proceed = false;
             } else {
-                std::string result = format_string(
+                utf8::Text result = language::FormatText(
                     (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->get_name());
-                NormalDialog(result.c_str(), NORMAL_DIALOG_YESNO);
+                NormalDialog(result, NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
                     proceed = false;
@@ -1847,12 +1846,12 @@ void combatManager::CheckGetAIMove()
                     && gpGame->player[iPlayer[currControl]].resources[GOLD]
                         >= giSurrenderCost + DEFAULT_HERO_GOLD_COST
                     && combatValue > giSurrenderCost + DEFAULT_HERO_GOLD_COST) {
-                std::string msg;
+                utf8::Text msg;
                 if (isHuman) {
-                    msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
+                    msg = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                         Heroes[currControl]->get_name(),
                                         giSurrenderCost);
-                    NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO,
+                    NormalDialog(msg, NORMAL_DIALOG_YESNO,
                                  DIALOG_CENTER, DIALOG_CENTER, GOLD, giSurrenderCost);
                     if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_ACCEPT) {
@@ -2082,10 +2081,10 @@ void combatManager::process_first_aid(army* current_army)
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             "Regener.wav");
-        std::string result = format_string(
+        utf8::Text result = language::FormatText(
             (*GameText)[GENERAL_TEXT_FIRST_AID_HEAL_FORMAT], current_army->GetName(),
             targetArmy->GetName(), healed);
-        mainWindow->combat_message(result.c_str(), true, false);
+        mainWindow->combat_message(result, true, false);
         SpellEffect(eSpellEffectRegenerate, targetArmy,
                     DEFAULT_FRAME_DELAY, false);
         WaitEndSample(sample);
@@ -2094,6 +2093,7 @@ void combatManager::process_first_aid(army* current_army)
 
 i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 {
+    utf8::Text text;
     if (!IsQuickCombat()) {
         mainWindow->ClearCombatMessages();
         mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->UnShow();
@@ -2214,9 +2214,9 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                 && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactShacklesOfWar))
             || (Heroes[COMBAT_DEFENDER]
                 && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
                     Heroes[currControl]->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             break;
         }
         any_action_taken = true;
@@ -2229,9 +2229,9 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                 && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactShacklesOfWar))
             || (Heroes[COMBAT_DEFENDER]
                 && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
                     Heroes[currControl]->get_name());
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             break;
         }
         any_action_taken = true;
@@ -2257,20 +2257,20 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             if (InPlacementPhase || currentArmy->Is(creatureSiegeWeapon))
                 currentArmy->DefendBonus = 0;
             else {
-                std::string message;
+                utf8::Text message;
                 currentArmy->sMonInfo.attributes |= creatureDefending;
                 currentArmy->DefendBonus = max(
                     currentArmy->sMonInfo.defenseSkill * 20 / 100, 1);
 
                 if (currentArmy->numTroops == 1)
-                    message = format_string((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
+                    message = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
                                             currentArmy->GetName(),
                                             currentArmy->DefendBonus);
                 else
-                    message = format_string((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
+                    message = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
                                             currentArmy->GetName(),
                                             currentArmy->DefendBonus);
-                mainWindow->combat_message(message.c_str(), true, false);
+                mainWindow->combat_message(message, true, false);
             }
             currentArmy->sMonInfo.defenseSkill += currentArmy->DefendBonus;
         }
@@ -2282,14 +2282,14 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_WAIT:
         currentArmy->sMonInfo.attributes |= creatureWaiting;
         if (!InPlacementPhase) {
-            std::string message;
+            utf8::Text message;
             if (currentArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
+                message = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
                                         currentArmy->GetName());
             else
-                message = format_string((*GameText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
+                message = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
                                         currentArmy->GetName());
-            mainWindow->combat_message(message.c_str(), true, false);
+            mainWindow->combat_message(message, true, false);
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         currentArmy->check_obstacle_attacks(false);
@@ -2492,15 +2492,15 @@ army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMon
     return newArmy;
 }
 
-std::string combatManager::get_tower_string(TWallSection wall, i32 archers,
+utf8::Text combatManager::get_tower_string(TWallSection wall, i32 archers,
                                           i32 skill) const
 {
     if (wallLevel[wall] <= 0)
-        return format_string(
+        return language::FormatText(
             (*GameText)[GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT],
             akWallTraits[combatTown->townType][wall].name);
 
-    return format_string(
+    return language::FormatText(
         (*GameText)[GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT],
         akWallTraits[combatTown->townType][wall].name,
         // Retail bug: Each archer deals 2 to 4, and the attack skill shown
@@ -2515,7 +2515,7 @@ void combatManager::ViewCastleBallista(i32 bIsQuickInfo)
 
     i32 iNumArchers;
     i32 iSkill;
-    std::string msg;
+    utf8::Text msg;
     combatTown->CalcNumLevelArchers(&iNumArchers, &iSkill);
     msg = get_tower_string(eWallSectionMainBuilding,
                            iNumArchers, iSkill);
@@ -2526,7 +2526,7 @@ void combatManager::ViewCastleBallista(i32 bIsQuickInfo)
                                 (iNumArchers + 1) / 2, iSkill);
     }
 
-    NormalDialog(msg.c_str(), bIsQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT);
+    NormalDialog(msg, bIsQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT);
 }
 
 bool combatManager::HandleCombatPlayerDrop(u32 dpid, message& msg)

@@ -73,7 +73,7 @@ Windows' types that the interface and the game's records use, such as
 sources are C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile`,
-  `platform::resolvePath` and `platform::absolutePath` for game paths
+  `platform::systemPathOf` and `platform::absolutePath` for game paths
   (below).
 - [GzFile.h](../include/Platform/GzFile.h): `platform::openGzFile`,
   zlib's `gzopen` of a game path: saved games, maps and campaigns.
@@ -122,8 +122,9 @@ sources are C++17.
   folder takes the place of an archive's. The Victor image library read it
   in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it here
   behind the same calls: 256 colors and 24-bit RGB.
-- [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
-  in the player's layout ([Keyboards](#keyboards)).
+- [Utf8.h](../include/Platform/Utf8.h) walks text and copies whole characters
+  into fixed-width fields. [Input.h](../include/Platform/Input.h) carries the
+  Unicode character a key types in the player's layout.
 - [Program.h](../include/Platform/Program.h) and
   [Report.h](../include/Platform/Report.h): the game's entry after the
   program's own, and the debug build's reports.
@@ -152,9 +153,8 @@ Windows header is left in the game. The game's code is unchanged apart from the 
 
 ### Game paths
 
-The game names files the Windows way, relative to its current folder:
-`.\DATA\h3bitmap.lod`, or `*.GM1` after `chdir("games")`. On the port a
-game path has two roots:
+The game uses relative Windows paths such as `.\DATA\h3bitmap.lod` and
+`games\*.GM1`. Each game path has two roots.
 
 ```text
 game path        games\Save1.GM1
@@ -162,15 +162,18 @@ player's folder  $HOMM3_USER_DATA/Games/Save1.GM1     everything the game writes
 installed game   $HOMM3_DATA/Games/save1.gm1          read when the first is absent
 ```
 
+Filenames, dialog text and game strings use UTF-8 on all platforms. Directory
+listings omit names that are invalid UTF-8. A `?` wildcard matches one
+character. The game and the editors use the same path for display and access.
+
 Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
 in two entries is missing. A new file in the player's folder takes the
-spelling of the installed folder it mirrors (`Games`). The game's
-current folder is the port's own: `chdir` and `_getcwd` change and report
-it, as `C:\HEROES3` and its subfolders, while the process's working
-folder stays where it was. Folder listings (`_findfirst`,
-`FindFirstFile`) merge both roots, the player's names hiding the same
-installed ones, in the order NTFS lists them (by upper-case name).
+spelling of the installed folder it mirrors (`Games`). The game resolves
+paths relative to its own virtual folder, initially `C:\HEROES3`. Opening
+a map, campaign or save leaves both the game and process working folders
+unchanged. Folder listings merge both roots, with the player's names
+taking precedence over installed ones.
 
 The installed game is never written. A write mode (`w`, `a`,
 `CREATE_ALWAYS`, `O_CREAT`) creates the file in the player's folder,
@@ -264,11 +267,11 @@ swapped, say), a letter, digit or sign is the US key of its character, so
 that shortcuts are the letters printed on the keys, and in a layout
 without Latin letters the key's place counts. A release is always the key
 its press was. The character a key types travels with the event in
-Unicode (`typed`, [Keyboard.h](../include/Platform/Keyboard.h)) until
-`inputManager::AsciiConvert` has `encodeCharacter` put it into the
-language's code page; where it types nothing the language can write, the
-release's scan code tables answer, as on Windows. Recordings keep it
-(`key-down A U+0444`), and one without it replays through the tables. Closing the window
+Unicode (`typed` in [Input.h](../include/Platform/Input.h)). A text edit
+inserts the character as UTF-8. When the event has no character, the selected
+release's keyboard tables supply one. Recordings keep the character
+(`key-down A U+0444`), so a replay gives the same text across layouts.
+Closing the window
 gives one `inputClose` (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
@@ -416,6 +419,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
+| `utf8` | imports a scenario from the installed campaign, checks original and translated titles, edits a UTF-8 filename, and checks hero names and a long rumour across a save, reload and second save. It needs no separate map or pack |
 | `language_maps` | the [texts of maps](map-texts.md) with the same packs: in the map, beside it and in the pack, after a switch and a load, and in each code page; skipped without packs |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -440,11 +444,6 @@ What differs from Linux:
 
 - The player's folder is `~/Library/Application Support/homm3`: settings,
   saved games, `languages`, `sessions` and the remembered `installed-game`.
-- A Mac's volumes take only UTF-8 for a file's name. The game names files
-  in its language's code page, so each byte above 0x7f stands for the
-  character of that number, as in the browser
-  ([FileName.h](../src/Platform/FileName.h)). Between a Mac and Linux a
-  saved game with such a name has to be renamed.
 - The window uses all pixels of a Retina screen
   (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
   and blur the picture.
@@ -518,14 +517,15 @@ with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
 a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
 Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
 swresample, nothing else). Emscripten keeps the system libraries it
-builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
-a `.js` file of 0.2 MB and its program:
+builds in `build/emscripten-cache`. Each page in `build/wasm/Game` loads a
+`.js` file of about 0.2 MB. The table gives the measured WebAssembly sizes
+for a release build, with gzip at level 6 in the last column.
 
 | Page | Program | Sent with gzip |
 | --- | --- | --- |
-| `heroes3.html` | `heroes3.wasm`, 8.0 MB | 2.4 MB |
-| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.2 MB | 2.0 MB |
-| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.4 MB | 1.4 MB |
+| `heroes3.html` | `heroes3.wasm`, 8.8 MB | 2.7 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.1 MB | 2.1 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.5 MB | 1.4 MB |
 
 The folder `licences` there belongs to the editors. By hand:
 
@@ -1233,12 +1233,11 @@ player, with the most it can hold:
 
 ### Keyboards
 
-Typed through X11 with the keyboard maps of us, fr, de, pl, ru, Dvorak and
-pl with Escape and Caps Lock swapped: save names came out in the
-language's code page, French with an AZERTY pack or a QWERTY keyboard
-alike, `ą` and `Ł` with AltGr, Cyrillic in Russian; with a Russian layout
-in English the English table types Latin. S opens the save screen on the
-key that types s. Dead keys and input methods are not followed yet.
+The active keyboard layout gives the typed character independently of the
+selected language. For instance, a Russian keyboard can enter Cyrillic in an
+English game. Shortcuts use the key that types the letter. The game reads
+individual keystrokes. Dead keys and IME composition in game widgets are
+still open work. Editor dialogs use SDL text input through Dear ImGui.
 
 ### At a desk
 
@@ -1441,8 +1440,9 @@ Windows path needs it; each keeps the Windows behaviour.
   open their descriptors through `platform::openDescriptor`.
 - `gzinflatebuf.cpp` includes `<string.h>`, which VC6's `<string>` gave
   it.
-- `THeroRecord` (`hero.h`), the hero of two network messages, also has the
-  original's 1170 bytes with the string of the host's library.
+- `THeroRecord` (`hero.h`) in the trade and hero update messages holds a
+  twelve-character UTF-8 name. [The network layout](formats/network.md)
+  takes 1190 bytes per hero on every target.
 - `castle.cpp` writes its 64-bit numbers with the standard suffix `LL`.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`).
@@ -1488,8 +1488,8 @@ Windows path needs it; each keeps the Windows behaviour.
    [Network.h](../include/Platform/Network.h).
 2. Follow the sanitizer build's open differences (Testing), and add the
    scenes that the comparison with the original still lacks (Testing).
-3. Languages: Chinese and its double-byte text
-   ([languages](localization.md)).
+3. Text input methods for the game's own controls
+   ([keyboards](#keyboards)).
 
 ## Open questions
 

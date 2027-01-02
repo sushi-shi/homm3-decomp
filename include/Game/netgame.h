@@ -1,6 +1,7 @@
 #ifndef HOMM3_NETGAME_H
 #define HOMM3_NETGAME_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 
 enum eNetGameType {
@@ -26,8 +27,8 @@ enum EMPExtendedType {
 // an AI turn. Other modes use the fixed local slot.
 extern eNetGameType iMPNetProtocol;
 
-void InitRemote(eNetGameType iMPType, const char* sUserName);
+void InitRemote(eNetGameType iMPType, utf8::View sUserName);
 // address: the computer to look for sessions on, or NULL.
-bool InitConnection(const char* address);
+bool InitConnection(utf8::View address);
 
 #endif

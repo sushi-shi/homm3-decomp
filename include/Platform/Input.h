@@ -124,7 +124,7 @@ struct InputEvent {
     InputKind kind;
     Key key;
     // The character the key types in the player's own keyboard layout, in
-    // Unicode (Keyboard.h), or 0. The game then reads its scan code tables.
+    // Unicode, or 0. The game then reads its scan code tables.
     u32 typed;
     // On the game's screen.
     i32 x;

@@ -1,6 +1,7 @@
 #include "Dialogs/Script.h"
 
 #include "Dialogs/Layout.h"
+#include "Platform/Utf8.h"
 
 #include <algorithm>
 
@@ -38,19 +39,19 @@ std::vector<Action> Script::paint(Desktop& desktop, bool wait)
 {
     if (!wait)
         return {};
-    if (m_steps.empty())
-        throw std::logic_error("the script is over, and "
-                               + (desktop.front() ? "dialog " + std::to_string(desktop.front()->id())
-                                                  : std::string("the main window"))
-                               + " still waits");
+    if (m_steps.empty()) {
+        const auto window = desktop.front() ? "dialog " + utf8::Text::number(desktop.front()->id())
+                                            : utf8::Text("the main window");
+        throw std::logic_error(("the script is over, and " + window + " still waits").bytes());
+    }
     std::function<void(Desktop&)> step = std::move(m_steps.front());
     m_steps.pop_front();
     return { { desktop.front(), [&desktop, step = std::move(step)] { step(desktop); } } };
 }
 
-i32 Script::textWidth(const std::string& text)
+i32 Script::textWidth(const utf8::Text& text)
 {
-    return static_cast<i32>(text.size()) * kCellWidth;
+    return static_cast<i32>(text.characters()) * kCellWidth;
 }
 
 void press(Dialog& dialog, i32 id)
@@ -58,12 +59,12 @@ void press(Dialog& dialog, i32 id)
     usable<Button>(dialog, id).click();
 }
 
-void type(Dialog& dialog, i32 id, const std::string& text)
+void type(Dialog& dialog, i32 id, const utf8::Text& text)
 {
     const auto typeInto = [&text, id](auto& control, bool allowed, bool digits) {
-        if (!allowed || static_cast<i32>(text.size()) > control.limit()
-            || (digits && text.find_first_not_of("0123456789") != std::string::npos))
-            throw std::logic_error("the player cannot type \"" + text + "\" into control " + std::to_string(id));
+        if (!allowed || static_cast<i32>(text.characters()) > control.limit()
+            || (digits && text.findFirstNotOf("0123456789") != utf8::Text::npos))
+            throw std::logic_error("the player cannot type \"" + text.bytes() + "\" into control " + std::to_string(id));
         control.type(text);
     };
     if (dynamic_cast<Combo*>(&dialog.control(id))) {
@@ -108,11 +109,11 @@ Page& turnToPage(Dialog& sheet, i32 id)
     return **page;
 }
 
-void typeFile(Dialog& dialog, const std::string& path)
+void typeFile(Dialog& dialog, const utf8::Text& path)
 {
     for (Control* control : dialog.children())
         if (control->kind() == Kind::Edit)
-            static_cast<Edit*>(control)->type(textOfPath(path));
+            static_cast<Edit*>(control)->type(path);
     press(dialog, IDOK);
 }
 

@@ -10,7 +10,7 @@
 #include <bitset>
 #include <map>
 #include <set>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -40,7 +40,7 @@ class THeroPrototype {
 public:
     // The longest name the map text's import keeps.
     enum {
-        s_kMaxNameLen = kMaxHeroNameLength,
+        s_kMaxNameLen = THeroName::limit,
         s_kMaxSecSkills = kNumSecSkillsPerHero,
         s_kMaxBackpackSize = HERO_BACKPACK_CAPACITY
     };
@@ -126,8 +126,8 @@ public:
         }
     };
 
-    void setName(const std::string& newName);
-    void setBiography(const std::string& newBiography);
+    void setName(const utf8::Text& newName);
+    void setBiography(const utf8::Text& newBiography);
     void setSecondarySkills(const TSecondarySkills& newSecondarySkills);
     void setArtifacts(const TArtifactContainer& newArtifacts);
     void setSpells(const TSpells& newSpells);
@@ -137,14 +137,14 @@ public:
     void setExperience(i32 newExperience);
     void setAvailability(const TPlayerMask& newAvailability);
 
-    const std::string& getBiography() const { return _m_pImpl->m_biography; }
+    const utf8::Text& getBiography() const { return _m_pImpl->m_biography; }
     const TSecondarySkills& getSecondarySkills() const { return *_m_pImpl->m_pSecondarySkills; }
     const TArtifactContainer& getArtifacts() const { return *_m_pImpl->m_pArtifacts; }
     const TSpells& getSpells() const { return _m_pImpl->m_spells; }
     const TPrimarySkills& getPrimarySkills() const { return _m_pImpl->m_aPrimarySkill; }
     i32 getSex() const { return _m_pImpl->m_sex; }
     i32 getExperience() const { return _m_pImpl->m_experience; }
-    const std::string& getName() const { return _m_pImpl->m_name; }
+    const utf8::Text& getName() const { return _m_pImpl->m_name; }
     i32 getPortrait() const { return _m_pImpl->m_portrait; }
     const TPlayerMask& getAvailability() const { return _m_pImpl->m_availability; }
 
@@ -154,8 +154,8 @@ private:
     struct _TImpl {
         _TImpl() : m_sex(0), m_portrait(0), m_experience(0) {}
 
-        std::string m_name;
-        std::string m_biography;
+        utf8::Text m_name;
+        utf8::Text m_biography;
         TRefCountingPtr<TSecondarySkills> m_pSecondarySkills;
         TRefCountingPtr<TArtifactContainer> m_pArtifacts;
         TSpells m_spells;
@@ -232,18 +232,18 @@ public:
 
         const TObjectType& m_objType;
         TTownType m_townType;
-        const char* m_name;
+        utf8::View m_name;
         std::set<THeroID> m_heroes;
     };
 
     // One name per row of priskill.txt (PrimarySkillTraits.cpp).
     struct TPrimarySkillTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     // One row per secondary skill: its name.
     struct TSecondarySkillTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     // Points at the 156 hero rows (one per THeroID).
@@ -296,7 +296,7 @@ public:
     void setBCustomArmy(bool bCustomArmy) { _m_bCustomArmy = bCustomArmy; }
     bool getBCustomBiography() const { return _m_bCustomBiography; }
     void setBCustomBiography(bool bCustomBiography) { _m_bCustomBiography = bCustomBiography; }
-    const std::string& getName() const { return _m_name; }
+    const utf8::Text& getName() const { return _m_name; }
     i32 getPortrait() const { return _m_portrait; }
     const THeroPrototype::TSecondarySkills& getSecondarySkills() const { return _m_secondarySkills; }
     const TArmy& getArmy() const { return _m_army; }
@@ -306,16 +306,16 @@ public:
     bool getBCustomPrimarySkills() const { return _m_bCustomPrimarySkills; }
     void setBCustomPrimarySkills(bool bCustomPrimarySkills) { _m_bCustomPrimarySkills = bCustomPrimarySkills; }
     const TArray<u32, kNumPrimarySkills>& getPrimarySkills() const { return _m_aPrimarySkill; }
-    const std::string& getBiography() const { return _m_biography; }
+    const utf8::Text& getBiography() const { return _m_biography; }
     void setArmy(const TArmy& newArmy);
     bool getBGroupedFormation() const { return _m_bGroupedFormation; }
     void setBGroupedFormation(bool bGroupedFormation) { _m_bGroupedFormation = bGroupedFormation; }
 
-    void setName(const std::string& newName);
+    void setName(const utf8::Text& newName);
     void setPortrait(i32 newPortrait);
     void setSecondarySkills(const THeroPrototype::TSecondarySkills& newSecondarySkills);
     void setArtifacts(const THeroPrototype::TArtifactContainer& newArtifacts);
-    void setBiography(const std::string& newBiography);
+    void setBiography(const utf8::Text& newBiography);
     void setSpells(const std::bitset<kNumSpells>& newSpells);
     void setPrimarySkills(const TArray<u32, kNumPrimarySkills>& newPrimarySkills);
     void setExperience(i32 newExperience);
@@ -338,12 +338,12 @@ private:
     bool _m_bCustomSpells : 1;
     bool _m_bCustomPrimarySkills : 1;
     bool _m_bCustomExperience : 1;
-    std::string _m_name;
+    utf8::Text _m_name;
     i32 _m_portrait;
     THeroPrototype::TSecondarySkills _m_secondarySkills;
     TArmy _m_army;
     THeroPrototype::TArtifactContainer _m_artifacts;
-    std::string _m_biography;
+    utf8::Text _m_biography;
     std::bitset<kNumSpells> _m_spells;
     TArray<u32, kNumPrimarySkills> _m_aPrimarySkill;
     i32 _m_experience;
@@ -386,7 +386,7 @@ public:
     TNonRandomHero(const TObjectType& objType, TPlayer owner, THeroID heroID);
     TNonRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
 };
 
 // A specific hero held in a prison.

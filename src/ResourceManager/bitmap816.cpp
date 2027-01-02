@@ -20,7 +20,7 @@ Bitmap816::Bitmap816(i32 w, i32 h)
         map = NULL;
 }
 
-Bitmap816::Bitmap816(const char* name, i32 w, i32 h, u8* data,
+Bitmap816::Bitmap816(utf8::View name, i32 w, i32 h, u8* data,
                      const TPalette16& p16, i32 csize)
     : resource(name, RType_bitmap),
       ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(p16)
@@ -31,7 +31,7 @@ Bitmap816::Bitmap816(const char* name, i32 w, i32 h, u8* data,
         memcpy(map, data, DataSize);
 }
 
-Bitmap816::Bitmap816(const char* name, i32 rbits, i32 rshift,
+Bitmap816::Bitmap816(utf8::View name, i32 rbits, i32 rshift,
                      i32 gbits, i32 gshift, i32 bbits, i32 bshift)
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
@@ -39,13 +39,13 @@ Bitmap816::Bitmap816(const char* name, i32 rbits, i32 rshift,
     importPCXFile(name, rbits, rshift, gbits, gshift, bbits, bshift);
 }
 
-Bitmap816::Bitmap816(const char* name, const char* path,
+Bitmap816::Bitmap816(utf8::View name, utf8::View path,
                      i32 rbits, i32 rshift, i32 gbits, i32 gshift,
                      i32 bbits, i32 bshift)
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    importPCXFile((std::string(path) + name).c_str(), rbits, rshift, gbits, gshift, bbits, bshift);
+    importPCXFile((utf8::Text(path) + name), rbits, rshift, gbits, gshift, bbits, bshift);
 }
 
 // Both embedded palettes are destroyed after the pixel buffer.
@@ -83,7 +83,7 @@ void Bitmap816::clear()
     }
 }
 
-i32 Bitmap816::importPCXFile(const char* filename, i32 rbits, i32 rshift,
+i32 Bitmap816::importPCXFile(utf8::View filename, i32 rbits, i32 rshift,
                              i32 gbits, i32 gshift, i32 bbits, i32 bshift)
 {
     imgdes pcxfile;

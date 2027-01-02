@@ -1,4 +1,6 @@
 
+#include "messages.h"
+#include "Platform/Utf8.h"
 #include "multiplayerwindow.h"
 
 #include "border.h"
@@ -33,7 +35,7 @@ static TMultiPlayerWindow* g_multiplayerWindow;
 CHotSeatMan* pHotSeatMan = NULL;
 
 // Never called. Use the rollover for both help strings if only one is given.
-void AddHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
+void AddHelp(THelpText* pHelpText, utf8::View rollover, utf8::View RightClick)
 {
     pHelpText->Rollover = rollover;
     if (RightClick == NULL)
@@ -48,8 +50,8 @@ public:
 
     CMultiPlayerWindowEdit(i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
-        const char* textString, const char* textFontName, i32 colorIndex,
-        font::EJustify justification, const char* backgroundIconName,
+        utf8::View textString, utf8::View textFontName, i32 colorIndex,
+        font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
         i32 iReadType, i32 textInsetX, i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -74,10 +76,8 @@ public:
     }
 };
 
-// HostSession packs two names into one string.
-//
-//     session name | FA | host player name | 00       (bytes in hex)
-static const i32 SESSION_NAME_SEPARATOR = 0xfa;
+// The unit separator cannot be entered into either single-line name.
+static constexpr char SESSION_NAME_SEPARATOR = '\x1f';
 
 // The frames of the icon before a session's name.
 enum eSessionStatus {
@@ -95,15 +95,12 @@ static eSessionStatus GetSessionStatus(const platform::NetworkSession& session)
 
 // Without a separator the whole string names the session.
 static void GetSessionNames(const platform::NetworkSession& session,
-                            char* sessName, char* userName)
+                            utf8::Text& sessName, utf8::Text& userName)
 {
-    strcpy(sessName, session.name);
-    userName[0] = 0;
-    char* split = strchr(sessName, SESSION_NAME_SEPARATOR);
-    if (split) {
-        *split = 0;
-        strcpy(userName, split + 1);
-    }
+    const auto& name = session.name;
+    const auto split = name.find(SESSION_NAME_SEPARATOR);
+    sessName = name.substr(0, split);
+    userName = split == utf8::Text::npos ? utf8::Text() : name.substr(split + 1);
 }
 
 // Both dialogs link the edit fields into a ring. The two-field dialog
@@ -117,8 +114,8 @@ private:
 public:
     CMPEdit(i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
-        const char* textString, const char* textFontName, i32 colorIndex,
-        font::EJustify justification, const char* backgroundIconName,
+        utf8::View textString, utf8::View textFontName, i32 colorIndex,
+        font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
         i32 iReadType, i32 textInsetX, i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
@@ -187,8 +184,8 @@ public:
 
     CMPInputEdit(i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
-        const char* textString, const char* textFontName, i32 colorIndex,
-        font::EJustify justification, const char* backgroundIconName,
+        utf8::View textString, utf8::View textFontName, i32 colorIndex,
+        font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
         i32 iReadType, i32 textInsetX, i32 textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
@@ -205,8 +202,8 @@ class CHotSeatEdit : public CMPEdit {
 public:
     CHotSeatEdit(i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
-        const char* textString, const char* textFontName, i32 colorIndex,
-        font::EJustify justification, const char* backgroundIconName,
+        utf8::View textString, utf8::View textFontName, i32 colorIndex,
+        font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
         i32 readType, i32 textInsetX, i32 textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
@@ -317,7 +314,7 @@ public:
     bool OnOK()
     {
         if (field1->status & widget::WIDGET_ACTIVE) {
-            if (!strlen(field1->GetText()))
+            if (field1->GetText().empty())
                 return false;
         }
         return true;
@@ -331,7 +328,7 @@ public:
     virtual void UpdateOK()
     {
         if (field1->status & widget::WIDGET_ACTIVE) {
-            if (!strlen(field1->GetText()))
+            if (field1->GetText().empty())
                 GetWidget(OKAY_ID)->enable(false);
             else
                 GetWidget(OKAY_ID)->enable(true);
@@ -476,7 +473,7 @@ public:
     {
         i32 players = 0;
         for (i32 i = 0; i < kNumPlayers; ++i) {
-            if (strlen(edit[i]->GetText()) > 0)
+            if (!edit[i]->GetText().empty())
                 ++players;
         }
         return players;
@@ -493,7 +490,7 @@ public:
         pHotSeatMan = new CHotSeatMan;
 
         for (i32 i = 0; i < kNumPlayers; ++i) {
-            if (strlen(edit[i]->GetText()) > 0)
+            if (!edit[i]->GetText().empty())
                 pHotSeatMan->AddPlayer(edit[i]->GetText());
         }
 
@@ -524,13 +521,10 @@ i32 CHotSeatEdit::OnKeyPress(message& msg)
 }
 
 // Only names beginning with RMT qualify as temporary saves.
-void DeleteTempSaveGame(const char* filename)
+void DeleteTempSaveGame(utf8::View filename)
 {
-    char cBuf[450];
-    if (!compareIgnoringCase(filename, "RMT", 3)) {
-        sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
-        platform::deleteFile(cBuf);
-    }
+    if (!compareIgnoringCase(filename, "RMT", 3))
+        platform::deleteFile(".\\DATA\\" + filename);
 }
 
 const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
@@ -586,7 +580,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,
-                                            kNetworkNameBytes,
+                                            kMaxPlayerNameLength + 1,
                                             gConfig.cNetName, "smalfont.fnt",
                                             font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, widget::TEXT_ENTRY_WIDGET, 0,
                                             7, 5);
@@ -712,19 +706,19 @@ void TMultiPlayerWindow::GoMainMenu()
 //    +-----+-----------------+----------------+-------+----+
 void TMultiPlayerWindow::Update()
 {
-    char temp[100];
+    utf8::Text temp;
     i32 gx = x;
     i32 gy = y;
     i32 count = sessions.size();
     i32 isSelected;
-    char sessName[256];
-    char userName[256];
+    utf8::Text sessName;
+    utf8::Text userName;
     i32 numOpen = 0;
     bool haveName = false;
 
-    const char* pn = playerName->GetText();
+    utf8::View pn = playerName->GetText();
     bool selOpen = false;
-    if (pn && strlen(pn) > 0)
+    if (!pn.empty())
         haveName = true;
 
     if (!showSplash) {
@@ -761,7 +755,7 @@ void TMultiPlayerWindow::Update()
                     row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
-                sprintf(temp, "%d", session.playerCount);
+                temp = utf8::Text::number(session.playerCount);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap, gx + 304,
                     row * 25 + gy + 112, 30, 22,
@@ -960,7 +954,7 @@ static platform::NetworkPlayer LocalPlayer()
 {
     platform::NetworkPlayer player;
     player.id = 0;
-    strcpy(player.name, gConfig.cNetName);
+    player.name = gConfig.cNetName;
     player.installLevel = g_installedGameContext;
     return player;
 }
@@ -968,12 +962,12 @@ static platform::NetworkPlayer LocalPlayer()
 static void SetLocalPlayer(const platform::NetworkPlayer& player)
 {
     gsThisNetPlayerInfo.dpid = player.id;
-    strcpy(gsThisNetPlayerInfo.sName, player.name);
+    gsThisNetPlayerInfo.sName = player.name;
     gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
 }
 
 platform::JoinResult TMultiPlayerWindow::JoinSession(
-    const platform::NetworkSession& session, const char* password)
+    const platform::NetworkSession& session, utf8::View password)
 {
     platform::NetworkPlayer player = LocalPlayer();
     const platform::JoinResult result = platform::joinSession(session.id, password, &player);
@@ -984,12 +978,10 @@ platform::JoinResult TMultiPlayerWindow::JoinSession(
     return result;
 }
 
-bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
+bool TMultiPlayerWindow::HostSession(utf8::View sessName, utf8::View password)
 {
-    char sFullName[256];
-    sprintf(sFullName,
-            "%s%c%s",
-            sessName, SESSION_NAME_SEPARATOR, gConfig.cNetName);
+    const auto sFullName = language::FormatText("%s%c%s", sessName, SESSION_NAME_SEPARATOR,
+                                                 gConfig.cNetName);
 
     platform::NetworkPlayer player = LocalPlayer();
     if (!platform::hostSession(sFullName, password, kNumPlayers, &player))
@@ -998,7 +990,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     return true;
 }
 
-bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* address)
+bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, utf8::View address)
 {
     iMPNetProtocol = netGameType;
     ::InitRemote(iMPNetProtocol, playerName->GetText());
@@ -1072,7 +1064,7 @@ bool TMultiPlayerWindow::OnHost()
 
     iMPExtendedType = MP_EXTENDED_HOST;
     iMPBaseType = MP_BASE_NETWORK;
-    strcpy(gConfig.cNetName, playerName->GetText());
+    gConfig.cNetName = playerName->GetText();
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.field1->SetText((*GameText)[GENERAL_TEXT_MY_GAME]);
@@ -1085,9 +1077,9 @@ bool TMultiPlayerWindow::OnHost()
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
-    const char* password = NULL;
+    utf8::View password = NULL;
     password = sessDlg.field2->GetText();
-    if (!strlen(password))
+    if (password.empty())
         password = NULL;
     if (!HostSession(sessDlg.field1->GetText(), password))
         return false;
@@ -1170,18 +1162,18 @@ bool TMultiPlayerWindow::OnJoin()
     iMPExtendedType = MP_EXTENDED_JOIN;
     iMPBaseType = MP_BASE_NETWORK;
     gbWaitForRemoteReceive = 1;
-    strcpy(gConfig.cNetName, playerName->GetText());
+    gConfig.cNetName = playerName->GetText();
 
     if (currentGame >= sessions.size())
         return false;
     // The list can change while the player types the password.
     const platform::NetworkSession session = sessions[currentGame];
 
-    const char* password = NULL;
+    utf8::View password = NULL;
     CMPInputDlg dlg(20, 20);
     if (session.hasPassword) {
-        char sessName[256];
-        char userName[256];
+        utf8::Text sessName;
+        utf8::Text userName;
         GetSessionNames(session, sessName, userName);
         dlg.header1->SetText(gMPHelp[6].Rollover);
         dlg.header2->SetText((*GameText)[GENERAL_TEXT_PASSWORD]);
@@ -1213,8 +1205,6 @@ bool TMultiPlayerWindow::OnJoin()
 
 bool TMultiPlayerWindow::OnTCP()
 {
-    char sIPAddress[80];
-
     if (!InitRemote(MP_TCP, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
@@ -1229,17 +1219,14 @@ bool TMultiPlayerWindow::OnTCP()
 
     // Retail bug: Back hides this widget. Returning to TCP finds the
     // hidden widget and skips both displaying and refreshing the address.
-    if (platform::ownAddress(sIPAddress, sizeof(sIPAddress))) {
-        if (!GetWidget(IP_ADDRESS)) {
-            textWidget* ipWidget = new textWidget(
-                0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
-                IP_ADDRESS, font::CENTER_JUSTIFIED);
-            char sOut[256];
-            Widgets.push_back(ipWidget);
-            AddWidget(ipWidget, APPEND_PRIORITY);
-            sprintf(sOut, (*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], sIPAddress);
-            ipWidget->SetText(sOut);
-        }
+    const auto address = platform::ownAddress();
+    if (!address.empty() && !GetWidget(IP_ADDRESS)) {
+        auto* ipWidget = new textWidget(
+            0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
+            IP_ADDRESS, font::CENTER_JUSTIFIED);
+        Widgets.push_back(ipWidget);
+        AddWidget(ipWidget, APPEND_PRIORITY);
+        ipWidget->SetText(language::FormatText((*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], address));
     }
 
     RefreshSessions();

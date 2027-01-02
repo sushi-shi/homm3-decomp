@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "prefs.h"
 
 #include <stdio.h>
@@ -29,7 +30,7 @@ struct LaunchedSample {
 
 // A stopped track keeps its playback position under its file name.
 struct MP3ResumePosition {
-    char m_name[260];
+    utf8::Text m_name;
     i32 m_position;
 };
 
@@ -51,7 +52,7 @@ struct SampleChannelStruct {
 SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, SAMPLE_HANDLE_CAPACITY, 6 }
 };
-const char* const ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
+const utf8::View ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 1] = {
     "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground"
 };
 // Remember the original volume of each sample before applying the
@@ -67,8 +68,8 @@ const i32 g_musicFadeSteps = 10;
 // Close gives the sample workers up to one second to finish.
 i32 g_sampleWorkerCount = 0;
 i32 g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
-char currentStream[260] = {0};
-char waitingStream[260] = {0};
+utf8::Text currentStream;
+utf8::Text waitingStream;
 i32 g_mp3ResumePositionCount = 0;
 
 void soundManager::SetMusicVolume()
@@ -87,9 +88,9 @@ void soundManager::SetMusicVolume()
             else
                 ResumeStream();
         } else if (gpCombatManager->status) {
-            char tempName[100];
+            utf8::Text tempName;
 
-            sprintf(tempName, "combat%02d",
+            tempName = language::FormatText("combat%02d",
                     SRandom(1, 4));
             gpSoundManager->StartMP3(tempName);
         } else {
@@ -169,7 +170,7 @@ i32 soundManager::Open(i32 newPriority)
     id = 16;
     priority = -1;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName, "soundManager");
+    cMgrName = "soundManager";
     return 0;
 }
 
@@ -482,7 +483,7 @@ void ClearMemSample(SAMPLE2 sample2)
     sample2.resSample = NULL;
 }
 
-SAMPLE2 LoadPlaySample(const char* cSampleName)
+SAMPLE2 LoadPlaySample(utf8::View cSampleName)
 {
     SAMPLE2 memSample;
     if (!cSampleName)
@@ -514,7 +515,7 @@ void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait)
 // Worker entry point for launch_sample.
 static void PLATFORM_CALL waitEndSampleThread(void* arglist);
 
-void launch_sample(const char* sample_name, i32 max_time, i32 channel)
+void launch_sample(utf8::View sample_name, i32 max_time, i32 channel)
 {
     if (gbNoSound)
         return;
@@ -591,7 +592,7 @@ void GetMP3Position()
     platform::enterCriticalSection(&gpSoundManager->section_MP3_change);
     platform::enterCriticalSection(&gpSoundManager->section_sound_call);
     for (i32 slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+        if (g_savedMp3ResumePositions[slot].m_name == currentStream) {
             platform::setMusicPosition(
                 MP3stream, g_savedMp3ResumePositions[slot].m_position);
             break;
@@ -606,10 +607,9 @@ void GetMP3Position()
 void PLATFORM_CALL ThreadResumeStream(void* nothing)
 {
     platform::enterCriticalSection(&gpSoundManager->section_MP3_change);
-    if (MP3stream && !bInShutDown && currentStream[0]) {
+    if (MP3stream && !bInShutDown && !currentStream.empty()) {
         platform::enterCriticalSection(&gpSoundManager->section_sound_call);
-        char filename[100];
-        sprintf(filename, "mp3\\%s.mp3", currentStream);
+        const auto filename = "mp3\\" + currentStream + ".mp3";
         MP3stream = platform::openMusic(gpSoundManager->ds, filename);
         if (MP3stream) {
             platform::setMusicVolume(MP3stream, 0);
@@ -647,11 +647,11 @@ void PLATFORM_CALL ThreadResumeStream(void* nothing)
 //   ResumeStream-+                 +--> play at full volume (fixed count)
 void PLATFORM_CALL ProcessStopAndPlayMP3(void* nothing)
 {
-    char temp[100];
+    utf8::Text temp;
     platform::enterCriticalSection(&gpSoundManager->section_MP3_change);
     i32 volume = gpSoundManager->ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
     platform::enterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    if (!waitingStream[0]) {
+    if (waitingStream.empty()) {
         platform::leaveCriticalSection(&gpSoundManager->section_MP3_name_change);
         platform::leaveCriticalSection(&gpSoundManager->section_MP3_change);
         platform::endThread();
@@ -667,17 +667,17 @@ void PLATFORM_CALL ProcessStopAndPlayMP3(void* nothing)
     platform::leaveCriticalSection(&gpSoundManager->section_sound_call);
 
     platform::enterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    if (!waitingStream[0]) {
+    if (waitingStream.empty()) {
         platform::leaveCriticalSection(&gpSoundManager->section_MP3_name_change);
         platform::leaveCriticalSection(&gpSoundManager->section_MP3_change);
         platform::endThread();
         return;
     }
 
-    strcpy(currentStream, waitingStream);
+    currentStream = waitingStream;
     currentLoop = waitingLoop;
-    sprintf(temp, "mp3\\%s.mp3", waitingStream);
-    waitingStream[0] = 0;
+    temp = language::FormatText("mp3\\%s.mp3", waitingStream);
+    waitingStream.clear();
     platform::leaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 
     if (volume && !bInShutDown) {
@@ -724,8 +724,8 @@ void PLATFORM_CALL ProcessStopAndPlayMP3(void* nothing)
 void soundManager::ResumeStream()
 {
     platform::enterCriticalSection(&section_MP3_name_change);
-    if (currentStream[0] != 0 && !bInShutDown) {
-        strcpy(waitingStream, currentStream);
+    if (!currentStream.empty() && !bInShutDown) {
+        waitingStream = currentStream;
         waitingLoop = currentLoop;
         platform::leaveCriticalSection(&section_MP3_name_change);
         platform::enterCriticalSection(&section_sound_call);
@@ -745,7 +745,7 @@ void SaveMP3Position()
 
     i32 slot;
     for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+        if (g_savedMp3ResumePositions[slot].m_name == currentStream) {
             g_savedMp3ResumePositions[slot].m_position =
                 platform::musicPosition(MP3stream);
             break;
@@ -753,7 +753,7 @@ void SaveMP3Position()
     }
     // Retail bug: the 51st distinct track overruns the saved positions.
     if (slot == g_mp3ResumePositionCount) {
-        strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
+        g_savedMp3ResumePositions[slot].m_name = currentStream;
         g_savedMp3ResumePositions[slot].m_position =
             platform::musicPosition(MP3stream);
         ++g_mp3ResumePositionCount;
@@ -763,7 +763,7 @@ void SaveMP3Position()
     platform::leaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 }
 
-void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSamples)
+void soundManager::StartMP3(utf8::View filename, i32 loopCount, bool bStopSamples)
 {
     if (gbNoSound)
         return;
@@ -775,12 +775,12 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
         return;
 
     platform::enterCriticalSection(&section_MP3_name_change);
-    if (strcmp(filename, waitingStream) != 0) {
+    if (filename != waitingStream) {
         // Retail bug: a track that is fading out still counts as playing.
         // If the game asks for it again in that second, it is not started
         // again. The next track in line plays instead, or there is no music
         // at all.
-        if (strcmp(filename, currentStream) == 0) {
+        if (filename == currentStream) {
             platform::leaveCriticalSection(&section_MP3_name_change);
             platform::enterCriticalSection(&section_sound_call);
             i32 streamStatus = platform::musicStatus(MP3stream);
@@ -791,7 +791,7 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
                 ResumeStream();
             }
         } else {
-            strcpy(waitingStream, filename);
+            waitingStream = filename;
             waitingLoop = loopCount;
             platform::leaveCriticalSection(&section_MP3_name_change);
             if (bStopSamples)

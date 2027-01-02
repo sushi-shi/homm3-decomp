@@ -27,7 +27,7 @@ the font and Dear ImGui come from.
 | [MainWindow.h](../include/Dialogs/MainWindow.h) | `MainWindow`, `Menu`, `Toolbar`, `StatusBar`, `CommandTarget` and `runContextMenu` |
 | [Desktop.h](../include/Dialogs/Desktop.h) | `Desktop`, what is on the screen, and `Painter`, who shows it |
 | [FileDialog.h](../include/Dialogs/FileDialog.h) | `askForFile`, for the path of a file to open or to save |
-| [Unicode.h](../include/Dialogs/Unicode.h) | Texts of a code page as UTF-8, and back |
+| [Utf8.h](../include/Platform/Utf8.h) | Character counts, cursor movement and byte offsets |
 | [Resources.h](../include/Dialogs/Resources.h) | The rows of the tables |
 | [Layout.h](../include/Dialogs/Layout.h) | Line breaks, captions, sorting, and `misfits`, the captions that do not fit |
 | [Script.h](../include/Dialogs/Script.h) | The scripted player of the tests |
@@ -159,12 +159,10 @@ click on a tab is heard first, as it was there: the page hands
 over its values, and then the edit on it loses the focus. A tab leaves the
 focus where it is if that control can still be used.
 
-**Texts** are bytes in one code page, which the program names with
-`Desktop::setCodePage` ([how the editors choose it](editors.md#other-languages)).
-Only the window painter turns them into Unicode, with the tables of
-[CodePages.h](../include/Platform/CodePages.h). It lets no character be typed
-that the code page lacks. The double-byte pages of Chinese are not there. A
-sorted list has the letters with accents after Z.
+**Texts** use UTF-8 throughout. A control, its painter, scripts, the clipboard
+and the file dialog see the same string. An edit's limit counts Unicode scalar
+values. A stored line break still takes two characters (`CR LF`). A missing
+font glyph affects the rendering only. The control keeps the original text.
 
 ### From MFC
 
@@ -274,7 +272,7 @@ open list, and a spin takes its width from the edit it stands in.
 ## The font and Dear ImGui
 
 The text is set in **Source Sans 3** Regular 3.052 by Adobe, which has the
-letters of the code pages 1250, 1251 and 1252. It is under the SIL Open Font
+Latin and Cyrillic letters used by the editors. It is under the SIL Open Font
 License 1.1 ([OFL.txt](../src/Dialogs/Fonts/OFL.txt)), which allows it to be a
 part of a program. The build turns
 [the file](../src/Dialogs/Fonts/SourceSans3-Regular.ttf) into an array.

@@ -31,47 +31,39 @@ bool take(Search& search, platform::FoundFile* found)
 {
     if (search.next >= search.entries.size())
         return false;
-    const platform::files::Entry& entry = search.entries[search.next++];
-    std::snprintf(found->name, sizeof(found->name), "%s", entry.name.c_str());
+    auto& entry = search.entries[search.next++];
+    found->name = std::move(entry.name);
     found->time_write = static_cast<i32>(entry.modified);
     return true;
 }
 
 }
 
-void platform::currentFolder(char* buffer, std::size_t size)
-{
-    std::string folder = files::currentFolder();
-    if (folder.size() >= size)
-        host::report("folder", "the current folder %s does not fit in %zu bytes", folder.c_str(), size);
-    std::snprintf(buffer, size, "%s", folder.c_str());
-}
-
-bool platform::changeFolder(const char* path)
+bool platform::changeFolder(utf8::View path)
 {
     // The game goes on in the wrong folder, as it does on Windows.
-    bool changed = files::changeFolder(path);
+    bool changed = files::changeFolder(path.c_str());
     if (!changed)
-        host::log("no folder %s in %s", path, files::currentFolder().c_str());
+        host::log("no folder %s in %s", path.c_str(), files::currentFolder().c_str());
     return changed;
 }
 
 // A file about to be written has its folders made.
-std::string platform::playersFolder(const char* path, bool makes)
+utf8::Text platform::playersFolder(utf8::View path, bool makes)
 {
-    const std::string file = files::forWriting((std::string(path) + "\\_").c_str(), makes);
-    return file.substr(0, file.rfind('/'));
+    const std::string file = files::forWriting((path + "\\_").c_str(), makes);
+    return utf8::Text::fromBytes(file.substr(0, file.rfind('/')));
 }
 
-std::string platform::installedFolder(const char* path)
+utf8::Text platform::installedFolder(utf8::View path)
 {
-    return files::installed(path);
+    return utf8::Text::fromBytes(files::installed(path.c_str()));
 }
 
 // The search is an address.
-intptr_t platform::findFirst(const char* pattern, FoundFile* found)
+intptr_t platform::findFirst(utf8::View pattern, FoundFile* found)
 {
-    Search* search = new Search { files::list(pattern), 0 };
+    Search* search = new Search { files::list(pattern.c_str()), 0 };
     if (take(*search, found))
         return reinterpret_cast<intptr_t>(search);
     delete search;
@@ -88,24 +80,25 @@ void platform::closeFind(intptr_t search)
     delete reinterpret_cast<Search*>(search);
 }
 
-bool platform::fileExists(const char* path)
+bool platform::fileExists(utf8::View path)
 {
-    return files::forReading(path).has_value();
+    return files::forReading(path.c_str()).has_value();
 }
 
-bool platform::isSameFile(const char* path, const char* other)
+bool platform::isSameFile(utf8::View path, utf8::View other)
 {
     std::error_code error;
-    return std::strcmp(path, other) == 0
-        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(path), systemPathOf(other), error));
+    return path == other
+        || (strcasecmp(path.c_str(), other.c_str()) == 0
+            && std::filesystem::equivalent(systemPathOf(path).bytes(), systemPathOf(other).bytes(), error));
 }
 
 // Only the player's own files; the installed game stays as it is.
-bool platform::deleteFile(const char* path)
+bool platform::deleteFile(utf8::View path)
 {
-    const std::optional<std::string> found = files::forReading(path);
+    const std::optional<std::string> found = files::forReading(path.c_str());
     if (!found) {
-        host::log("no file %s to delete in %s", path, files::currentFolder().c_str());
+        host::log("no file %s to delete in %s", path.c_str(), files::currentFolder().c_str());
         return false;
     }
     if (files::inInstalledGame(*found)) {
@@ -121,10 +114,10 @@ bool platform::deleteFile(const char* path)
 
 // The path can be one of the system's, which spells the same folder in several
 // ways.
-bool platform::fileIsInstalled(const char* path)
+bool platform::fileIsInstalled(utf8::View path)
 {
     namespace fs = std::filesystem;
-    const std::optional<std::string> found = files::forReading(path);
+    const std::optional<std::string> found = files::forReading(path.c_str());
     std::error_code error;
     const fs::path file = found ? fs::canonical(*found, error) : fs::path();
     const fs::path root = fs::canonical(host::dataRoot(), error);
@@ -132,24 +125,24 @@ bool platform::fileIsInstalled(const char* path)
         && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
 }
 
-bool platform::fileIsWritable(const char* path)
+bool platform::fileIsWritable(utf8::View path)
 {
     namespace fs = std::filesystem;
-    const std::optional<std::string> found = files::forReading(path);
+    const std::optional<std::string> found = files::forReading(path.c_str());
     std::error_code error;
     return found && !fileIsInstalled(path)
         && (fs::status(*found, error).permissions() & fs::perms::owner_write) != fs::perms::none;
 }
 
-bool platform::holdFile(const char* path)
+bool platform::holdFile(utf8::View path)
 {
-    return system::holdFile(files::forWriting(path));
+    return system::holdFile(files::forWriting(path.c_str()));
 }
 
-bool platform::writeWholeFile(const char* path, const std::string& data)
+bool platform::writeWholeFile(utf8::View path, const std::string& data)
 {
     namespace fs = std::filesystem;
-    std::string file = files::forWriting(path);
+    std::string file = files::forWriting(path.c_str());
     std::error_code error;
     if (!fileIsInstalled(path)) {
         const fs::path linked = fs::canonical(file, error);

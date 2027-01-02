@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "DC_precompiledheaders.h"
 
 #include <math.h>
@@ -707,7 +708,7 @@ bool combatManager::LoadWallTraitsTable()
                 sheet->GetRow(row);
             TWallTraits& traits = akWallTraits[townType][wall];
             traits.name = values[0];
-            traits.hitpoints = static_cast<i16>(atoi(values[1]));
+            traits.hitpoints = static_cast<i16>(utf8::integer(values[1]));
             row++;
         }
     }
@@ -726,9 +727,8 @@ i32 combatManager::Open(i32 newPriority)
 
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
-        char tempText[20];
-        sprintf(tempText,
-                "battle%02d.wav",
+        utf8::Text tempText;
+        tempText = language::FormatText("battle%02d.wav",
                 Random(1, 8) - 1);
         sample2 = LoadPlaySample(tempText);
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
@@ -809,9 +809,8 @@ i32 combatManager::Open(i32 newPriority)
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
         WaitEndSample(sample2, 10000);
 
-        char tempName[100];
-        sprintf(tempName,
-                "combat%02d",
+        utf8::Text tempName;
+        tempName = language::FormatText("combat%02d",
                 SRandom(1, 4));
         gpSoundManager->StartMP3(tempName);
     }
@@ -825,8 +824,7 @@ i32 combatManager::Open(i32 newPriority)
     id = 0x200;
     priority = newPriority;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName,
-           "combatManager");
+    cMgrName = "combatManager";
 
     if (InPlacementPhase
             && gpGame->IsLocalHuman(iPlayer[currControl])
@@ -904,8 +902,8 @@ void combatManager::LoadIcons()
                     akHeroClassTraits[Heroes[side]->hero_class].m_townType][
                     akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
-                ? "CmFlagL.def"
-                : "CmFlagR.def");
+                ? utf8::View("CmFlagL.def")
+                : utf8::View("CmFlagR.def"));
             SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
                 iPlayer[side]);
         } else {
@@ -1445,21 +1443,21 @@ void combatManager::DetermineCombatTerrain()
     }
 }
 
-const char* combatManager::GetBackgroundName()
+utf8::View combatManager::GetBackgroundName()
 {
     // Siege backgrounds take precedence over magic terrain. The coast
     // has its own beach image, so its slot in the magic table is empty.
-    static const char* const SiegeBkgNames[kNumTownTypes + 1] = {
+    static const utf8::View SiegeBkgNames[kNumTownTypes + 1] = {
         "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx",
         "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx",
         "SgElBack.pcx", NULL
     };
-    static const char* const magicTerrainBkgNames[] = {
+    static const utf8::View magicTerrainBkgNames[] = {
         NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
         "CmBkRK.pcx", "CmBkMC.pcx"
     };
     // Water uses separate boat and deck images. Rock has no background.
-    static const char* const CombatBkgNames[kNumTerrainTypes][3] = {
+    static const utf8::View CombatBkgNames[kNumTerrainTypes][3] = {
         { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
         { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
         { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
@@ -1471,7 +1469,7 @@ const char* combatManager::GetBackgroundName()
         { NULL, NULL, NULL },
         { NULL, NULL, NULL }
     };
-    const char* background;
+    utf8::View background;
     if (fortificationLevel > eFortificationNone) {
         background = SiegeBkgNames[combatTown->townType];
     } else if (m_magicTerrain != MAGIC_TERRAIN_INVALID
@@ -1575,6 +1573,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
 
 void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
 {
+    utf8::Text text;
     if (group < 0 || index < 0)
         return;
     army* stack = &Armies[group][index];
@@ -1597,9 +1596,9 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
         SAMPLE2 sample = LoadPlaySample(
             "GoodMrle.wav");
         SpellEffect(eSpellEffectMirth, stack, DEFAULT_FRAME_DELAY, false);
-        sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
             stack->GetName());
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
         WaitEndSample(sample);
     }
     UpdateGrid(0, 1);
@@ -1608,6 +1607,7 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
 
 i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
 {
+    utf8::Text text;
     if (group < 0 || index < 0)
         return 0;
     army* stack = &Armies[group][index];
@@ -1620,10 +1620,9 @@ i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
     stack->sMonInfo.attributes |= creatureDone;
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample("BadMrle.wav");
-        sprintf(gText,
-            (*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
             stack->GetName());
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
         SpellEffect(eSpellEffectSorrow, stack, DEFAULT_FRAME_DELAY, true);
         WaitEndSample(sample);
     }
@@ -1632,6 +1631,7 @@ i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
 
 bool combatManager::check_fear(army* selected)
 {
+    utf8::Text text;
     if (selected->Is(creatureNoMorale))
         return false;
     if (selected->armyType == eCreatureAzureDragon)
@@ -1658,11 +1658,10 @@ bool combatManager::check_fear(army* selected)
     selected->sMonInfo.attributes |= creatureDone;
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample("Fear.wav");
-        sprintf(gText,
-                (*GameText)[GENERAL_TEXT_COMBAT_FEAR_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_FEAR_FORMAT],
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->GetName());
-        mainWindow->combat_message(gText, true, false);
+        mainWindow->combat_message(text, true, false);
         SpellEffect(eSpellEffectFear, selected, DEFAULT_FRAME_DELAY, true);
         WaitEndSample(sample);
     }
@@ -1812,21 +1811,21 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
                         drained->mana = 0;
                     if (!IsQuickCombat()) {
                         SAMPLE2 sample = LoadPlaySample("ManaDrai.wav");
-                        std::string result;
+                        utf8::Text result;
                         if (stack->numTroops == 1)
-                            result = format_string(
+                            result = language::FormatText(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
                                 stack->GetName(),
                                 drained->get_name());
                         else
-                            result = format_string(
+                            result = language::FormatText(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
                                 stack->GetName(),
                                 drained->get_name());
                         if (mainWindow)
-                            mainWindow->combat_message(result.c_str(), true,
+                            mainWindow->combat_message(result, true,
                                                        false);
                         SpellEffect(eSpellEffectMagicDrain, stack,
                             DEFAULT_FRAME_DELAY, false);
@@ -1972,6 +1971,7 @@ void combatManager::DamageWall(TWallTargetId target_wall, i32 damage)
 // tower is the active stack. Its grid index selects the archer sprite.
 void combatManager::KeepAttack(i32 iTowerPos)
 {
+    utf8::Text text;
     army* tower = get_current_army();
     i32 archerIndex;
     switch (tower->gridIndex) {
@@ -2005,10 +2005,9 @@ void combatManager::KeepAttack(i32 iTowerPos)
                                    destY, archer->Missile,
                                    &start_x, &start_y, &sequence,
                                    &missile_dir);
-        sprintf(gText,
-                "%sshot.82m",
+        text = language::FormatText("%sshot.82m",
                 akCreatureTypeTraits[archer->type].cSamplePrefix);
-        sample2 = LoadPlaySample(gText);
+        sample2 = LoadPlaySample(text);
 
         const i32 numFrames = info->iAttackFrames > 0
             ? info->iAttackFrames
@@ -2438,7 +2437,7 @@ void combatManager::InitializeArchers()
     memset(Archers, 0, sizeof(Archers));
     if (fortificationLevel >= eFortificationCitadel) {
         const TArcherTraits& info = ArcherTraits[combatTown->townType];
-        const char* spriteName =
+        utf8::View spriteName =
             akCreatureTypeTraits[info.CreatureType].m_sprite_name;
 
         TArcher& mainBuilding = Archers[eArcherMainBuilding];
@@ -2778,7 +2777,7 @@ void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
 void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
                                          i32 destY, i32 nsprites,
                                          const float* angles,
-                                         const char* const* file_names)
+                                         const utf8::View* file_names)
 {
     if (IsQuickCombat())
         return;
@@ -3468,24 +3467,24 @@ bool combatManager::HexIsBlocked(i32 index) const
     return false;
 }
 
-void combatManager::damage_message(const char* attacker, i32 attacker_qty, i32 damage, const army* defender, i32 deaths)
+void combatManager::damage_message(utf8::View attacker, i32 attacker_qty, i32 damage, const army* defender, i32 deaths)
 {
     if (IsQuickCombat())
         return;
 
-    std::string result;
+    utf8::Text result;
     if (attacker_qty == 1)
-        result = format_string(
+        result = language::FormatText(
             (*GameText)[GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT],
             attacker, damage);
     else
-        result = format_string(
+        result = language::FormatText(
             (*GameText)[GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT],
             attacker, damage);
 
     if (deaths > 0) {
-        std::string death_text;
-        const char* name;
+        utf8::Text death_text;
+        utf8::View name;
         if (defender)
             name = defender->GetName(deaths);
         else if (deaths == 1)
@@ -3493,20 +3492,20 @@ void combatManager::damage_message(const char* attacker, i32 attacker_qty, i32 d
         else
             name = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
         if (defender && defender->Is(creatureSiegeWeapon))
-            death_text = format_string(
+            death_text = language::FormatText(
                 (*GameText)[GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT],
                 name);
         else if (deaths == 1)
-            death_text = format_string(
+            death_text = language::FormatText(
                 (*GameText)[GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT], name);
         else
-            death_text = format_string(
+            death_text = language::FormatText(
                 (*GameText)[GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT],
                 deaths, name);
         result += death_text;
     }
 
-    mainWindow->combat_message(result.c_str(), true, false);
+    mainWindow->combat_message(result, true, false);
 }
 
 bool combatManager::IsInMoat(i32 hex, i32* index)

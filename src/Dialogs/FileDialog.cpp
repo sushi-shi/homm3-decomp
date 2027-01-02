@@ -1,8 +1,8 @@
 #include "Dialogs/FileDialog.h"
+#include "Platform/Utf8.h"
 
 #include "Dialogs/Desktop.h"
 #include "Dialogs/Layout.h"
-#include "Dialogs/Unicode.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -12,6 +12,11 @@ namespace dialogs {
 namespace {
 
 namespace fs = std::filesystem;
+
+utf8::Text filenameOf(const fs::path& path)
+{
+    return utf8::Text::fromBytes(path.filename().u8string());
+}
 
 enum { kFolderId = 0x3030, kListId, kNameId, kFilterId, kComputerId };
 
@@ -44,14 +49,13 @@ bool isThere(const fs::path& path)
     return fs::exists(path, error);
 }
 
-bool hasExtension(const std::string& name, const std::string& extension)
+bool hasExtension(const utf8::Text& name, const utf8::Text& extension)
 {
     if (extension.empty())
         return true;
-    if (name.size() <= extension.size() || name[name.size() - extension.size() - 1] != '.')
-        return false;
-    return std::equal(extension.begin(), extension.end(), name.end() - static_cast<std::ptrdiff_t>(extension.size()),
-                      [](char left, char right) { return (left | 0x20) == (right | 0x20); });
+    const auto dot = name.rfind('.');
+    return dot != utf8::Text::npos && utf8::Text::lowerAscii(utf8::View(name).suffix(dot + 1))
+        == utf8::Text::lowerAscii(extension);
 }
 
 // The name with the first filter's extension if it ends in another or in none:
@@ -59,17 +63,17 @@ bool hasExtension(const std::string& name, const std::string& extension)
 fs::path completed(fs::path path, const FileQuestion& question)
 {
     if (question.purpose == FileQuestion::Purpose::Save && !question.filters.empty()
-        && !hasExtension(path.filename().u8string(), question.filters.front().extension))
-        path += "." + question.filters.front().extension;
+        && !hasExtension(filenameOf(path), question.filters.front().extension))
+        path += fs::u8path(("." + question.filters.front().extension).bytes());
     return path;
 }
 
-std::string filledIn(const std::string& sentence, const fs::path& path)
+utf8::Text filledIn(const utf8::Text& sentence, const fs::path& path)
 {
     const size_t place = sentence.find("%s");
-    if (place == std::string::npos)
+    if (place == utf8::Text::npos)
         return sentence;
-    return sentence.substr(0, place) + shownPath(path.u8string()) + sentence.substr(place + 2);
+    return sentence.substr(0, place) + shownPath(utf8::Text::fromBytes(path.u8string())) + sentence.substr(place + 2);
 }
 
 // Nothing that the player sees. While it runs, the system's dialog has the
@@ -96,7 +100,7 @@ private:
     FileAnswer m_answer;
 };
 
-bool mayReplace(const fs::path& path, const std::string& title)
+bool mayReplace(const fs::path& path, const utf8::Text& title)
 {
     return messageBox(filledIn(Desktop::current().words().replace, path), title, Buttons::YesNo, Sign::Warning) == IDYES;
 }
@@ -104,7 +108,7 @@ bool mayReplace(const fs::path& path, const std::string& title)
 class FileDialog : public Dialog {
 public:
     explicit FileDialog(const FileQuestion& question)
-        : Dialog(kShape), m_question(question), m_folder(withoutEnd(fs::u8path(question.folder)))
+        : Dialog(kShape), m_question(question), m_folder(withoutEnd(fs::u8path(question.folder.bytes())))
     {
         onSelect(kListId, &FileDialog::onItem);
         onDoubleClick(kListId, &FileDialog::onOK);
@@ -112,7 +116,7 @@ public:
         onSelect(kFilterId, &FileDialog::fill);
         onClick(kComputerId, &FileDialog::onComputer);
         for (const FileQuestion::Place& place : question.places)
-            m_places.push_back(withoutEnd(fs::u8path(place.folder)));
+            m_places.push_back(withoutEnd(fs::u8path(place.folder.bytes())));
     }
 
     const fs::path& path() const { return m_path; }
@@ -128,16 +132,14 @@ public:
             m_filter.add(filter.text);
         m_filter.select(0);
         m_filter.show(!m_question.filters.empty());
-        m_name.setText(textOfPath(m_question.name));
+        m_name.setText(m_question.name);
         fill();
         m_name.focus();
     }
 
     void onOK() override
     {
-        // The name to begin with may have letters that the code page lacks.
-        const std::string name = m_name.text();
-        const fs::path typed = fs::u8path(name == textOfPath(m_question.name) ? m_question.name : pathOfText(name));
+        const fs::path typed = fs::u8path(m_name.text().bytes());
         const fs::path path = !m_item.empty() ? m_item : typed.empty() ? fs::path() : m_folder / typed;
         if (path.empty())
             return;
@@ -158,12 +160,12 @@ public:
         close(IDOK);
     }
 
-    void onFileDropped(const std::string& path) override
+    void onFileDropped(const utf8::Text& path) override
     {
         if (!isToOpen())
             return;
-        if (const std::optional<std::string> own = ownFile(path, m_question.ownFolder())) {
-            m_path = fs::u8path(*own);
+        if (const std::optional<utf8::Text> own = ownFile(path, m_question.ownFolder())) {
+            m_path = fs::u8path(own->bytes());
             close(IDOK);
         }
     }
@@ -179,7 +181,7 @@ private:
             return;
         }
         onOK();
-        Desktop::current().setFileToSend(m_path.u8string());
+        Desktop::current().setFileToSend(utf8::Text::fromBytes(m_path.u8string()));
     }
 
     // The place that the folder is, or nullptr.
@@ -200,27 +202,27 @@ private:
     void fill()
     {
         const bool isTop = isInPage() && place(m_folder);
-        control(kFolderId).setText(isTop ? place(m_folder)->name : textOfPath(m_folder.u8string()));
+        control(kFolderId).setText(isTop ? place(m_folder)->name : utf8::Text::fromBytes(m_folder.u8string()));
         m_items.clear();
         m_item.clear();
         std::vector<fs::path> folders;
         std::vector<fs::path> files;
-        const std::string extension =
+        const utf8::Text extension =
             m_question.filters.empty() ? "" : m_question.filters[static_cast<size_t>(m_filter.selected())].extension;
         std::error_code error;
         for (fs::directory_iterator at(m_folder, error), end; !error && at != end; at.increment(error)) {
-            const std::string name = at->path().filename().u8string();
-            if (name[0] == '.')
+            const auto bytes = at->path().filename().u8string();
+            const auto name = utf8::View::parse(bytes.c_str());
+            if (!name || name.startsWith("."))
                 continue;
             if (isFolder(at->path()))
                 folders.push_back(at->path());
             else if (hasExtension(name, extension))
                 files.push_back(at->path());
         }
-        const i32 codePage = Desktop::current().codePage();
         for (std::vector<fs::path>* paths : { &folders, &files })
-            std::sort(paths->begin(), paths->end(), [codePage](const fs::path& left, const fs::path& right) {
-                return comesBefore(textOfPath(left.filename().u8string()), textOfPath(right.filename().u8string()), codePage);
+            std::sort(paths->begin(), paths->end(), [](const fs::path& left, const fs::path& right) {
+                return comesBefore(filenameOf(left), filenameOf(right));
             });
         m_list.clear();
         if (m_folder.has_relative_path() && !isTop) {
@@ -234,11 +236,11 @@ private:
             m_items.push_back(other);
         }
         for (const fs::path& folder : folders) {
-            m_list.add("[" + textOfPath(folder.filename().u8string()) + "]");
+            m_list.add("[" + filenameOf(folder) + "]");
             m_items.push_back(folder);
         }
         for (const fs::path& file : files) {
-            m_list.add(textOfPath(file.filename().u8string()));
+            m_list.add(filenameOf(file));
             m_items.push_back(file);
         }
     }
@@ -259,8 +261,7 @@ private:
     fs::path m_folder;
     fs::path m_path;
     std::vector<fs::path> m_items;
-    // The one selected in the list, which OK takes until a name is typed. The
-    // name shown may lack letters of the code page.
+    // Use the selection until the player types a name.
     fs::path m_item;
     List& m_list = get<List>(kListId);
     Edit& m_name = get<Edit>(kNameId);
@@ -269,29 +270,19 @@ private:
 
 }
 
-FileFilter filterOf(const std::string& text)
+FileFilter filterOf(const utf8::Text& text)
 {
     const size_t end = text.rfind('\n');
     return { text.substr(0, end), text.substr(end + 2) };
 }
 
-std::string textOfPath(const std::string& path)
-{
-    return fromUtf8(path, Desktop::current().codePage());
-}
-
-std::string pathOfText(const std::string& text)
-{
-    return toUtf8(text, Desktop::current().codePage());
-}
-
-std::string shownPath(const std::string& path)
+utf8::Text shownPath(const utf8::Text& path)
 {
     const bool isInPage = Desktop::current().painter().isInPage();
-    return textOfPath(isInPage ? fs::u8path(path).filename().u8string() : path);
+    return isInPage ? filenameOf(fs::u8path(path.bytes())) : path;
 }
 
-std::optional<std::string> askForFile(const FileQuestion& question)
+std::optional<utf8::Text> askForFile(const FileQuestion& question)
 {
     Desktop::current().setFileToSend("");
     for (;;) {
@@ -301,18 +292,18 @@ std::optional<std::string> askForFile(const FileQuestion& question)
         if (answer.result == FileAnswer::Result::NoDialog)
             break;
         // The system's dialog asked about the name as it was typed.
-        const fs::path typed = fs::u8path(answer.path);
+        const fs::path typed = fs::u8path(answer.path.bytes());
         const fs::path path = completed(typed, question);
         if (path == typed || !isThere(path) || mayReplace(path, question.title))
-            return path.u8string();
+            return utf8::Text::fromBytes(path.u8string());
     }
     FileDialog dialog(question);
     if (dialog.run() != IDOK)
         return std::nullopt;
-    return dialog.path().u8string();
+    return utf8::Text::fromBytes(dialog.path().u8string());
 }
 
-void fileWritten(const std::string& path)
+void fileWritten(const utf8::Text& path)
 {
     Desktop& desktop = Desktop::current();
     if (desktop.fileToSend() != path)
@@ -321,23 +312,23 @@ void fileWritten(const std::string& path)
     desktop.painter().sendToComputer(path);
 }
 
-std::optional<std::string> ownFile(const std::string& path, const std::string& folder)
+std::optional<utf8::Text> ownFile(const utf8::Text& path, const utf8::Text& folder)
 {
     if (!Desktop::current().painter().isInPage())
         return path;
-    const fs::path file = fs::u8path(path);
-    const fs::path own = fs::u8path(folder) / file.filename();
+    const fs::path file = fs::u8path(path.bytes());
+    const fs::path own = fs::u8path(folder.bytes()) / file.filename();
     if (isThere(own)) {
-        if (!mayReplace(own, textOfPath(file.filename().u8string())))
+        if (!mayReplace(own, filenameOf(file)))
             return std::nullopt;
-        Desktop::current().setReplacedFile(own.u8string());
+        Desktop::current().setReplacedFile(utf8::Text::fromBytes(own.u8string()));
     }
     fs::create_directories(own.parent_path());
     fs::copy_file(file, own, fs::copy_options::overwrite_existing);
-    return own.u8string();
+    return utf8::Text::fromBytes(own.u8string());
 }
 
-bool wasReplaced(const std::string& path)
+bool wasReplaced(const utf8::Text& path)
 {
     Desktop& desktop = Desktop::current();
     if (desktop.replacedFile() != path)

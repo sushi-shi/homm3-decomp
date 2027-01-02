@@ -42,14 +42,13 @@ i32 LODFile::GetFileSize()
 //     byte 0       92                     320092
 //          | header | 10000 x 32-byte rows | item data ... |
 //                         offset --------->^
-i32 LODFile::create(const char* filename)
+i32 LODFile::create(utf8::View filename)
 {
     if (opened)
         return 1;
 
     LODHeader newHeader;
-    strcpy(LODFileName, filename);
-    fileptr = platform::openFile(LODFileName, "wb+");
+    fileptr = platform::openFile(filename, "wb+");
     if (!fileptr)
         return 3;
 
@@ -64,7 +63,7 @@ i32 LODFile::create(const char* filename)
 }
 
 // Position the archive stream at the start of the named item's data.
-FILE* LODFile::getDataPtr(const char* item_name)
+FILE* LODFile::getDataPtr(utf8::View item_name)
 {
     if (!opened)
         return NULL;
@@ -78,7 +77,7 @@ FILE* LODFile::getDataPtr(const char* item_name)
     return NULL;
 }
 
-LODEntry* LODFile::getItemIndex(const char* item_name)
+LODEntry* LODFile::getItemIndex(utf8::View item_name)
 {
     if (!opened)
         return NULL;
@@ -88,7 +87,7 @@ LODEntry* LODFile::getItemIndex(const char* item_name)
     return NULL;
 }
 
-bool LODFile::exist(const char* item_name)
+bool LODFile::exist(utf8::View item_name)
 {
     Find(0, numEntries, item_name);
     if (matchindex >= 0)
@@ -98,7 +97,7 @@ bool LODFile::exist(const char* item_name)
 
 // Search the sorted range [begin,end). Scan the last four entries or
 // fewer directly. A miss always sets matchindex to -1.
-void LODFile::Find(u32 begin, u32 end, const char* item_name)
+void LODFile::Find(u32 begin, u32 end, utf8::View item_name)
 {
     if (begin == end) {
         matchindex = -1;
@@ -139,7 +138,7 @@ void LODFile::Find(u32 begin, u32 end, const char* item_name)
     }
 }
 
-const char* LODFile::getErrorString(i32 LODErr)
+utf8::View LODFile::getErrorString(i32 LODErr)
 {
     switch (LODErr) {
     case LOD_NO_ERROR: return "LOD File: No Error";
@@ -219,7 +218,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
     fseek(fileptr, 0, SEEK_SET);
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    printf("%s added at file offset: %u\n", entry.name, offset);
+    printf("%s added at file offset: %u\n", entry.name.c_str(), offset);
     delete[] buffer;
     return LOD_NO_ERROR;
 }
@@ -227,7 +226,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
 // Never called.
 // Drop the directory record and clear the last slot. The item's data
 // stays in the archive.
-i32 LODFile::deleteItem(const char* item_name)
+i32 LODFile::deleteItem(utf8::View item_name)
 {
     if (!opened)
         return LOD_NOT_OPEN;
@@ -247,14 +246,13 @@ i32 LODFile::deleteItem(const char* item_name)
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
     LODEntry blank;
     fwrite(&blank, sizeof(LODEntry), 1, fileptr);
-    printf("%s deleted\n", item_name);
+    printf("%s deleted\n", item_name.c_str());
     return LOD_NO_ERROR;
 }
 
 // Only the first byte of an empty name is initialized.
 LODEntry::LODEntry()
 {
-    name[0] = 0;
     offset = 0;
     size = 0;
     attrib = 0;
@@ -284,7 +282,7 @@ LODHeader::LODHeader()
     memset(reserved, 0, sizeof(reserved));
 }
 
-i32 LODFile::open(const char* filename, i32 flags)
+i32 LODFile::open(utf8::View filename, i32 flags)
 {
     if (opened)
         clear();
@@ -298,7 +296,6 @@ i32 LODFile::open(const char* filename, i32 flags)
     if (!fileptr)
         return 1;
 
-    strcpy(LODFileName, filename);
     fread(&header, sizeof(header), 1, fileptr);
     numEntries = header.numEntries;
     subindex.resize(numEntries);
@@ -365,7 +362,7 @@ i32 LODFile::pack()
     i = 0;
     i32 oldCount = numEntries;
     while (i < numEntries) {
-        if (!strlen(subindex[i].name) || !subindex[i].size) {
+        if (subindex[i].name.empty() || !subindex[i].size) {
             subindex.erase(subindex.begin() + i);
             header.numEntries = subindex.size();
             numEntries = header.numEntries;
@@ -405,7 +402,7 @@ i32 LODFile::squishme()
     return LOD_NO_ERROR;
 }
 
-bool LODFile::pointAt(const char* itemName)
+bool LODFile::pointAt(utf8::View itemName)
 {
     if (!getDataPtr(itemName)) {
         dataItemIndex = -1;

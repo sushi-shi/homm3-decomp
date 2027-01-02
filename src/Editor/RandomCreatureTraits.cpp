@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-#include "autoarrayptr.h"
+#include "Editor/TraitNames.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
@@ -35,22 +35,5 @@ const TRandomCreatureTraits* akRandomCreatureTraits = g_randomCreatureTraits;
 
 void InitializeRandomCreatureTraitsTable()
 {
-    TResourcePtr<TTextResource> textResource(ResourceManager::GetText("crgenerc.txt"));
-    if (!textResource.get())
-        throw TRuntimeError();
-    i32 size = 0;
-    u32 i;
-    for (i = 0; i < kNumRandomCreatureTypes; ++i)
-        size += strlen(textResource->GetText(i)) + 1;
-    static TAutoArrayPtr<char> names(new char[size]);
-    if (!names.get())
-        throw TAllocationFailure();
-    char* p = names.get();
-    for (i = 0; i < kNumRandomCreatureTypes; ++i) {
-        const char* text = textResource->GetText(i);
-        i32 length = strlen(text) + 1;
-        memcpy(p, text, length);
-        g_randomCreatureTraits[i].m_name = p;
-        p += length;
-    }
+    loadTraitNames("crgenerc.txt", g_randomCreatureTraits);
 }

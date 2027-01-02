@@ -1,6 +1,7 @@
 #ifndef HOMM3_SINGLESELECTIONPOPUPS_H
 #define HOMM3_SINGLESELECTIONPOPUPS_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -78,18 +79,18 @@ public:
 class CBonusDlg : public CSingleSelPopup {
 public:
     CBonusDlg(bool newGameMode);
-    bool CreateWin(const char* title, CSprite* sprite, i32 frame,
-                   const char* botTitle, const char* description);
-    bool CreateWin(const char* title, Bitmap816* pImage,
-                   const char* botTitle, const char* description);
+    bool CreateWin(utf8::View title, CSprite* sprite, i32 frame,
+                   utf8::View botTitle, utf8::View description);
+    bool CreateWin(utf8::View title, Bitmap816* pImage,
+                   utf8::View botTitle, utf8::View description);
 };
 
 class CHeroDlg : public CSingleSelPopup {
 public:
     CHeroDlg(bool newGameMode);
-    bool CreateWin(Bitmap816* heroPick, const char* heroName,
+    bool CreateWin(Bitmap816* heroPick, utf8::View heroName,
                    CSprite* specialtyIcon, i32 frame,
-                   const char* specialtyName, const char* desc);
+                   utf8::View specialtyName, utf8::View desc);
 };
 
 class CTownDlg : public CSingleSelPopup {

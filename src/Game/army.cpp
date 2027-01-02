@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "terrain.h"
 #include "struct.h"
 #include "includes.h"
@@ -224,7 +225,7 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
     set_retaliation_count();
 }
 
-static const char* missileSpriteName(TCreatureType type)
+static utf8::View missileSpriteName(TCreatureType type)
 {
     switch (type) {
     case eCreatureLightCrossbowman:
@@ -282,6 +283,7 @@ static const char* missileSpriteName(TCreatureType type)
 
 void army::LoadResources()
 {
+    utf8::Text text;
     if (gpCombatManager->IsQuickCombat())
         return;
 
@@ -289,39 +291,39 @@ void army::LoadResources()
     origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
 
     if (!Is(creatureSiegeWeapon)) {
-        sprintf(gText, "%smove.82M",
+        text = language::FormatText("%smove.82M",
                 sMonInfo.cSamplePrefix);
-        armySample[WALK_SAMPLE] = ResourceManager::GetSample(gText);
+        armySample[WALK_SAMPLE] = ResourceManager::GetSample(text);
     } else {
         armySample[WALK_SAMPLE] = NULL;
     }
 
     if (armyType == eCreatureBallista)
-        sprintf(gText, "%sshot.82M",
+        text = language::FormatText("%sshot.82M",
                 sMonInfo.cSamplePrefix);
     else if (Is(creatureSiegeWeapon))
-        sprintf(gText, "%swnce.82M",
+        text = language::FormatText("%swnce.82M",
                 sMonInfo.cSamplePrefix);
     else
-        sprintf(gText, "%sattk.82M",
+        text = language::FormatText("%sattk.82M",
                 sMonInfo.cSamplePrefix);
-    armySample[ATTACK_SAMPLE] = ResourceManager::GetSample(gText);
+    armySample[ATTACK_SAMPLE] = ResourceManager::GetSample(text);
 
-    sprintf(gText, "%swnce.82M",
+    text = language::FormatText("%swnce.82M",
             sMonInfo.cSamplePrefix);
-    armySample[WINCE_SAMPLE] = ResourceManager::GetSample(gText);
+    armySample[WINCE_SAMPLE] = ResourceManager::GetSample(text);
 
-    sprintf(gText, "%skill.82M",
+    text = language::FormatText("%skill.82M",
             sMonInfo.cSamplePrefix);
-    armySample[DIE_SAMPLE] = ResourceManager::GetSample(gText);
+    armySample[DIE_SAMPLE] = ResourceManager::GetSample(text);
 
     if (Is(creatureSiegeWeapon))
-        sprintf(gText, "%swnce.82M",
+        text = language::FormatText("%swnce.82M",
                 sMonInfo.cSamplePrefix);
     else
-        sprintf(gText, "%sdfnd.82M",
+        text = language::FormatText("%sdfnd.82M",
                 sMonInfo.cSamplePrefix);
-    armySample[DEFEND_SAMPLE] = ResourceManager::GetSample(gText);
+    armySample[DEFEND_SAMPLE] = ResourceManager::GetSample(text);
 
     // Retail bug: The Faerie Dragon is missing here. Its casting sound
     // ships with the game but is never loaded, so it casts without it.
@@ -330,9 +332,9 @@ void army::LoadResources()
         || armyType == eCreatureFaerieDragon
 #endif
         || armyType == eCreatureOgreMage) {
-        sprintf(gText, "%sshot.82M",
+        text = language::FormatText("%sshot.82M",
                 sMonInfo.cSamplePrefix);
-        armySample[SHOOT_SAMPLE] = ResourceManager::GetSample(gText);
+        armySample[SHOOT_SAMPLE] = ResourceManager::GetSample(text);
     } else {
         armySample[SHOOT_SAMPLE] = NULL;
     }
@@ -341,12 +343,12 @@ void army::LoadResources()
         || armyType == eCreatureNosferatu
         || armyType == eCreatureDevil
         || armyType == eCreatureArchDevil) {
-        sprintf(gText, "%sext1.82M",
+        text = language::FormatText("%sext1.82M",
                 sMonInfo.cSamplePrefix);
-        armySample[PRE_WALK_SAMPLE] = ResourceManager::GetSample(gText);
-        sprintf(gText, "%sext2.82M",
+        armySample[PRE_WALK_SAMPLE] = ResourceManager::GetSample(text);
+        text = language::FormatText("%sext2.82M",
                 sMonInfo.cSamplePrefix);
-        armySample[POST_WALK_SAMPLE] = ResourceManager::GetSample(gText);
+        armySample[POST_WALK_SAMPLE] = ResourceManager::GetSample(text);
     } else {
         armySample[PRE_WALK_SAMPLE] = NULL;
         armySample[POST_WALK_SAMPLE] = NULL;
@@ -365,7 +367,7 @@ void army::LoadResources()
                                              .m_sprite_name);
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
-    const char* missileName = Is(creatureShootingArmy) ? missileSpriteName(armyType) : NULL;
+    utf8::View missileName = Is(creatureShootingArmy) ? missileSpriteName(armyType) : NULL;
     missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
 
@@ -626,10 +628,7 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
             }
-            char text[10];
-            sprintf(text,
-                    "%d",
-                    numTroopsToShowOverride != NO_TROOP_COUNT_OVERRIDE
+            const auto text = utf8::Text::number(numTroopsToShowOverride != NO_TROOP_COUNT_OVERRIDE
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
@@ -1359,27 +1358,27 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
             numTroops += dead_vampires;
         }
         if (damage_recovered > 0) {
-            std::string result;
-            const char* target_name =
+            utf8::Text result;
+            utf8::View target_name =
                 target->GetName(target->numTroops + iKilled);
             if (numTroops - dead_vampires == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT],
                                      GetName(CREATURE_NAME_SINGULAR),
                                      damage_recovered, target_name);
             else
-                result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT],
                                      GetName(CREATURE_NAME_PLURAL),
                                      damage_recovered, target_name);
             if (dead_vampires > 0) {
                 if (dead_vampires == 1)
                     result += (*GameText)[GENERAL_TEXT_LIFE_DRAIN_RAISE_ONE_SUFFIX];
                 else
-                    result += format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT],
+                    result += language::FormatText((*GameText)[GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT],
                                           dead_vampires);
             }
             if (!gpCombatManager->IsQuickCombat()) {
                 gpCombatManager->mainWindow->combat_message(
-                    result.c_str(), true, false);
+                    result, true, false);
                 SAMPLE2 sample = LoadPlaySample(
                     "DrainLif.wav");
                 gpCombatManager->SpellEffect(eSpellEffectDrainLife, this,
@@ -1403,20 +1402,20 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         if (stares > 0) {
             i32 damage =
                 target->sMonInfo.hitPoints * stares - target->residualDamage;
-            std::string result;
+            utf8::Text result;
             if (stares == 1)
-                result = format_string((*GameText)[GENERAL_TEXT_DEATH_STARE_ONE_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_DEATH_STARE_ONE_FORMAT],
                                      target->GetName(stares),
                                      GetName());
             else
-                result = format_string((*GameText)[GENERAL_TEXT_DEATH_STARE_MANY_FORMAT],
+                result = language::FormatText((*GameText)[GENERAL_TEXT_DEATH_STARE_MANY_FORMAT],
                                      stares,
                                      target->GetName(stares),
                                      GetName());
             SAMPLE2 death_stare_sample;
             if (!gpCombatManager->IsQuickCombat()) {
                 gpCombatManager->mainWindow->combat_message(
-                    result.c_str(), true, false);
+                    result, true, false);
                 death_stare_sample = LoadPlaySample(
                     akSpellTraits[eSpellDeathStare].m_sample);
                 gpCombatManager->SpellEffect(eSpellEffectDeathStare, target,
@@ -1440,14 +1439,14 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
                 damage = gpCombatManager->ModifySpellDamage(
                     damage, eSpellLightningBolt, NULL, NULL, target, false);
                 if (damage > 0) {
-                    std::string result;
+                    utf8::Text result;
                     SAMPLE2 lightning_sample;
                     if (!gpCombatManager->IsQuickCombat()) {
-                        result = format_string(
+                        result = language::FormatText(
                             (*GameText)[GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT],
                             target->GetName());
                         gpCombatManager->mainWindow->combat_message(
-                            result.c_str(), true, false);
+                            result, true, false);
                         lightning_sample = LoadPlaySample(
                             "LightBlt.wav");
                         gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target,
@@ -1492,7 +1491,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
             i32 damage = numTroops * SRandom(sMonInfo.damageLowBound, sMonInfo.damageHighBound) / 2;
             i32 killed;
             if (damage > 0) {
-                std::string text;
+                utf8::Text text;
                 SAMPLE2 sample;
                 if (!gpCombatManager->IsQuickCombat())
                     sample = LoadPlaySample(
@@ -1805,6 +1804,7 @@ bool army::WalkTo(i32 destIndex, bool restore_facing)
 // The controller must be a hero. Luck above three gives no further bonus.
 void army::CheckLuck()
 {
+    utf8::Text text;
     iLuckStatus = 0;
     if (!get_controller())
         return;
@@ -1813,8 +1813,8 @@ void army::CheckLuck()
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("goodluck.82m");
-            sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_LUCK_FORMAT], GetName());
-            gpCombatManager->mainWindow->combat_message(gText, true, false);
+            text = language::FormatText((*GameText)[GENERAL_TEXT_GOOD_LUCK_FORMAT], GetName());
+            gpCombatManager->mainWindow->combat_message(text, true, false);
             gpCombatManager->SpellEffect(
                 eSpellEffectFortune, this, combatManager::DEFAULT_FRAME_DELAY, false);
         }
@@ -2239,19 +2239,19 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
             bonus += baseDamage / 2;
             if (announce) {
                 if (!gpCombatManager->IsQuickCombat()) {
-                    std::string text;
+                    utf8::Text text;
                     if (numTroops == 1)
-                        text = format_string(
+                        text = language::FormatText(
                             (*GameText)[GENERAL_TEXT_HATRED_DAMAGE_ONE_FORMAT],
                             GetName(),
                             defender->GetName());
                     else
-                        text = format_string(
+                        text = language::FormatText(
                             (*GameText)[GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT],
                             GetName(),
                             defender->GetName());
                     gpCombatManager->mainWindow->combat_message(
-                        text.c_str(), true, false);
+                        text, true, false);
                 }
             }
         }
@@ -2291,11 +2291,11 @@ i32 army::ComputeAttackerDamageBonuses(i32 base_damage,
             && SRandom(1, 100) <= double_chance[mastery]) {
             bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
-                std::string text;
-                text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                utf8::Text text;
+                text = language::FormatText((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      GetName());
                 gpCombatManager->mainWindow->combat_message(
-                    text.c_str(), true, false);
+                    text, true, false);
             }
         }
         break;
@@ -2305,15 +2305,15 @@ i32 army::ComputeAttackerDamageBonuses(i32 base_damage,
         if (!simulate_only && SRandom(1, 100) <= 20) {
             bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
-                std::string text;
+                utf8::Text text;
                 if (numTroops == 1)
-                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                    text = language::FormatText((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                          GetName());
                 else
-                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
+                    text = language::FormatText((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
                                          GetName());
                 gpCombatManager->mainWindow->combat_message(
-                    text.c_str(), true, false);
+                    text, true, false);
                 SAMPLE2 sample = LoadPlaySample(
                     "Deathblo.wav");
                 gpCombatManager->SpellEffect(
@@ -3225,7 +3225,7 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
              + sMonFrameInfo.iMissileOffset[pose][1];
 
     sample* sample2b = ResourceManager::GetSample(
-        levelsDestroyed == 0 ? "WallMiss.82m"
+        levelsDestroyed == 0 ? utf8::View("WallMiss.82m")
                              : "WallHit.82m");
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
@@ -3251,8 +3251,8 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
-            ? "CSGRCK.DEF"
-            : "SGEXPL.DEF");
+            ? utf8::View("CSGRCK.DEF")
+            : utf8::View("SGEXPL.DEF"));
     gpCombatManager->Extent = SLimitData(
         destX - explosion->GetWidth() / 2,
         destY - explosion->GetHeight() / 2,
@@ -3654,17 +3654,17 @@ void army::new_turn()
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(
                     "Regener.wav");
-                std::string result;
+                utf8::Text result;
                 if (numTroops == 1)
-                    result = format_string(
+                    result = language::FormatText(
                         (*GameText)[GENERAL_TEXT_REGENERATION_ONE_FORMAT],
                         GetName());
                 else
-                    result = format_string(
+                    result = language::FormatText(
                         (*GameText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
                         GetName());
                 gpCombatManager->mainWindow->combat_message(
-                    result.c_str(), true, false);
+                    result, true, false);
                 gpCombatManager->SpellEffect(
                     eSpellEffectRegenerate, this, combatManager::DEFAULT_FRAME_DELAY,
                     false);
@@ -3793,15 +3793,14 @@ void army::set_dragon_spell()
 
     if (!gpCombatManager->IsQuickCombat()
         && gpCombatManager->IsHuman[get_controlling_side()]) {
-        const char* fmt;
+        utf8::View fmt;
         if (numTroops == 1)
             fmt = language::Tr("combat.creature.ready_to_cast.one");
         else
             fmt = language::Tr("combat.creature.ready_to_cast.many");
         gpCombatManager->mainWindow->combat_message(
-            format_string(fmt, GetName(),
-                          akSpellTraits[m_faerieDragonSpell].m_name)
-                .c_str(),
+            language::FormatText(fmt, GetName(),
+                          akSpellTraits[m_faerieDragonSpell].m_name),
             true, false);
     }
 }

@@ -28,7 +28,7 @@ constexpr bool kFixesBugs = HOMM3_FIX_BUGS != 0;
 // file too. The tests give the maps they save other extensions.
 const std::vector<std::string>& installedMaps();
 // The game path of one of them.
-std::string mapPath(const std::string& name);
+utf8::Text mapPath(const std::string& name);
 
 // A map file's bytes, and what they are before gzip.
 std::string packedBytes(const std::string& name);

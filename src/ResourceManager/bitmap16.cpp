@@ -40,7 +40,7 @@ Bitmap16Bit::Bitmap16Bit(i32 w, i32 h)
     }
 }
 
-Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
+Bitmap16Bit::Bitmap16Bit(utf8::View name, i32 w, i32 h)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
       referenced(false)
@@ -55,7 +55,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
         map = NULL;
 }
 
-Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h,
+Bitmap16Bit::Bitmap16Bit(utf8::View name, i32 w, i32 h,
                          const u16* data, i32 size)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
@@ -67,11 +67,11 @@ Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h,
     referenced = false;
 }
 
-Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
+Bitmap16Bit::Bitmap16Bit(utf8::View name, utf8::View path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    importPCXFile((std::string(path) + name).c_str());
+    importPCXFile((utf8::Text(path) + name));
     referenced = false;
 }
 
@@ -127,7 +127,7 @@ void Bitmap16Bit::clear()
     }
 }
 
-i32 Bitmap16Bit::importPCXFile(const char* filename)
+i32 Bitmap16Bit::importPCXFile(utf8::View filename)
 {
     imgdes pcxfile;
     i32 result;

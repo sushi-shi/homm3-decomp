@@ -10,13 +10,12 @@
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 #include "Editor/Clamp.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapDoc.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapFile.h"
 #include "Editor/NewMapDlg.h"
 #include "Editor/resource.h"
-#include "Editor/TextCodePage.h"
 
 using dialogs::FileQuestion;
 
@@ -24,53 +23,53 @@ namespace {
 const char kNewTitle[] = "Untitled";
 
 // The folder of a file, as the system has it and with the separator.
-std::string getFolder(const std::string& name)
+utf8::Text getFolder(const utf8::Text& name)
 {
-    return name.substr(0, name.find_last_of("/\\") + 1);
+    return name.substr(0, name.findLastOf("/\\") + 1);
 }
 
 // Where the document's next file goes: beside the map, or among the player's
 // maps if the map is new or belongs to the installed game.
-std::string getFolderToSave(const TMapDoc& doc)
+utf8::Text getFolderToSave(const TMapDoc& doc)
 {
-    const std::string& pathName = doc.getPathName();
-    return pathName.empty() || platform::fileIsInstalled(pathName.c_str()) ? platform::playersFolder("Maps")
+    const utf8::Text& pathName = doc.getPathName();
+    return pathName.empty() || platform::fileIsInstalled(pathName) ? platform::playersFolder("Maps")
                                                                            : getFolder(platform::systemPathOf(pathName));
 }
 
-std::string getFileName(const std::string& pathName)
+utf8::Text getFileName(const utf8::Text& pathName)
 {
-    return pathName.substr(pathName.find_last_of("/\\") + 1);
+    return pathName.substr(pathName.findLastOf("/\\") + 1);
 }
 
 // A path for the player to read.
-std::string getShownName(const std::string& pathName)
+utf8::Text getShownName(const utf8::Text& pathName)
 {
     return dialogs::shownPath(platform::systemPathOf(pathName));
 }
 
 // The game path of the file that the player chooses in a folder of the
 // system's, or nothing.
-std::string promptForFileName(FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
-                              const std::string& folder, const std::string& name)
+utf8::Text promptForFileName(FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
+                              const utf8::Text& folder, const utf8::Text& name)
 {
     const bool isToOpen = purpose == FileQuestion::Purpose::Open;
-    FileQuestion question = { purpose, isToOpen ? "Open" : "Save As", { filter, { "All Files (*.*)", "" } }, folder, name,
+    FileQuestion question = { purpose, isToOpen ? utf8::View("Open") : utf8::View("Save As"), { filter, { "All Files (*.*)", "" } }, folder, name,
                               { { "My maps", platform::playersFolder("Maps", false) } } };
     if (isToOpen)
         question.places.push_back({ "Installed maps", platform::installedFolder("Maps") });
-    const std::optional<std::string> pathName = dialogs::askForFile(question);
+    const std::optional<utf8::Text> pathName = dialogs::askForFile(question);
     return pathName ? platform::gamePathOf(*pathName) : "";
 }
 
 // The name of the document's file with another extension, as the system has it.
-std::string getNameWith(const TMapDoc& doc, const std::string& extension)
+utf8::Text getNameWith(const TMapDoc& doc, const utf8::Text& extension)
 {
-    const std::string name = doc.getPathName().empty() ? kNewTitle : getFileName(doc.getPathName());
+    const utf8::Text name = doc.getPathName().empty() ? kNewTitle : getFileName(doc.getPathName());
     return name.substr(0, name.rfind('.')) + "." + extension;
 }
 
-std::string promptForTextFileName(const TMapDoc& doc, FileQuestion::Purpose purpose)
+utf8::Text promptForTextFileName(const TMapDoc& doc, FileQuestion::Purpose purpose)
 {
     const dialogs::FileFilter filter = dialogs::filterOf(kTextFileFilterStr);
     return promptForFileName(purpose, filter, getFolderToSave(doc), getNameWith(doc, filter.extension));
@@ -118,20 +117,20 @@ void TMapGenerationProgressDlg::increment(i32 amount)
 }
 }  // namespace
 
-void showMapEditorError(const std::string& text)
+void showMapEditorError(const utf8::Text& text)
 {
     dialogs::messageBox(text, kAppTitleStr, dialogs::Buttons::OK, dialogs::Sign::Error);
 }
 
 // what() begins with the path as it was given.
-void showFileFailure(const std::string& pathName, const TFileFailure& failure)
+void showFileFailure(const utf8::Text& pathName, const TFileFailure& failure)
 {
-    showMapEditorError(getShownName(pathName) + std::string(failure.what()).substr(pathName.size()));
+    showMapEditorError(getShownName(pathName) + utf8::Text::fromBytes(failure.what()).substr(pathName.size()));
 }
 
-std::string getMapTitle(const TMapDoc& doc)
+utf8::Text getMapTitle(const TMapDoc& doc)
 {
-    return doc.getPathName().empty() ? kNewTitle : dialogs::textOfPath(getFileName(doc.getPathName()));
+    return doc.getPathName().empty() ? kNewTitle : getFileName(doc.getPathName());
 }
 
 // Before the first new map, offer the map an editor left in the autosave
@@ -143,14 +142,11 @@ void newMapDocument(TMapDoc* pDoc)
                == IDYES) {
         try {
             pDoc->recoverAutosave();
-            if (!useCodePageOf(pDoc->getAutosavePathName()))
-                useSystemCodePage();
             return;
         } catch (const TRuntimeError& e) {
-            showMapEditorError(e.what());
+            showMapEditorError(utf8::Text::fromBytes(e.what()));
         }
     }
-    useSystemCodePage();
     bool bMade;
     if (pDoc->isNewMapRandom()) {
         TMapGenerationProgressDlg dlg;
@@ -171,14 +167,14 @@ bool promptForNewMapParams(TMapDoc* pDoc)
     return true;
 }
 
-std::string promptForMapToOpen(const std::string& lastPathName)
+utf8::Text promptForMapToOpen(const utf8::Text& lastPathName)
 {
-    const std::string folder =
+    const utf8::Text folder =
         lastPathName.empty() ? platform::systemPathOf("Maps") : getFolder(platform::systemPathOf(lastPathName));
     return promptForFileName(FileQuestion::Purpose::Open, { kMapFileFilterStr, "h3m" }, folder, "");
 }
 
-static bool saveMap(TMapDoc* pDoc, const std::string& pathName)
+static bool saveMap(TMapDoc* pDoc, const utf8::Text& pathName)
 {
     try {
         pDoc->OnSaveDocument(pathName);
@@ -194,15 +190,15 @@ static bool saveMap(TMapDoc* pDoc, const std::string& pathName)
 // whose file is read-only or gone.
 bool saveMapDocument(TMapDoc* pDoc)
 {
-    const std::string pathName = pDoc->getPathName();
-    if (pathName.empty() || !platform::fileIsWritable(pathName.c_str()))
+    const utf8::Text pathName = pDoc->getPathName();
+    if (pathName.empty() || !platform::fileIsWritable(pathName))
         return saveMapDocumentAs(pDoc);
     return saveMap(pDoc, pathName);
 }
 
 bool saveMapDocumentAs(TMapDoc* pDoc)
 {
-    const std::string pathName = promptForFileName(FileQuestion::Purpose::Save, { kMapFileFilterStr, "h3m" },
+    const utf8::Text pathName = promptForFileName(FileQuestion::Purpose::Save, { kMapFileFilterStr, "h3m" },
                                                    getFolderToSave(*pDoc), getNameWith(*pDoc, "h3m"));
     return !pathName.empty() && saveMap(pDoc, pathName);
 }
@@ -225,7 +221,7 @@ bool saveModifiedMap(TMapDoc* pDoc)
 // Write the map's text form to a file the user chooses.
 void exportMapText(TMapDoc* pDoc)
 {
-    const std::string pathName = promptForTextFileName(*pDoc, FileQuestion::Purpose::Save);
+    const utf8::Text pathName = promptForTextFileName(*pDoc, FileQuestion::Purpose::Save);
     if (pathName.empty())
         return;
     try {
@@ -238,19 +234,19 @@ void exportMapText(TMapDoc* pDoc)
 
 void importMapText(TMapDoc* pDoc)
 {
-    const std::string pathName = promptForTextFileName(*pDoc, FileQuestion::Purpose::Open);
+    const utf8::Text pathName = promptForTextFileName(*pDoc, FileQuestion::Purpose::Open);
     if (pathName.empty())
         return;
-    const std::string text = getShownName(pathName);
+    const utf8::Text text = getShownName(pathName);
     try {
         pDoc->importText(pathName);
     } catch (const TGameMap::TImportTextFailure&) {
-        showMapEditorError(TFormattedStdString(kUnableToImportTextFmtStr, text.c_str()));
+        showMapEditorError(language::FormatText(kUnableToImportTextFmtStr, text));
         return;
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);
         return;
     }
-    dialogs::messageBox(TFormattedStdString(kTextImportedSuccessfullyFmtStr, text.c_str()), kAppTitleStr,
+    dialogs::messageBox(language::FormatText(kTextImportedSuccessfullyFmtStr, text), kAppTitleStr,
                         dialogs::Buttons::OK, dialogs::Sign::Information);
 }

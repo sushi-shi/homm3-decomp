@@ -54,6 +54,7 @@ public:
                    bool update);
     void RemoveWindow(heroWindow* killWindow);
     i32 BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, intptr_t msgExtra);
+    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, utf8::View text);
 
     // A handler returns an EMessageDispatchResult for each message.
     typedef i32 (*TDialogHandler)(message& msg);

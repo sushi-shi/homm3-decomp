@@ -1,6 +1,7 @@
 #ifndef HOMM3_DRAWPROBE_H
 #define HOMM3_DRAWPROBE_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -22,7 +23,7 @@ namespace draw_probe {
 // twice in one place, and then its shadow is darker in each frame.
 enum TKind { PROBE_SHADOW, PROBE_MAP_SHADOW, PROBE_BLEND };
 
-typedef void (*TReporter)(const char* operation, i32 pixels, i32 left, i32 top, i32 right,
+typedef void (*TReporter)(utf8::View operation, i32 pixels, i32 left, i32 top, i32 right,
                           i32 bottom);
 
 // Watches the pixels of a bitmap; without one, nothing is recorded.
@@ -58,13 +59,13 @@ private:
 // the shaded rectangle does.
 class SeeThrough {
 public:
-    SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
+    SeeThrough(utf8::View operation, TKind kind, const void* object, i32 x, i32 y,
                const u16* destination, i32 pitch, i32 left, i32 top, i32 width,
                i32 height, i32 clipWidth, i32 clipHeight);
     ~SeeThrough();
 
 private:
-    const char* m_operation;
+    utf8::View m_operation;
     TKind m_kind;
     uintptr_t m_object;
     i32 m_x, m_y;

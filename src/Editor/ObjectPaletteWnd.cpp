@@ -260,7 +260,7 @@ void TObjectPaletteWnd::onPointerMoved(dialogs::Point point)
 
 // The name of the artifact, hero class, town, creature, mine, bank, dwelling,
 // resource or garrison type for those, the object type's for the rest.
-std::string TObjectPaletteWnd::_getName(const TObjectType& objType)
+utf8::Text TObjectPaletteWnd::_getName(const TObjectType& objType)
 {
     const i32 extra = objType.getExtra();
     switch (objType.getType()) {

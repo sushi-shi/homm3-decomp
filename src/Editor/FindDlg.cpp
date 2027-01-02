@@ -22,21 +22,21 @@ namespace {
 // One entry of the find list: its name and the objects it finds.
 class TObjectPattern {
 public:
-    TObjectPattern(const char* pName) : _m_pName(pName) {}
+    TObjectPattern(utf8::View pName) : _m_pName(pName) {}
     virtual ~TObjectPattern() {}
 
     virtual bool matches(const TGameObject& object) const = 0;
 
-    const char* getName() const { return _m_pName; }
+    utf8::View getName() const { return _m_pName; }
 
 private:
-    const char* _m_pName;
+    utf8::View _m_pName;
 };
 
 // The objects of one type.
 class TSingleTypePattern : public TObjectPattern {
 public:
-    TSingleTypePattern(const char* pName, TAdventureObjectType type) : TObjectPattern(pName), _m_type(type) {}
+    TSingleTypePattern(utf8::View pName, TAdventureObjectType type) : TObjectPattern(pName), _m_type(type) {}
 
     virtual bool matches(const TGameObject& object) const;
 
@@ -47,7 +47,7 @@ private:
 // The objects of one type and subtype.
 class TSingleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra)
+    TSingleTypeSingleExtraPattern(utf8::View pName, TAdventureObjectType type, i32 extra)
         : TObjectPattern(pName), _m_type(type), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
@@ -60,7 +60,7 @@ private:
 // The objects of one type and either of two subtypes.
 class TSingleTypeDoubleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra1, i32 extra2)
+    TSingleTypeDoubleExtraPattern(utf8::View pName, TAdventureObjectType type, i32 extra1, i32 extra2)
         : TObjectPattern(pName), _m_type(type), _m_extra1(extra1), _m_extra2(extra2) {}
 
     virtual bool matches(const TGameObject& object) const;
@@ -74,7 +74,7 @@ private:
 // The objects of either of two types.
 class TDoubleTypePattern : public TObjectPattern {
 public:
-    TDoubleTypePattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2)
+    TDoubleTypePattern(utf8::View pName, TAdventureObjectType type1, TAdventureObjectType type2)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2) {}
 
     virtual bool matches(const TGameObject& object) const;
@@ -87,7 +87,7 @@ private:
 // The objects of either of two types and one subtype.
 class TDoubleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, i32 extra)
+    TDoubleTypeSingleExtraPattern(utf8::View pName, TAdventureObjectType type1, TAdventureObjectType type2, i32 extra)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;

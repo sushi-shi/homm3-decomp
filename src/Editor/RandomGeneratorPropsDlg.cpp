@@ -16,7 +16,7 @@
 #include "original_sort.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/Generator.h"
 #include "Editor/MapEditorText.h"
@@ -189,10 +189,10 @@ void TRandomGeneratorLevelDlg::onInit()
     Dialog::onInit();
     _m_minLevelEdit.setLimit(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
     _m_minLevelSpin.setRange(1, _m_pNewGenerator->getMaxLevel() + 1);
-    _m_minLevelEdit.setText(to_string(_m_pNewGenerator->getMinLevel() + 1));
+    _m_minLevelEdit.setText(utf8::Text::number(_m_pNewGenerator->getMinLevel() + 1));
     _m_maxLevelEdit.setLimit(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
     _m_maxLevelSpin.setRange(_m_pNewGenerator->getMinLevel() + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
-    _m_maxLevelEdit.setText(to_string(_m_pNewGenerator->getMaxLevel() + 1));
+    _m_maxLevelEdit.setText(utf8::Text::number(_m_pNewGenerator->getMaxLevel() + 1));
 }
 
 // Take the levels, the lowest clamped to the level range and the highest to
@@ -200,12 +200,10 @@ void TRandomGeneratorLevelDlg::onInit()
 void TRandomGeneratorLevelDlg::onOK()
 {
     Dialog::onOK();
-    i32 minLevel = 0;
-    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
+    i32 minLevel = utf8::integer(_m_minLevelEdit.text());
     minLevel--;
     minLevel = ::clamp<i32>(0, minLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
-    i32 maxLevel = 0;
-    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
+    i32 maxLevel = utf8::integer(_m_maxLevelEdit.text());
     maxLevel--;
     maxLevel = ::clamp<i32>(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
     _m_pNewGenerator->setMinLevel(minLevel);
@@ -218,15 +216,13 @@ void TRandomGeneratorLevelDlg::onOK()
 // spin start there.
 void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
 {
-    i32 maxLevel = 0;
-    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
+    i32 maxLevel = utf8::integer(_m_maxLevelEdit.text());
     maxLevel--;
-    i32 minLevel = 0;
-    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
+    i32 minLevel = utf8::integer(_m_minLevelEdit.text());
     minLevel--;
     if (minLevel < 0 || minLevel > maxLevel) {
         minLevel = ::clamp(0, minLevel, maxLevel);
-        _m_minLevelEdit.setText(to_string(minLevel + 1));
+        _m_minLevelEdit.setText(utf8::Text::number(minLevel + 1));
     }
     _m_maxLevelSpin.setRange(minLevel + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
 }
@@ -235,15 +231,13 @@ void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
 // level's spin end there.
 void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
 {
-    i32 minLevel = 0;
-    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
+    i32 minLevel = utf8::integer(_m_minLevelEdit.text());
     minLevel--;
-    i32 maxLevel = 0;
-    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
+    i32 maxLevel = utf8::integer(_m_maxLevelEdit.text());
     maxLevel--;
     if (maxLevel < minLevel || maxLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels) {
         maxLevel = ::clamp<i32>(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
-        _m_maxLevelEdit.setText(to_string(maxLevel + 1));
+        _m_maxLevelEdit.setText(utf8::Text::number(maxLevel + 1));
     }
     _m_minLevelSpin.setRange(1, maxLevel + 1);
 }
@@ -437,7 +431,7 @@ void TRandomGeneratorAlignmentDlg::onInit()
         const TGameMap::TLayer& layer = _getNewMap().getLayer(ref.getBSecondLayer());
         const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(ref.getObjectID()));
         TTilePoint loc = layer.getObjectLoc(ref.getObjectID()) - pTown->getTriggerLoc();
-        TFormattedStdString name(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
+        auto name = language::FormatText(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
                                  ref.getBSecondLayer());
         _m_townList.setItemData(_m_townList.add(name), i);
     }
@@ -565,7 +559,7 @@ void TRandomGeneratorPropsDlg::onInit()
     _m_pDialogs->m_ownerDlg.create(*this);
     _m_pDialogs->m_levelDlg.create(*this);
     _m_pDialogs->m_alignmentDlg.create(*this);
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     _m_bModified = false;
@@ -621,7 +615,7 @@ void TRandomlyAlignedGeneratorPropsDlg::onInit()
 {
     _m_pDialogs->m_ownerDlg.create(*this);
     _m_pDialogs->m_alignmentDlg.create(*this);
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     _m_bModified = false;
@@ -668,7 +662,7 @@ void TRandomlyLeveledGeneratorPropsDlg::onInit()
 {
     _m_pDialogs->m_ownerDlg.create(*this);
     _m_pDialogs->m_levelDlg.create(*this);
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pGenerator->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pGenerator->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     _m_bModified = false;

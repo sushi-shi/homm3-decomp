@@ -1,6 +1,7 @@
 #ifndef HOMM3_REDRAWCHECK_H
 #define HOMM3_REDRAWCHECK_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 
 // A checker of partial redraws (docs/porting.md, Drawing). The variable
@@ -27,9 +28,9 @@ class army;
 namespace redraw_check {
 
 // The battlefield, with a stack in flight on top if there is one.
-void combatScreen(const char* where, army* flier = 0, i32 x = 0, i32 y = 0);
+void combatScreen(utf8::View where, army* flier = 0, i32 x = 0, i32 y = 0);
 // The player's screen, or the battlefield on it, holds all that was drawn.
-void buffer(const char* where, bool battlefield);
+void buffer(utf8::View where, bool battlefield);
 // Something was copied to the player's screen.
 void shown();
 // The game waits for input.

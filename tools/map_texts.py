@@ -47,9 +47,6 @@ FIELDS = {'region': 'the region\'s text on the campaign map', 'text': 'its text'
           'epilogue': 'the subtitles of the film after the scenario',
           'proposal': 'what the first visit says', 'progress': 'what later visits say',
           'completion': 'what is said when the quest is done'}
-# The longest texts of the game: the name of a hero, and what a record of the
-# map can hold.
-HERO_NAME = 12
 
 
 class Refused(Exception):
@@ -82,14 +79,9 @@ def note_of(code):
         what = 'hero %s: %s' % (parts[1], field)
     else:
         what = '%s: %s' % (kind, field)
-    if is_hero_name(code):
-        what += '; at most %d letters' % HERO_NAME
+    if map_catalog.is_hero_name(code):
+        what += '; at most %d letters' % map_catalog.HERO_NAME
     return scenario + what
-
-
-def is_hero_name(code):
-    return code.split('#')[0].endswith('.name') and re.search(r'\.(hero|start|prison)\.|\bhero\.', code) \
-        is not None
 
 
 def read_file(path):
@@ -113,17 +105,26 @@ class Map:
             if os.path.exists(beside(path)) else None
         held = self.inside or self.beside
         self.language = language or (held.language if held else 'en')
-        self.codepage = codepage or map_catalog.CODEPAGES.get(self.language) \
-            or (held.codepage if held else None)
-        if self.codepage is None:
-            raise Refused('name the code page of the language "%s" with --codepage' % self.language)
+        self.codepage = codepage or (held.codepage if held and held.language == self.language else None)
+        declared = self.codepage is not None
         self.originals = {}
         for text in self.document.shown():
+            # Only an unmarked file may mix UTF-8 with a guessed encoding.
+            if not declared:
+                try:
+                    self.originals[text.code] = map_text.seen(text.data).decode()
+                    continue
+                except UnicodeDecodeError:
+                    pass
+            self.codepage = self.codepage or map_catalog.CODEPAGES.get(self.language)
+            if self.codepage is None:
+                raise Refused('name the code page of the language "%s" with --codepage' % self.language)
             try:
                 self.originals[text.code] = map_catalog.decode(text.data, self.codepage)
             except UnicodeDecodeError:
-                raise Refused('%s is not text of code page %d; name the language of the map with '
+                raise Refused('%s is not text of code page %d. Name its language with '
                               '--language' % (text.code, self.codepage))
+        self.codepage = self.codepage or 65001
         self.marks = {text.code: map_text.fingerprint(text.data) for text in self.document.shown()}
 
     def catalog(self):
@@ -131,7 +132,10 @@ class Map:
         game."""
         both = map_catalog.Catalog(self.language, self.codepage)
         for held in (self.beside, self.inside):
-            for language, texts in (held.languages if held else {}).items():
+            if not held:
+                continue
+            both.utf8_marks.update(held.utf8_marks)
+            for language, texts in held.languages.items():
                 both.languages.setdefault(language, {}).update(texts)
         return both
 
@@ -188,15 +192,10 @@ def known(letter, codepage):
         return False
 
 
-def problems(language, code, original, translation, lacking):
+def problems(code, original, translation, lacking):
     """What is wrong with one translation."""
     found = []
-    codepage = map_catalog.CODEPAGES.get(language)
-    if codepage:
-        strange = sorted({letter for letter in translation if not known(letter, codepage)})
-        if strange:
-            found.append('code page %d has no %s' % (codepage, ' '.join(strange)))
-    if lacking and not found and lacking(translation):
+    if lacking and lacking(translation):
         found.append('the fonts do not draw ' + ' '.join(lacking(translation)))
     for text, who in ((original, 'original'), (translation, 'translation')):
         # The game reads { and } as the start and the end of yellow text.
@@ -210,9 +209,9 @@ def problems(language, code, original, translation, lacking):
     if (sorted(language_pack.CONVERSION.findall(original.encode('utf-8')))
             != sorted(language_pack.CONVERSION.findall(translation.encode('utf-8')))):
         found.append('other conversions (%s, %d) than the original')
-    if is_hero_name(code) and len(translation) > HERO_NAME:
-        found.append('%d letters; the name of a hero has at most %d' % (len(translation), HERO_NAME))
-    if codepage and not found and len(translation.encode('cp%d' % codepage)) >= map_text.LONGEST:
+    if map_catalog.is_hero_name(code) and len(translation) > map_catalog.HERO_NAME:
+        found.append('%d letters; the name of a hero has at most %d' % (len(translation), map_catalog.HERO_NAME))
+    if len(translation.encode()) >= map_text.LONGEST:
         found.append('longer than the game reads')
     return found
 
@@ -233,13 +232,15 @@ def checked(given, paths, data):
         for code, original, translation, _ in entries:
             if not translation:
                 continue
-            mark = map_catalog.mark_of(original, given.codepage)
-            if given.marks.get(code) != mark:
-                errors.append('%s: %s: %s' % (path, code, outdated(
-                    {code: (mark, '')}, given.marks)[0][1]))
+            # Compare the decoded original, then use its exact on-disk fingerprint.
+            # One map can contain both UTF-8 and imported fields.
+            if given.originals.get(code) != original:
+                problem = 'the map has another text there now' if code in given.marks else 'the map has no such text'
+                errors.append('%s: %s: %s' % (path, code, problem))
                 continue
+            mark = given.marks[code]
             errors += ['%s: %s: %s' % (path, code, problem) for problem in
-                       problems(language, code, given.originals[code], translation, lacking)]
+                       problems(code, given.originals[code], translation, lacking)]
             if code in texts:
                 errors.append('%s: %s: a second translation' % (path, code))
             texts[code] = mark, translation
@@ -261,9 +262,10 @@ def show(given):
                 print('         %s: %s' % (code, why))
 
 
-def merged(given, localized, codepage):
+def merged(given, localized, language):
     """({code: translation}, {code: [note]}) from a localized copy."""
-    theirs = map_text.read(read_file(localized))
+    translated = Map(localized, language)
+    theirs = translated.document
     if theirs.kind != given.document.kind or theirs.version != given.document.version:
         raise Refused('%s is of another version of the game than %s' % (localized, given.path))
     texts, notes = {}, {}
@@ -272,10 +274,10 @@ def merged(given, localized, codepage):
         other = theirs.texts.get(code)
         if other is None or theirs.parts[other.part] != given.document.parts[text.part]:
             notes[code] = ['not merged: the localized copy differs here']
-        elif map_text.seen(other.data) == map_text.seen(text.data):
+        elif translated.originals.get(code) == given.originals[code]:
             notes[code] = ['the localized copy has the same text']
         else:
-            texts[code] = map_catalog.decode(other.data, codepage)
+            texts[code] = translated.originals.get(code, '')
     return texts, notes
 
 
@@ -302,10 +304,7 @@ def run(args):
         texts = {code: text for code, (_, text) in held.items() if code not in dropped}
         notes = {}
         if args.command == 'merge':
-            codepage = map_catalog.CODEPAGES.get(args.to)
-            if not codepage:
-                raise Refused('the code page of "%s" is not known' % args.to)
-            found, notes = merged(given, args.localized, codepage)
+            found, notes = merged(given, args.localized, args.to)
             texts.update(found)
             print('%d of %d texts from %s' % (len(found), len(given.originals), args.localized))
         write(args.out or '%s.%s.po' % (os.path.splitext(args.map)[0], args.to),
@@ -326,7 +325,7 @@ def run(args):
             catalog.languages.update(held.languages if held else {})
             catalog.languages.update(found)
             if args.beside:
-                write(args.out or beside(args.map), catalog.write())
+                write(args.out or beside(args.map), catalog.write(given.document))
             else:
                 write(args.out or args.map, map_catalog.with_catalog(given.data, catalog))
     elif args.command == 'remove':

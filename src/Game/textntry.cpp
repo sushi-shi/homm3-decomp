@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "textntry.h"
+#include "Platform/Utf8.h"
 
 #include "bitmap16.h"
 #include "bitmap816.h"
@@ -48,8 +49,8 @@ textEntryWidget::textEntryWidget() : textWidget()
 textEntryWidget::textEntryWidget(
     i32 textEntryWidgetX, i32 textEntryWidgetY,
     i32 textEntryWidgetWidth, i32 textEntryWidgetHeight,
-    i32 textStringSize, const char* textString, const char* textFontName,
-    i32 color, u32 justification, const char* backgroundIconName,
+    i32 textStringSize, utf8::View textString, utf8::View textFontName,
+    i32 color, u32 justification, utf8::View backgroundIconName,
     i32 textBackgroundFrame, i32 textEntryWidgetId, i32 textEntryWidgetStyle,
     i32 iReadType, i32 textInsetX, i32 textInsetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY,
@@ -83,7 +84,7 @@ textEntryWidget::textEntryWidget(
         textWidth = this->width;
         textHeight = this->height;
     }
-    cursorIndex = static_cast<u16>(Text.length());
+    cursorIndex = static_cast<u16>(Text.size());
 }
 
 textEntryWidget::~textEntryWidget()
@@ -164,85 +165,51 @@ i32 textEntryWidget::OnKeyPress(message& msg)
     cursorFlashOn = 1;
     i16 xLoc = parentWindow->x + x;
     i16 yLoc = parentWindow->y + y;
-    char cTemp[600];
-    char cCore[600];
-    char cCoreSave[600];
-
-    strcpy(cCore, Text.c_str());
-    if (cursorIndex > strlen(cCore))
-        cursorIndex = static_cast<u16>(strlen(cCore));
+    utf8::Text edited = Text;
+    if (cursorIndex > edited.size())
+        cursorIndex = static_cast<u16>(edited.size());
 
     switch (msg.codeX) {
         case KEYCODE_END:
-            cursorIndex = static_cast<u16>(strlen(cCore));
+            cursorIndex = static_cast<u16>(edited.size());
             break;
-
         case KEYCODE_HOME:
             cursorIndex = 0;
             break;
-
         case KEYCODE_DELETE:
-            if (cursorIndex < strlen(cCore)) {
-                strcpy(cTemp, &cCore[cursorIndex + CharacterSet::length(&cCore[cursorIndex])]);
-                strcpy(&cCore[cursorIndex], cTemp);
-            }
+            edited.eraseCharacter(cursorIndex);
             break;
-
         case KEYCODE_LEFT:
-            if (cursorIndex > 0) {
-                cursorIndex -= CharacterSet::lengthBefore(cCore, cursorIndex);
-                if (cursorIndex < displayOffset)
-                    displayOffset = cursorIndex;
-            }
+            cursorIndex = edited.previousIndex(cursorIndex);
             break;
-
         case KEYCODE_RIGHT:
-            if (cursorIndex < strlen(cCore))
-                cursorIndex += CharacterSet::length(&cCore[cursorIndex]);
+            cursorIndex = edited.nextIndex(cursorIndex);
             break;
-
-        default:
+        default: {
             gpInputManager->AsciiConvert(msg);
             if (msg.codeX == KEYCODE_ASCII_DEL) {
-                if (cursorIndex > 0) {
-                    i32 length = CharacterSet::lengthBefore(cCore, cursorIndex);
-                    strcpy(cTemp, &cCore[cursorIndex]);
-                    strcpy(&cCore[cursorIndex - length], cTemp);
-                    cursorIndex -= length;
-                    if (cursorIndex < displayOffset)
-                        displayOffset = cursorIndex;
+                if (cursorIndex) {
+                    cursorIndex = edited.previousIndex(cursorIndex);
+                    edited.eraseCharacter(cursorIndex);
                 }
-            } else if (strlen(cCore) + 1 < bufferSize && msg.codeX) {
-                strcpy(cCoreSave, cCore);
-                // A double-byte character comes whole or not at all.
-                char pressed[3] = { 0, 0, 0 };
-                i32 length = 1;
-                if (gpInputManager->GetWideCharacter(msg, pressed))
-                    length = 2;
-                else
-                    pressed[0] = GetCharPressed(msg);
-                if (pressed[0] && strlen(cCore) + length < bufferSize) {
-                    strcpy(cTemp, Text.c_str());
-                    Text = cCore;
-                    strcpy(&cTemp[cursorIndex], pressed);
-                    strcat(cTemp, &cCore[cursorIndex]);
-                    strcpy(cCore, cTemp);
-                    cursorIndex += length;
-                    if (type != DISPLAY_TYPE_SCROLLED) {
-                        // Retail bug: this measures Text before the insertion.
-                        // A character that overflows the box can get through.
-                        i32 lines = Font->LineLength(Text.c_str(), textWidth);
-                        if (lines > textLines) {
-                            strcpy(cCore, cCoreSave);
-                            cursorIndex -= length;
-                        }
-                    }
-                }
+                break;
+            }
+            utf8::Text pressed;
+            if (msg.extra)
+                pressed.append(msg.extra);
+            else if (char key = GetCharPressed(msg))
+                pressed.append(static_cast<u8>(key));
+            // The original checks the line count before insertion.
+            if (!pressed.empty() && edited.characters() + 1 < bufferSize
+                    && (type == DISPLAY_TYPE_SCROLLED || Font->LineLength(Text, textWidth) <= textLines)) {
+                edited.insert(cursorIndex, pressed);
+                cursorIndex += pressed.size();
             }
             break;
+        }
     }
 
-    SetupDisplayString(cCore, cursorIndex);
+    SetupDisplayString(edited, cursorIndex);
     if (autoDraw) {
         Draw();
         gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
@@ -276,13 +243,13 @@ i32 textEntryWidget::Main(message& msg)
                     break;
                 case WIDGET_SET_TEXT:
                     if (msg.codeY == id) {
-                        SetText(reinterpret_cast<const char*>(msg.extra));
+                        SetText(msg.text);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_GET_TEXT:
                     if (msg.codeY == id) {
-                        msg.extra = reinterpret_cast<intptr_t>(Text.c_str());
+                        msg.text = Text;
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
@@ -367,31 +334,20 @@ void textEntryWidget::Draw() const
     }
 
     if (type == DISPLAY_TYPE_SCROLLED) {
-        char cDisplay[600];
-        strcpy(cDisplay, Text.substr(displayOffset).c_str());
-        i32 len = strlen(cDisplay);
-        while (Font->LineWidth(cDisplay) > textWidth) {
-            len -= CharacterSet::lengthBefore(cDisplay, len);
-            cDisplay[len] = 0;
-        }
-        // Retail bug: the caret still uses its index in the full string,
-        // even though the displayed substring starts at displayOffset.
-        if (focus)
-            Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
-                parentWindow->x + textX, parentWindow->y + textY,
-                textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
-        else
-            Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
-                parentWindow->x + textX, parentWindow->y + textY,
-                textWidth, textHeight, font::TColor(Color), Justify);
+        utf8::Text visible = Text.substr(displayOffset);
+        while (!visible.empty() && Font->LineWidth(visible) > textWidth)
+            visible.popBack();
+        Font->DrawBoundedString(visible, gpWindowManager->screenBitmap,
+            parentWindow->x + textX, parentWindow->y + textY,
+            textWidth, textHeight, font::TColor(Color), Justify, focus ? cursorIndex - displayOffset : -1);
     } else if (focus) {
-        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text, gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, cursorIndex);
     } else {
-        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text, gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color), Justify);
@@ -405,59 +361,36 @@ void textEntryWidget::Draw() const
 //                  |           |
 //    Text     abcde[fghijklmnopqrs]tuv
 //                  <--- visible -->
-void textEntryWidget::SetupDisplayString(const char* cCore, u16 inCursorIndex)
+void textEntryWidget::SetupDisplayString(utf8::View cCore, u16 inCursorIndex)
 {
     if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         cursorFlashOn = static_cast<i8>(1 - cursorFlashOn);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 360;
     }
 
-    if (inCursorIndex > 0)
-        Text = std::string(cCore).substr(0, inCursorIndex);
-    else
-        Text.erase();
+    Text = cCore;
+    cursorIndex = inCursorIndex;
+    if (displayOffset > cursorIndex)
+        displayOffset = cursorIndex;
+    if (type != DISPLAY_TYPE_SCROLLED)
+        return;
 
-    if (strlen(cCore) > inCursorIndex)
-        Text.append(cCore + inCursorIndex);
-
-    if (type == DISPLAY_TYPE_SCROLLED) {
-        i32 changed = 1;
-        char cDisplay[300];
-        while (changed) {
-            changed = 0;
-            strcpy(cDisplay, Text.substr(displayOffset).c_str());
-            if (Font->LineWidth(cDisplay) > textWidth) {
-                i32 cursor = inCursorIndex - displayOffset;
-                cDisplay[cursor + max(1, CharacterSet::length(&cDisplay[cursor]))] = 0;
-                if (Font->LineWidth(cDisplay) > textWidth) {
-                    displayOffset += CharacterSet::length(cDisplay);
-                    changed = 1;
-                }
-            }
-        }
-        if (displayOffset > 0) {
-            changed = 1;
-            // Retail bug: the flag is cleared at the top of every pass, so
-            // the scroll back by one character runs at most once.
-            while (changed) {
-                changed = 0;
-                i32 length = CharacterSet::lengthBefore(Text.c_str(), displayOffset);
-                strcpy(cDisplay, Text.substr(displayOffset - length).c_str());
-                if (Font->LineWidth(cDisplay) <= textWidth)
-                    displayOffset -= length;
-                else
-                    changed = 0;
-                if (displayOffset == 0)
-                    changed = 0;
-            }
-        }
+    const size_t end = Text.nextIndex(cursorIndex);
+    while (displayOffset < cursorIndex && Font->LineWidth(Text.substr(displayOffset, end - displayOffset)) > textWidth)
+        displayOffset = Text.nextIndex(displayOffset);
+    // The original scrolls back by at most one character per key.
+    if (displayOffset > 0) {
+        const i32 previous = Text.previousIndex(displayOffset);
+        if (Font->LineWidth(utf8::View(Text).suffix(previous)) <= textWidth)
+            displayOffset = previous;
     }
 }
 
-void textEntryWidget::SetText(const char* new_text)
+void textEntryWidget::SetText(utf8::View new_text)
 {
     textWidget::SetText(new_text);
-    cursorIndex = static_cast<u16>(Text.length());
+    displayOffset = 0;
+    cursorIndex = static_cast<u16>(Text.size());
 }
 
 bool textEntryWidget::IgnoreKey(message& msg)

@@ -5,7 +5,13 @@
 These layouts begin at the message the game gives to
 [the network interface](../../include/Platform/Network.h). The original
 gave them to DirectPlay, which framed them in its own way. Offsets and raw
-class sizes here are for the 32-bit Windows build.
+class sizes below describe the original 32-bit Windows build.
+
+The port identifies its protocol as `4.0-utf8`. Player names hold 20
+Unicode scalar values and chat messages hold 127. A trade or hero update
+uses two 1190-byte `THeroRecord`s, 2400 bytes including the header. Each
+hero has 49 bytes for twelve UTF-8 characters and a terminator. The
+[layout tests](../../tests/record_layouts.cpp) check these sizes.
 
 ## Game message
 
@@ -227,8 +233,8 @@ because it must keep both endpoints for undo.
    1079        destroy player          DPID:word
 ```
 
-The [trade messages](../../src/Game/swapmgr.cpp) copy the two in-memory
-heroes, making a fixed 2360 bytes including the header. Victory and
+In the original, [trade messages](../../src/Game/swapmgr.cpp) carry two
+hero records, making a fixed 2360 bytes including the header. Victory and
 loss likewise carry [whole structures](../../include/Game/victorylossconditions.h).
 The enum also names 1007, 1010, 1033, 1034, 1067 through 1069 and
 1077. A name alone gives no payload layout. The table covers the

@@ -4,7 +4,7 @@
 #define HOMM3_EDITOR_MONSTER_H
 
 #include <iosfwd>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "armygrp.h"
@@ -41,7 +41,7 @@ public:
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
     virtual bool isCustomized() const;
     virtual bool hasText() const { return !getMessage().empty(); }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -50,7 +50,7 @@ public:
     void setDisposition(TDisposition newDisposition);
     void setBNeverFlees(bool bNeverFlees) { _m_bNeverFlees = bNeverFlees; }
     void setBNeverGrows(bool bNeverGrows) { _m_bNeverGrows = bNeverGrows; }
-    void setMessage(const std::string& newMessage);
+    void setMessage(const utf8::Text& newMessage);
     void setResourceQuantity(TGameResourceType type, u32 newQuantity);
     void setArtifact(TArtifact newArtifact);
 
@@ -59,7 +59,7 @@ public:
     TDisposition getDisposition() const { return _m_disposition; }
     bool getBNeverFlees() const { return _m_bNeverFlees; }
     bool getBNeverGrows() const { return _m_bNeverGrows; }
-    const std::string& getMessage() const { return _m_message; }
+    const utf8::Text& getMessage() const { return _m_message; }
     u32 getResourceQuantity(TGameResourceType type) const;
     TArtifact getArtifact() const { return _m_artifact; }
 
@@ -68,7 +68,7 @@ private:
     TDisposition _m_disposition;
     bool _m_bNeverFlees : 1;
     bool _m_bNeverGrows : 1;
-    std::string _m_message;
+    utf8::Text _m_message;
     TArray<u32, kNumGameResourceTypes> _m_resourceQuantities;
     TArtifact _m_artifact;
 };

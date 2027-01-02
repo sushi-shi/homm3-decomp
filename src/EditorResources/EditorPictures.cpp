@@ -28,7 +28,7 @@ class Collector {
 public:
     explicit Collector(const ProgramFile& program) : m_program(program) {}
 
-    const std::string& missing() const { return m_missing; }
+    const utf8::Text& missing() const { return m_missing; }
 
     template <class File, class Read, class Pictures>
     void collect(ResourceType type, const std::vector<File>& files, const Read& read, Pictures& pictures)
@@ -36,13 +36,15 @@ public:
         for (const File& file : files) {
             const Resource* resource = m_program.find(type, file.id);
             if (!resource) {
-                m_missing += (m_missing.empty() ? "" : ", ") + std::string(file.file);
+                if (!m_missing.empty())
+                    m_missing += ", ";
+                m_missing += file.file;
                 continue;
             }
             try {
                 pictures.emplace(file.id, read(m_program.data(*resource), file));
             } catch (const Damaged& damaged) {
-                throw Damaged("has a " + std::string(file.file) + " that " + damaged.what());
+                throw Damaged(("has a " + file.file + " that " + utf8::View::parse(damaged.what())).bytes());
             }
         }
     }
@@ -66,7 +68,7 @@ public:
 
 private:
     const ProgramFile& m_program;
-    std::string m_missing;
+    utf8::Text m_missing;
 };
 
 Picture readToolbar(Bytes bytes, const ToolbarFile& file)
@@ -105,7 +107,7 @@ Icon iconOf(const std::vector<Bytes>& files)
 
 Result<EditorPictures> readPictures(const EditorProgram& wanted, std::vector<u8> file)
 {
-    const std::string name = wanted.file;
+    const utf8::Text name = wanted.file;
     const Result<ProgramFile> read = ProgramFile::read(std::move(file));
     if (const Problem* problem = std::get_if<Problem>(&read))
         return Problem{ name + " " + problem->text + "." };
@@ -127,7 +129,7 @@ Result<EditorPictures> readPictures(const EditorProgram& wanted, std::vector<u8>
             return iconOf(collector.sizesOf(group, kIconType));
         }, pictures.icons);
     } catch (const Damaged& damaged) {
-        return Problem{ name + " " + damaged.what() + "." };
+        return Problem{ name + " " + utf8::View::parse(damaged.what()) + "." };
     }
     if (!collector.missing().empty())
         return Problem{ name + " is of another edition, without " + collector.missing() + "." };
@@ -136,7 +138,7 @@ Result<EditorPictures> readPictures(const EditorProgram& wanted, std::vector<u8>
 
 Result<EditorPictures> installedPictures(const EditorProgram& program)
 {
-    const std::string name = program.file;
+    const utf8::Text name = program.file;
     std::FILE* stream = platform::openFile(program.file, "rb");
     if (!stream)
         return Problem{ name + " is not in the folder of the installed game." };

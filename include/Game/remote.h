@@ -1,6 +1,7 @@
 #ifndef HOMM3_REMOTE_H
 #define HOMM3_REMOTE_H
 
+#include "Platform/Utf8.h"
 #include <deque>
 
 #include "fixed_ints.h"
@@ -26,21 +27,21 @@ public:
         PLAYER_NAME_SIZE = kMaxPlayerNameLength + 1
     };
     i32 playerCount;
-    char names[kNumPlayers][PLAYER_NAME_SIZE];
+    utf8::Text names[kNumPlayers];
 
     CHotSeatMan() { Clear(); }
 
     void Clear() { playerCount = 0; }
 
-    void AddPlayer(const char* sName)
+    void AddPlayer(utf8::View sName)
     {
         if (playerCount >= kNumPlayers)
             return;
-        strcpy(names[playerCount], sName);
+        names[playerCount] = sName;
         ++playerCount;
     }
 
-    char* GetName(i32 player)
+    utf8::View GetName(i32 player)
     {
         if (player >= playerCount)
             return NULL;
@@ -54,19 +55,20 @@ extern CHotSeatMan* pHotSeatMan;
 // hooks empty.
 class CLogFile {
 public:
-    CLogFile(const char* sLogFileName)
+    CLogFile(utf8::View sLogFileName)
     {
-        strcpy(m_logFileName, sLogFileName);
+        m_logFileName = sLogFileName;
     }
 
-    void SetLogFileName(const char* sLogFileName);
+    void SetLogFileName(utf8::View sLogFileName);
 
     void InitLogFile() {}
 
-    void Log(const char* format, ...) {}
+    template<class... Args>
+    void Log(utf8::View, const Args&...) {}
 
 protected:
-    char m_logFileName[351];
+    utf8::Text m_logFileName;
 };
 
 extern CLogFile logFile;
@@ -109,28 +111,20 @@ extern CNetPlayerInfo gsThisNetPlayerInfo;
 // message while currMsg is that message's physical slot.
 class CChatManager {
 public:
-    class CChatStr {
-    public:
-        char sText[CHAT_LINE_LIMIT + 1];
-        u32 killTime;
-        bool isSystem;
-        CChatStr()
-        {
-            sText[0] = 0;
-            killTime = 0;
-            isSystem = false;
-        }
+    struct CChatStr {
+        utf8::Text sText;
+        u32 killTime = 0;
+        bool isSystem = false;
     };
 
-    CChatManager(i32 maxChatLines);
-    ~CChatManager();
+    CChatManager();
     void Init();
     void ShutDown();
-    void AddChat(const char* cChatMsg, ...);
-    void SystemMsg(const char* cChatMsg, ...);
-    void TurnDurationMsg(const char* cChatMsg, ...);
-    void PlayerDropMsg(const char* cChatMsg, ...);
-    void PlayerEnterMsg(const char* cChatMsg, ...);
+    void AddChat(utf8::View text);
+    void SystemMsg(utf8::View text);
+    void TurnDurationMsg(utf8::View text);
+    void PlayerDropMsg(utf8::View text);
+    void PlayerEnterMsg(utf8::View text);
     void PlayChatSound(sample* preferred);
 
     void UpdateWidget(textWidget* widget, bool killOld, i32 numLines);
@@ -144,26 +138,25 @@ public:
 
     i32 GetPosition() { return position; }
     void SetPosition(i32 newPos);
-    void SetMaxLines(i32 maxChatLines);
 
     bool ChatChanged() { return changed || chatKilled; }
     bool HasOldChat();
 
 protected:
-    CChatStr* msgArray;
+    static constexpr i32 maxLines = 20;
+    CChatStr msgArray[maxLines];
+    void append(utf8::View text, bool system);
     i32 currMsg;
     i32 msgCount;
-    char* widgetText;
+    utf8::Text widgetText;
     u32 pauseTime;
     bool changed;
 
     textWidget* lastWidget;
-    i32 maxLines;
     i32 position;
     bool chatKilled;
     // The sample handle prevents two chat sounds playing at once.
     _SAMPLE* m_chatMemSample;
-    bool isSysMsg;
 
     sample* g_chatSample;
     sample* g_playerDropSample;
@@ -189,10 +182,10 @@ static const u32 NET_BROADCAST_DPID = platform::allPlayers;
 // Subclasses supply the sender and can reject keys before editing.
 class CChatEdit : public textEntryWidget {
 public:
-    CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, const char* textString,
-              const char* textFontName, i32 colorIndex,
+    CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, utf8::View textString,
+              utf8::View textFontName, i32 colorIndex,
               font::EJustify justification,
-              const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+              utf8::View backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
               i32 iReadType, i32 textInsetX, i32 textInsetY);
     virtual void UpdateScreen();
     virtual i32 OnKeyPress(message& msg);
@@ -200,7 +193,7 @@ public:
     virtual i32 OnEscape(message msg);
     virtual i32 OnFunctionKey(message msg, i32 toWho);
     virtual bool IsOpen();
-    virtual void SendChat(const char* text, i32 toWho) = 0;
+    virtual void SendChat(utf8::View text, i32 toWho) = 0;
     virtual bool IgnoreKey(message& msg);
 };
 
@@ -209,8 +202,8 @@ class CGameChatEdit : public CChatEdit {
 public:
     CGameChatEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
-        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
+        i32 colorIndex, font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
         i32 textInsetY)
         : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -394,9 +387,9 @@ public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
     using CTextDialog::Setup;
-    virtual bool Setup(const char* cText, font* pFont,
-                       const char* sSprite, i32 seq);
-    virtual void CalcDimensions(const char* cText, font* pFont,
+    virtual bool Setup(utf8::View cText, font* pFont,
+                       utf8::View sSprite, i32 seq);
+    virtual void CalcDimensions(utf8::View cText, font* pFont,
                                 i32& winX, i32& winY,
                                 i32& winWidth, i32& winHeight);
     virtual i32 handle_message(message& msg);
@@ -411,7 +404,7 @@ protected:
     i32 m_spriteY;
     i32 m_spriteFrame;
     i32 m_seq;
-    const char* m_sSprite;
+    utf8::View m_sSprite;
     bool m_palUpdated;
     CSprite* m_pSprite;
 
@@ -499,7 +492,7 @@ class CGameTransferDlg : public CTextDialog {
 public:
     CGameTransferSmack smack;
     CGameTransferDlg(bool sending);
-    virtual void CalcDimensions(const char* cText, font* pFont,
+    virtual void CalcDimensions(utf8::View cText, font* pFont,
                                 i32& winX, i32& winY,
                                 i32& winWidth, i32& winHeight);
 
@@ -514,7 +507,7 @@ void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-void ReceiveChat(char* cChat, i32 fromWho);
+void ReceiveChat(utf8::View cChat, i32 fromWho);
 
 i32 TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
                        bool compressMsg, bool guaranteed);
@@ -526,7 +519,7 @@ i32 calc_crc_long(u8* buffer, i32 len);
 extern i32 giEndSequence;
 void RemoteCleanup();
 void PollRemote();
-void SendChat(const char* cChat, i32 toWho);
+void SendChat(utf8::View cChat, i32 toWho);
 
 extern i32 iMPBaseType;
 

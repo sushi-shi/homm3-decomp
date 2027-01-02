@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "prefs.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -38,6 +39,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "Platform/Utf8.h"
 #include "owntext.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -63,12 +65,12 @@
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
 
-static char g_mapFileName[260] = "Arrogance.h3m";
+static utf8::Text g_mapFileName = "Arrogance.h3m";
 
 // The save field starts with the last filename, stripped of its extension.
-char lastSaveName[260] = "NEWGAME.gm1";
+utf8::Text lastSaveName = "NEWGAME.gm1";
 
-char saved_game_filename[GAME_PATH_SIZE];
+utf8::Text saved_game_filename;
 
 // The selection and scenario panels show the same difficulty percentages.
 u32 difficultyRating[GAME_DIFFICULTY_COUNT] = {
@@ -76,7 +78,7 @@ u32 difficultyRating[GAME_DIFFICULTY_COUNT] = {
 };
 i32 lastDiff = GAME_DIFFICULTY_NORMAL;
 // GetFileSpecNbr selects the search pattern for the current game mode.
-const char* fileSpec[5] = {
+utf8::View fileSpec[5] = {
     "*.h3m",
     "*.gm?",
     "*.cgm",
@@ -87,9 +89,9 @@ const char* fileSpec[5] = {
 // DoDialogDraw uses this message pump alongside HeroWindowHandler.
 static i32 Update(message& msg);
 
-static std::string getRandomMapName();
+static utf8::Text getRandomMapName();
 
-const char* GetResourceBonusCaption(TTownType townType)
+utf8::View GetResourceBonusCaption(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -106,7 +108,7 @@ const char* GetResourceBonusCaption(TTownType townType)
     }
 }
 
-const char* GetResourceBonusDescription(TTownType townType)
+utf8::View GetResourceBonusDescription(TTownType townType)
 {
     switch (townType) {
     case eTownRampart:
@@ -149,7 +151,7 @@ type_map_creation_bar::type_map_creation_bar(i32 totalSteps)
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
 
     textWidget* captionWidget;
-    const char* caption = (*GameText)[GENERAL_TEXT_CREATING_MAP];
+    utf8::View caption = (*GameText)[GENERAL_TEXT_CREATING_MAP];
     i32 captionX;
     i32 captionWidth = medFont->get_string_width(caption);
     captionX = (m_window->width - captionWidth) / 2;
@@ -222,25 +224,16 @@ void type_map_creation_bar::increment(i32 amount)
     draw();
 }
 
-// Try the selected filename with the game mode's suffix in the games
-// directory. Move up one directory even if the open fails.
-bool SavedGameExists(char* filename)
+bool SavedGameExists(utf8::View filename)
 {
-    char tempText[100];
-    sprintf(tempText, "%s%s", filename, suffix);
-    platform::changeFolder("games");
-    i32 file = platform::openDescriptor(tempText);
-    platform::changeFolder("..");
-    if (file != -1) {
-        platform::closeDescriptor(file);
-        return true;
-    }
-    return false;
+    auto path = "games\\" + filename + suffix;
+    return platform::fileExists(path);
 }
 
-bool SaveValid(const char* filename)
+bool SaveValid(utf8::View filename)
 {
-    char tempText[100];
+    utf8::Text text;
+    utf8::Text tempText;
     bool exitFlag = false;
 
     if (get_available_disk_space() < 0x100000) {
@@ -248,19 +241,18 @@ bool SaveValid(const char* filename)
                      NORMAL_DIALOG_DEFAULT);
         return false;
     }
-    memset(tempText, 0, sizeof(tempText));
-    strcpy(tempText, filename);
-    strtok(tempText, ".");
-    if (strlen(tempText) != 0) {
+    tempText = filename;
+    tempText = tempText.substr(0, tempText.find('.'));
+    if (!tempText.empty()) {
         gpWindowManager->dialogReturn = DIALOG_RETURN_ACCEPT;
         if (SavedGameExists(tempText)) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT], tempText);
-            NormalDialog(gText, NORMAL_DIALOG_YESNO);
+            text = language::FormatText((*GameText)[GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT], tempText);
+            NormalDialog(text, NORMAL_DIALOG_YESNO);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-            strcpy(saved_game_filename, tempText);
-            strcpy(lastSaveName, tempText);
-            strcat(lastSaveName, suffix);
+            saved_game_filename = tempText;
+            lastSaveName = tempText;
+            lastSaveName += suffix;
             exitFlag = true;
         }
     }
@@ -294,9 +286,7 @@ void BackupGameHeaders(game* dest, game* src)
     std::copy(src->heroAllocInfo,
               src->heroAllocInfo + sizeof(src->heroAllocInfo),
               dest->heroAllocInfo);
-    std::copy(src->cGameFilename,
-              src->cGameFilename + sizeof(src->cGameFilename),
-              dest->cGameFilename);
+    dest->cGameFilename = src->cGameFilename;
     std::copy(src->playerDead,
               src->playerDead + sizeof(src->playerDead),
               dest->playerDead);
@@ -360,12 +350,6 @@ void StopMouseThread()
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }
 
-// The lobby sends the product version with its initial setup message.
-void GetGameVersion(char* version)
-{
-    strcpy(version, szProductVersion);
-}
-
 static bool HasNonRandomHero(i32 gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -388,8 +372,6 @@ bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
     infile->read(&m_setup, sizeof(m_setup));
     infile->read(&m_wasHuman, sizeof(m_wasHuman));
     infile->read(&m_heroAvailability, sizeof(m_heroAvailability));
-    infile->read(&m_title, sizeof(m_title));
-    infile->read(&m_description, sizeof(m_description));
     infile->read(&m_fileTime, sizeof(m_fileTime));
     return !m_saved.load(infile);
 }
@@ -400,8 +382,6 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     outfile->write(&m_setup, sizeof(m_setup));
     outfile->write(&m_wasHuman, sizeof(m_wasHuman));
     outfile->write(&m_heroAvailability, sizeof(m_heroAvailability));
-    outfile->write(&m_title, sizeof(m_title));
-    outfile->write(&m_description, sizeof(m_description));
     outfile->write(&m_fileTime, sizeof(m_fileTime));
     return !m_saved.save(outfile);
 }
@@ -412,22 +392,14 @@ TMapOfText GameSelectionHeadersStruct::get_map() const
     return map.file.empty() ? m_saved.get_map() : map;
 }
 
-// Whether kept is what the list keeps of original.
-static bool keeps(const char* kept, const MapText& original)
+utf8::View GameSelectionHeadersStruct::get_title() const
 {
-    return *kept && strncmp(kept, original.original().c_str(), strlen(kept)) == 0;
+    return m_header.Name.shown(MAP_TEXT_NAME, get_map());
 }
 
-const char* GameSelectionHeadersStruct::get_title() const
+utf8::View GameSelectionHeadersStruct::get_description() const
 {
-    return keeps(m_title, m_header.Name) ? m_header.Name.shown(MAP_TEXT_NAME, get_map())
-                                         : m_title;
-}
-
-const char* GameSelectionHeadersStruct::get_description() const
-{
-    return keeps(m_description, m_header.Description)
-        ? m_header.Description.shown(MAP_TEXT_DESCRIPTION, get_map()) : m_description;
+    return m_header.Description.shown(MAP_TEXT_DESCRIPTION, get_map());
 }
 
 // This animated dialog polls for a message from one player.
@@ -441,7 +413,7 @@ public:
     }
 
     // Pick a creature from the original eight towns. Skip both devils.
-    void Wait(u32 forWho, const char* text)
+    void Wait(u32 forWho, utf8::View text)
     {
         m_waitForDPID = forWho;
         SRand(GameTime::Get());
@@ -496,15 +468,14 @@ public:
 
 class CGameHeaderInfoInitMsgEx : public CGameHeaderInfoInitMsg {
 public:
-    char m_version[LOBBY_VERSION_SIZE];
+    utf8::Field<LOBBY_VERSION_SIZE> m_version;
 
-    CGameHeaderInfoInitMsgEx(char* version, u32 numMaps,
+    CGameHeaderInfoInitMsgEx(utf8::View version, u32 numMaps,
                              bool loadGameMode)
         : CGameHeaderInfoInitMsg(numMaps, loadGameMode,
                                  sizeof(CGameHeaderInfoInitMsgEx))
     {
-        memset(m_version, 0, sizeof(m_version));
-        strncpy(m_version, version, sizeof(m_version) - 1);
+        m_version = version;
     }
 };
 
@@ -596,17 +567,17 @@ class CMapFileNameMsg : public CNetMsg {
 public:
     bool m_randomMapList;
     i32 m_nbr;
-    char m_mapFileName[64];
+    utf8::Field<GAME_FILENAME_SIZE> m_mapFileName;
     TTownType m_townType[kNumPlayers];
     FileTime m_fileTime;
 
-    CMapFileNameMsg(bool randomMapList, i32 nbr, char* fileName,
+    CMapFileNameMsg(bool randomMapList, i32 nbr, utf8::View fileName,
                     TTownType* townType, FileTime fileTime)
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
     {
         m_randomMapList = randomMapList;
         m_nbr = nbr;
-        strncpy(m_mapFileName, fileName, 0x3c);
+        m_mapFileName = fileName;
         m_fileTime = fileTime;
         memcpy(m_townType, townType, sizeof(m_townType));
     }
@@ -769,13 +740,13 @@ public:
 class CNewPlayerMsg : public CNetMsg {
 public:
     CNetPlayerInfo m_playerInfo;
-    char m_version[LOBBY_VERSION_SIZE];
+    utf8::Field<LOBBY_VERSION_SIZE> m_version;
 
-    CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo, char* version)
+    CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo, utf8::View version)
         : CNetMsg(RS_NEW_PLAYER, sizeof(CNewPlayerMsg))
     {
         m_playerInfo = *pPlayerInfo;
-        strncpy(m_version, version, sizeof(m_version));
+        m_version = version;
     }
 };
 
@@ -836,12 +807,12 @@ enum {
 // The selection and scenario panels cache these fixed prefixes of the
 // victory, loss and duration text resources.
 TTextResource* VCDescriptions;
-const char* VictoryText[kNumVictoryDescriptions];
+utf8::View VictoryText[kNumVictoryDescriptions];
 TTextResource* LCDescriptions;
-const char* LossText[kNumLossDescriptions];
+utf8::View LossText[kNumLossDescriptions];
 // CScenarioInfoDlg also reads TurnDurations.
 const TTextResource* TurnDurationText;
-const char* TurnDurations[TURN_DURATION_COUNT];
+utf8::View TurnDurations[TURN_DURATION_COUNT];
 // Button and flag filenames use these eight letters without a terminator.
 static const char g_playerColorLetters[kNumPlayers] = {
     'r', 'b', 'y', 'g', 'o', 'p', 't', 's'
@@ -859,14 +830,12 @@ bool campaignMode;
 
 class CBadVersionMsg : public CNetMsg {
 public:
-    char m_version[LOBBY_VERSION_SIZE];
-    char m_errText[80];  // format string for the local and remote versions
+    utf8::Field<LOBBY_VERSION_SIZE> m_version;
 
-    CBadVersionMsg(const char* version, const char* errText)
+    explicit CBadVersionMsg(utf8::View version)
         : CNetMsg(RS_BAD_VERSION, sizeof(CBadVersionMsg))
     {
-        strncpy(m_version, version, sizeof(m_version));
-        strncpy(m_errText, errText, sizeof(m_errText));
+        m_version = version;
     }
 };
 
@@ -995,20 +964,20 @@ public:
     {
         // The players of a network game name a scenario by its place in the list,
         // which must not depend on their languages.
-        const char* sa = gbRemoteOn ? a.m_title : a.get_title();
-        const char* sb = gbRemoteOn ? b.m_title : b.get_title();
-        char nameA[256] = " ";
-        char nameB[256] = " ";
+        utf8::View sa = gbRemoteOn ? utf8::View(a.m_header.Name.original()) : a.get_title();
+        utf8::View sb = gbRemoteOn ? utf8::View(b.m_header.Name.original()) : b.get_title();
+        utf8::Text nameA = " ";
+        utf8::Text nameB = " ";
 
         if (m_byFileName) {
             sa = a.m_setup.cFilename;
             sb = b.m_setup.cFilename;
             if (compareIgnoringCase(sa, "AUTOSAVE.", 9) == 0) {
-                strcat(nameA, sa);
+                nameA += sa;
                 sa = nameA;
             }
             if (compareIgnoringCase(sb, "AUTOSAVE.", 9) == 0) {
-                strcat(nameB, sb);
+                nameB += sb;
                 sb = nameB;
             }
         }
@@ -1062,7 +1031,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     m_assignedPos = NO_PLAYER_SEAT;
     for (i32 i = 0; i < kNumPlayers; ++i) {
         m_humanPlayers[i].m_netPos = i;
-        strcpy(m_computerPlayers[i].sName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+        m_computerPlayers[i].sName = (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME];
     }
 }
 
@@ -1130,7 +1099,7 @@ bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
     for (i32 i = 0; i < kNumPlayers; ++i) {
         if (m_humanPlayers[i].dpid == 0) {
             m_humanPlayers[i].Clear();
-            strcpy(m_humanPlayers[i].sName, pNetPlayer->sName);
+            m_humanPlayers[i].sName = pNetPlayer->sName;
             m_humanPlayers[i].dpid = pNetPlayer->dpid;
             m_humanPlayers[i].m_installLevel = pNetPlayer->m_installLevel;
             return true;
@@ -1606,8 +1575,8 @@ public:
         bool IsSaved() { return m_saved; }
     };
 
-    CChatWidget(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, const char* textString,
-                const char* textFontName, font::TColor color, i32 textWidgetId,
+    CChatWidget(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, utf8::View textString,
+                utf8::View textFontName, font::TColor color, i32 textWidgetId,
                 u32 justify, i32 back_color, i32 textWidgetStyle)
         : textWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textString, textFontName, color, textWidgetId,
                      justify, back_color, textWidgetStyle)
@@ -1654,8 +1623,8 @@ public:
 
     CSingleSelectionChatEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
-        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
+        i32 colorIndex, font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
         i32 textInsetY)
         : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1665,7 +1634,7 @@ public:
     {
     }
 
-    virtual void SendChat(const char* sChat, i32 toWho)
+    virtual void SendChat(utf8::View sChat, i32 toWho)
     {
         g_scenarioSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
     }
@@ -1691,8 +1660,8 @@ public:
 
     CEnterNameEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
-        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
+        i32 colorIndex, font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
         i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1731,8 +1700,8 @@ public:
 
     CSaveGameEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
-        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
+        i32 colorIndex, font::EJustify justification, utf8::View backgroundIconName,
         i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
         i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -1828,7 +1797,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     } else if (gameMode == SINGLE_SELECTION_SAVE_GAME) {
         saveGameMode = true;
         textIndex = -1;
-        memset(saved_game_filename, 0, sizeof(saved_game_filename));
+        saved_game_filename.clear();
         saveHeader = new game;
         BackupGameHeaders(saveHeader, gpGame);
         g_scenarioListVisibleRows = 16;
@@ -1860,7 +1829,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
 
     flagBack = new CSaveScreen(310, 25);
     font::TColor headerFont = font::PRIMARY_HIGHLIGHT;
-    GetGameVersion(gameVersion);
 
     inAdvancedOptions = false;
     scenarioOptionsStarted = false;
@@ -1876,9 +1844,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
 
     Widgets.reserve(NWIDGETS);
 
-    sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
+    utf8::Text text = language::FormatText("gamselb%d.pcx", Random(1, 100) < 51);
     bitmapBorder16* backdrop = new bitmapBorder16(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID, text, widget::BITMAP_BORDER);
     Widgets.push_back(backdrop);
     backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
         backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
@@ -1914,14 +1882,14 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         Widgets.push_back(tempBack);
     }
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY));
+    text = language::FormatText("%s:", GameText->GetText(GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY));
     Widgets.push_back(new textWidget(
-        414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
+        414, 435, 334, 19, text, "smalfont.fnt", headerFont,
         MAP_DIFFICULTY_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_RATING));
+    text = language::FormatText("%s:", GameText->GetText(GENERAL_TEXT_RATING));
     Widgets.push_back(new textWidget(
-        665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
+        665, 435, 84, 19, text, "smalfont.fnt", headerFont,
         RATING_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
@@ -1954,24 +1922,26 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         Widgets.push_back(chatToggle);
     }
 
-    // Hidden while the scenario names its language or has plain letters only.
-    m_codePageButton = new textButton(
-        622, 105, 128, 20, SSW_CODE_PAGE, "gspbut2.def", "",
-        "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE);
-    Widgets.push_back(m_codePageButton);
+    if (!loadGameMode && !saveGameMode && IsHost()) {
+        m_importButton = new textButton(
+            622, 105, 128, 20, SSW_IMPORT, "gspbut2.def", "",
+            "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE);
+        m_importButton->hide();
+        Widgets.push_back(m_importButton);
+    }
 
     Widgets.push_back(new iconWidget(
         714, 28, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
         "scnrmpsz.def"));
     {
-        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
+        text = language::FormatText("%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
         widget* allies = new textWidget(
-            414, 403, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
+            414, 403, 44, 23, text, "smalfont.fnt", font::WHITE, 100,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED);
         Widgets.push_back(allies);
-        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ENEMIES));
+        text = language::FormatText("%s:", GameText->GetText(GENERAL_TEXT_ENEMIES));
         widget* enemies = new textWidget(
-            579, 403, 58, 23, gText, "smalfont.fnt", font::WHITE, ENEMY_TEXT_ID,
+            579, 403, 58, 23, text, "smalfont.fnt", font::WHITE, ENEMY_TEXT_ID,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED);
         Widgets.push_back(enemies);
 
@@ -2011,8 +1981,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     if (saveGameMode) {
         Widgets.push_back(new bitmapBorder(
             3, 520 - y, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", widget::BITMAP_BORDER));
-        strtok(lastSaveName,
-               ".");
+        lastSaveName = lastSaveName.substr(0, lastSaveName.find('.'));
         saveGameEdit = new CSaveGameEdit(
             35, 542, 342, 21, 61,
             lastSaveName,
@@ -2056,8 +2025,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     Widgets.push_back(fileSlider);
 
     char flagColors[] = "RBYGOPTS";
-    char flagName[256];
-    char tempName[100];
+    utf8::Text flagName;
+    utf8::Text tempName;
     widget* w;
     if ((!loadGameMode && !saveGameMode) || (loadGameMode && IsMultiPlayer())) {
         durationSlider = new slider(
@@ -2067,7 +2036,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         Widgets.push_back(durationSlider);
 
         for (i = 0; i < kNumPlayers; ++i) {
-            sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
+            flagName = language::FormatText("AOFLGB%c.DEF", flagColors[i]);
             Widgets.push_back(new button(
                 14 - x, 130 - y + i * 50, 42, 50, HERO_POSITION_1_ID + i, flagName));
 
@@ -2076,7 +2045,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
                 "tiny.fnt", font::WHITE, HUMAN_CPU1_ID + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-            sprintf(tempName, "adopb2%c.def", g_playerColorLetters[i]);
+            tempName = language::FormatText("adopb2%c.def", g_playerColorLetters[i]);
             if (IsMultiPlayer()) {
                 w = new textButton(
                     110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
@@ -2164,7 +2133,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         chatMan.SetPosition(-1);
 
         chatEdit = new CSingleSelectionChatEdit(
-            415, 259, 334, 16, CHAT_LINE_LIMIT, "",
+            415, 259, 334, 16, CHAT_LINE_LIMIT + 1, "",
             "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED,
             "ircentry.pcx", 0, CHAT_ENTRY_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         bitmapBorder* chatBack = new bitmapBorder(
@@ -2228,7 +2197,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         634, 456, DIFFICULTY_BUTTON_WIDTH, DIFFICULTY_BUTTON_HEIGHT, IMPOSSIBLE_ID,
         "gspbut7.def"));
 
-    const char* t = "scnrbeg.def";
+    utf8::View t = "scnrbeg.def";
     i32 key = KEYCODE_B;
     if (loadGameMode) {
         t = "scnrlod.def";
@@ -2282,9 +2251,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     Resource = ResourceManager::GetSprite("ScnrStar.def");
 
     for (i = 0; i < kNumPlayers; ++i) {
-        sprintf(tempName, "adop%cpnl.pcx", g_playerColorLetters[i]);
+        tempName = language::FormatText("adop%cpnl.pcx", g_playerColorLetters[i]);
         Panels[i] = ResourceManager::GetBitmap816(tempName);
-        sprintf(tempName, "adopflg%c.pcx", g_playerColorLetters[i]);
+        tempName = language::FormatText("adopflg%c.pcx", g_playerColorLetters[i]);
         Flags[i] = ResourceManager::GetBitmap816(tempName);
     }
     randomTown = ResourceManager::GetBitmap816("hpsrand0.pcx");
@@ -2341,18 +2310,13 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     }
 }
 
-const char* TSingleSelectionWindow::get_file_directory() const
+utf8::View TSingleSelectionWindow::get_file_directory() const
 {
     if (m_randomMapMode)
         return "random_maps";
     if (loadGameMode || saveGameMode)
         return "games";
     return "maps";
-}
-
-void TSingleSelectionWindow::change_to_file_directory()
-{
-    platform::changeFolder(get_file_directory());
 }
 
 // Build the random map controls in display order. Each option row uses
@@ -2662,13 +2626,13 @@ void TSingleSelectionWindow::SetupLoadGameMode()
             add_new_player(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;
-        strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
+        gsThisNetPlayerInfo.sName = gpGame->player[0].cName;
         gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
-        strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+        gsThisNetPlayerInfo.sName = gConfig.cNetName;
         gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         add_new_player(&gsThisNetPlayerInfo);
     }
@@ -2715,13 +2679,13 @@ void TSingleSelectionWindow::SetupNewGameMode()
             add_new_player(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;
-        strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
+        gsThisNetPlayerInfo.sName = gpGame->player[0].cName;
         gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
-        strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+        gsThisNetPlayerInfo.sName = gConfig.cNetName;
         gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         add_new_player(&gsThisNetPlayerInfo);
     }
@@ -2892,11 +2856,11 @@ void TSingleSelectionWindow::set_random_header()
 
     memset(m_localHeader.m_heroAvailability, hero::HERO_AVAILABILITY_FREE,
            sizeof(m_localHeader.m_heroAvailability));
-    strcpy(m_localHeader.m_title, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME]);
-    strcpy(m_localHeader.m_description, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION]);
+    header.Name = (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME];
+    header.Description = (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION];
     m_localHeader.m_header = header;
 
-    gpGame->initialize_new_game(gpGame->sSetup.difficulty, 0, &header, NULL);
+    gpGame->initialize_new_game(gpGame->sSetup.difficulty, 0, &header);
     m_localHeader.m_setup = gpGame->sSetup;
     m_currentHeader = &m_localHeader;
 
@@ -3034,11 +2998,11 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel]) {
                 if (IsHost()) {
                     NormalDialog(
-                        format_string(
+                        language::FormatText(
                             (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
                             g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
-                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]),
                         NORMAL_DIALOG_DEFAULT);
                 }
                 return;
@@ -3048,11 +3012,11 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             if (m_commonInstallLevel < requiredLevel) {
                 if (IsHost()) {
                     NormalDialog(
-                        format_string(
+                        language::FormatText(
                             (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
                             g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
-                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]),
                         NORMAL_DIALOG_DEFAULT);
                 }
                 return;
@@ -3324,7 +3288,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(i32 id)
             i32 nbr = id - FACE_ID_1;
             i32 heroId = gpGame->sSetup.startingHero[nbr];
             THeroID heroFace = GetDisplayFace(nbr);
-            const char* faceName = GetHeroName(nbr);
+            utf8::View faceName = GetHeroName(nbr);
             if (heroFace != eHeroNone) {
                 hero* theHero = &gpGame->heroPool[heroId];
                 CHeroDlg dlg(!saveGameMode && !loadGameMode);
@@ -3421,9 +3385,9 @@ bool TSingleSelectionWindow::ProcessRightSelect(i32 id)
     case BONUS_ID_8: {
         CBonusDlg dlg(!saveGameMode && !loadGameMode);
         i32 sprite = BONUS_FRAME_ARTIFACT;
-        const char* header = "";
-        const char* bonusEx = "";
-        const char* desc = "";
+        utf8::View header = "";
+        utf8::View bonusEx = "";
+        utf8::View desc = "";
         i32 bonus = NEW_MAP_BONUS_RANDOM;
         TTownType townType = eTownCastle;
 
@@ -3516,32 +3480,21 @@ i32 TSingleSelectionWindow::GetFileSpecNbr()
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
-    // Retail bug: the scan has no bound check before indexing this array.
-    platform::FoundFile* mapNames = new platform::FoundFile[5000];
-    i32 count = 0;
-    intptr_t res;
-    change_to_file_directory();
-    res = platform::findFirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
-    if (res != -1) {
-        ++count;
-        while (platform::findNext(res, &mapNames[count]))
-            ++count;
-        platform::closeFind(res);
-    }
-    platform::changeFolder("..");
-
     language::MapsMayHaveChanged();
     headers.clear();
-    GameSelectionHeadersStruct mapHeader;
-    const char* pszDir = get_file_directory();
-    for (i32 x = 0; x < count; ++x) {
-        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
-            if (!IsMultiPlayer()
-                    || mapHeader.m_header.maxNumHumanPlayers >= 2)
-                headers.push_back(mapHeader);
-        }
+    const auto directory = get_file_directory();
+    const auto pattern = directory + "\\" + fileSpec[GetFileSpecNbr()];
+    platform::FoundFile found;
+    auto search = platform::findFirst(pattern, &found);
+    if (search != -1) {
+        do {
+            GameSelectionHeadersStruct header;
+            if (GetHeader(directory, found.name, &header) == 0
+                    && (!IsMultiPlayer() || header.m_header.maxNumHumanPlayers >= 2))
+                headers.push_back(std::move(header));
+        } while (platform::findNext(search, &found));
+        platform::closeFind(search);
     }
-    delete[] mapNames;
     setMapHeaders(&headers);
 }
 
@@ -3581,13 +3534,11 @@ void TSingleSelectionWindow::setMapHeaders(
     receivedMaps = true;
 }
 
-i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
+i32 TSingleSelectionWindow::GetHeader(utf8::View dir, utf8::View cFilename,
                                       GameSelectionHeadersStruct* pHeader)
 {
-    i32 gameFileProblem = 0;
-
-    strcpy(gpGame->sSetup.m_path, dir);
-    strcpy(gpGame->sSetup.cFilename, cFilename);
+    gpGame->sSetup.m_path = dir;
+    gpGame->sSetup.cFilename = cFilename;
     gpGame->sSetup.bThisFileInitialized = 0;
 
     if (!saveGameMode)
@@ -3599,7 +3550,7 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
         pHeader->m_header = pHeader->m_saved.get_map_header();
         pHeader->m_setup = pHeader->m_saved.get_setup();
     } else {
-        gpGame->initialize_new_game(1, 0, NULL, NULL);
+        gpGame->initialize_new_game(1, 0, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         pHeader->m_header = gpGame->sMapHeader;
@@ -3608,37 +3559,17 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 
     memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
            sizeof(pHeader->m_heroAvailability));
-    CharacterSet::copy(pHeader->m_title, pHeader->m_header.Name.original().c_str(),
-                       sizeof(pHeader->m_title) - 1);
-    CharacterSet::copy(pHeader->m_description,
-                       pHeader->m_header.Description.original().c_str(),
-                       sizeof(pHeader->m_description) - 1);
-
-    if (dir[0])
-        platform::changeFolder(dir);
-    platform::FileHandle hFile = platform::openForReading(cFilename);
+    auto path = dir + "\\" + cFilename;
+    platform::FileHandle hFile = platform::openForReading(path);
     if (hFile != platform::noFile) {
         platform::getFileTime(hFile, &pHeader->m_fileTime);
         platform::closeFile(hFile);
     }
-    if (dir[0])
-        platform::changeFolder("..");
 
     if (loadGameMode || saveGameMode) {
-        if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
-            && (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_ROE
-                || pHeader->m_saved.get_version() > SAVE_FORMAT_LAST_ROE)) {
-            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
-        }
-        if (gameFileProblem) {
-            // Unreachable. Nothing sets the problem flag.
-            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_FILE_CORRUPTED]);
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
-        } else if (compareIgnoringCase(pHeader->m_setup.cFilename,
-                                       (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
-                                       strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0) {
-            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
+        auto autosave = (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME];
+        if (compareIgnoringCase(pHeader->m_setup.cFilename, autosave, autosave.size()) == 0) {
+            pHeader->m_header.Name = (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME];
         }
     } else {
         if (pHeader->m_header.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
@@ -3647,13 +3578,13 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
             pHeader->m_header.m_lossCondition.Type = eLCNone;
             pHeader->m_header.m_victoryCondition.Type = eVCNone;
             pHeader->m_header.iDifficulty = GAME_DIFFICULTY_EASY;
-            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_FORMAT_OUTDATED]);
+            pHeader->m_header.Name = (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL];
+            pHeader->m_header.Description = (*GameText)[GENERAL_TEXT_MAP_FORMAT_OUTDATED];
         } else if (!pHeader->m_header.IsPlayable) {
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
+            pHeader->m_header.Description = (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE];
         }
     }
-    return gameFileProblem;
+    return 0;
 }
 
 // UpdateGameVars selects the current row. The same transfer installs
@@ -3664,41 +3595,43 @@ void TSingleSelectionWindow::update_game_vars(
     gpGame->sSetup = header.m_setup;
     memcpy(gpGame->heroAllocInfo, header.m_heroAvailability,
            sizeof(header.m_heroAvailability));
-    gpGame->sMapHeader.AssignData(&header.m_header, header.m_title,
-                                 header.m_description);
+    gpGame->sMapHeader.AssignData(header.m_header);
     gpGame->sSetup.turnDuration = static_cast<i8>(durationIndex);
     gpGame->sSetup.difficulty = static_cast<i8>(lastDiff);
     m_descriptionWidget->set_text(header.get_description());
-    update_code_page();
+    update_import_button();
 }
 
-// The button shows the letters in which the selected scenario is read, with a
-// question mark while nobody and nothing has told which ones it has.
-void TSingleSelectionWindow::update_code_page()
+void TSingleSelectionWindow::update_import_button()
 {
-    language::EMapCodePage source;
-    i32 page = language::CodePageOf(get_current_map(), source);
-    if (source == language::MAP_CODE_PAGE_NONE || source == language::MAP_CODE_PAGE_NAMED) {
-        m_codePageButton->hide();
+    if (!m_importButton)
         return;
+    const auto label = m_randomMapSelected || m_randomMapMode || currentMap < 0
+        ? utf8::Text() : language::ImportLabel(SelectionHeaders[currentMap].get_map());
+    if (label.empty()) {
+        m_importButton->hide();
+    } else {
+        m_importButton->SetText(label);
+        m_importButton->show();
     }
-    std::string label = language::LettersOf(page);
-    if (source == language::MAP_CODE_PAGE_UNKNOWN)
-        label += " ?";
-    m_codePageButton->SetText(label.c_str());
-    m_codePageButton->show();
 }
 
-// The player's choice is kept for the scenario's file. After the last page
-// comes what the game finds itself.
-void TSingleSelectionWindow::next_code_page()
+void TSingleSelectionWindow::next_import()
 {
-    language::ChooseNextCodePage(get_current_map());
-    if (currentMap >= 0 && static_cast<u32>(currentMap) < SelectionHeaders.size())
-        m_descriptionWidget->set_text(SelectionHeaders[currentMap].get_description());
-    update_code_page();
-    DrawWindow(false);
-    this->Update();
+    auto& selection = SelectionHeaders[currentMap];
+    const auto map = selection.get_map();
+    language::SelectNextImport(map);
+    if (GetHeader(map.folder, map.file, &selection))
+        return;
+
+    // Sorting and filtering give the same file different row numbers.
+    for (auto& header : m_fileHeaders) {
+        if (map.file == header.m_setup.cFilename) {
+            header = selection;
+            break;
+        }
+    }
+    SetCurrentMap(currentMap, true, true);
 }
 
 // Setting the description can run widget code. In load mode, resolve the
@@ -3876,26 +3809,26 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 
 // Saved games display the cached map title. Ordinary scenarios use the
 // filename. GetMapName supplies the complementary text.
-const char* TSingleSelectionWindow::GetFileName(i32 which)
+utf8::View TSingleSelectionWindow::GetFileName(i32 which)
 {
     if (which == -1) {
         return gpGame->sMapHeader.Name.shown(MAP_TEXT_NAME);
     }
     if (loadGameMode != 0 || saveGameMode != 0) {
-        const char* mapName;
+        utf8::View mapName;
         if (SelectionHeaders.size() > 0
                 && SelectionHeaders.size() > static_cast<u32>(which))
             mapName = SelectionHeaders[which].get_title();
         else
             mapName = (*GameText)[GENERAL_TEXT_EMPTY];
-        if (strlen(mapName) == 0)
+        if (mapName.empty())
             mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
         return mapName;
     }
     return SelectionHeaders[which].m_setup.cFilename;
 }
 
-const char* TSingleSelectionWindow::GetMapName(i32 which)
+utf8::View TSingleSelectionWindow::GetMapName(i32 which)
 {
     if (m_randomMapSelected != 0)
         return (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME];
@@ -3903,32 +3836,15 @@ const char* TSingleSelectionWindow::GetMapName(i32 which)
         return gpGame->sSetup.cFilename;
     if (loadGameMode || saveGameMode)
         return SelectionHeaders[which].m_setup.cFilename;
-    const char* mapName;
+    utf8::View mapName;
     if (which >= 0
             && SelectionHeaders.size() > static_cast<u32>(which))
         mapName = SelectionHeaders[which].get_title();
     else
         mapName = (*GameText)[GENERAL_TEXT_EMPTY];
-    if (strlen(mapName) == 0)
+    if (mapName.empty())
         mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
     return mapName;
-}
-
-void GetVCText(VictoryConditionStruct* vc, char* sText)
-{
-    strcpy(sText, VictoryText[vc->Type + 1]);
-    if (vc->Type != eVCNone && vc->AllowNormalVictory)
-        sprintf(sText,
-                "%s %s %s",
-                VictoryText[vc->Type + 1],
-                (*GameText)[GENERAL_TEXT_OR], VictoryText[0]);
-    else
-        strcpy(sText, VictoryText[vc->Type + 1]);
-}
-
-void GetLCText(LossConditionStruct* lc, char* sText)
-{
-    strcpy(sText, LossText[lc->Type + 1]);
 }
 
 void TSingleSelectionWindow::DrawBasicMapInfo()
@@ -3945,27 +3861,26 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
     if (currentMap != -1
             && (loadGameMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
-        char tempText[100];
+        utf8::Text tempText;
         platform::FileDate date =
             platform::localFileDate(m_fileHeaders[currentMap].m_fileTime);
-        sprintf(tempText,
-                "%d/%d/%d - %d:%02d",
+        tempText = language::FormatText("%d/%d/%d - %d:%02d",
                 date.month, date.day, date.year, date.hour, date.minute);
         smallFont->DrawBoundedString(tempText,
             gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
     smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
-    char sTemp[256];
-    sprintf(sTemp, "%u%%",
+    utf8::Text sTemp;
+    sTemp = language::FormatText("%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(sTemp,
         gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     if (chatShowing == 0) {
-        char lcText[256];
-        char vcText[256];
-        GetVCText(vc, vcText);
-        GetLCText(lc, lcText);
+        utf8::Text vcText = VictoryText[vc->Type + 1];
+        if (vc->Type != eVCNone && vc->AllowNormalVictory)
+            vcText += " " + (*GameText)[GENERAL_TEXT_OR] + " " + VictoryText[0];
+        auto lcText = LossText[lc->Type + 1];
         smallFont->DrawBoundedString(vcText,
             gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED);
         smallFont->DrawBoundedString(lcText,
@@ -3997,7 +3912,7 @@ i32 TSingleSelectionWindow::Update()
     VictoryConditionStruct* vc;
     LossConditionStruct* lc;
     i32 i;
-    char temp[100];
+    utf8::Text temp;
 
     if (!receivedMaps) {
         if (!IsHost()) {
@@ -4074,21 +3989,19 @@ i32 TSingleSelectionWindow::Update()
                         break;
                     }
                 }
-                sprintf(temp,
-                        "%d/%d",
+                temp = language::FormatText("%d/%d",
                         mp->numPlayers,
                         SelectionHeaders[i + currentIndex].m_header.maxNumHumanPlayers);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     26, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
-                strcpy(temp,
-                       mp->Size == MAP_DIMENSION_SMALL
+                temp = mp->Size == MAP_DIMENSION_SMALL
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
                        : mp->Size == MAP_DIMENSION_MEDIUM
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
                        : mp->Size == MAP_DIMENSION_LARGE
                            ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
-                           : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
+                           : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION];
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     59, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -4407,12 +4320,12 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     }
 }
 
-void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
+void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate, bool reloaded)
 {
     if (map >= static_cast<i32>(SelectionHeaders.size()))
         return;
     message msg;
-    mapChanged = currentMap != map || saveGameMode;
+    mapChanged = currentMap != map || saveGameMode || reloaded;
     currentMap = map;
     if (currentMap != -1 || m_randomMapSelected) {
         if (m_randomMapSelected)
@@ -4420,18 +4333,17 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
         else
             m_currentHeader = &SelectionHeaders[currentMap];
         if (saveGameMode) {
-            strcpy(lastSaveName, m_currentHeader->m_setup.cFilename);
-            strtok(lastSaveName,
-                   ".");
+            lastSaveName = m_currentHeader->m_setup.cFilename;
+            lastSaveName = lastSaveName.substr(0, lastSaveName.find('.'));
             lastDiff = m_currentHeader->m_setup.difficulty;
         } else if (loadGameMode) {
-            strcpy(lastSaveName, m_currentHeader->m_setup.cFilename);
+            lastSaveName = m_currentHeader->m_setup.cFilename;
             lastDiff = m_currentHeader->m_setup.difficulty;
             durationIndex = m_currentHeader->m_setup.turnDuration;
             if (durationSlider)
                 durationSlider->SetState(durationIndex);
         } else {
-            strcpy(g_mapFileName, m_currentHeader->m_setup.cFilename);
+            g_mapFileName = m_currentHeader->m_setup.cFilename;
         }
         UpdateGameVars();
         for (i32 i = 0; i < kNumPlayers; ++i) {
@@ -4502,6 +4414,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 gpGame->sMapHeader.Description.shown(MAP_TEXT_DESCRIPTION));
         } else {
             m_descriptionWidget->set_text("");
+            update_import_button();
         }
     }
     if (IsHost()) {
@@ -4555,8 +4468,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
             if (w) {
                 i32 saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
-                w->send_message(widget::WIDGET_SET_TEXT,
-                                reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
+                w->send_text(HandiText[player->m_handicap]);
                 w->status = saveStatus;
             }
         }
@@ -4647,7 +4559,7 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 }
 
 // Resolve random player and team counts before building the request.
-bool TSingleSelectionWindow::make_random_map(const char* name)
+bool TSingleSelectionWindow::make_random_map(utf8::View name)
 {
     i32 humanPlayerCount = m_humanPlayerCount;
     i32 humanTeamCount = m_humanTeamCount;
@@ -4730,10 +4642,10 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             request.set_town(i, player->m_townType);
         }
 
-        std::string path("random_maps\\");
+        utf8::Text path("random_maps\\");
         path += name;
 
-        result = request.make_map(path.c_str(), &progress);
+        result = request.make_map(path, &progress);
         progress.increment(1);
     }
 
@@ -4882,7 +4794,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         if (IsMultiPlayer() && !saveGameMode)
             RemoteCleanup();
         if (saveGameMode)
-            memset(saved_game_filename, 0, sizeof(saved_game_filename));
+            saved_game_filename.clear();
         break;
 
     case BEGIN_ID:
@@ -5029,7 +4941,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
 
     case const_create_map: {
-        if (make_random_map(getRandomMapName().c_str()))
+        if (make_random_map(getRandomMapName()))
             NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
                          NORMAL_DIALOG_DEFAULT);
         break;
@@ -5141,8 +5053,8 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         show_saved_random_maps();
         break;
 
-    case SSW_CODE_PAGE:
-        next_code_page();
+    case SSW_IMPORT:
+        next_import();
         break;
 
     case CHAT_DESC_ID:
@@ -5174,8 +5086,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                 if (w) {
                     i32 saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
-                    w->send_message(widget::WIDGET_SET_TEXT,
-                                    reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
+                    w->send_text(HandiText[player->m_handicap]);
                     w->status = saveStatus;
                 }
                 DrawHeroAdvancedOption(i, true, -1);
@@ -5349,25 +5260,20 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 }
 
 // Choose a free slot among fifteen filenames or reuse the oldest one.
-static std::string getRandomMapName()
+static utf8::Text getRandomMapName()
 {
     platform::FoundFile fileinfo;
 
-    platform::changeFolder("random_maps");
-    intptr_t findHandle = platform::findFirst("*.h3m",
-                                      &fileinfo);
-    if (findHandle == -1) {
-        platform::changeFolder("..");
+    const auto findHandle = platform::findFirst("random_maps\\*.h3m", &fileinfo);
+    if (findHandle == -1)
         return "random_map_1.h3m";
-    }
 
     const i32 numNames = 15;
-    char names[numNames][30];
+    utf8::Text names[numNames];
     i32 times[numNames];
     i32 i;
     for (i = 0; i < numNames; ++i) {
-        sprintf(names[i],
-                "random_map_%i.h3m",
+        names[i] = language::FormatText("random_map_%i.h3m",
                 i + 1);
         times[i] = 0;
     }
@@ -5381,7 +5287,6 @@ static std::string getRandomMapName()
         }
     } while (platform::findNext(findHandle, &fileinfo));
 
-    platform::changeFolder("..");
     platform::closeFind(findHandle);
 
     i32 which = 0;
@@ -5643,10 +5548,10 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
     }
 
     for (i = 0; i < kNumPlayers; ++i) {
-        strcpy(gpGame->player[i].cName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+        gpGame->player[i].cName = (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME];
         CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (pPlayer)
-            strcpy(gpGame->player[i].cName, pPlayer->sName);
+            gpGame->player[i].cName = pPlayer->sName;
         if (!pPlayer)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
@@ -5863,9 +5768,9 @@ void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 {
-    char sTemp[0x100];
+    utf8::Text sTemp;
     CPingResponseMsg* pMsg = static_cast<CPingResponseMsg*>(pNetMsg);
-    sprintf(sTemp, (*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
+    sTemp = language::FormatText((*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
             GameTime::ElapsedSince(pMsg->m_pingTime));
     ReceiveChat(pMsg->m_dpidFrom, sTemp, inPopup);
 }
@@ -5929,10 +5834,8 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
-    change_to_file_directory();
-    if (platform::fileExists(mapFileNameMsg->m_mapFileName))
-    {
-        platform::changeFolder("..");
+    const auto path = get_file_directory() + "\\" + mapFileNameMsg->m_mapFileName;
+    if (platform::fileExists(path)) {
         GameSelectionHeadersStruct mapHeader;
         GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
@@ -5949,7 +5852,6 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
-        platform::changeFolder("..");
         CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
         TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
@@ -6024,36 +5926,9 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
+bool TSingleSelectionWindow::IsVersionCompatible(utf8::View otherVersion)
 {
-    if (compareIgnoringCase(gameVersion, "1.0") < 0)
-        return true;
-    i32 cmp = compareIgnoringCase(gameVersion, otherVersion);
-    if (cmp == 0)
-        return true;
-    if (strcmp(gameVersion,
-               "1.4") == 0
-            || strcmp(gameVersion,
-                      "3.2")
-                == 0
-            || strcmp(gameVersion,
-                      "4.0")
-                == 0) {
-        if (strcmp(otherVersion, "1.4") == 0
-                || strcmp(otherVersion, "3.2") == 0
-                || strcmp(otherVersion, "4.0") == 0)
-            return true;
-    }
-    if (strcmp(gameVersion,
-               "1.3") == 0
-            || strcmp(gameVersion,
-                      "3.1")
-                == 0) {
-        if (strcmp(otherVersion, "1.3") == 0
-                || strcmp(otherVersion, "3.1") == 0)
-            return true;
-    }
-    return false;
+    return gameVersion == otherVersion;
 }
 
 // The host checks versions before adding the player and starting the
@@ -6068,8 +5943,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
             logFile.Log(
                 "New Player has incompatible version #%s",
                 pMsg->m_version);
-            CBadVersionMsg badVersion(gameVersion,
-                (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]);
+            CBadVersionMsg badVersion(gameVersion);
             TransmitRemoteDataDPID(&badVersion, pNetMsg->m_dpidFrom, false, true);
             return true;
         }
@@ -6090,8 +5964,8 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
         }
         SendPlayerPositions(NET_BROADCAST_DPID);
     }
-    chatMan.PlayerEnterMsg((*GameText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
-                           language::PlayerName(pMsg->m_playerInfo.sName, true));
+    chatMan.PlayerEnterMsg(language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
+                           language::PlayerName(pMsg->m_playerInfo.sName, true)));
     DisplayChat();
     return true;
 }
@@ -6102,8 +5976,8 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
     remove_player(pNetMsg->m_dpidFrom);
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
-        chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT],
-                              language::PlayerName(pPlayer->sName, true));
+        chatMan.PlayerDropMsg(language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT],
+                              language::PlayerName(pPlayer->sName, true)));
     UpdateNameLists();
     DisplayChat();
     DrawWindow(false);
@@ -6154,12 +6028,12 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoInitMsgEx* pMsg =
         static_cast<CGameHeaderInfoInitMsgEx*>(pNetMsg);
-    const char* hostVersion =
+    utf8::View hostVersion =
         "1.0";
     if (pMsg->m_size == sizeof(CGameHeaderInfoInitMsgEx))
         hostVersion = pMsg->m_version;
     if (!IsVersionCompatible(hostVersion)) {
-        CBadVersionMsg badMsg(hostVersion, (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]);
+        CBadVersionMsg badMsg(hostVersion);
         OnBadVersionMsg(&badMsg);
         return false;
     }
@@ -6274,7 +6148,7 @@ void TSingleSelectionWindow::OnDurationSlider(i32 newIndex)
 
 // A ping bypasses the local echo and guaranteed chat delivery.
 void TSingleSelectionWindow::SendChat(
-    u32 dpid, const char* cChat)
+    u32 dpid, utf8::View cChat)
 {
     if (compareIgnoringCase(cChat, (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
         CPingMsg ping(GameTime::Get(), RS_SETUP_PING);
@@ -6282,22 +6156,22 @@ void TSingleSelectionWindow::SendChat(
         return;
     }
 
-    chatMan.AddChat("%s: %s",
-                    language::PlayerName(gsThisNetPlayerInfo.sName, true), cChat);
+    chatMan.AddChat(language::FormatText("%s: %s",
+                    language::PlayerName(gsThisNetPlayerInfo.sName, true), cChat));
     DisplayChat();
     CChatMsg msg(cChat);
     TransmitRemoteDataDPID(&msg, dpid, false, true);
 }
 
 void TSingleSelectionWindow::ReceiveChat(
-    u32 dpid, char* cChat, bool inPopup)
+    u32 dpid, utf8::View cChat, bool inPopup)
 {
     CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(dpid);
     if (!pPlayer)
         return;
-    chatMan.AddChat(
+    chatMan.AddChat(language::FormatText(
             "%s: %s",
-            language::PlayerName(pPlayer->sName, true), cChat);
+            language::PlayerName(pPlayer->sName, true), cChat));
     if (!inPopup)
         DisplayChat();
 }
@@ -6449,16 +6323,16 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
     sortWhich = SORT_MAPS_BY_NAME;
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
-    char sOut[0x100];
+    utf8::Text sOut;
     CNewHostMsg* pMsg = static_cast<CNewHostMsg*>(pNetMsg);
     TurnChatOn(true);
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pMsg->m_dpidHost);
     if (pPlayer)
-        sprintf(sOut, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
+        sOut = language::FormatText((*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
                 language::PlayerName(pPlayer->sName, true));
     else
-        sprintf(sOut, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
-                "????????????");
+        sOut = language::FormatText((*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
+                utf8::View("????????????"));
     chatMan.SystemMsg(sOut);
     DrawWindow(false);
     Update();
@@ -6559,8 +6433,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
         if (!pPlayer)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
-            GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_message(
-                widget::WIDGET_SET_TEXT, reinterpret_cast<intptr_t>(HandiText[pPlayer->m_handicap]));
+            GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_text(HandiText[pPlayer->m_handicap]);
         }
     }
     if (!receivingMaps) {
@@ -6603,15 +6476,15 @@ void TSingleSelectionWindow::SendPlayerFaces()
 bool TSingleSelectionWindow::OnBeginGame()
 {
     if (m_randomMapSelected) {
-        std::string name = getRandomMapName();
+        utf8::Text name = getRandomMapName();
         if (gbRemoteOn) {
             t_generating_map_message msg;
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
-        if (!make_random_map(name.c_str()))
+        if (!make_random_map(name))
             return false;
         if (GetHeader("random_maps",
-                      name.c_str(), &m_localHeader))
+                      name, &m_localHeader))
             return false;
         update_game_vars(m_localHeader);
     }
@@ -6627,11 +6500,11 @@ bool TSingleSelectionWindow::OnBeginGame()
 
         if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel]) {
             NormalDialog(
-                format_string(
+                language::FormatText(
                     (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
                     g_installedGameContext == GAME_CONTEXT_AB
                         ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
-                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]),
                 NORMAL_DIALOG_DEFAULT);
             return false;
         }
@@ -6639,11 +6512,11 @@ bool TSingleSelectionWindow::OnBeginGame()
         t_install_level requiredLevel = get_map_version_install_level(gpGame->sMapHeader.iVersion);
         if (m_commonInstallLevel < requiredLevel) {
             NormalDialog(
-                format_string(
+                language::FormatText(
                     (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
                     g_installedGameContext == GAME_CONTEXT_AB
                         ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
-                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]),
                 NORMAL_DIALOG_DEFAULT);
             return false;
         }
@@ -6766,7 +6639,7 @@ bool TSingleSelectionWindow::BeginNewGame()
     gpGame->SetupOrigData();
     IncProgressBar(true);
 
-    strcpy(gMapName, gpGame->sSetup.cFilename);
+    gMapName = gpGame->sSetup.cFilename;
     CNetPlayerHandlerPlayer* pPlayer;
     i32 i;
     for (i = 0; i < kNumPlayers; ++i)
@@ -6810,26 +6683,26 @@ bool TSingleSelectionWindow::IsMultiPlayer()
 
 void TSingleSelectionWindow::UpdateNameLists()
 {
-    char sNames[256];
+    utf8::Text sNames;
     i32 i;
 
-    sNames[0] = 0;
+    sNames.clear();
     for (i = 0; i < 4; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
-            char sTemp[256];
-            sprintf(sTemp, "%s\n", language::PlayerName(
+            utf8::Text sTemp;
+            sTemp = language::FormatText("%s\n", language::PlayerName(
                 netPlayerHandler.m_humanPlayers[i].sName, true));
-            strcat(sNames, sTemp);
+            sNames += sTemp;
         }
     }
     nameList1->SetText(sNames);
-    sNames[0] = 0;
+    sNames.clear();
     for (i = 4; i < kNumPlayers; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
-            char sTemp[256];
-            sprintf(sTemp, "%s\n", language::PlayerName(
+            utf8::Text sTemp;
+            sTemp = language::FormatText("%s\n", language::PlayerName(
                 netPlayerHandler.m_humanPlayers[i].sName, true));
-            strcat(sNames, sTemp);
+            sNames += sTemp;
         }
     }
     nameList2->SetText(sNames);
@@ -7028,13 +6901,13 @@ TMapOfText TSingleSelectionWindow::get_current_map() const
     return SelectionHeaders[currentMap].get_map();
 }
 
-const char* TSingleSelectionWindow::GetHeroName(i32 gamePos)
+utf8::View TSingleSelectionWindow::GetHeroName(i32 gamePos)
 {
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (loadGameMode) {
         if (slotAtt->nonRandomHeroId != eHeroNone) {
-            if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
+            if (!slotAtt->nonRandomHeroCustomName.empty())
                 return language::HeroName(slotAtt->nonRandomHeroCustomName,
                                           slotAtt->nonRandomHeroId, get_current_map());
         }
@@ -7046,14 +6919,14 @@ const char* TSingleSelectionWindow::GetHeroName(i32 gamePos)
         std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
                 && !it->second.m_name.empty())
-            return language::HeroName(it->second.m_name.c_str(), heroId, get_current_map());
+            return language::HeroName(it->second.m_name, heroId, get_current_map());
         return language::HeroName(gpGame->heroPool[heroId].name, heroId, get_current_map());
     }
     THeroID heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
-        if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
+        if (!slotAtt->nonRandomHeroCustomName.empty())
             return language::HeroName(slotAtt->nonRandomHeroCustomName,
                                       slotAtt->nonRandomHeroId, get_current_map());
     }
@@ -7065,18 +6938,18 @@ const char* TSingleSelectionWindow::GetHeroName(i32 gamePos)
     std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
             && !it->second.m_name.empty())
-        return language::HeroName(it->second.m_name.c_str(), heroId, get_current_map());
+        return language::HeroName(it->second.m_name, heroId, get_current_map());
     return language::HeroName(gpGame->heroPool[heroId].name, heroId, get_current_map());
 }
 
 // Save the edited name as the default for network games and redraw its row.
-void TSingleSelectionWindow::OnNameChange(i32 gamePos, const char* newName)
+void TSingleSelectionWindow::OnNameChange(i32 gamePos, utf8::View newName)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     SetFocus(NO_WIDGET_ID);
     if (player) {
-        strcpy(player->sName, newName);
-        strcpy(gConfig.cNetName, newName);
+        player->sName = newName;
+        gConfig.cNetName = newName;
         WritePrefs();
     }
     textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + HERO_SETTING_1_ID));
@@ -7098,9 +6971,9 @@ void TSingleSelectionWindow::UpdateNames()
     }
 }
 
-bool TSingleSelectionWindow::HighlightFile(char* filename)
+bool TSingleSelectionWindow::HighlightFile(utf8::View filename)
 {
-    i32 len = strlen(filename);
+    i32 len = filename.size();
     for (i32 i = 0; i < SelectionHeaders.size(); ++i) {
         if (compareIgnoringCase(filename, SelectionHeaders[i].m_setup.cFilename, len)
                 == 0) {
@@ -7148,7 +7021,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
             HeroPix[heroFace]->Draw(0, 0, HeroPix[0]->GetWidth(),
                 HeroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
-            const char* faceName = GetHeroName(playerPos);
+            utf8::View faceName = GetHeroName(playerPos);
             tinyFont->DrawBoundedString(faceName,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         } else {
@@ -7258,7 +7131,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             }
         } else {
-            const char* faceName = GetHeroName(playerPos);
+            utf8::View faceName = GetHeroName(playerPos);
             HeroPix[heroFace]->Draw(0, 0, HeroPix[0]->GetWidth(),
                 HeroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
@@ -7353,10 +7226,11 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 {
     RemoteCleanup();
     CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
-    sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
+    utf8::Text text = language::FormatText((*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT],
+                                 gameVersion, pMsg->m_version);
     // 20000 is the x coordinate. The box would run off the screen,
     // so CalculateNormalDialogSize centers it.
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000);
+    NormalDialog(text, NORMAL_DIALOG_DEFAULT, 20000);
     return true;
 }
 
@@ -7366,6 +7240,7 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 // field Delete alone only edits the name.
 void TSingleSelectionWindow::OnDeleteFile()
 {
+    utf8::Text text;
     if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
@@ -7375,17 +7250,15 @@ void TSingleSelectionWindow::OnDeleteFile()
     if (currentMap == -1)
         return;
 #endif
-    char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
-    sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
-    NormalDialog(gText, NORMAL_DIALOG_YESNO);
+    utf8::View fileName = SelectionHeaders[currentMap].m_setup.cFilename;
+    text = language::FormatText((*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
+    NormalDialog(text, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    platform::changeFolder("games");
-    platform::deleteFile(fileName);
-    platform::changeFolder("..");
+    platform::deleteFile("games\\" + fileName);
     i32 i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
-        if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)
+        if (m_fileHeaders[i].m_setup.cFilename == fileName)
             break;
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);

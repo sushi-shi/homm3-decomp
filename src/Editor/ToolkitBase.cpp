@@ -13,7 +13,7 @@ TToolkitBase::TToolkitBase(i32 id) : Dialog(id)
 {
 }
 
-void TToolkitBase::_addLabel(i32 id, const std::string& text)
+void TToolkitBase::_addLabel(i32 id, const utf8::Text& text)
 {
     control(id).setText(text);
     _m_stack.push_back(&control(id));

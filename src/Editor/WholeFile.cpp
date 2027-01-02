@@ -7,13 +7,13 @@
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 
-TFileFailure::TFileFailure(const std::string& pathName, i32 error) : TRuntimeError(pathName + ": " + strerror(error))
+TFileFailure::TFileFailure(const utf8::Text& pathName, i32 error) : TRuntimeError(pathName + ": " + utf8::Text::fromBytes(strerror(error)))
 {
 }
 
-std::string readFile(const std::string& pathName)
+std::string readFile(const utf8::Text& pathName)
 {
-    FILE* pFile = platform::openFile(pathName.c_str(), "rb");
+    FILE* pFile = platform::openFile(pathName, "rb");
     if (pFile == NULL)
         throw TFileFailure(pathName, errno);
     std::string data;
@@ -29,8 +29,8 @@ std::string readFile(const std::string& pathName)
     return data;
 }
 
-void writeFile(const std::string& pathName, const std::string& data)
+void writeFile(const utf8::Text& pathName, const std::string& data)
 {
-    if (!platform::writeWholeFile(pathName.c_str(), data))
+    if (!platform::writeWholeFile(pathName, data))
         throw TFileFailure(pathName, errno);
 }

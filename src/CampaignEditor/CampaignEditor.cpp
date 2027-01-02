@@ -17,7 +17,7 @@
 #include "resourcemanager.h"
 #include "spelldefs.h"
 #include "sskilltraits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameResource.h"
 #include "Editor/Player.h"
 #include "Editor/SplashWnd.h"
@@ -41,15 +41,15 @@ bool InitializeCreatureTypeTraitsTable();
 
 namespace {
 // The version that the original's program has in its resources.
-const char kProductVersion[] = "3.00";
+constexpr utf8::View kProductVersion = "3.00";
 
-const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List";
+const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List";
 
 // The original's window was no larger than the campaign map, 456 by 600
 // pixels. Here the dialogs open inside the window, so it has room for the
 // scenario properties sheet too.
 enum { kWindowWidth = 900, kWindowHeight = 740 };
-const char kWindowTitle[] = "Heroes of Might and Magic III Campaign Editor";
+constexpr utf8::View kWindowTitle = "Heroes of Might and Magic III Campaign Editor";
 
 class CAboutDlg : public dialogs::Dialog {
 public:
@@ -64,9 +64,9 @@ private:
     const editorresources::Icon& _m_icon;
 };
 
-string getFatalErrorText(const exception& e)
+utf8::Text getFatalErrorText(const exception& e)
 {
-    return string(kCampaignEditorResources.string(IDS_FATAL_ERROR)) + "\n\n" + e.what();
+    return utf8::Text(kCampaignEditorResources.string(IDS_FATAL_ERROR)) + "\n\n" + utf8::View::parse(e.what());
 }
 }
 
@@ -111,7 +111,7 @@ TEditorPictures::TEditorPictures()
 {
     const auto result = editorresources::installedPictures(editorresources::campaignEditorProgram());
     if (const auto* problem = get_if<editorresources::Problem>(&result)) {
-        platform::noteOnce("campaign editor's pictures", problem->text.c_str());
+        platform::noteOnce("campaign editor's pictures", problem->text);
         return;
     }
     const auto& pictures = get<editorresources::EditorPictures>(result);
@@ -148,10 +148,10 @@ void TCampaignEditorApp::_newDocument()
 // end it, nor does a file that cannot be opened. The editor then opens a new
 // campaign. It asks a second time if there are changes, and only Cancel keeps
 // the campaign.
-bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
+bool TCampaignEditorApp::OpenDocumentFile(const utf8::Text& pathName)
 {
     const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
-    if (platform::isSameFile(pathName.c_str(), _m_document.GetPathName().c_str()) && !bReplaced)
+    if (platform::isSameFile(pathName, _m_document.GetPathName()) && !bReplaced)
         return true;
     if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
 #if HOMM3_FIX_BUGS
@@ -180,7 +180,7 @@ void TCampaignEditorApp::OnFileNew()
 // even if the campaign then does not change.
 void TCampaignEditorApp::OnFileOpen()
 {
-    const optional<string> pathName = _m_document.promptCampaignFileName(dialogs::FileQuestion::Purpose::Open, "");
+    const optional<utf8::Text> pathName = _m_document.promptCampaignFileName(dialogs::FileQuestion::Purpose::Open, "");
     if (!pathName)
         return;
 #if !HOMM3_FIX_BUGS
@@ -193,10 +193,10 @@ void TCampaignEditorApp::OnFileOpen()
 // and then decided not to open leaves it.
 void TCampaignEditorApp::OnOpenRecentFile(i32 id)
 {
-    const string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
+    const utf8::Text pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
     bool bRemove = !OpenDocumentFile(pathName);
 #if HOMM3_FIX_BUGS
-    bRemove = !platform::fileExists(pathName.c_str());
+    bRemove = !platform::fileExists(pathName);
 #endif
     if (bRemove)
         _m_recentFiles.remove(pathName);
@@ -216,7 +216,7 @@ void CAboutDlg::onInit()
     setText(kAboutBoxCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDC_ABOUT_TITLE_STATIC).setText(kAppTitleStr);
-    control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kProductVersion));
+    control(IDC_ABOUT_VERSION_STATIC).setText(language::FormatText(kVersionFmtStr, kProductVersion));
     control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
     control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
     showIcon(get<dialogs::Picture>(IDC_STATIC), _m_icon);
@@ -230,7 +230,7 @@ void TCampaignEditorApp::OnAppAbout()
 
 // The editor from its start to its end, on a window that is open. picture is
 // the file for a picture of the window, which then closes at once.
-static void run(dialogs::WindowPainter& painter, const string& campaign, const string& picture)
+static void run(dialogs::WindowPainter& painter, const utf8::Text& campaign, const utf8::Text& picture)
 {
     const TResourceManagerSession resourceManager;
     dialogs::Desktop& desktop = dialogs::Desktop::current();
@@ -265,16 +265,16 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
 
 // heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]
 // Of several campaigns the first is opened.
-i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
+i32 PLATFORM_CALL EditorMain(const vector<utf8::Text>& arguments)
 {
-    string campaign;
-    string picture;
+    utf8::Text campaign;
+    utf8::Text picture;
     for (size_t i = 0; i < arguments.size(); ++i) {
         if (arguments[i] == "--save-picture" && i + 1 < arguments.size())
             picture = arguments[++i];
         else if (campaign.empty())
             campaign = platform::gamePathOf(
-                filesystem::absolute(filesystem::u8path(arguments[i])).lexically_normal().u8string());
+                utf8::Text::fromBytes(filesystem::absolute(filesystem::u8path(arguments[i].bytes())).lexically_normal().u8string()));
     }
     try {
         const unique_ptr<dialogs::WindowPainter> pPainter =
@@ -291,7 +291,7 @@ i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
         }
     } catch (const exception& e) {
         if (picture.empty())
-            platform::showNotice(NULL, getFatalErrorText(e).c_str(), kWindowTitle, platform::noticeError);
+            platform::showNotice(NULL, getFatalErrorText(e), kWindowTitle, platform::noticeError);
         else
             fprintf(stderr, "%s\n", getFatalErrorText(e).c_str());
     }

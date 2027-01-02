@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNWINDOW_H
 #define HOMM3_CAMPAIGNWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "binkmanager.h"
 #include "savegame.h"
@@ -104,7 +105,7 @@ struct CampaignSmackStruct {
     i32 m_textX;
     i32 m_textY;
     i32 m_textWidth;
-    const char* m_image;
+    utf8::View m_image;
     i32 m_widgetId;
     BinkManager::BinkManagerStruct m_binkState;
 };
@@ -113,6 +114,6 @@ extern CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM];
 extern THelpText gCampaignWindowHelp[24];
 
 // Indexed in the same order as CampaignSmacks.
-extern const char* const campaignMapNames[CAMPAIGN_CUSTOM];
+extern const utf8::View campaignMapNames[CAMPAIGN_CUSTOM];
 
 #endif

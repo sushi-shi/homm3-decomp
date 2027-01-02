@@ -27,17 +27,17 @@
 static TCombatWindow* g_combatWindow = NULL;
 
 // A recognized command replaces the outgoing text and marks the game.
-void CheckCombatCheatCode(std::string& chatString)
+void CheckCombatCheatCode(utf8::Text& chatString)
 {
     // Combat keeps its own copies of the encoded commands.
-    static const char bluePillCode[] = "ajpoyhrcvyy";
-    static const char redPillCode[] = "ajperqcvyy";
-    static const char allSpellsCode[] = "ajpgurervfabfcbba";
+    static constexpr utf8::View bluePillCode = "ajpoyhrcvyy";
+    static constexpr utf8::View redPillCode = "ajperqcvyy";
+    static constexpr utf8::View allSpellsCode = "ajpgurervfabfcbba";
     hero* currentHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     i32 spell;
     bool recognized = false;
-    TCheatCode code(chatString.c_str());
+    TCheatCode code(chatString);
 
     if (code.compare(bluePillCode)) {
         recognized = true;
@@ -70,9 +70,9 @@ public:
     CCombatChatEdit(
         i32 textWidgetX, i32 textWidgetY,
         i32 textWidgetWidth, i32 textWidgetHeight,
-        i32 textStringSize, const char* textString, const char* textFontName,
+        i32 textStringSize, utf8::View textString, utf8::View textFontName,
         i32 colorIndex, font::EJustify justification,
-        const char* backgroundIconName, i32 backgroundFrame,
+        utf8::View backgroundIconName, i32 backgroundFrame,
         i32 textWidgetId, i32 textWidgetStyle, i32 iReadType,
         i32 textInsetX, i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
@@ -100,15 +100,15 @@ public:
         return 0;
     }
 
-    virtual void SendChat(const char* sChat, i32 toWho)
+    virtual void SendChat(utf8::View sChat, i32 toWho)
     {
-        std::string chatString(sChat);
+        utf8::Text chatString(sChat);
         if (!gpGame->IsMultiplayer()) {
             CheckCombatCheatCode(chatString);
         }
 
         activated = false;
-        ::SendChat(chatString.c_str(), toWho);
+        ::SendChat(chatString, toWho);
         parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
 
@@ -153,7 +153,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
         "medfont.fnt",
         font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
     m_chatEdit = new CCombatChatEdit(
-        214, 563, 400, 32, CHAT_LINE_LIMIT,
+        214, 563, 400, 32, CHAT_LINE_LIMIT + 1,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
@@ -290,7 +290,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
 
     i32 width;
     i32 height;
-    const char* text = gCombatWindowHelp[helpID].RightClick;
+    utf8::View text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
     i32 x = (SCREEN_WIDTH - width) / 2;
     i32 y = (SCREEN_HEIGHT - height) / 2;
@@ -302,7 +302,7 @@ const i32 g_visibleLogLines = 2;
 const i32 g_messageHoldMs = 3000;
 
 // Keep the combat log hidden while the chat field has focus.
-void TCombatWindow::set_rollover(const char* new_text)
+void TCombatWindow::set_rollover(utf8::View new_text)
 {
     if (!m_controlSubWindow)
         return;
@@ -313,7 +313,7 @@ void TCombatWindow::set_rollover(const char* new_text)
 
 void TCombatWindow::handle_widget_hover(widget* current_widget)
 {
-    const char* newText = current_widget->get_help_text();
+    utf8::View newText = current_widget->get_help_text();
     if (m_recentMessageLines > 0
         && (!newText || current_widget->id == COMBAT_LOG_SCROLL_UP_ID
             || current_widget->id == COMBAT_LOG_SCROLL_DOWN_ID))
@@ -340,17 +340,17 @@ void TCombatWindow::show_messages(i32 start)
 {
     if (start >= m_combatMessages.size())
         return;
-    std::string result;
+    utf8::Text result;
     m_combatMessageStart = start;
     result = *m_combatMessages[start];
     if (start + 1 < m_combatMessages.size()) {
-        result += '\n';
+        result += "\n";
         result += *m_combatMessages[start + 1];
     }
     if (m_controlSubWindow)
         m_controlSubWindow->set_rollover_buttons(
             start, m_combatMessages.size());
-    set_rollover(result.c_str());
+    set_rollover(result);
     m_combatMessageTime = GameTime::Get();
 }
 
@@ -390,7 +390,7 @@ i32 TCombatWindow::scroll_down(message& msg)
     return 0;
 }
 
-void TCombatWindow::combat_message(const char* new_text,
+void TCombatWindow::combat_message(utf8::View new_text,
                                    bool keep, bool priority)
 {
     if (gpCombatManager->IsQuickCombat())
@@ -411,23 +411,23 @@ void TCombatWindow::combat_message(const char* new_text,
         return;
     }
 
-    std::string cTemp(new_text);
+    utf8::Text cTemp(new_text);
     size_t split = cTemp.find('\n');
     m_combatMessageTime = GameTime::Get();
     m_recentMessageLines++;
 
-    if (split == std::string::npos) {
-        m_combatMessages.push_back(new std::string(cTemp));
+    if (split == utf8::Text::npos) {
+        m_combatMessages.push_back(new utf8::Text(cTemp));
     } else {
-        cTemp[split] = ' ';
+        cTemp.replace(split, 1, " ");
         if (smallFont->LineLength(
-                cTemp.c_str(), m_controlSubWindow->m_rolloverWidget->width) < 2) {
-            m_combatMessages.push_back(new std::string(cTemp));
+                cTemp, m_controlSubWindow->m_rolloverWidget->width) < 2) {
+            m_combatMessages.push_back(new utf8::Text(cTemp));
         } else {
             m_recentMessageLines++;
-            m_combatMessages.push_back(new std::string(cTemp.substr(0, split)));
-            m_combatMessages.push_back(new std::string(
-                cTemp.substr(split + 1, std::string::npos)));
+            m_combatMessages.push_back(new utf8::Text(cTemp.substr(0, split)));
+            m_combatMessages.push_back(new utf8::Text(
+                cTemp.substr(split + 1, utf8::Text::npos)));
         }
     }
 

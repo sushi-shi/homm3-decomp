@@ -1,4 +1,3 @@
-#include <ctype.h>
 #include <string.h>
 
 #include <algorithm>
@@ -6,37 +5,15 @@
 #include "platform.h"
 
 #include "charset.h"
-#include "codepage.h"
 #include "text_compare.h"
 
 const CharacterSet* CharacterSet::s_selected = NULL;
-CharacterSet::TSets CharacterSet::s_sets = NULL;
 
 namespace {
 
-// The bytes that name the page of the character after them. No text of the
-// game holds one of them.
-enum { FIRST_FOREIGN = 0x11 };
-const i32 kForeignPages[] = {
-    codepage::CENTRAL_EUROPE, codepage::CYRILLIC, codepage::WESTERN,
-    codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE
-};
-const i32 kForeignPageCount = sizeof(kForeignPages) / sizeof(kForeignPages[0]);
-
-// The bytes of the character that starts with a page's byte, or 0.
-i32 foreignLength(const char* text)
-{
-    i32 page = static_cast<u8>(text[0]) - FIRST_FOREIGN;
-    if (page < 0 || page >= kForeignPageCount || !text[1])
-        return 0;
-    if (!codepage::isDoubleByte(kForeignPages[page]))
-        return 2;
-    return text[2] ? 3 : 0;
-}
-
 // characters.bin, all numbers little endian:
 //
-//     "H3CS"  version  code page  characters  fonts  glyphs
+//     "H3CS"  version  source  characters  fonts  glyphs
 //     characters * { code, unicode, glyph }            sorted by code
 //     fonts * { name[16], rows, cell width, left, right, top, shadow,
 //               2 unused bytes, offset of its first glyph in words }
@@ -116,7 +93,7 @@ bool CharacterSet::load(FILE* file)
     if (!reader.good() || memcmp(magic, "H3CS", sizeof(magic)) != 0
             || reader.dword() != FORMAT_VERSION)
         return false;
-    m_codePage = reader.dword();
+    reader.dword();  // source identifier used by the pack builder
     u32 characters = reader.dword();
     u32 fonts = reader.dword();
     m_glyphCount = reader.dword();
@@ -147,7 +124,7 @@ bool CharacterSet::load(FILE* file)
         reader.bytes(name, FONT_NAME_SIZE);
         name[FONT_NAME_SIZE] = 0;
         TSheet sheet;
-        sheet.font = name;
+        sheet.font = utf8::Text::fromBytes(name);
         sheet.rows = reader.byte();
         sheet.cellWidth = reader.byte();
         sheet.left = reader.signedByte();
@@ -188,62 +165,9 @@ const CharacterSet::TCharacter* CharacterSet::find(i32 code) const
     return NULL;
 }
 
-i32 CharacterSet::length(const char* text)
-{
-    u8 lead = static_cast<u8>(text[0]);
-    if (!lead)
-        return 0;
-    i32 foreign = foreignLength(text);
-    if (foreign)
-        return foreign;
-    if (!s_selected || lead < 0x81)
-        return 1;
-    u8 trail = static_cast<u8>(text[1]);
-    return trail && s_selected->find(lead << 8 | trail) ? 2 : 1;
-}
-
-i32 CharacterSet::lengthBefore(const char* text, i32 position)
-{
-    if (position <= 0)
-        return 0;
-    // A byte before position can be a lead, a trail or a character of its
-    // own, so read from the start.
-    i32 start = 0;
-    i32 size = 1;
-    while (start < position && (size = length(text + start)) > 0)
-        start += size;
-    return size > 0 ? size : 1;
-}
-
-i32 CharacterSet::fit(const char* text, i32 size)
-{
-    i32 end = 0;
-    i32 step;
-    while ((step = length(text + end)) > 0 && end + step <= size)
-        end += step;
-    return end;
-}
-
-void CharacterSet::copy(char* destination, const char* text, i32 size)
-{
-    strncpy(destination, text, size);
-    if (static_cast<i32>(strlen(text)) > size) {
-        i32 end = fit(text, size);
-        memset(destination + end, 0, size - end);
-    }
-}
-
-void CharacterSet::lower(std::string& text)
-{
-    i32 step;
-    for (u32 i = 0; (step = length(text.c_str() + i)) > 0; i += step)
-        if (step == 1)
-            text[i] = static_cast<char>(tolower(text[i]));
-}
-
 u32 CharacterSet::unicode(i32 code) const
 {
-    if (!isWide(code))
+    if (code < 0x100)
         return code;
     const TCharacter* character = find(code);
     return character ? character->unicode : 0;
@@ -262,29 +186,10 @@ i32 CharacterSet::fromUnicode(u32 character) const
         ? static_cast<i32>(*found & 0xffff) : 0;
 }
 
-i32 CharacterSet::foreignPage(i32 code)
-{
-    return kForeignPages[(code >> 16) - FIRST_FOREIGN];
-}
-
-std::string CharacterSet::foreign(i32 codePage, i32 code)
-{
-    std::string bytes;
-    for (i32 page = 0; page < kForeignPageCount; ++page) {
-        if (kForeignPages[page] == codePage) {
-            bytes += static_cast<char>(FIRST_FOREIGN + page);
-            if (codepage::isDoubleByte(codePage))
-                bytes += static_cast<char>(code >> 8);
-            bytes += static_cast<char>(code);
-        }
-    }
-    return bytes;
-}
-
-const CharacterSet::TSheet* CharacterSet::sheet(const char* font) const
+const CharacterSet::TSheet* CharacterSet::sheet(utf8::View font) const
 {
     for (u32 i = 0; i < m_sheets.size(); i++)
-        if (compareIgnoringCase(m_sheets[i].font.c_str(), font) == 0)
+        if (compareIgnoringCase(m_sheets[i].font, font) == 0)
             return &m_sheets[i];
     return NULL;
 }
@@ -303,27 +208,9 @@ const u32* CharacterSet::glyph(const TSheet& sheet, i32 code) const
     return &m_glyphs[sheet.offset + character->glyph * sheet.rows];
 }
 
-// The set that a wide character is from.
-const CharacterSet* CharacterSet::setOf(i32 code)
+bool CharacterSet::allowsBreak(u32 before, u32 after)
 {
-    if (!isForeign(code))
-        return s_selected;
-    return s_sets ? s_sets(foreignPage(code)) : NULL;
-}
-
-u32 CharacterSet::unicodeOf(i32 code)
-{
-    if (!isWide(code))
-        return isForeign(code) ? 0 : code;
-    const CharacterSet* characters = setOf(code);
-    return characters ? characters->unicode(code & 0xffff) : 0;
-}
-
-bool CharacterSet::mayBreakBetween(i32 before, i32 after)
-{
-    if (!isWide(before) && !isWide(after))
-        return false;
-    return !contains(kNotAtEnd, sizeof(kNotAtEnd) / sizeof(kNotAtEnd[0]), unicodeOf(before))
+    return !contains(kNotAtEnd, sizeof(kNotAtEnd) / sizeof(kNotAtEnd[0]), before)
         && !contains(kNotAtStart, sizeof(kNotAtStart) / sizeof(kNotAtStart[0]),
-                     unicodeOf(after));
+                     after);
 }

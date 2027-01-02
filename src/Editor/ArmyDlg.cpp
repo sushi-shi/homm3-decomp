@@ -11,7 +11,7 @@
 #include "Editor/ArmyDlg.h"
 #include "Editor/CreatureCombo.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 
 // Each slot's type combo, quantity edit and quantity spin.
@@ -98,9 +98,7 @@ void TArmyDlg::_retrieveStackQuantities()
     for (u32 stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         _TStackData& stack = _m_aStackData[stackNum];
         if (stack.m_creatureType != eCreatureNone) {
-            i32 quantity = 0;
-            std::string text = stack.m_quantityEdit.text();
-            sscanf(text.c_str(), "%d", &quantity);
+            i32 quantity = utf8::integer(stack.m_quantityEdit.text());
             stack.m_quantity = quantity;
             if (stack.m_quantity == 0) {
                 stack.m_typeCombo.select(stack.m_typeCombo.itemWith(eCreatureNone));
@@ -149,9 +147,7 @@ void TArmyDlg::_onKillFocusQtyEdit(u32 stackNum)
 {
     assert(stackNum < _s_kNumCreatureStacks);
     if (_m_aStackData[stackNum].m_creatureType != eCreatureNone) {
-        i32 quantity = 0;
-        std::string text = _m_aStackData[stackNum].m_quantityEdit.text();
-        sscanf(text.c_str(), "%d", &quantity);
+        i32 quantity = utf8::integer(_m_aStackData[stackNum].m_quantityEdit.text());
         if (quantity == 0) {
             _m_aStackData[stackNum].m_typeCombo.select(
                 _m_aStackData[stackNum].m_typeCombo.itemWith(eCreatureNone));
@@ -168,13 +164,13 @@ void TArmyDlg::onInit()
 {
     control(IDC_TYPE_STATIC).setText(SArmyDlgText::kTypeStaticStr);
     control(IDC_QUANTITY_STATIC).setText(SArmyDlgText::kQuantityStaticStr);
-    control(IDC_SLOT1_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 1));
-    control(IDC_SLOT2_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 2));
-    control(IDC_SLOT3_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 3));
-    control(IDC_SLOT4_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 4));
-    control(IDC_SLOT5_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 5));
-    control(IDC_SLOT6_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 6));
-    control(IDC_SLOT7_STATIC).setText(TFormattedStdString(SArmyDlgText::kSlotStaticFmtStr, 7));
+    control(IDC_SLOT1_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 1));
+    control(IDC_SLOT2_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 2));
+    control(IDC_SLOT3_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 3));
+    control(IDC_SLOT4_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 4));
+    control(IDC_SLOT5_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 5));
+    control(IDC_SLOT6_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 6));
+    control(IDC_SLOT7_STATIC).setText(language::FormatText(SArmyDlgText::kSlotStaticFmtStr, 7));
     _m_bModified = false;
     _m_army = _m_originalArmy;
     Dialog::onInit();
@@ -203,7 +199,7 @@ void TArmyDlg::onInit()
         stack.m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
         if (_m_army[stackNum].getCreatureType() != eCreatureNone) {
             _m_numOccupiedStacks++;
-            stack.m_quantityEdit.setText(std::to_string(i32(_m_army[stackNum].getQuantity())));
+            stack.m_quantityEdit.setText(utf8::Text::number(i32(_m_army[stackNum].getQuantity())));
         } else {
             stack.m_quantitySpin.enable(false);
             stack.m_quantityEdit.setText("");
@@ -240,7 +236,7 @@ void TArmyDlg::onEnable(bool bEnable)
             typeCombo.select(typeCombo.itemWith(stack.m_creatureType));
             if (stack.m_creatureType != eCreatureNone) {
                 assert(_m_aStackData[stackNum].m_quantity > 0);
-                stack.m_quantityEdit.setText(std::to_string(i32(stack.m_quantity)));
+                stack.m_quantityEdit.setText(utf8::Text::number(i32(stack.m_quantity)));
                 stack.m_quantityEdit.enable();
                 stack.m_quantitySpin.enable();
             } else {

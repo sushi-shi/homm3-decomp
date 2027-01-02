@@ -10,7 +10,7 @@
 #include "textresource.h"
 
 static void InitializeCreatureAnimationTraits(i32 id,
-    const std::vector<char*, std::allocator<char*> >& row);
+    const TSpreadsheetResource::TStringVector& row);
 
 // CRANIM.TXT fills the 149 entries through the ammo cart. The arrow
 // tower has no animation row.
@@ -110,28 +110,28 @@ bool InitializeCreatureAnimationTraitsTable()
 }
 
 static void InitializeCreatureAnimationTraits(i32 id,
-    const std::vector<char*, std::allocator<char*> >& row)
+    const TSpreadsheetResource::TStringVector& row)
 {
     SMonFrameInfo& traits = g_monFrameInfoTable[id];
 
-    traits.iFidgetFrequency = static_cast<i32>(atof(row[0])
+    traits.iFidgetFrequency = static_cast<i32>(utf8::decimal(row[0])
         * 9000.0);
-    traits.iWalkCycleTime = static_cast<i32>(atof(row[1]) * 500.0);
-    traits.iAttackStartCycleTime = static_cast<i32>(atof(row[2]) * 500.0);
-    traits.iFlightPixelSpan = static_cast<i32>(atof(row[3])
+    traits.iWalkCycleTime = static_cast<i32>(utf8::decimal(row[1]) * 500.0);
+    traits.iAttackStartCycleTime = static_cast<i32>(utf8::decimal(row[2]) * 500.0);
+    traits.iFlightPixelSpan = static_cast<i32>(utf8::decimal(row[3])
         * 115.0);
-    traits.iMissileOffset[MISSILE_POSE_UP][0] = static_cast<i16>(atoi(row[4]));
-    traits.iMissileOffset[MISSILE_POSE_UP][1] = static_cast<i16>(atoi(row[5]));
-    traits.iMissileOffset[MISSILE_POSE_LEVEL][0] = static_cast<i16>(atoi(row[6]));
-    traits.iMissileOffset[MISSILE_POSE_LEVEL][1] = static_cast<i16>(atoi(row[7]));
-    traits.iMissileOffset[MISSILE_POSE_DOWN][0] = static_cast<i16>(atoi(row[8]));
-    traits.iMissileOffset[MISSILE_POSE_DOWN][1] = static_cast<i16>(atoi(row[9]));
+    traits.iMissileOffset[MISSILE_POSE_UP][0] = static_cast<i16>(utf8::integer(row[4]));
+    traits.iMissileOffset[MISSILE_POSE_UP][1] = static_cast<i16>(utf8::integer(row[5]));
+    traits.iMissileOffset[MISSILE_POSE_LEVEL][0] = static_cast<i16>(utf8::integer(row[6]));
+    traits.iMissileOffset[MISSILE_POSE_LEVEL][1] = static_cast<i16>(utf8::integer(row[7]));
+    traits.iMissileOffset[MISSILE_POSE_DOWN][0] = static_cast<i16>(utf8::integer(row[8]));
+    traits.iMissileOffset[MISSILE_POSE_DOWN][1] = static_cast<i16>(utf8::integer(row[9]));
     i32 column = 10;
     const i32 angles = sizeof(traits.fArrowAngle) / sizeof(traits.fArrowAngle[0]);
     for (i32 i = 0; i < angles; ++i) {
-        traits.fArrowAngle[i] = static_cast<float>(atof(row[column]));
+        traits.fArrowAngle[i] = static_cast<float>(utf8::decimal(row[column]));
         ++column;
     }
-    traits.iExtraNumTroopsXOffset = atoi(row[22]);
-    traits.iAttackFrames = atoi(row[23]);
+    traits.iExtraNumTroopsXOffset = utf8::integer(row[22]);
+    traits.iAttackFrames = utf8::integer(row[23]);
 }

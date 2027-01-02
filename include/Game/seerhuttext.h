@@ -4,16 +4,16 @@
 #include "fixed_ints.h"
 #include "questtype.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 
 // Five formats per quest kind. The first three supply defaults when
 // the map leaves a message blank.
 struct type_quest_text {
-    std::string m_proposalFormat;
-    std::string m_progressFormat;
-    std::string m_completionFormat;
-    std::string m_descriptionFormat;
-    std::string m_questLogFormat;
+    utf8::Text m_proposalFormat;
+    utf8::Text m_progressFormat;
+    utf8::Text m_completionFormat;
+    utf8::Text m_descriptionFormat;
+    utf8::Text m_questLogFormat;
 };
 
 // The first of the five rows for a kind of quest.
@@ -26,8 +26,8 @@ inline i32 questTextRow(type_quest_type type)
 // quest and has no group of five rows.
 struct type_quest_text_set {
     type_quest_text m_quest[kNumQuestTypes];
-    std::string m_emptyText;
-    std::string m_timeLimitFormat;
+    utf8::Text m_emptyText;
+    utf8::Text m_timeLimitFormat;
 };
 
 // The spreadsheet has three variants per kind of location.

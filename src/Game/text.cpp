@@ -20,44 +20,44 @@
 
 TTextResource* ResourceNames;
 
-const char* gStatNames[kNumPrimarySkills];
+utf8::View gStatNames[kNumPrimarySkills];
 
 const TTextResource* MineNames;
 
-const char* gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
+utf8::View gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
 const TTextResource* HeroBioText;
 
-const char* custom_camp_rclick[67];
+utf8::View custom_camp_rclick[67];
 
 TSpreadsheetResource* CampaignRegionNames;
 
-const char* cCastleInfo[7];
+utf8::View cCastleInfo[7];
 
-const char* cCampaignDialog[24];
+utf8::View cCampaignDialog[24];
 
-const char* gAbbSecondarySkillLevels[kNumMasteries];
+utf8::View gAbbSecondarySkillLevels[kNumMasteries];
 
 const TTextResource* GameText;
 
 // InitializeTownText takes the first 35 of the 36 entries in TCommand.txt.
 // The last pointer stays null.
-const char* cTownCommand[36];
+utf8::View cTownCommand[36];
 
-const char* gMineEventText[ABANDONED + 1];
+utf8::View gMineEventText[ABANDONED + 1];
 
-const char* cTavernInfo[8];
+utf8::View cTavernInfo[8];
 
 TSpreadsheetResource* CampaignDialog;
 
 // Restypes.txt lists seven resources followed by Abandoned for mines.
-const char* gResourceNames[ABANDONED + 1];
+utf8::View gResourceNames[ABANDONED + 1];
 
-const char* gTerrainNames[kNumTerrainTypes];
+utf8::View gTerrainNames[kNumTerrainTypes];
 
 const TTextResource* HallText;
 
-char* gHighScoreCampaignDefault[SCORE_ROWS][4];
+utf8::View gHighScoreCampaignDefault[SCORE_ROWS][4];
 
 TTextResource* mine_event_text;
 
@@ -66,21 +66,21 @@ const TSpreadsheetResource* SpecialBuildingText;
 const TSpreadsheetResource* DwellingText;
 
 // Each town type has sixteen possible names.
-const char* gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
+utf8::View gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
 
 TTextResource* g_keymasterTentColorTable;
 
 const TTextResource* TownText;
 
-const char* gDwellingNames[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
+utf8::View gDwellingNames[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
 
-const char* gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
+utf8::View gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
 
 const TSpreadsheetResource* NeutralBuildingText;
 
-const char* gHeroBio[kNumHeroPortraits];
+utf8::View gHeroBio[kNumHeroPortraits];
 
-const char* gDwellingInfo[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
+utf8::View gDwellingInfo[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
 
 const TTextResource* PrimaryStatNames;
 
@@ -88,21 +88,21 @@ const TTextResource* AdvObjNames;
 
 const TTextResource* custom_camp_text;
 
-const char* cHallInfo[10];
+utf8::View cHallInfo[10];
 
 const TTextResource* CreditsText;
 
-const char* gMineDescriptions[ABANDONED + 1];
+utf8::View gMineDescriptions[ABANDONED + 1];
 
 const TTextResource* PlayerColors;
 
-const char* gBorderGuardColors[KEY_COLOR_COUNT];
+utf8::View gBorderGuardColors[KEY_COLOR_COUNT];
 
 const TTextResource* OVText;
 
-const char* gSecondarySkillLevels[kNumMasteries];
+utf8::View gSecondarySkillLevels[kNumMasteries];
 
-const char* Credits[2];
+utf8::View Credits[2];
 
 const TTextResource* CastleText;
 
@@ -112,30 +112,30 @@ const TTextResource* HeroText;
 
 const TSpreadsheetResource* HighScoreDefaults;
 
-const char* gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
+utf8::View gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
-const char* gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
+utf8::View gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
 
 const TSpreadsheetResource* TownNameText;
 
 const TTextResource* TavernText;
 
-const char* gColors[kNumPlayers];
+utf8::View gColors[kNumPlayers];
 
-const char* cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
+utf8::View cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
 
 // Rows 0..5 are the hero and town headings. Rows 6..10 give right-click
 // help for Heroes, Towns and the three artifact pages. Rows 11..15 give
 // the rollover text for the same buttons.
-const char* cOverviewText[16];
+utf8::View cOverviewText[16];
 
 const TTextResource* SecondarySkillLevelNames;
 
-char* gHighScoreStandardDefault[SCORE_ROWS][4];
+utf8::View gHighScoreStandardDefault[SCORE_ROWS][4];
 
-const char* gCampaignRegionNames[23];
+utf8::View gCampaignRegionNames[23];
 
-const char* cHeroScreen[HERO_TEXT_COUNT];
+utf8::View cHeroScreen[HERO_TEXT_COUNT];
 
 // The help tables share the Help.txt spreadsheet. Each window uses one
 // section of rollover and right-click text.
@@ -190,56 +190,56 @@ THelpText gSellCreatureWindowHelp[5];
 
 // Arraytxt.txt supplies 24 groups of related strings.
 
-const char* cLuckInfo[LUCK_TEXT_COUNT];
+utf8::View cLuckInfo[LUCK_TEXT_COUNT];
 
-const char* gLuckText[7];
+utf8::View gLuckText[7];
 
-const char* cMoraleInfo[MORALE_TEXT_COUNT];
+utf8::View cMoraleInfo[MORALE_TEXT_COUNT];
 
-const char* gOwnedByColor[kNumPlayers];
+utf8::View gOwnedByColor[kNumPlayers];
 
-const char* gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
+utf8::View gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
 
-const char* cDirections[DIRECTION_TEXT_CENTER + 1];
+utf8::View cDirections[DIRECTION_TEXT_CENTER + 1];
 
-const char* gSpeedNames[21];
+utf8::View gSpeedNames[21];
 
-const char* cRumourTerrainDescriptions[kNumTerrainTypes];
+utf8::View cRumourTerrainDescriptions[kNumTerrainTypes];
 
 // Moat damage messages name the obstacle for the defending town type.
-const char* g_moatAttackMessages[kNumTownTypes];
+utf8::View g_moatAttackMessages[kNumTownTypes];
 
-const char* AGRText[3];
+utf8::View AGRText[3];
 
-const char* gMoraleText[7];
+utf8::View gMoraleText[7];
 
 const TTextResource* ArrayText;
 
-const char* gTownSizeNames[HALL_FRAME_COUNT];
+utf8::View gTownSizeNames[HALL_FRAME_COUNT];
 
-const char* const_wise_tree_price_text[3];
+utf8::View const_wise_tree_price_text[3];
 
-const char* gTownTypeNames[kNumTownTypes + 1];
+utf8::View gTownTypeNames[kNumTownTypes + 1];
 
-const char* gStatDesc[kNumPrimarySkills];
+utf8::View gStatDesc[kNumPrimarySkills];
 
-const char* gWeekNames[15];
+utf8::View gWeekNames[15];
 
-const char* cPersonality[4];
+utf8::View cPersonality[4];
 
-const char* cNewTurn[8];
+utf8::View cNewTurn[8];
 
-const char* cDifficulty[GAME_DIFFICULTY_COUNT];
+utf8::View cDifficulty[GAME_DIFFICULTY_COUNT];
 
-const char* HandiText[NEW_MAP_HANDICAP_COUNT];
+utf8::View HandiText[NEW_MAP_HANDICAP_COUNT];
 
-const char* gMonthNames[10];
+utf8::View gMonthNames[10];
 
-const char* cMapSize[MAP_SIZE_COUNT];
+utf8::View cMapSize[MAP_SIZE_COUNT];
 
-const char* HumanCPU[PLAYER_SLOT_LABEL_COUNT];
+utf8::View HumanCPU[PLAYER_SLOT_LABEL_COUNT];
 
-const char* NewLoadSaveText[3];
+utf8::View NewLoadSaveText[3];
 
 EMapThird mapThird(i32 position, double lower, double upper)
 {
@@ -254,7 +254,7 @@ EMapThird mapThird(i32 position, double lower, double upper)
 //     NW   N   NE
 //      W   C    E
 //     SW   S   SE
-const char* mapDirectionText(EMapThird column, EMapThird row)
+utf8::View mapDirectionText(EMapThird column, EMapThird row)
 {
     static const i32 directions[3][3] = {
         { MAP_DIRECTION_NORTHWEST, MAP_DIRECTION_NORTH, MAP_DIRECTION_NORTHEAST },
@@ -267,27 +267,23 @@ const char* mapDirectionText(EMapThird column, EMapThird row)
 // Debug only. The two text checks use these headers to report changes
 // to the section headings.
 #ifdef _DEBUG
-#include <sstream>
+#include "messages.h"
 #include "Platform/Notice.h"
 #endif
 
 // Debug only. Compare the line with the expected section heading.
 static void CheckTextResource(const TTextResource& text, i32 line,
-                              const char* expected)
+                              utf8::View expected)
 {
 #ifdef _DEBUG
-    const char* found = text[line];
-    if (strcmp(found, expected) != 0) {
-        std::ostringstream message;
-        message << "Something is wrong with a text resource. Either a row was"
-                << std::endl;
-        message << "inserted or deleted, or text that should never change was changed."
-                << std::endl;
-        message << "File '" << text.get_Name() << "' - Line " << line + 1
-                << ":" << std::endl;
-        message << "Expecting: \"" << expected << "\"," << std::endl;
-        message << "Found: \"" << found << "\"";
-        platform::showNotice(NULL, message.str().c_str(), "CheckTextResource", platform::noticePlain);
+    utf8::View found = text[line];
+    if (found != expected) {
+        const auto message = language::FormatText(
+            "Something is wrong with a text resource. Either a row was\n"
+            "inserted or deleted, or text that should never change was changed.\n"
+            "File '%s' - Line %d:\nExpecting: \"%s\",\nFound: \"%s\"",
+            text.get_Name(), line + 1, expected, found);
+        platform::showNotice(NULL, message, "CheckTextResource", platform::noticePlain);
     }
 #endif
 }
@@ -295,21 +291,17 @@ static void CheckTextResource(const TTextResource& text, i32 line,
 // Debug only. Compare the spreadsheet cell with the expected heading.
 static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
                                      i32 row, i32 column,
-                                     const char* expected)
+                                     utf8::View expected)
 {
 #ifdef _DEBUG
-    const char* found = spreadsheet.GetRow(row)[column];
-    if (strcmp(spreadsheet.GetRow(row)[column], expected) != 0) {
-        std::ostringstream message;
-        message << "Something is wrong with a spreadsheet resource. Either a row or column"
-                << std::endl;
-        message << "was inserted or deleted, or text that should never change was changed."
-                << std::endl;
-        message << "File '" << spreadsheet.get_Name() << "' - Line " << row + 1
-                << ", Column " << column << ":" << std::endl;
-        message << "Expecting: \"" << expected << "\"," << std::endl;
-        message << "Found: \"" << found << "\"";
-        platform::showNotice(NULL, message.str().c_str(), "CheckSpreadsheetResource", platform::noticePlain);
+    utf8::View found = spreadsheet.GetRow(row)[column];
+    if (found != expected) {
+        const auto message = language::FormatText(
+            "Something is wrong with a spreadsheet resource. Either a row or column\n"
+            "was inserted or deleted, or text that should never change was changed.\n"
+            "File '%s' - Line %d, Column %d:\nExpecting: \"%s\",\nFound: \"%s\"",
+            spreadsheet.get_Name(), row + 1, column, expected, found);
+        platform::showNotice(NULL, message, "CheckSpreadsheetResource", platform::noticePlain);
     }
 #endif
 }
@@ -361,23 +353,23 @@ static void BindHighScoreDefaults()
     i32 i;
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreStandardDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 1));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 1);
         gHighScoreStandardDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 2));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 2);
         gHighScoreStandardDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 3));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 3);
         gHighScoreStandardDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 4));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 4);
     }
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreCampaignDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 1));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 1);
         gHighScoreCampaignDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 2));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 2);
         gHighScoreCampaignDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 3));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 3);
         gHighScoreCampaignDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 4));
+            HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 4);
     }
 }
 
@@ -443,9 +435,7 @@ bool InitializePlayerColors()
     if (!PlayerColors)
         return false;
     for (i32 i = 0; i < kNumPlayers; i++) {
-        char* color = const_cast<char*>(PlayerColors->GetText(i));
-        *color = static_cast<char>(toupper(*color));
-        gColors[i] = color;
+        gColors[i] = ResourceManager::KeepText(utf8::Text::capitalizeAscii(PlayerColors->GetText(i)));
     }
     return true;
 }

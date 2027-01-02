@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -157,8 +158,8 @@ CBonusDlg::CBonusDlg(bool newGameMode)
 {
 }
 
-bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, i32 frame,
-                          const char* botTitle, const char* description)
+bool CBonusDlg::CreateWin(utf8::View title, CSprite* sprite, i32 frame,
+                          utf8::View botTitle, utf8::View description)
 {
     if (!Setup((SCREEN_WIDTH - 200) / 2, (SCREEN_HEIGHT - 150) / 2,
                200, 150))
@@ -173,8 +174,8 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, i32 frame,
     return true;
 }
 
-bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage,
-                          const char* botTitle, const char* description)
+bool CBonusDlg::CreateWin(utf8::View title, Bitmap816* pImage,
+                          utf8::View botTitle, utf8::View description)
 {
     if (!Setup((SCREEN_WIDTH - 200) / 2, (SCREEN_HEIGHT - 150) / 2,
                200, 150))
@@ -194,11 +195,11 @@ CHeroDlg::CHeroDlg(bool newGameMode)
 {
 }
 
-bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
+bool CHeroDlg::CreateWin(Bitmap816* heroPick, utf8::View heroName,
                          CSprite* specialtyIcon, i32 frame,
-                         const char* specialtyName, const char* desc)
+                         utf8::View specialtyName, utf8::View desc)
 {
-    char sTemp[256];
+    utf8::Text sTemp;
 
     if (!Setup((SCREEN_WIDTH - 300) / 2, (SCREEN_HEIGHT - 256) / 2,
                300, 256))
@@ -209,7 +210,7 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     Add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
-    sprintf(sTemp, "%s - %s", heroName, desc);
+    sTemp = language::FormatText("%s - %s", heroName, desc);
     Add(new textWidget(30, 91, width - 60, 18, sTemp,
         "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
@@ -324,14 +325,14 @@ bool CTeamAlignmentDlg::CreateWin()
         (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt", font::PRIMARY,
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
-    char sTemp[256];
+    utf8::Text sTemp;
     i32 numPlayers;
     i32 rowWidth;
     i32 xStart;
     i32 yStart = 56;
     i32 xOffset;
     for (i32 team = 0; team < teamCount; ++team) {
-        sprintf(sTemp, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
+        sTemp = language::FormatText((*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
         Add(new textWidget(10, yStart + team * 50, width - 20, 18, sTemp,
             "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 

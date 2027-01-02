@@ -92,6 +92,7 @@ TQuestLogWindow::~TQuestLogWindow()
 // map object at that position plus the visible row number.
 void TQuestLogWindow::UpdateQuestLocator(i32 i)
 {
+    utf8::Text messageText;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
@@ -101,15 +102,15 @@ void TQuestLogWindow::UpdateQuestLocator(i32 i)
         if (quest >= gpGame->worldMap.SeerHutList.size()) {
             quest -= gpGame->worldMap.SeerHutList.size();
             type_quest_guard& guard = gpGame->worldMap.m_questGuardList[quest];
-            strcpy(gText, guard.get_log_text().c_str());
+            messageText = guard.get_log_text();
         } else {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[quest];
-            strcpy(gText, hut.get_log_text().c_str());
+            messageText = hut.get_log_text();
         }
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
+        msg.text = messageText;
         BroadcastMessage(msg);
     }
 }

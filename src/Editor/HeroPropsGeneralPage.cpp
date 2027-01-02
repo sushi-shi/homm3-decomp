@@ -14,7 +14,7 @@
 #include "herotraits.h"
 #include "mapformat.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/HeroPortrait.h"
 #include "Editor/HeroPropsGeneralPage.h"
@@ -26,7 +26,7 @@
 // The patrol choices: no patrol, standing still and radii of one to ten
 // squares.
 struct TPatrolRadiusTraits {
-    const char* m_name;
+    utf8::View m_name;
     i32 m_radius;
 };
 
@@ -55,7 +55,7 @@ void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
     _m_shownHeroID = heroID;
 #endif
     if (!_m_bCustomExperience)
-        _m_experienceCombo.setText(std::to_string(_m_newMap.getHeroPrototype(heroID).getExperience()));
+        _m_experienceCombo.setText(utf8::Text::number(_m_newMap.getHeroPrototype(heroID).getExperience()));
 }
 
 // The hero object at the page's layer and id, or the hero visiting the
@@ -99,14 +99,14 @@ void THeroPropsGeneralPage::onInit()
     for (const i32* pExperience = g_levelExperience;
          pExperience < g_levelExperience + sizeof(g_levelExperience) / sizeof(g_levelExperience[0]);
          pExperience++)
-        _m_experienceCombo.add(std::to_string(*pExperience));
+        _m_experienceCombo.add(utf8::Text::number(*pExperience));
     _m_experienceCombo.setDigitsOnly(true);
     _m_experienceCombo.setLimit(TDigits<s_kMaxExperience>::getDigits());
     if (_m_bCustomExperience) {
-        _m_experienceCombo.setText(std::to_string(_m_experience));
+        _m_experienceCombo.setText(utf8::Text::number(_m_experience));
         _m_customizeExperienceCheck.setCheck(1);
     } else {
-        _m_experienceCombo.setText(std::to_string(
+        _m_experienceCombo.setText(utf8::Text::number(
             _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience() : 0));
         _m_experienceCombo.enable(false);
         _m_customizeExperienceCheck.setCheck(0);
@@ -135,8 +135,7 @@ void THeroPropsGeneralPage::onOK()
 {
     _m_experience = 0;
     if (_m_bCustomExperience) {
-        std::string text = _m_experienceCombo.text();
-        sscanf(text.c_str(), "%d", &_m_experience);
+        _m_experience = utf8::integer(_m_experienceCombo.text());
     }
     i32 patrolRadius = _m_patrolCombo.selectedData(_m_pNewHero->getPatrol());
     _m_pNewHero->setBCustomExperience(_m_bCustomExperience);
@@ -158,15 +157,15 @@ void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
     if (_m_customizeExperienceCheck.check()) {
         if (!_m_bCustomExperience) {
             _m_experienceCombo.enable();
-            _m_experienceCombo.setText(std::to_string(_m_experience));
+            _m_experienceCombo.setText(utf8::Text::number(_m_experience));
             _m_bCustomExperience = true;
         }
     } else if (_m_bCustomExperience) {
 #if HOMM3_FIX_BUGS
-        _m_experienceCombo.setText(std::to_string(
+        _m_experienceCombo.setText(utf8::Text::number(
             _m_shownHeroID != eHeroNone ? _m_newMap.getHeroPrototype(_m_shownHeroID).getExperience() : 0));
 #else
-        _m_experienceCombo.setText(std::to_string(
+        _m_experienceCombo.setText(utf8::Text::number(
             _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience() : 0));
 #endif
         _m_experienceCombo.enable(false);
@@ -317,7 +316,7 @@ void TIdentifiedHeroPropsGeneralPage::_onSetHeroID()
     if (!_m_customizePortraitCheck.check())
         _setPortrait(prototype.getPortrait());
     _m_defaultGenderRadio.setText(
-        TFormattedStdString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
+        language::FormatText(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
                             prototype.getSex() == eSexMale ? SHeroPropsGeneralPageText::kMaleStr
                                                           : SHeroPropsGeneralPageText::kFemaleStr));
     _m_pParentSheet->onSetHeroID(_m_heroID);
@@ -389,7 +388,7 @@ void TIdentifiedHeroPropsGeneralPage::onInit()
     if (_m_pNewHero->getBCustomPortrait())
         _m_portraitSpin.setPosition(_m_portrait);
     _m_defaultGenderRadio.setText(
-        TFormattedStdString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
+        language::FormatText(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
                             prototype.getSex() == eSexMale ? SHeroPropsGeneralPageText::kMaleStr
                                                           : SHeroPropsGeneralPageText::kFemaleStr));
     if (version < GAME_VERSION_AB) {
@@ -418,7 +417,7 @@ void TIdentifiedHeroPropsGeneralPage::onOK()
         _m_name = _m_nameEdit.text();
         _m_pNewHero->setName(_m_name);
     } else
-        _m_pNewHero->setName(std::string());
+        _m_pNewHero->setName(utf8::Text());
     bCustom = _m_customizePortraitCheck.check() != 0;
     _m_pNewHero->setBCustomPortrait(bCustom);
     if (bCustom) {

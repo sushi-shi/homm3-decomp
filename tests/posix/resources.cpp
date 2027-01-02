@@ -18,6 +18,7 @@
 #include <zlib.h>
 
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "csprite.h"
@@ -43,8 +44,7 @@ u32 crc(u32 value, const void* data, size_t size)
     return crc32(value, static_cast<const Bytef*>(data), static_cast<uInt>(size));
 }
 
-// Game text is Windows-1252. Print printable ASCII as it is and every
-// other byte as \xNN, at most limit characters of it.
+// Print ASCII as it is and escape all other UTF-8 bytes as \xNN.
 std::string quoted(const char* text, size_t limit)
 {
     std::string result = "\"";
@@ -75,16 +75,15 @@ std::string pathIn(const std::string& directory, const char* name)
 
 bool exists(const std::string& path)
 {
-    char resolved[4096];
-    return platform::resolvePath(path.c_str(), resolved, sizeof(resolved));
+    return platform::fileExists(utf8::View::parse(path.c_str()));
 }
 
 // Lists one archive and expands every member through LODFile::read.
 // Returns false when the archive is not there.
 bool dumpArchive(const std::string& directory, const char* name)
 {
-    char path[4096];
-    if (!platform::resolvePath(pathIn(directory, name).c_str(), path, sizeof(path))) {
+    const auto path = utf8::Text::fromBytes(pathIn(directory, name));
+    if (!platform::fileExists(path)) {
         printf("archive %s: absent\n", name);
         return false;
     }
@@ -106,14 +105,14 @@ bool dumpArchive(const std::string& directory, const char* name)
            name, archive->numEntries, packed, expandedBytes,
            crc(0, entries.data(), entries.size() * sizeof(LODEntry)));
     if (!entries.empty()) {
-        printf("  first %s, last %s\n", entries.front().name, entries.back().name);
+        printf("  first %s, last %s\n", entries.front().name.c_str(), entries.back().name.c_str());
     }
 
     u32 all = crc(0, nullptr, 0);
     std::vector<u8> data;
     for (const LODEntry& entry : entries) {
         if (!archive->pointAt(entry.name)) {
-            printf("  %s: not found by name\n", entry.name);
+            printf("  %s: not found by name\n", entry.name.c_str());
             continue;
         }
         data.assign(static_cast<size_t>(entry.size), 0);
@@ -127,14 +126,14 @@ bool dumpArchive(const std::string& directory, const char* name)
 
 void dumpMember(const std::string& directory, const char* archiveName, const char* memberName)
 {
-    char path[4096];
-    if (!platform::resolvePath(pathIn(directory, archiveName).c_str(), path, sizeof(path)))
+    const auto path = utf8::Text::fromBytes(pathIn(directory, archiveName));
+    if (!platform::fileExists(path))
         return;
     std::unique_ptr<LODFile> archive(new LODFile);
     if (archive->open(path, 1) != 0)
         return;
-    LODEntry* entry = archive->getItemIndex(memberName);
-    if (!entry || !archive->pointAt(memberName)) {
+    LODEntry* entry = archive->getItemIndex(utf8::View::parse(memberName));
+    if (!entry || !archive->pointAt(utf8::View::parse(memberName))) {
         printf("member %s/%s: absent\n", archiveName, memberName);
         return;
     }
@@ -148,7 +147,7 @@ void dumpMember(const std::string& directory, const char* archiveName, const cha
 
 void dumpText(const char* name)
 {
-    TTextResource* text = ResourceManager::GetText(name);
+    TTextResource* text = ResourceManager::GetText(utf8::View::parse(name));
     if (!text) {
         printf("text %s: absent\n", name);
         g_missing = true;
@@ -156,16 +155,16 @@ void dumpText(const char* name)
     }
     u32 sum = crc(0, nullptr, 0);
     for (i32 i = 0; i < text->GetNumberOfStrings(); ++i)
-        sum = crc(sum, text->GetText(i), strlen(text->GetText(i)) + 1);
+        sum = crc(sum, text->GetText(i).c_str(), text->GetText(i).size() + 1);
     printf("text %s: %d strings, crc %08x\n", name, text->GetNumberOfStrings(), sum);
     for (i32 i = 0; i < text->GetNumberOfStrings() && i < 4; ++i)
-        printf("  [%d] %s\n", i, quoted((*text)[i], 60).c_str());
+        printf("  [%d] %s\n", i, quoted((*text)[i].c_str(), 60).c_str());
     text->Dispose();
 }
 
 void dumpSpreadsheet(const char* name)
 {
-    TSpreadsheetResource* table = ResourceManager::GetSpreadsheet(name);
+    TSpreadsheetResource* table = ResourceManager::GetSpreadsheet(utf8::View::parse(name));
     if (!table) {
         printf("table %s: absent\n", name);
         g_missing = true;
@@ -175,8 +174,8 @@ void dumpSpreadsheet(const char* name)
     i32 cells = 0;
     for (i32 row = 0; row < table->GetNumberOfRows(); ++row) {
         for (i32 column = 0; column < table->GetNumberOfColumns(row); ++column) {
-            const char* cell = table->GetSpreadsheet(row, column);
-            sum = crc(sum, cell, strlen(cell) + 1);
+            const auto cell = table->GetSpreadsheet(row, column);
+            sum = crc(sum, cell.c_str(), cell.size() + 1);
             ++cells;
         }
     }
@@ -184,7 +183,7 @@ void dumpSpreadsheet(const char* name)
     for (i32 row = 0; row < table->GetNumberOfRows() && row < 4; ++row) {
         printf("  row %d, %d cells:", row, table->GetNumberOfColumns(row));
         for (i32 column = 0; column < table->GetNumberOfColumns(row) && column < 4; ++column)
-            printf(" %s", quoted(table->GetSpreadsheet(row, column), 20).c_str());
+            printf(" %s", quoted(table->GetSpreadsheet(row, column).c_str(), 20).c_str());
         printf("\n");
     }
     table->Dispose();
@@ -192,8 +191,8 @@ void dumpSpreadsheet(const char* name)
 
 void dumpPalettes(const char* name)
 {
-    std::unique_ptr<TPalette24> palette24(ResourceManager::GetPalette24(name));
-    TPalette16* palette16 = ResourceManager::GetPalette(name);
+    std::unique_ptr<TPalette24> palette24(ResourceManager::GetPalette24(utf8::View::parse(name)));
+    TPalette16* palette16 = ResourceManager::GetPalette(utf8::View::parse(name));
     if (!palette24 || !palette16) {
         printf("palette %s: absent\n", name);
         g_missing = true;
@@ -208,7 +207,7 @@ void dumpPalettes(const char* name)
 
 void dumpBitmap816(const char* name)
 {
-    Bitmap816* bitmap = ResourceManager::GetBitmap816(name);
+    Bitmap816* bitmap = ResourceManager::GetBitmap816(utf8::View::parse(name));
     if (!bitmap) {
         printf("bitmap8 %s: absent\n", name);
         g_missing = true;
@@ -225,7 +224,7 @@ void dumpBitmap816(const char* name)
 
 void dumpBitmap16(const char* name)
 {
-    Bitmap16Bit* bitmap = ResourceManager::GetBitmap16(name);
+    Bitmap16Bit* bitmap = ResourceManager::GetBitmap16(utf8::View::parse(name));
     if (!bitmap) {
         printf("bitmap16 %s: absent\n", name);
         g_missing = true;
@@ -241,7 +240,7 @@ void dumpBitmap16(const char* name)
 
 void dumpFont(const char* name)
 {
-    font* face = ResourceManager::GetFont(name);
+    font* face = ResourceManager::GetFont(utf8::View::parse(name));
     if (!face) {
         printf("font %s: absent\n", name);
         g_missing = true;
@@ -259,7 +258,7 @@ void dumpFont(const char* name)
 
 void dumpSprite(const char* name)
 {
-    CSprite* sprite = ResourceManager::GetSprite(name);
+    CSprite* sprite = ResourceManager::GetSprite(utf8::View::parse(name));
     if (!sprite) {
         printf("sprite %s: absent\n", name);
         g_missing = true;
@@ -284,9 +283,8 @@ i32 main(i32 argc, char** argv)
 
     // The installation folder holds Data; accept that folder itself too.
     std::string directory = argv[1];
-    char resolved[4096];
-    if (platform::resolvePath(pathIn(directory, "Data").c_str(), resolved, sizeof(resolved)))
-        directory = resolved;
+    if (exists(pathIn(directory, "Data")))
+        directory += "/Data";
     if (!exists(pathIn(directory, "h3bitmap.lod"))) {
         fprintf(stderr, "%s: no h3bitmap.lod here or in its Data folder\n", argv[1]);
         return 1;
@@ -303,7 +301,7 @@ i32 main(i32 argc, char** argv)
     // The Complete installation's archive lists: sprites from h3sprite.lod
     // and h3ab_spr.lod, pictures and text from h3bitmap.lod and h3ab_bmp.lod.
     const bool sprites = present[1] && present[3];
-    ResourceManager::SetPath((directory + "/").c_str());
+    ResourceManager::SetPath(utf8::Text::fromBytes(directory + "/"));
     ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;
     if (!ResourceManager::Open(sprites, true, &error)) {

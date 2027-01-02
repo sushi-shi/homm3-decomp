@@ -5,7 +5,7 @@
 #define HOMM3_EDITOR_OBJECTSPECIALIZATIONS_H
 
 #include <bitset>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "armygrp.h"
@@ -35,15 +35,15 @@ enum {
 };
 
 struct TCreatureBankTypeTraits {
-    const char* m_name;
+    utf8::View m_name;
 };
 
 struct TMonolithTypeTraits {
-    const char* m_name;
+    utf8::View m_name;
 };
 
 struct TKeymasterTentTypeTraits {
-    const char* m_name;
+    utf8::View m_name;
 };
 
 extern const TCreatureBankTypeTraits* akCreatureBankTypeTraits;
@@ -62,7 +62,7 @@ public:
     TGenericObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
 };
 
 // A map object a player can own. A garrison before map version 4 and a
@@ -86,7 +86,7 @@ class TMine : public TFlaggableObject {
 public:
     // One name per mine kind (the palette's tooltip).
     struct TTypeTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     enum {
@@ -100,7 +100,7 @@ public:
     TMine(const TObjectType& objType, TPlayer owner = ePlayerNone);
     TMine(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
 };
 
 // An abandoned mine and the resources it may hold: any but wood by
@@ -131,7 +131,7 @@ public:
     // flagged and its name, the palette's tooltip.
     struct TGeneratorTypeTraits {
         bool m_bFlaggable;
-        const char* m_name;
+        utf8::View m_name;
     };
 
     typedef ECreatureGenerator1Type TGenerator1Type;
@@ -150,7 +150,7 @@ public:
     TGenerator(const TObjectType& objType, TPlayer owner = ePlayerNone);
     TGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
 
     const TGeneratorTypeTraits& getGeneratorTypeTraits() const;
     TGenerator1Type getGenerator1Type() const { return TGenerator1Type(getExtra()); }
@@ -163,7 +163,7 @@ class TGarrison : public TFlaggableObject {
 public:
     // One name per garrison kind (the palette's tooltip).
     struct TTypeTraits {
-        const char* m_name;
+        utf8::View m_name;
     };
 
     enum {
@@ -178,7 +178,7 @@ public:
     TGarrison(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
     virtual bool isCustomized() const;
 
     // The garrison's kind and its row.
@@ -257,8 +257,8 @@ public:
     TTreasure(const TObjectType& objType);
     TTreasure(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    const std::string& getMessage() const { return _m_message; }
-    void setMessage(const std::string& newMessage);
+    const utf8::Text& getMessage() const { return _m_message; }
+    void setMessage(const utf8::Text& newMessage);
     bool getBCustomGuardians() const { return _m_bCustomGuardians; }
     void setBCustomGuardians(bool bCustom) { _m_bCustomGuardians = bCustom; }
     const TArmy& getGuardians() const { return _m_guardians; }
@@ -274,7 +274,7 @@ protected:
     void read(TRawIStream* pIStream, i32 version);
 
 private:
-    std::string _m_message;
+    utf8::Text _m_message;
     bool _m_bCustomGuardians;
     TArmy _m_guardians;
 };
@@ -285,7 +285,7 @@ public:
     TGameArtifact(const TObjectType& objType);
     TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
 
     i32 getArtifactType() const { return getExtra(); }
 };
@@ -316,7 +316,7 @@ public:
     TGameResource(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void write(TRawOStream* pOStream, i32 version) const;
-    virtual std::string getTypeName() const;
+    virtual utf8::Text getTypeName() const;
     virtual bool isCustomized() const;
 
     TGameResourceType getResourceType() const { return TGameResourceType(getExtra()); }
@@ -335,8 +335,8 @@ public:
     TSign(const TObjectType& objType);
     TSign(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    const std::string& getText() const { return _m_text; }
-    void setText(const std::string& newText);
+    const utf8::Text& getText() const { return _m_text; }
+    void setText(const utf8::Text& newText);
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
     virtual void write(TRawOStream* pOStream, i32 version) const;
@@ -345,7 +345,7 @@ public:
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
 
 private:
-    std::string _m_text;
+    utf8::Text _m_text;
 };
 
 // The scholar and what it teaches: a random reward, or a primary skill,

@@ -14,8 +14,8 @@ a pack of releases.py instead, from the release folders under --releases;
 such a pack can take its text from several. The pack goes to OUT/CODE/
 (docs/localization.md):
 
-  pack.ini          the format, the language's name in its own code page, the
-                    code page, the releases it came from, the places of its
+  pack.ini          the format, the language's UTF-8 name, its glyphs,
+                    the releases it came from, the places of its
                     buttons and the keyboard of its text entry
   lang.lod          the members of the four Complete archives whose bytes
                     differ from the English ones: the text resources, merged
@@ -61,6 +61,7 @@ import button_layers
 import button_plates
 import compiled_strings
 import fonts
+import map_catalog
 import pack_maps
 import releases
 from pictures import pixels
@@ -94,7 +95,7 @@ TEXTS = {
 # The format of the packs, which the game checks (kPackFormat in
 # src/Game/language.cpp). Raise both when an older game would show a new
 # pack wrongly, or a new game an old one.
-PACK_FORMAT = 5
+PACK_FORMAT = 6
 PICTURES = ('.pcx', '.def')
 FONTS = ('.fnt',)
 MAPS = ('.h3m', '.tut', '.h3c')
@@ -584,17 +585,6 @@ def same_words_elsewhere(key, rows, chosen):
             chosen[place] = ('translated', value, 'the same English words as in row %d' % other[0], n)
 
 
-def without_glyph(text, characters):
-    """Refuses what a release says with a character that the glyphs lack:
-    the 2001 Simplified text has a few beyond GB 2312, which its own program
-    draws wrongly. Another release may say it with others."""
-    for place, (status, value, _) in list(text.found.items()):
-        lacking = [pair for _, pair, known in characters_of(value or b'', characters) if known is False]
-        if status == 'translated' and lacking:
-            text.found[place] = ('rejected', value, 'no glyph for ' + ' '.join(
-                pair.decode('cp%d' % characters.codepage) for pair in lacking))
-
-
 def next_faces(smaller, heights):
     """{font: a font of the next face} for the lowest size of each face, as the
     game goes on only to a lower font:
@@ -648,7 +638,7 @@ def mend(key, texts, sources, mended):
                                                          if n is not None)))
 
 
-def merge_text(key, english, texts):
+def merge_text(key, english, texts, page=1252):
     """(the file with the English layout and the releases' words,
     {place: (status, text, detail, index of the release)}). `texts`: the Text of
     each release, the preferred one first."""
@@ -665,10 +655,14 @@ def merge_text(key, english, texts):
         for j, cell in enumerate(cells):
             status, text, _, _ = chosen.get((i, j if key in SPREADSHEETS else None),
                                             ('missing', None, '', 0))
-            if status in ('translated', 'same') and text is not None:
-                cells[j] = text
+            # A row can contain a translated cell beside an English fallback.
+            # Decode each with its own source encoding before joining the row.
+            if status == 'translated' and text is not None:
+                cells[j] = map_catalog.decode(text, page).encode()
+            else:
+                cells[j] = cell.decode('cp1252', 'replace').encode()
         out.append(b'\t'.join(cells))
-    return b''.join(row + b'\r\n' for row in out) + tail, chosen
+    return b''.join(row + b'\r\n' for row in out) + tail.decode('cp1252', 'replace').encode(), chosen
 
 
 # --- Pictures -------------------------------------------------------------
@@ -915,9 +909,8 @@ def po_string(text):
     return '"%s"' % escaped
 
 
-def write_catalog(folder, messages, language, encoding, source):
-    """messages.po for people and gettext's tools, in UTF-8, and messages.mo
-    for the game, in the language's code page like all its text."""
+def write_catalog(folder, messages, language, source):
+    """Write the human and binary forms of the same UTF-8 messages."""
     header = ('Project-Id-Version: Heroes of Might and Magic III\nLanguage: %s\nMIME-Version: 1.0\n'
               'Content-Type: text/plain; charset=%s\nContent-Transfer-Encoding: 8bit\n'
               'X-Source: %s\n')
@@ -936,9 +929,9 @@ def write_catalog(folder, messages, language, encoding, source):
             if message.text and conversions(message.text):
                 po.write('#, c-format\n')
             po.write('msgctxt %s\nmsgid %s\nmsgstr %s\n'
-                     % (po_string(message.code), po_string(message.english.decode('latin-1')),
-                        po_string(message.text.decode(encoding) if message.text else '')))
-    entries = [(b'', (header % (language, encoding, source)).encode('ascii', 'replace'))]
+                     % (po_string(message.code), po_string(message.english.decode()),
+                        po_string(message.text.decode() if message.text else '')))
+    entries = [(b'', (header % (language, 'UTF-8', source)).encode())]
     entries += [(m.code.encode() + b'\4' + m.english, m.text) for m in messages if m.text]
     entries.sort()
     originals = translations = b''
@@ -1078,7 +1071,11 @@ def keyboard_table(image):
     return table if table and table != bytes(range(128)) else None
 
 
-def keyboard(english_exe, localized_exe, notes):
+def hex_values(values):
+    return b','.join(b'%x' % value for value in values)
+
+
+def keyboard(english_exe, localized_exe, notes, encoding):
     """pack.ini lines for the release's text entry where it differs
     from the English program's, and a description for the report."""
     english = Image(english_exe)
@@ -1092,71 +1089,24 @@ def keyboard(english_exe, localized_exe, notes):
     if escan == lscan and eshift == lshift and not table:
         notes.append('text entry: the same as English')
         return []
-    lines = [b'scancodes=' + b''.join(struct.pack('<H', v) for v in lscan).hex().encode(),
-             b'shift=' + b','.join(b'%x:%d:%d' % (c, v, guarded)
+    # Function keys carry scan codes. Every printable key is Unicode.
+    def letter(value):
+        if 0x80 <= (value & 0xff) and -128 <= value <= 255:
+            return ord(bytes([value & 0xff]).decode(encoding))
+        return value
+
+    function_keys = set(range(0x3b, 0x45)) | {0x57, 0x58}   # F1 to F10, F11, F12
+    keys = [v if i in function_keys else letter(v & 0xff) for i, v in enumerate(lscan)]
+    lines = [b'scancodes=' + hex_values(keys),
+             b'shift=' + b','.join(b'%x:%d:%d' % (letter(c), letter(v), guarded)
                                    for c, (v, guarded) in sorted(lshift.items()))]
     changed = [k for k in range(128) if escan[k] != lscan[k]]
     notes.append('text entry: %d keys of the scan table and %d Shift cases differ from English%s'
                  % (len(changed), len(set(lshift.items()) ^ set(eshift.items())),
                     ', and a keyboard table applies unless Ctrl is held' if table else ''))
     if table:
-        lines.append(b'keyboard=' + table.hex().encode())
+        lines.append(b'keyboard=' + hex_values(letter(v) for v in table))
     return lines
-
-
-# --- Double-byte text -----------------------------------------------------
-
-# Western punctuation in English text a double-byte pack keeps, which its
-# code page has no byte for. A quotation mark would open a field.
-WESTERN = {0x85: b'...', 0x91: b"'", 0x92: b"'", 0x93: b"'", 0x94: b"'",
-           0x96: b'-', 0x97: b'-', 0xa0: b' '}
-
-
-def characters_of(text, characters):
-    """[(offset, bytes, known)] of a double-byte text."""
-    found = []
-    i = 0
-    while i < len(text):
-        if text[i] < 0x80:
-            found.append((i, text[i:i + 1], True))
-            i += 1
-            continue
-        code = text[i] << 8 | text[i + 1] if i + 1 < len(text) else 0
-        if code in characters.unicode:
-            found.append((i, text[i:i + 2], code not in characters.without_glyph))
-            i += 2
-        else:
-            found.append((i, text[i:i + 1], None))
-            i += 1
-        # A Western quotation mark and the letter after it can be a pair of
-        # a large code page, but one that the release has no glyph for.
-        if found[-1][2] is False and text[i - 2] in WESTERN:
-            found[-1] = (i - 2, text[i - 2:i - 1], None)
-            i -= 1
-    return found
-
-
-def western_cleaned(name, text, characters, problems):
-    """text without Western bytes. A byte that is neither, and a character
-    the release drew no glyph for, is a problem."""
-    out = []
-    row = 0
-    for offset, piece, known in characters_of(text, characters):
-        if piece == b'\r':
-            row += 1
-        if known is None and piece[0] in WESTERN:
-            out.append(WESTERN[piece[0]])
-            problems.append('%s row %d: the byte %02X is no character; written as %s'
-                            % (name, row, piece[0], WESTERN[piece[0]].decode()))
-            continue
-        if known is None:
-            problems.append('%s row %d: UNKNOWN byte %02X' % (name, row, piece[0]))
-        elif not known:
-            problems.append('%s row %d: NO GLYPH for %s (%s)'
-                            % (name, row, piece.hex(), chr(characters.unicode[
-                                piece[0] << 8 | piece[1]])))
-        out.append(piece)
-    return b''.join(out)
 
 
 # --- The pack -------------------------------------------------------------
@@ -1263,7 +1213,7 @@ def write_coverage(folder, code, messages, coverage):
             reason = '.txt:' in cell and status != 'translated' and excused(allowed, cell, status)
             if reason:
                 untranslated.write(('%s\t%s\t' % (cell, reason)).encode('utf-8')
-                                   + unquoted(text).replace(b'\\', b'\\\\')
+                                   + unquoted(text).decode('cp1252', 'replace').encode().replace(b'\\', b'\\\\')
                                    .replace(b'\n', b'\\n') + b'\n')
     with open(os.path.join(folder, 'coverage.tsv'), 'w', encoding='utf-8') as table:
         table.write('# code\tstatus\tEnglish text\tdetail\tfrom\n')
@@ -1439,7 +1389,6 @@ def main():
     english = installed_members(args.english)
     first = sources[0]
     characters = None
-    character_problems = []
     if codepage in (936, 950):
         characters = character_set.of_fonts(codepage, first.read)
     if characters:
@@ -1466,10 +1415,7 @@ def main():
         if key in SPREADSHEETS or key in TEXTS:
             texts = [text_of(key, edata, source) for source in sources]
             mend(key, texts, sources, mended)
-            if characters:
-                for text in texts:
-                    without_glyph(text, characters)
-            merged, chosen = merge_text(key, edata, texts)
+            merged, chosen = merge_text(key, edata, texts, codepage)
             for source, text in zip(sources, texts):
                 notes.extend('%s%s' % (note, len(sources) > 1 and ' (%s)' % source.label or '')
                              for note in text.notes)
@@ -1480,7 +1426,7 @@ def main():
                 place = [int(n) for n in cell.split(':')[1:]] + [None]
                 status, value, detail, n = chosen.get((place[0], place[1]),
                                                       ('missing', None, LACKS, 0))
-                if status == 'translated' and unquoted(now.get(cell, b'')) == unquoted(text):
+                if status == 'translated' and unquoted(now.get(cell, b'')) == unquoted(text).decode('cp1252', 'replace').encode():
                     status = 'same'
                 if value is not None and detail in ('other arguments', 'arguments numbered'):
                     detail += ': ' + value.decode(encoding, 'replace')
@@ -1489,11 +1435,9 @@ def main():
                     format_kept.append('%s: the release has %r, the game passes what %r takes'
                                        % (cell, value.decode(encoding, 'replace')[:80],
                                           text.decode('latin-1')[:60]))
-            if characters:
-                merged = western_cleaned(ename, merged, characters, character_problems)
             kept = {status: sorted(place for place, found in chosen.items() if found[0] == status)
                     for status in ('same', 'missing')}
-            if merged == edata:
+            if merged == edata.decode('cp1252', 'replace').encode():
                 if all(source.read(key) is None for source in sources):
                     missing.append(ename)
                 else:
@@ -1525,8 +1469,11 @@ def main():
         for message in found[-1]:
             message.origin = source.label
     messages = merged_messages(found)
+    for message in messages:
+        if message.text:
+            message.text = map_catalog.decode(message.text, codepage).encode()
     words_of_files(messages, english, taken, coverage)
-    write_catalog(out, messages, code, encoding, origin)
+    write_catalog(out, messages, code, origin)
     coverage.extend((m.code, m.status, m.english, m.detail or m.doubt, m.origin) for m in messages)
 
     # The texts of the maps and campaigns.
@@ -1549,9 +1496,9 @@ def main():
         text_fonts = []
         used = set()
         for _, _, data in taken:
-            used |= set(data.decode(encoding, 'replace'))
+            used |= set(data.decode())
         for message in messages:
-            used |= set((message.text or b'').decode(encoding))
+            used |= set((message.text or b'').decode())
         used |= map_letters
         used = {c for c in used if c >= '\x80' and c != '\ufffd'}
         for key, edata in fonts_of:
@@ -1560,7 +1507,7 @@ def main():
             if key in FONT_TEXT:
                 letters = used & set(b''.join(
                     data for file, _, data in taken
-                    if file.lower() == FONT_TEXT[key]).decode(encoding, 'replace'))
+                    if file.lower() == FONT_TEXT[key]).decode())
             candidates = [(source.label, fonts.Font(source.read(key), source.codepage))
                           for source in sources + font_sources
                           if source.read(key) and source.codepage == codepage]
@@ -1619,16 +1566,20 @@ def main():
     with open(os.path.join(out, 'pack.ini'), 'wb') as ini:
         ini.write(b'; made by tools/language_pack.py\n')
         ini.write(b'format=%d\n' % PACK_FORMAT)
-        ini.write(b'name=' + name.encode(encoding) + b'\n')
+        ini.write(b'name=' + name.encode() + b'\n')
         ini.write(b'codepage=%d\n' % codepage)
-        if drawn_letters:
-            ini.write(b'letters=%s\n' % drawn_letters.hex().encode())
+        if characters:
+            ini.write(b'wide=1\n')
+        elif drawn_letters:
+            glyphs = (ord(bytes([i]).decode(encoding)) if i in drawn_letters else 0
+                      for i in range(128, 256))
+            ini.write(b'glyphs=' + hex_values(glyphs) + b'\n')
         program = next((source for source in sources if source.program), None)
         if program is None:
             keys.append('compiled strings and text entry: the release\'s program is encrypted '
                         'by its copy protection and was not read')
         else:
-            for line in keyboard(program.english_program or args.english_exe, program.program, keys):
+            for line in keyboard(program.english_program or args.english_exe, program.program, keys, encoding):
                 ini.write(line + b'\n')
         # Buttons that lie elsewhere than the English ones: x, y, width, height.
         for key, place in sorted(places.items()):
@@ -1681,12 +1632,10 @@ def main():
     doubts = [m for m in messages if m.text and m.doubt]
     listed('Compiled messages to read, their pairing rests on little (%d):' % len(doubts),
            ['%s: %s: %r -> %s' % (m.code, m.doubt, m.english.decode('latin-1'),
-                                  m.text.decode(encoding)) for m in doubts])
+                                  m.text.decode()) for m in doubts])
     if characters:
         lines.append('Characters: %d of code page %d, %d of them without a glyph in the release.'
                      % (len(characters.codes), codepage, len(characters.without_glyph)))
-        listed('Bytes and characters of the text that needed care (%d):'
-               % len(character_problems), character_problems)
     lines.append('')
     listed('NUMBERS A RELEASE CHANGED, KEPT ENGLISH (%d)' % len(rules), rules)
     lines.append('')
@@ -1696,7 +1645,7 @@ def main():
     lines.append('COMPILED MESSAGES TAKEN, with the places in the two programs')
     for message in messages:
         if message.text:
-            lines.append('  %s: %s' % (message.code, message.text.decode(encoding, 'replace')))
+            lines.append('  %s: %s' % (message.code, message.text.decode()))
             lines.extend('    ' + line for line in message.evidence)
     with open(os.path.join(out, 'report.txt'), 'w', encoding='utf-8') as report:
         report.write('\n'.join(lines) + '\n')

@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -270,9 +271,8 @@ bool InitializeHeroClassTraitsTable()
         for (i32 skill = 0; skill < kNumPrimarySkills; ++skill)
             total += g_heroClassTraits[i].m_gainPrimarySkillChance[skill];
         if (total != 100) {
-            char message[256];
-            sprintf(message,
-                    "The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
+            utf8::Text message;
+            message = language::FormatText("The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
             platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
@@ -283,9 +283,8 @@ bool InitializeHeroClassTraitsTable()
         for (i32 skill = 0; skill < kNumPrimarySkills; ++skill)
             total += g_heroClassTraits[i].m_gainPrimarySkillChance10P[skill];
         if (total != 100) {
-            char message[256];
-            sprintf(message,
-                    "The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
+            utf8::Text message;
+            message = language::FormatText("The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
             platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
@@ -296,9 +295,8 @@ bool InitializeHeroClassTraitsTable()
         for (i32 skill = 0; skill < kNumSecSkills; ++skill)
             total += g_heroClassTraits[i].m_gainSecondarySkillChance[skill];
         if (total != 112) {
-            char message[256];
-            sprintf(message,
-                    "The numbers under 'Probability of gaining a secondary skill' should add up\n"
+            utf8::Text message;
+            message = language::FormatText("The numbers under 'Probability of gaining a secondary skill' should add up\n"
                     "to 112 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
             platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
@@ -309,9 +307,8 @@ bool InitializeHeroClassTraitsTable()
         for (i32 heroClass = 0; heroClass < kNumHeroClasses; ++heroClass)
             total += g_heroClassTraits[heroClass].m_foundInTownType[i];
         if (total != 100) {
-            char message[256];
-            sprintf(message,
-                    "The column under 'Selection Probability' should add up\n"
+            utf8::Text message;
+            message = language::FormatText("The column under 'Selection Probability' should add up\n"
                     "to 100 for town type %d, but they add up to %d.",
                     i, total);
             platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
@@ -349,22 +346,6 @@ bool InitializeSSkillTraitsTable()
     return true;
 }
 
-namespace {
-class TAutoStrPtr {
-public:
-
-    TAutoStrPtr() : m_string(NULL) {}
-
-    ~TAutoStrPtr() { delete[] m_string; }
-
-    void set(char* pStr) { m_string = pStr; }
-
-    char* get() const { return m_string; }
-
-private:
-    char* m_string;
-};
-}
 
 // Each loader keeps the names after the spreadsheet is released.
 static void InitializeHeroTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
@@ -373,18 +354,13 @@ static void InitializeHeroTraits(i32 id, const TSpreadsheetResource::TStringVect
     assert(resource.size() >= 10);
     THeroTraits& traits = g_heroTraitsStorage[id];
 
-    static TAutoStrPtr aNameAutoStrs[kNumHeroes];
-
-    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(aNameAutoStrs[id].get(), resource[0]);
-
-    traits.m_name = aNameAutoStrs[id].get();
-    traits.m_1stStackLow = atoi(resource[1]);
-    traits.m_1stStackHigh = atoi(resource[2]);
-    traits.m_2ndStackLow = atoi(resource[4]);
-    traits.m_2ndStackHigh = atoi(resource[5]);
-    traits.m_3rdStackLow = atoi(resource[7]);
-    traits.m_3rdStackHigh = atoi(resource[8]);
+    traits.m_name = ResourceManager::KeepText(resource[0]);
+    traits.m_1stStackLow = utf8::integer(resource[1]);
+    traits.m_1stStackHigh = utf8::integer(resource[2]);
+    traits.m_2ndStackLow = utf8::integer(resource[4]);
+    traits.m_2ndStackHigh = utf8::integer(resource[5]);
+    traits.m_3rdStackLow = utf8::integer(resource[7]);
+    traits.m_3rdStackHigh = utf8::integer(resource[8]);
 }
 
 static void InitializeHeroClassTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
@@ -393,29 +369,25 @@ static void InitializeHeroClassTraits(i32 id, const TSpreadsheetResource::TStrin
     assert(resource.size() >= 42 + kNumTownTypes);
     THeroClassTraits& traits = g_heroClassTraits[id];
 
-    static TAutoStrPtr aNameAutoStrs[kNumHeroClasses];
-
-    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(aNameAutoStrs[id].get(), resource[0]);
-    traits.m_name = aNameAutoStrs[id].get();
-    traits.m_aggression = static_cast<float>(atof(resource[1]));
+    traits.m_name = ResourceManager::KeepText(resource[0]);
+    traits.m_aggression = static_cast<float>(utf8::decimal(resource[1]));
 
     i32 column;
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_initialPrimarySkill[column] =
-            static_cast<i8>(atoi(resource[column + 2]));
+            static_cast<i8>(utf8::integer(resource[column + 2]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance[column] =
-            static_cast<i8>(atoi(resource[column + 6]));
+            static_cast<i8>(utf8::integer(resource[column + 6]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance10P[column] =
-            static_cast<i8>(atoi(resource[column + 10]));
+            static_cast<i8>(utf8::integer(resource[column + 10]));
     for (column = 0; column < kNumSecSkills; ++column)
         traits.m_gainSecondarySkillChance[column] =
-            static_cast<i8>(atoi(resource[column + 14]));
+            static_cast<i8>(utf8::integer(resource[column + 14]));
     for (column = 0; column < kNumTownTypes; ++column)
         traits.m_foundInTownType[column] =
-            static_cast<i8>(atoi(resource[column + 42]));
+            static_cast<i8>(utf8::integer(resource[column + 42]));
 }
 
 static void InitializeSSkillTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
@@ -424,22 +396,12 @@ static void InitializeSSkillTraits(i32 id, const TSpreadsheetResource::TStringVe
     assert(resource.size() >= 4);
     TSSkillTraits& traits = aSecSkillTable[id];
 
-    static TAutoStrPtr aNameAutoStrs[kNumSecSkills];
+    traits.m_name = ResourceManager::KeepText(resource[0]);
 
-    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(aNameAutoStrs[id].get(), resource[0]);
-    traits.m_name = aNameAutoStrs[id].get();
-
-    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][kNumMasteries];
 
     i32 level;
     for (level = 0; level < kNumMasteries; ++level) {
-        aDescAutoStrs[id][level].set(
-            new char[strlen(resource[level + 1]) + 1]);
-        strcpy(aDescAutoStrs[id][level].get(),
-               resource[level + 1]);
-        traits.m_levelDescriptions[level] =
-            aDescAutoStrs[id][level].get();
+        traits.m_levelDescriptions[level] = ResourceManager::KeepText(resource[level + 1]);
     }
 }
 

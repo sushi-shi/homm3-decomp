@@ -15,7 +15,7 @@ Bitmap8Bit::Bitmap8Bit()
 {
 }
 
-Bitmap8Bit::Bitmap8Bit(const char* name, i32 w, i32 h, u8* data,
+Bitmap8Bit::Bitmap8Bit(utf8::View name, i32 w, i32 h, u8* data,
                        const TPalette24& p24, i32 csize)
     : resource(name, RType_bitmap8),
       ImageSize(w * h), Width(w), Height(h), palette(p24)
@@ -26,11 +26,11 @@ Bitmap8Bit::Bitmap8Bit(const char* name, i32 w, i32 h, u8* data,
         memcpy(map, data, DataSize);
 }
 
-Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
+Bitmap8Bit::Bitmap8Bit(utf8::View name, utf8::View path)
     : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    importPCXFile((std::string(path) + name).c_str());
+    importPCXFile((utf8::Text(path) + name));
 }
 
 Bitmap8Bit::~Bitmap8Bit()
@@ -65,7 +65,7 @@ void Bitmap8Bit::clear()
     }
 }
 
-i32 Bitmap8Bit::importPCXFile(const char* filename)
+i32 Bitmap8Bit::importPCXFile(utf8::View filename)
 {
     imgdes pcxfile;
     i32 result;

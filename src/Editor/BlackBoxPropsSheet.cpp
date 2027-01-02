@@ -6,11 +6,11 @@
 #include "objnames.h"
 #include "Editor/BlackBox.h"
 #include "Editor/BlackBoxPropsSheet.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 
 TBlackBoxPropsSheet::TBlackBoxPropsSheet(TBlackBox* pBlackBox, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[BLACK_BOX].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[BLACK_BOX].m_name)),
       _m_pBlackBox(pBlackBox),
       _m_generalPage(_m_pBlackBox, mapVersion),
       _m_guardiansPage(_m_pBlackBox, mapVersion),

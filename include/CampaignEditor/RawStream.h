@@ -9,8 +9,10 @@
 #include <bitset>
 #include <streambuf>
 #include <string>
+#include <type_traits>
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "exceptions.h"
 
 class TRawIStream {
@@ -24,7 +26,10 @@ public:
         i32 m_nRead;
     };
 
-    explicit TRawIStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
+    explicit TRawIStream(std::streambuf* pStreamBuf, const textimport::Map& input = {})
+        : text(input), m_pStreamBuf(pStreamBuf) {}
+
+    textimport::Map text;
 
     template <class T>
     TRawIStream& operator>>(T& value)
@@ -46,6 +51,7 @@ private:
     template <class T>
     TRawIStream& _read(T& value)
     {
+        static_assert(std::is_trivially_copyable_v<T> && !std::is_pointer_v<T> && !std::is_same_v<T, utf8::View>);
         i32 nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
         if (nRead < sizeof(T))
             throw TReadFailure(nRead);
@@ -66,24 +72,16 @@ TRawIStream& readToIter(TRawIStream& stream, Iter first, Iter last)
 }
 
 // A string occupies four length bytes followed by exactly that many
-// characters. The reader copies at most 512 bytes per pass.
+// bytes of text.
 //
 //     03 00 00 00  61 62 63  ...
 //     |  length |  | a b c |  next field
-inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
+inline TRawIStream& operator>>(TRawIStream& stream, utf8::Text& value)
 {
-    value.erase(value.begin(), value.end());
-    i32 size = readValue<i32>(stream);
-    std::string::size_type remaining = size;
-    value.resize(size);
-    for (std::string::iterator dest = value.begin(); remaining > 0;) {
-        char buffer[512];
-        std::string::size_type count = remaining < sizeof(buffer) ? remaining : sizeof(buffer);
-        stream.read(buffer, count);
-        std::copy(buffer, buffer + count, dest);
-        dest += count;
-        remaining -= count;
-    }
+    std::string bytes(readValue<u32>(stream), '\0');
+    if (!bytes.empty())
+        stream.read(bytes.data(), bytes.size());
+    value = stream.text.decode(std::move(bytes));
     return stream;
 }
 
@@ -120,6 +118,7 @@ private:
     template <class T>
     TRawOStream& _write(const T& value)
     {
+        static_assert(std::is_trivially_copyable_v<T> && !std::is_pointer_v<T> && !std::is_same_v<T, utf8::View>);
         i32 nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
         if (nWritten < sizeof(T))
             throw TWriteFailure(nWritten);
@@ -137,11 +136,11 @@ TRawOStream& writeFromIter(TRawOStream& stream, Iter first, Iter last)
     return stream;
 }
 
-inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
+inline TRawOStream& operator<<(TRawOStream& stream, const utf8::Text& value)
 {
     i32 size = value.size();
     stream << size;
-    stream.write(value.c_str(), value.length());
+    stream.write(value.c_str(), size);
     return stream;
 }
 

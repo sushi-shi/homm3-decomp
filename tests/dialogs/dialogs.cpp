@@ -44,7 +44,7 @@ Rect tablePlace(const ControlTemplate& row)
 void checkLayout(const DialogTemplate& shape)
 {
     const Dialog dialog(shape);
-    const std::string name = shape.name;
+    const std::string name(shape.name.bytes());
     const Rect inside{ 0, 0, dialog.rect().width, dialog.rect().height };
     const std::vector<Control*>& controls = dialog.children();
     checkEqual(static_cast<i32>(controls.size()), shape.controls.count, name + " has all its controls");
@@ -71,7 +71,7 @@ void checkTables()
             ++dialogs;
             panels += (shape.style & kInside) != 0;
             controls += shape.controls.count;
-            check(ids.insert(shape.id).second, std::string(shape.name) + " has a number of its own");
+            check(ids.insert(shape.id).second, std::string(shape.name.bytes()) + " has a number of its own");
             checkLayout(shape);
         }
         check(resources->menu(128).items.count > 0, "the main window has a menu");
@@ -190,7 +190,7 @@ public:
 
     std::string takeNotes() { return std::exchange(m_notes, {}); }
 
-    std::string m_text = "text";
+    utf8::Text m_text = "text";
     i32 m_radio = 1;
     i32 m_check = 1;
 
@@ -317,7 +317,7 @@ void checkPanels()
 
 class NotingPage : public Page {
 public:
-    NotingPage(i32 id, const char* name, std::string& notes) : Page(id), m_name(name), m_notes(notes) { setText(name); }
+    NotingPage(i32 id, const char* name, std::string& notes) : Page(id), m_name(name), m_notes(notes) { setText(utf8::View::parse(name)); }
 
     void onInit() override
     {
@@ -363,7 +363,7 @@ void checkSheet()
     NotingPage general(IDD_MAP_SPECS_GENERAL, "general", notes);
     NotingPage rumors(IDD_MAP_SPECS_RUMORS, "rumors", notes);
     NotingPage events(IDD_MAP_SPECS_TIMED_EVENTS, "events", notes);
-    std::string name = "a name";
+    utf8::Text name = "a name";
     general.bindText(IDC_MAP_NAME_EDIT, name);
     for (NotingPage* page : { &general, &rumors, &events })
         sheet.addPage(*page);
@@ -418,7 +418,7 @@ protected:
         Dialog::onInit();
         List& list = get<List>(IDC_RUMORS_LIST);
         for (const char* text : { "Zealot", "angel", "Ogre", "Elf's", "Elfin" })
-            list.setItemData(list.add(text), text[0]);
+            list.setItemData(list.add(utf8::View::parse(text)), text[0]);
     }
 
 private:
@@ -443,7 +443,7 @@ void checkQuestions()
     AskingDialog dialog;
     List& list = dialog.get<List>(IDC_RUMORS_LIST);
     script.then([&](Dialog& front) {
-        std::string items;
+        utf8::Text items;
         for (i32 index = 0; index < list.count(); ++index)
             items += list.itemText(index) + " ";
         checkEqual(items, "angel Elfin Elf's Ogre Zealot ", "a sorted list, as Windows sorts words");
@@ -507,9 +507,9 @@ ControlClass& first(Dialog& dialog)
     throw std::logic_error("the dialog has no such control");
 }
 
-std::string itemsOf(const ItemControl& list)
+utf8::Text itemsOf(const ItemControl& list)
 {
-    std::string items;
+    utf8::Text items;
     for (i32 index = 0; index < list.count(); ++index)
         items += list.itemText(index) + " ";
     return items;
@@ -522,16 +522,15 @@ void checkFiles()
         folder.write(name);
     Script script;
     const Desktop desktop(script, kMapEditorResources);
-    checkEqual(textOfPath("\xC3\x84g\xE6\x97\xA5"), "\xC4g?", "a path in the code page");
-    checkEqual(pathOfText("\xC4g"), "\xC3\x84g", "and back");
+    checkEqual(shownPath("Äg日.h3c"), "Äg日.h3c", "a path keeps all its letters");
 
     FileQuestion question;
     question.title = "Open";
     question.filters = { { "Campaigns", "h3c" }, { "All Files", "" } };
-    question.folder = folder.path().u8string() + "/";
+    question.folder = utf8::Text::fromBytes(folder.path().u8string() + "/");
     script.then([](Dialog& front) {
         List& list = first<List>(front);
-        checkEqual(itemsOf(list), "[..] [Old] gelu.H3C Gem.h3c \xE4gypten.h3c ", "the folders, and the files of the filter");
+        checkEqual(itemsOf(list), "[..] [Old] gelu.H3C Gem.h3c ägypten.h3c ", "the folders, and the files of the filter");
         first<Combo>(front).choose(1);
         checkEqual(list.count(), 6, "all files");
         list.choose(1);
@@ -550,7 +549,7 @@ void checkFiles()
         first<List>(front).choose(5);
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xC3\xA4gypten.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / std::filesystem::u8path("\xC3\xA4gypten.h3c")).u8string(),
                "the path of the file");
 
     question.purpose = FileQuestion::Purpose::Save;
@@ -565,36 +564,36 @@ void checkFiles()
         first<Edit>(front).type("Old/Gem");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / "Gem.h3c").u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Old" / "Gem.h3c").u8string(),
                "a name without an extension gets it, and no file is replaced without a question");
     script.then([](Dialog& front) { front.pressKey({ Key::Escape }); });
     check(!askForFile(question), "Escape gives no file");
 
     folder.write("Old/\xE6\x97\xA5.h3c");
     question.purpose = FileQuestion::Purpose::Open;
-    question.folder = (folder.path() / "Old").u8string();
+    question.folder = utf8::Text::fromBytes((folder.path() / "Old").u8string());
     script.then([](Dialog& front) {
-        first<List>(front).choose(1);
-        checkEqual(first<Edit>(front).text(), "?.h3c", "a name that the code page lacks");
+        first<List>(front).choose(2);
+        checkEqual(first<Edit>(front).text(), "日.h3c", "a selected name in UTF-8");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "is the one of the list all the same");
 
     question.purpose = FileQuestion::Purpose::Save;
-    question.folder = folder.path().u8string();
+    question.folder = utf8::Text::fromBytes(folder.path().u8string());
     question.name = "\xE6\x97\xA5.h3c";
     script.then([](Dialog& front) {
-        checkEqual(first<Edit>(front).text(), "?.h3c", "such a name to begin with");
+        checkEqual(first<Edit>(front).text(), "日.h3c", "a suggested name in UTF-8");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "stays as it is, too");
     script.then([](Dialog& front) {
         first<Edit>(front).type("Part 1. Dawn");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / "Part 1. Dawn.h3c").u8string(),
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "Part 1. Dawn.h3c").u8string(),
                "a dot in a name begins no extension");
     check(script.isDone(), "after every step");
 }
@@ -633,17 +632,17 @@ void checkSystemFiles()
     using Result = FileAnswer::Result;
     const Folder folder;
     folder.write("Gem.h3c");
-    const std::string gem = (folder.path() / "Gem").u8string();
+    const auto gem = utf8::Text::fromBytes((folder.path() / "Gem").u8string());
     SystemScript script;
     const Desktop desktop(script, kMapEditorResources);
     FileQuestion question;
     question.purpose = FileQuestion::Purpose::Save;
     question.filters = { filterOf("Campaigns (*.h3c)\n.h3c") };
-    question.folder = folder.path().u8string();
+    question.folder = utf8::Text::fromBytes(folder.path().u8string());
     checkEqual(question.filters[0].text + "|" + question.filters[0].extension, "Campaigns (*.h3c)|h3c", "a filter in one piece");
     script.m_answers = { { Result::Chosen, gem }, { Result::Chosen, gem + ".h3c" } };
     script.then([](Dialog& front) { press(front, IDNO); });
-    checkEqual(askForFile(question).value_or(""), gem + ".h3c",
+    checkEqual(askForFile(question).value_or(utf8::Text{}), gem + ".h3c",
                "a No to an extension of the library's asks again, and the system has asked about a whole name");
     script.m_answers = { { Result::Cancelled, "" } };
     check(!askForFile(question), "Cancel");
@@ -652,7 +651,7 @@ void checkSystemFiles()
         first<Edit>(front).type("New");
         press(front, IDOK);
     });
-    checkEqual(askForFile(question).value_or(""), (folder.path() / "New.h3c").u8string(), "without a dialog of its own the library's opens");
+    checkEqual(askForFile(question).value_or(utf8::Text{}).bytes(), (folder.path() / "New.h3c").u8string(), "without a dialog of its own the library's opens");
     check(script.isDone() && script.m_answers.empty(), "after every step");
 }
 
@@ -713,7 +712,7 @@ void checkControls()
         table.addColumn("Name", 200);
         table.addColumn("Location", 100);
         for (const char* name : { "Sword", "Axe", "Helm" })
-            table.setCell(table.insert(table.count(), name, name[0]), 1, "Head");
+            table.setCell(table.insert(table.count(), utf8::View::parse(name), name[0]), 1, "Head");
         table.select(0);
         table.press({ static_cast<Key>('H') });
         checkEqual(table.selected(), 2, "a letter goes to a row that begins with it");
@@ -730,7 +729,7 @@ void checkControls()
         dialog.count(Event::Check, IDC_AVAILABLE_SPELLS_LIST);
         CheckList& list = dialog.get<CheckList>(IDC_AVAILABLE_SPELLS_LIST);
         for (i32 index = 0; index < 60; ++index)
-            list.add("Spell " + std::to_string(100 + index));
+            list.add("Spell " + utf8::Text::number(100 + index));
         toggle(dialog, IDC_AVAILABLE_SPELLS_LIST, 5);
         list.enableItem(6, false);
         toggle(dialog, IDC_AVAILABLE_SPELLS_LIST, 6);
@@ -863,17 +862,17 @@ void checkTexts()
     const Caption caption = captionOf("Save && &quit");
     check(caption.text == "Save & quit" && caption.underlined == 7, "a caption's marks");
     // Every character of the script's font is 8 pixels wide.
-    check(breakLines("one two three", 64) == std::vector<std::string>({ "one two", "three" }), "a line breaks at a space");
-    check(breakLines("incomprehensible\r\n\r\nx", 64) == std::vector<std::string>({ "incomprehensible", "", "x" }),
+    check(breakLines("one two three", 64) == std::vector<utf8::Text>({ "one two", "three" }), "a line breaks at a space");
+    check(breakLines("incomprehensible\r\n\r\nx", 64) == std::vector<utf8::Text>({ "incomprehensible", "", "x" }),
           "a word stays whole, and line ends count");
-    desktop.setCodePage(1251);
-    checkEqual(upperCase(0xE6, 1251), 0xC6, "a Russian capital");
-    checkEqual(upperCase(0xBF, 1251), 0xAF, "a Ukrainian one");
-    checkEqual(mnemonicOf("&\xF4"), 0xD4, "and one after the mark");
-    checkEqual(upperCase(0xB9, 1250), 0xA5, "a Polish capital");
-    checkEqual(upperCase(0x9F, 1250), 0x8F, "and another");
-    checkEqual(upperCase(0xDF, 1252), 0xDF, "a letter without one");
-    check(comesBefore("\xE0\xE1", "\xC1", 1251) && !comesBefore("\xC1", "\xE0\xE1", 1251), "Russian words in order");
+    checkEqual(upperCase(U'ж'), i32(U'Ж'), "a Russian capital");
+    checkEqual(upperCase(U'ї'), i32(U'Ї'), "a Ukrainian one");
+    checkEqual(mnemonicOf("É&ф"), i32(U'Ф'), "a multibyte mnemonic");
+    checkEqual(upperCase(U'ą'), i32(U'Ą'), "a Polish capital");
+    checkEqual(upperCase(U'ź'), i32(U'Ź'), "and another");
+    checkEqual(upperCase(U'ß'), i32(U'ß'), "a letter without one");
+    check(comesBefore("аб", "Б") && !comesBefore("Б", "аб"), "Russian words in order");
+    checkEqual(script.textWidth("aé日🍎"), 4 * 8, "one cell per Unicode character");
 
     Dialog dialog(IDD_EDIT_CREATURE_STACK);
     dialog.control(IDC_TYPE_STATIC).setText("Type:");

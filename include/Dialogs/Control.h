@@ -3,7 +3,7 @@
 // they look; a Painter (Dialogs/Desktop.h) draws them and turns the player's
 // input into the calls that each class lists last.
 //
-// Text is bytes in the code page of the current language.
+// Dialog text is UTF-8.
 #ifndef HOMM3_DIALOGS_CONTROL_H
 #define HOMM3_DIALOGS_CONTROL_H
 
@@ -12,7 +12,7 @@
 
 #include <functional>
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 #include <utility>
 #include <vector>
 
@@ -47,8 +47,8 @@ public:
     // A number no other control has had.
     u32 serial() const { return m_serial; }
 
-    virtual std::string text() const { return m_text; }
-    virtual void setText(const std::string& text) { m_text = text; }
+    virtual utf8::Text text() const { return m_text; }
+    virtual void setText(const utf8::Text& text) { m_text = text; }
 
     // Whether the control itself is enabled and visible.
     bool isEnabled() const { return m_enabled; }
@@ -96,7 +96,7 @@ private:
     u32 m_style;
     u32 m_serial;
     Rect m_rect;
-    std::string m_text;
+    utf8::Text m_text;
     Dialog* m_parent = nullptr;
     bool m_enabled = true;
     bool m_visible;
@@ -176,8 +176,8 @@ public:
 
     // Tells of a change also when the program makes it, unless the edit has
     // several lines: the editors rely on both.
-    void setText(const std::string& text) override;
-    // The most bytes that the player can type.
+    void setText(const utf8::Text& text) override;
+    // The most characters that the player can type.
     void setLimit(i32 limit) { m_limit = limit; }
     i32 limit() const { return m_limit; }
     bool isReadOnly() const { return m_readOnly; }
@@ -187,7 +187,7 @@ public:
     bool press(KeyPress press) override;
 
     // The player's: the whole text after a change.
-    void type(const std::string& text);
+    void type(const utf8::Text& text);
 
 private:
     friend class Dialog;
@@ -238,11 +238,11 @@ public:
 
     i32 count() const { return static_cast<i32>(m_items.size()); }
     // Both return the place of the new item.
-    i32 add(const std::string& text);
-    i32 insert(i32 index, const std::string& text);
+    i32 add(const utf8::Text& text);
+    i32 insert(i32 index, const utf8::Text& text);
     void removeItem(i32 index);
     void clear();
-    const std::string& itemText(i32 index) const;
+    const utf8::Text& itemText(i32 index) const;
     // -1 for the item -1, so that the number of the selected item can be
     // asked for when none is. Any other index without an item is an error,
     // std::out_of_range.
@@ -265,7 +265,7 @@ public:
 
 protected:
     struct Item {
-        std::string text;
+        utf8::Text text;
         intptr_t data = 0;
         i32 check = 0;
         bool enabled = true;
@@ -285,9 +285,9 @@ class Combo : public ItemControl {
 public:
     explicit Combo(const ControlTemplate& shape);
 
-    std::string text() const override;
+    utf8::Text text() const override;
     // Only a combo with an edit takes a text of its own.
-    void setText(const std::string& text) override;
+    void setText(const utf8::Text& text) override;
     void select(i32 index) override;
     void setLimit(i32 limit) { m_limit = limit; }
     i32 limit() const { return m_limit; }
@@ -300,10 +300,10 @@ public:
     bool press(KeyPress press) override;
 
     // The player's.
-    void type(const std::string& text);
+    void type(const utf8::Text& text);
 
 private:
-    std::string m_typed;
+    utf8::Text m_typed;
     i32 m_limit = 30000;
     i32 m_listHeight;
     bool m_digits = false;
@@ -366,7 +366,7 @@ public:
 class Tree : public Control {
 public:
     struct Item {
-        std::string text;
+        utf8::Text text;
         intptr_t data = 0;
         bool bold = false;
         bool open = false;
@@ -377,7 +377,7 @@ public:
     using Control::Control;
 
     // As the last child of parent, or at the top for nullptr.
-    Item* add(Item* parent, const std::string& text, intptr_t data = 0);
+    Item* add(Item* parent, const utf8::Text& text, intptr_t data = 0);
     // The first item below another, or at the top for nullptr.
     Item* firstChild(const Item* parent) const;
     Item* nextSibling(const Item* item) const;
@@ -411,9 +411,9 @@ class TabStrip : public Control {
 public:
     using Control::Control;
 
-    i32 add(const std::string& text, intptr_t data = 0);
+    i32 add(const utf8::Text& text, intptr_t data = 0);
     i32 count() const { return static_cast<i32>(m_tabs.size()); }
-    const std::string& tabText(i32 index) const { return m_tabs.at(static_cast<size_t>(index)).text; }
+    const utf8::Text& tabText(i32 index) const { return m_tabs.at(static_cast<size_t>(index)).text; }
     intptr_t tabData(i32 index) const { return m_tabs.at(static_cast<size_t>(index)).data; }
     void clear();
     i32 selected() const { return m_selected; }
@@ -433,7 +433,7 @@ public:
 
 private:
     struct Tab {
-        std::string text;
+        utf8::Text text;
         intptr_t data;
     };
     std::vector<Tab> m_tabs;
@@ -444,21 +444,21 @@ private:
 class Table : public Control {
 public:
     struct Column {
-        std::string title;
+        utf8::Text title;
         i32 width; // in pixels
     };
 
     using Control::Control;
 
-    void addColumn(const std::string& title, i32 width);
+    void addColumn(const utf8::Text& title, i32 width);
     const std::vector<Column>& columns() const { return m_columns; }
     // The width that the columns can share, beside the scroll bar.
     i32 innerWidth() const;
     i32 count() const { return static_cast<i32>(m_rows.size()); }
     // A row with a text for its first column; returns its place.
-    i32 insert(i32 index, const std::string& text, intptr_t data = 0);
-    void setCell(i32 row, i32 column, const std::string& text);
-    const std::string& cell(i32 row, i32 column) const;
+    i32 insert(i32 index, const utf8::Text& text, intptr_t data = 0);
+    void setCell(i32 row, i32 column, const utf8::Text& text);
+    const utf8::Text& cell(i32 row, i32 column) const;
     void removeRow(i32 index);
     intptr_t rowData(i32 index) const { return m_rows.at(static_cast<size_t>(index)).data; }
     // Orders the rows by the numbers they carry; the selected row stays so.
@@ -477,7 +477,7 @@ public:
 
 private:
     struct Row {
-        std::vector<std::string> cells;
+        std::vector<utf8::Text> cells;
         intptr_t data;
     };
     std::vector<Column> m_columns;

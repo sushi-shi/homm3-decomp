@@ -13,48 +13,47 @@
 (ai_player|text|herodefs|widget)\.cpp	Warning!  AI player has %i %s\.\n	the debugger
 lodfile\.cpp	LOD File: .*	error names of the archive reader, which nothing shows
 lodfile\.cpp	%s (added at file offset: %u|deleted)\n	the archive writer's console, which the game never calls
-error\.cpp	Allocation failure\.	the text of an exception nothing shows
 remote\.cpp	game\.log	a file
 text\.cpp	<Check(Text|Spreadsheet)Resource\([^;"]*	names of sections, compared with the text files by debug builds
 resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of the report on a missing one
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
 resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
-font\.cpp	(glyph %04x %\.20s|foreign %06x|no installed language draws .*|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
+font\.cpp	(glyph %04x %\.20s|no glyph in %\.20s for U\+%04X)	the port's own reports (include/Platform/Report.h)
 .*	<(redraw_check::(combatScreen|buffer)|draw_probe::SeeThrough watched)\(	the drawing check's own report: where the picture was compared
 redraw(check|combats)\.cpp	(?s:.*)	the drawing check's own report and its files
 messages\.cpp	.*	the port's own reports on language packs, and gettext's words
 language\.cpp	(cut off in a field of .*|cut off: |: missing or damaged; the language cannot be shown|missing.*|.*Make the language pack again.*|: )	the port's own reports on language packs
 
 # Names of files, folders, settings and formats.
-.*	(\.\\)?(DATA|GAMES|data|games|maps|Maps|online|random_maps|languages)\\?	folders
+.*	(\.\\)?(DATA|GAMES|data|games|maps|Maps|online|random_maps|languages|mp3)\\?	folders
 .*	(rb|wb|wb6|rb\+|wb\+|wb6\+|wb0\+)	how a file is opened
 (game|multiplayerwindow)\.cpp	(CGM|TGM|RMT|H3SVG|H3SVC)	file extensions and the marks saved games start with
 singleselectionwindow\.cpp	AUTOSAVE\.	the automatic saved game's file name, which is compared with the names on disk
 singleselectionwindow\.cpp	\*\.tut	a file pattern
+kb\.cpp	/nwcgrail	the command line switch for cheat menus
 kb\.cpp	tutorial\.tut	a file
 lodfile\.cpp	LOD	the mark archives start with
 charset\.cpp	H3CS	the mark characters.bin starts with
 misc\.cpp	([A-Z][a-z]+ )*[A-Z][A-Za-z]+( ID| X| Y| Creatures| Spells)?	names of the game's registry settings
 (misc|language)\.cpp	SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III\\1\.0	the settings' registry key
-language\.cpp	(the pack has format %d .*| lacks its font |this game does not know the pack's code page %d|\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
+language\.cpp	(the pack has format %d .*|the language name is not UTF-8| lacks its font |\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
 language\.cpp	2\.fn	how the loaded names of the smaller fonts end
-owntext\.cpp	disuxXc	the letters a printf conversion ends with
 language\.cpp	(en|maps\\\*\.lang)	the code of English, and the files of a pack
 maptext\.cpp	.*	the codes of a map's texts, its file's format, and the port's own reports (include/Platform/Report.h)
-(map|)codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
-language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|letters|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
+font\.cpp	(aeiouy.*|AEIOUY.*|рлРЛ|бвгдкптфхБВГДКПТФХ|bcdfgkptv|cspt|csrd|йъьЙЪЬ|sch)	letter groups for line breaking
+language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|wide|glyphs|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
 misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
 
 # Names of pictures, sounds and music.
 (townmgr|creaturetype|csprite|smackmgr|spelldefs|puzzlewindow|customcampaign|cmbtmgr|soundmgr)\.cpp	[\w%]+	names of pictures, sounds, movies and sprites in the archives
 (campaignmusic|command)\.cpp	[\w ]+	names of pieces of music
 (campaign|campaignwindow|gametypewindow|mainmenu|kb|game)\.cpp	(MainMenu|UltimateLose|Win Scenario|AITheme%d)	names of pieces of music
-advmgr\.cpp	fed	the letters of the picture names for a flag's place
+advmgr\.cpp	def	the extension of a sprite
 scenarioinfo\.cpp	rbygopts	the first letters of the players' colours in picture names
 singleselectionwindow\.cpp	RBYGOPTS	the first letters of the players' colours in picture names
 
 # Names inside the program.
-.*	<cMgrName,	a manager's name; the game stores it and shows it nowhere
+.*	<cMgrName =	a manager's name; the game stores it and shows it nowhere
 kbwin\.cpp	Heroes of Might and Magic III	the game's name, the same in the title of every release's window
 adventuremapwindow\.cpp	[a-z]+	cheat codes, written in ROT13, and its alphabet
 combatwindow\.cpp	ajp[a-z]+	cheat codes, written in ROT13

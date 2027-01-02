@@ -4,6 +4,8 @@
 // keymaster's tent, mine and garrison name tables, filled from the game's
 // text resources at start-up.
 #include "Editor/common.h"
+#include "Editor/StringUtil.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -15,7 +17,7 @@
 
 #include "mapformat.h"
 #include "artifact.h"
-#include "autoarrayptr.h"
+#include "Editor/TraitNames.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "retailobjecttype.h"
@@ -43,87 +45,32 @@ const TKeymasterTentTypeTraits* akKeymasterTentTypeTraits = aKeymasterTentTypeTr
 
 void InitializeCreatureBankTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> apCreatureBankNames;
-    TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet("crbanks.txt"));
-    if (!pSpreadsheet.get())
+    TResourcePtr<TSpreadsheetResource> sheet(ResourceManager::GetSpreadsheet("crbanks.txt"));
+    if (!sheet.get())
         throw TRuntimeError();
-    i32 row = 2;
-    u32 namesSize = 0;
-    u32 i;
-    for (i = 0; i < kNumCreatureBankTypes; ++i) {
-        namesSize += strlen(pSpreadsheet->GetRow(row)[0]) + 1;
-        row += 4;
-    }
-    apCreatureBankNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apCreatureBankNames.get())
-        throw TAllocationFailure();
-    row = 2;
-    char* pName = apCreatureBankNames.get();
-    for (i = 0; i < kNumCreatureBankTypes; ++i) {
-        const char* pText = pSpreadsheet->GetRow(row)[0];
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        aCreatureBankTypeTraitsImp[i].m_name = pName;
-        pName += len;
-        row += 4;
-    }
+    for (i32 i = 0; i < kNumCreatureBankTypes; ++i)
+        aCreatureBankTypeTraitsImp[i].m_name = ResourceManager::KeepText(sheet->GetSpreadsheet(2 + 4 * i, 0));
 }
 
 void InitializeMonolithTypeTraitsTables()
 {
-    static TAutoArrayPtr<char> apMonolithNames;
-    {
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("monolith.txt"));
-    if (!pTextResource.get())
+    TResourcePtr<TTextResource> text(ResourceManager::GetText("monolith.txt"));
+    if (!text.get())
         throw TRuntimeError();
-    u32 namesSize = 0;
-    u32 i;
-    for (i = 0; i < kNumMonolithTypes + kNumOneWayMonolithTypes; ++i)
-        namesSize += strlen(pTextResource->GetText(i)) + 1;
-    apMonolithNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apMonolithNames.get())
-        throw TAllocationFailure();
-    char* pName = apMonolithNames.get();
-    for (i = 0; i < kNumMonolithTypes + kNumOneWayMonolithTypes; ++i) {
-        const char* pText = pTextResource->GetText(i);
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        pName += len;
-    }
-    }
-    const char* pNext = apMonolithNames.get();
-    u32 type;
-    for (type = 0; type < kNumMonolithTypes; ++type) {
-        aMonolithTypeTraitsImp[type].m_name = pNext;
-        pNext += strlen(pNext) + 1;
-    }
-    for (type = 0; type < kNumOneWayMonolithTypes; ++type) {
-        aOneWayMonolithTypeTraitsImp[type].m_name = pNext;
-        pNext += strlen(pNext) + 1;
-    }
+    i32 row = 0;
+    for (auto& type : aMonolithTypeTraitsImp)
+        type.m_name = ResourceManager::KeepText(text->GetText(row++));
+    for (auto& type : aOneWayMonolithTypeTraitsImp)
+        type.m_name = ResourceManager::KeepText(text->GetText(row++));
 }
 
 void InitializeKeymasterTentTypeTraitsTable()
 {
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("TentColr.txt"));
-    if (!pTextResource.get())
+    TResourcePtr<TTextResource> text(ResourceManager::GetText("TentColr.txt"));
+    if (!text.get())
         throw TRuntimeError();
-    u32 namesSize = 0;
-    u32 i;
-    for (i = 0; i < kNumKeymasterTentTypes; ++i)
-        namesSize += strlen(pTextResource->GetText(i)) + 1;
-    static TAutoArrayPtr<char> apTentColorNames(new char[namesSize]);
-    if (!apTentColorNames.get())
-        throw TAllocationFailure();
-    char* pName = apTentColorNames.get();
-    for (i = 0; i < kNumKeymasterTentTypes; ++i) {
-        const char* pText = pTextResource->GetText(i);
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        aKeymasterTentTypeTraitsImp[i].m_name = pName;
-        for (size_t j = 0; j < len; ++j, ++pName)
-            *pName = tolower(*pName);
-    }
+    for (i32 i = 0; i < kNumKeymasterTentTypes; ++i)
+        aKeymasterTentTypeTraitsImp[i].m_name = ResourceManager::KeepText(utf8::Text::lowerAscii(text->GetText(i)));
 }
 
 TGenericObject::TGenericObject(const TObjectType& objType) : TGameObject(objType)
@@ -141,7 +88,7 @@ void TGenericObject::write(TRawOStream* pOStream, i32 version) const
     assert(pOStream != NULL);
 }
 
-std::string TGenericObject::getTypeName() const
+utf8::Text TGenericObject::getTypeName() const
 {
     if (getType() == CREATURE_BANK)
         return akCreatureBankTypeTraits[getExtra()].m_name;
@@ -184,25 +131,7 @@ const TMine::TTypeTraits* TMine::s_akMineTypeTraits = aMineTypeTraitsImp;
 
 void TMine::initializeTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> apMineNames;
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("minename.txt"));
-    if (!pTextResource.get())
-        throw TRuntimeError();
-    u32 namesSize = 0;
-    u32 i;
-    for (i = 0; i < s_kNumMineTypes; ++i)
-        namesSize += strlen(pTextResource->GetText(i)) + 1;
-    apMineNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apMineNames.get())
-        throw TAllocationFailure();
-    char* pName = apMineNames.get();
-    for (i = 0; i < s_kNumMineTypes; ++i) {
-        const char* pText = pTextResource->GetText(i);
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        aMineTypeTraitsImp[i].m_name = pName;
-        pName += len;
-    }
+    loadTraitNames("minename.txt", aMineTypeTraitsImp);
 }
 
 TMine::TMine(const TObjectType& objType, TPlayer owner) : TGameObject(objType), TFlaggableObject(objType, owner)
@@ -216,7 +145,7 @@ TMine::TMine(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
-std::string TMine::getTypeName() const
+utf8::Text TMine::getTypeName() const
 {
     if (getType() == MINE || getType() == ABANDONED_MINE)
         return s_akMineTypeTraits[getExtra()].m_name;
@@ -282,25 +211,7 @@ const TGarrison::TTypeTraits* TGarrison::s_akTypeTraits = aGarrisonTypeTraitsImp
 
 void TGarrison::initializeTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> apGarrisonNames;
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("garrison.txt"));
-    if (!pTextResource.get())
-        throw TRuntimeError();
-    u32 namesSize = 0;
-    u32 i;
-    for (i = 0; i < s_kNumTypes; ++i)
-        namesSize += strlen(pTextResource->GetText(i)) + 1;
-    apGarrisonNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apGarrisonNames.get())
-        throw TAllocationFailure();
-    char* pName = apGarrisonNames.get();
-    for (i = 0; i < s_kNumTypes; ++i) {
-        const char* pText = pTextResource->GetText(i);
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        aGarrisonTypeTraitsImp[i].m_name = pName;
-        pName += len;
-    }
+    loadTraitNames("garrison.txt", aGarrisonTypeTraitsImp);
 }
 
 TGarrison::TGarrison(const TObjectType& objType, TPlayer owner)
@@ -349,7 +260,7 @@ void TGarrison::write(TRawOStream* pOStream, i32 version) const
     *pOStream << aReserved;
 }
 
-std::string TGarrison::getTypeName() const
+utf8::Text TGarrison::getTypeName() const
 {
     return getTypeTraits().m_name;
 }
@@ -402,10 +313,10 @@ void TTreasure::read(TRawIStream* pIStream, i32 version)
     *pIStream >> flag;
     if (!flag)
         return;
-    std::string message;
+    utf8::Text message;
     *pIStream >> message;
-    if (version <= akMapFileVersion[GAME_VERSION_ROE] && message.size() > s_kMaxMessageLen)
-        message.erase(s_kMaxMessageLen);
+    if (version <= akMapFileVersion[GAME_VERSION_ROE])
+        message.truncate(s_kMaxMessageLen);
     setMessage(message);
     *pIStream >> flag;
     if (flag) {
@@ -418,7 +329,7 @@ void TTreasure::read(TRawIStream* pIStream, i32 version)
 
 // Only the messages of a Restoration of Erathia map are limited to
 // s_kMaxMessageLen; its readers and the dialog see to that.
-void TTreasure::setMessage(const std::string& newMessage)
+void TTreasure::setMessage(const utf8::Text& newMessage)
 {
     _m_message = newMessage;
 }
@@ -431,14 +342,14 @@ void TTreasure::setGuardians(const TArmy& newGuardians)
 void TTreasure::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     getline(*pIStream, line);
-    if (line != std::string(kMessageStr) + ':')
+    if (line != utf8::Text(kMessageStr) + ":")
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
-    replace(line.begin(), line.end(), '\t', '\n');
+    if (version == GAME_VERSION_ROE)
+        line.truncate(s_kMaxMessageLen);
+    replaceAll(line, "\t", "\n");
     setMessage(line);
 }
 
@@ -465,8 +376,8 @@ void TTreasure::write(TRawOStream* pOStream, i32 version) const
 void TTreasure::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
-    std::string message = getMessage();
-    replace(message.begin(), message.end(), '\n', '\t');
+    utf8::Text message = getMessage();
+    replaceAll(message, "\n", "\t");
     *pOStream << kMessageStr << ':' << '\n' << message << '\n';
 }
 
@@ -482,7 +393,7 @@ TGameArtifact::TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, 
     assert(objType.getType() == ARTIFACT || objType.getType() == RANDOM_ARTIFACT || objType.getType() == RANDOM_ARTIFACT_1 || objType.getType() == RANDOM_ARTIFACT_2 || objType.getType() == RANDOM_ARTIFACT_3 || objType.getType() == RANDOM_ARTIFACT_4);
 }
 
-std::string TGameArtifact::getTypeName() const
+utf8::Text TGameArtifact::getTypeName() const
 {
     if (getType() == ARTIFACT)
         return akArtifactTraits[getArtifactType()].m_name;
@@ -569,7 +480,7 @@ void TGameResource::write(TRawOStream* pOStream, i32 version) const
     *pOStream << aReserved;
 }
 
-std::string TGameResource::getTypeName() const
+utf8::Text TGameResource::getTypeName() const
 {
     if (getType() == RESOURCE)
         return akGameResourceTypeTraits[getResourceType()].m_name;
@@ -586,29 +497,27 @@ TSign::TSign(const TObjectType& objType, TRawIStream* pIStream, i32 version) : T
     assert(objType.getType() == SIGN || objType.getType() == OCEAN_BOTTLE);
     assert(pIStream != NULL);
     *pIStream >> _m_text;
-    if (_m_text.size() > s_kMaxTextLen)
-        _m_text.erase(s_kMaxTextLen);
+    _m_text.truncate(s_kMaxTextLen);
     i8 aReserved[kNumSignReserved];
     *pIStream >> aReserved;
 }
 
-void TSign::setText(const std::string& newText)
+void TSign::setText(const utf8::Text& newText)
 {
-    assert(newText.size() <= s_kMaxTextLen);
+    assert(newText.characters() <= s_kMaxTextLen);
     _m_text = newText;
 }
 
 void TSign::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     getline(*pIStream, line);
-    if (line != std::string(kMessageStr) + ':')
+    if (line != utf8::Text(kMessageStr) + ":")
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (line.size() > s_kMaxTextLen)
-        line.erase(s_kMaxTextLen);
-    replace(line.begin(), line.end(), '\t', '\n');
+    line.truncate(s_kMaxTextLen);
+    replaceAll(line, "\t", "\n");
     setText(line);
 }
 
@@ -624,8 +533,8 @@ void TSign::write(TRawOStream* pOStream, i32 version) const
 void TSign::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
-    std::string text = getText();
-    replace(text.begin(), text.end(), '\n', '\t');
+    utf8::Text text = getText();
+    replaceAll(text, "\n", "\t");
     *pOStream << kMessageStr << ':' << '\n' << text << '\n';
 }
 

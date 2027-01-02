@@ -17,7 +17,7 @@
 
 namespace fs = std::filesystem;
 
-i32 EditorMain(const std::vector<std::string>& arguments)
+i32 EditorMain(const std::vector<utf8::Text>& arguments)
 {
     try {
         const std::unique_ptr<dialogs::WindowPainter> pPainter =
@@ -31,13 +31,13 @@ i32 EditorMain(const std::vector<std::string>& arguments)
         TMapEditorApp app;
         // A path that begins at the folder where the player is.
         app.InitInstance(arguments.empty() ? "" : platform::gamePathOf(
-                             fs::absolute(fs::u8path(arguments.front())).lexically_normal().u8string()));
+                             utf8::Text::fromBytes(fs::absolute(fs::u8path(arguments.front().bytes())).lexically_normal().u8string())));
         splash.close(IDOK);
         app.Run();
         TMainFrame::saveWindowSize(pPainter->size());
         return 0;
     } catch (const std::exception& e) {
-        platform::showNotice(nullptr, e.what(), kMapEditorResources.string(IDS_FATAL_ERROR), platform::noticeError);
+        platform::showNotice(nullptr, utf8::View::parse(e.what()), kMapEditorResources.string(IDS_FATAL_ERROR), platform::noticeError);
         return 1;
     }
 }

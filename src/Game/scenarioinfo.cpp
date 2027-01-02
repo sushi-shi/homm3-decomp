@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -48,9 +49,9 @@ public:
     Bitmap816* m_flag;
     CSprite* m_townSprite;
     TTownType m_townType;
-    const char* m_playerName;
-    const char* m_handicapText;
-    const char* m_playerTypeText;
+    utf8::View m_playerName;
+    utf8::View m_handicapText;
+    utf8::View m_playerTypeText;
     i32 m_rowIndex;
     i32 m_startingBonus;
     CSprite* m_bonusSprite;
@@ -74,8 +75,8 @@ public:
         id = widgetId;
     }
 
-    void Setup(i32 rowIndex, const char* playerName,
-               const char* handicapText, const char* playerTypeText,
+    void Setup(i32 rowIndex, utf8::View playerName,
+               utf8::View handicapText, utf8::View playerTypeText,
                Bitmap816* panel, Bitmap816* flag, TTownType townType,
                CSprite* bonusSprite, hero* startingHero, i32 startingBonus)
     {
@@ -219,8 +220,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
                 SAVEBACK)
 {
     i32 i;
-    char tempName[256];
-    const char* colorChars = "rbygopts";
+    utf8::Text tempName;
+    constexpr char colorChars[] = "rbygopts";
     font::TColor headerColor = font::PRIMARY_HIGHLIGHT;
 
     Widgets.reserve(100);
@@ -232,14 +233,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         0, 0, 557, 585, TSingleSelectionWindow::ADVANCED_BACKGROUND_ID,
         "AdvOptBk.pcx", widget::BITMAP_BORDER));
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
+    utf8::Text text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
-        411, 429, 334, 19, gText, "smalfont.fnt",
+        411, 429, 334, 19, text, "smalfont.fnt",
         headerColor, TSingleSelectionWindow::MAP_DIFFICULTY_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
-        662, 429, 84, 19, gText, "smalfont.fnt",
+        662, 429, 84, 19, text, "smalfont.fnt",
         headerColor, TSingleSelectionWindow::RATING_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
@@ -265,13 +266,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         "scnrmpsz.def");
     Widgets.push_back(mapSizeIcon);
 
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(
-        411, 397, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
+        411, 397, 44, 23, text, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED));
-    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(
-        576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE,
+        576, 397, 58, 23, text, "smalfont.fnt", font::WHITE,
         TSingleSelectionWindow::ENEMY_TEXT_ID,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED));
 
@@ -291,15 +292,15 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         cDifficulty[mapHeader.iDifficulty], "smalfont.fnt",
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    char sTemp[256];
-    sprintf(sTemp, "%u%%",
+    utf8::Text sTemp;
+    sTemp = language::FormatText("%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    char VictoryText[1024];
-    char LossText[1024];
+    utf8::Text VictoryText;
+    utf8::Text LossText;
     gpGame->GetVictoryConditionText(VictoryText);
     gpGame->GetLossConditionText(LossText);
     Widgets.push_back(new textWidget(
@@ -355,9 +356,9 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     bonusSprite = ResourceManager::GetSprite("ScnrStar.def");
 
     for (i = 0; i < kNumPlayers; ++i) {
-        sprintf(tempName, "adop%cpnl.pcx", colorChars[i]);
+        tempName = language::FormatText("adop%cpnl.pcx", colorChars[i]);
         Panels[i] = ResourceManager::GetBitmap816(tempName);
-        sprintf(tempName, "adopflg%c.pcx", colorChars[i]);
+        tempName = language::FormatText("adopflg%c.pcx", colorChars[i]);
         Flags[i] = ResourceManager::GetBitmap816(tempName);
     }
 
@@ -596,11 +597,11 @@ bool CScenarioInfoDlg::ProcessRightSelect(i32 id)
         CBonusDlg dlg(false);
         i32 playerPosition = id - TSingleSelectionWindow::BONUS_ID_1;
         i32 frame = BONUS_FRAME_ARTIFACT;
-        const char* title =
+        utf8::View title =
             "";
-        const char* botTitle =
+        utf8::View botTitle =
             "";
-        const char* description =
+        utf8::View description =
             "";
 
         switch (gpGame->sSetup.startingBonus[playerPosition]) {

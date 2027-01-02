@@ -1,6 +1,7 @@
 #ifndef HOMM3_SINGLESELECTIONWINDOW_H
 #define HOMM3_SINGLESELECTIONWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "platform_file_time.h"
 
@@ -24,8 +25,8 @@
 extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
 
-const char* GetResourceBonusCaption(TTownType townType);
-const char* GetResourceBonusDescription(TTownType townType);
+utf8::View GetResourceBonusCaption(TTownType townType);
+utf8::View GetResourceBonusDescription(TTownType townType);
 
 // ScnrStar.def starts with the eight original towns' resource icons.
 // Conflux shares Inferno's icon. Its town index, 8, would show gold.
@@ -83,7 +84,7 @@ bool InitializeLCDescriptions();
 bool InitializeTurnDurationText();
 
 // Scenario information and the selection window share these tables.
-extern const char* TurnDurations[TURN_DURATION_COUNT];
+extern utf8::View TurnDurations[TURN_DURATION_COUNT];
 extern u32 difficultyRating[GAME_DIFFICULTY_COUNT];
 
 // One cached map or saved-game header in the selection list.
@@ -95,17 +96,11 @@ public:
     i32 m_wasHuman[kNumPlayers];
     // Copied to the game before assigning the selected map header.
     u8 m_heroAvailability[kNumHeroes];
-    // The scenario list sorts by title. Save and load modes compare
-    // m_setup.cFilename, with autosaves first.
-    char m_title[61];
-    char m_description[301];
     FileTime m_fileTime;
     t_save_game_header m_saved;
 
     GameSelectionHeadersStruct()
     {
-        memset(m_title, 0, sizeof(m_title));
-        memset(m_description, 0, sizeof(m_description));
         m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
     }
 
@@ -114,10 +109,9 @@ public:
 
     // The scenario, also of a saved game.
     TMapOfText get_map() const;
-    // In the player's language. m_title and m_description hold the map's bytes
-    // or, in place of these, why the file cannot be played.
-    const char* get_title() const;
-    const char* get_description() const;
+    // The map's text in the player's language.
+    utf8::View get_title() const;
+    utf8::View get_description() const;
 };
 
 #define NO_PLAYER_SEAT (-1)
@@ -489,7 +483,7 @@ public:
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
         SSW_CHAT_SLIDER_BACKGROUND = 389,
-        SSW_CODE_PAGE = 390
+        SSW_IMPORT = 390
     };
     enum { NWIDGETS = 111 };
 
@@ -584,7 +578,8 @@ private:
     bool receivingMaps;  // cleared after the last header
 
     CSaveScreen* flagBack;
-    char gameVersion[LOBBY_VERSION_SIZE];  // product version for OnBadVersionMsg
+    // UTF-8 hero records have a different wire size.
+    static constexpr utf8::View gameVersion = "4.0-utf8";
     CSingleSelectionNetMsgHandler netMsgHandler;
 
 public:
@@ -627,7 +622,7 @@ public:
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
     // The letters of a scenario that does not name its language.
-    textButton* m_codePageButton;
+    textButton* m_importButton = nullptr;
     TArrowButtons m_arrowButtons;
 
     TSingleSelectionWindow(i32 gameMode);
@@ -652,8 +647,8 @@ public:
     i32 Update();
     // The scenario whose header the game holds.
     TMapOfText get_current_map() const;
-    const char* GetMapName(i32 which);
-    const char* GetFileName(i32 which);
+    utf8::View GetMapName(i32 which);
+    utf8::View GetFileName(i32 which);
     void DrawBasicMapInfo();
     bool OnGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
@@ -669,8 +664,8 @@ public:
     void SetHumanSlot();
     bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
     void OnSortMaps(i32 how);
-    void update_code_page();
-    void next_code_page();
+    void update_import_button();
+    void next_import();
     bool OnBeginGame();
     void OnPlayerPosClick(i32 pos);
     i32 GetThisPlayerGamePos();
@@ -683,19 +678,19 @@ public:
     THeroID GetDisplayFace(i32 gamePos);
     THeroID GetHeroInPos(i32 gamePos);
     TTownType GetDisplayTown(i32 gamePos);
-    const char* GetHeroName(i32 gamePos);
-    void OnNameChange(i32 gamePos, const char* newName);
+    utf8::View GetHeroName(i32 gamePos);
+    void OnNameChange(i32 gamePos, utf8::View newName);
     void UpdateNames();
-    bool HighlightFile(char* filename);
+    bool HighlightFile(utf8::View filename);
     void OnNameClick(i32 pos);
-    bool IsVersionCompatible(const char* otherVersion);
+    bool IsVersionCompatible(utf8::View otherVersion);
 
 private:
-    bool make_random_map(const char* name);
+    bool make_random_map(utf8::View name);
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
-    void SetCurrentMap(i32 map, bool bUpdate);
+    void SetCurrentMap(i32 map, bool bUpdate, bool reloaded = false);
     void DrawHeroAdvancedOption(i32 playerPos, bool update,
                                 i32 position);
     void OnDeleteFile();
@@ -712,8 +707,8 @@ public:
     bool OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
     bool OnScrollMsg(CNetMsg* pNetMsg);
     bool OnBadVersionMsg(CNetMsg* pNetMsg);
-    void SendChat(u32 dpid, const char* cChat);
-    void ReceiveChat(u32 dpid, char* cChat,
+    void SendChat(u32 dpid, utf8::View cChat);
+    void ReceiveChat(u32 dpid, utf8::View cChat,
                      bool inPopup);
     void DisplayChat();
     void OnRequestHeroFaceMsg(CNetMsg* pNetMsg,
@@ -753,15 +748,14 @@ public:
     i32 GetFileSpecNbr();
 
 private:
-    const char* get_file_directory() const;
-    void change_to_file_directory();
+    utf8::View get_file_directory() const;
 
 public:
     std::vector<GameSelectionHeadersStruct>& get_header_list();
     void GetHeaders(std::vector<GameSelectionHeadersStruct>& headers);
     void setMapHeaders(
         std::vector<GameSelectionHeadersStruct>* list);
-    i32 GetHeader(const char* dir, const char* cFilename,
+    i32 GetHeader(utf8::View dir, utf8::View cFilename,
                   GameSelectionHeadersStruct* pHeader);
     void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();
@@ -785,10 +779,10 @@ private:
 
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
-extern char saved_game_filename[];
+extern utf8::Text saved_game_filename;
 // The name the save dialog proposes: the last save, or the release's default.
-extern char lastSaveName[260];
-extern char suffix[];
+extern utf8::Text lastSaveName;
+extern utf8::Text suffix;
 extern i32 bFreshSave;
 
 #endif

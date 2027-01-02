@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_RESOURCEPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_RESOURCEPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -19,15 +19,15 @@ public:
 
     bool wasModified() const { return _m_bModified; }
     u32 getQuantity() const { return _m_quantity; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
 
     enum { IDD = IDD_RESOURCE_PROPS_GENERAL };
     dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
     dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_message;
+    utf8::Text _m_message;
     i32 _m_quantityChoice;
-    std::string _m_typeName;
+    utf8::Text _m_typeName;
 
     void onInit() override;
     void onOK() override;

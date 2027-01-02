@@ -58,7 +58,7 @@ void Page::onShow()
     m_shown = true;
 }
 
-Sheet::Sheet(const std::string& title)
+Sheet::Sheet(const utf8::Text& title)
     : Dialog(kSheet),
       m_tabs(static_cast<TabStrip&>(adopt(makeControl({ Kind::TabStrip, kTabsId, {}, 0, "" })))),
       m_ok(static_cast<Button&>(adopt(makeControl({ Kind::PushButton, IDOK, {}, kDefault, "" })))),

@@ -10,7 +10,7 @@
 #include "terrain.h"
 #include "mapcell.h"
 #include "mapformat.h"
-#include "map_io.h"
+#include "map_input.h"
 
 #include "advmgr_objects.h"
 #include "creaturegenerator.h"
@@ -40,8 +40,9 @@ void ExtraInfoUnion::SetCellVisited(i16 player)
     }
 }
 
-i32 NewfullMap::readTimedEventList(TAbstractFile* infile, i32 mapVersion)
+i32 NewfullMap::readTimedEventList(TMapInput input, i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 x;
     i32 int_buffer;
     i32 count;
@@ -53,7 +54,7 @@ i32 NewfullMap::readTimedEventList(TAbstractFile* infile, i32 mapVersion)
 
     TimedEventList.resize(int_buffer);
     for (x = 0; x < TimedEventList.size(); ++x) {
-        err = TimedEventList[x].Read(infile, mapVersion);
+        err = TimedEventList[x].Read(input, mapVersion);
         if (err < 0)
             return -1;
     }
@@ -63,12 +64,13 @@ i32 NewfullMap::readTimedEventList(TAbstractFile* infile, i32 mapVersion)
 // A map event starts with its editor name and message. Only the message
 // survives in a saved game. Map days start at zero. The record ends
 // with sixteen reserved bytes.
-i32 TTimedEvent::Read(TAbstractFile* infile, i32 mapVersion)
+i32 TTimedEvent::Read(TMapInput input, i32 mapVersion)
 {
-    std::string throwAway;
+    auto* infile = input.file;
+    MapText throwAway;
     i32 count;
-    count = NewSMapHeader::readString(infile, throwAway);
-    count = NewSMapHeader::readString(infile, Message);
+    count = input.readString(throwAway);
+    count = input.readString(Message);
 
     count = infile->read(ResQty, sizeof(ResQty));
     if (count < sizeof(ResQty)) {
@@ -219,13 +221,14 @@ i32 TTimedEvent::Load(TAbstractFile* infile, i32 saveVersion)
     return 0;
 }
 
-i32 TTownEvent::Read(TAbstractFile* infile, i32 mapVersion)
+i32 TTownEvent::Read(TMapInput input, i32 mapVersion)
 {
+    auto* infile = input.file;
     u8 inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
     i32 count;
     char padding[kNumTownEventReserved];
 
-    TTimedEvent::Read(infile, mapVersion);
+    TTimedEvent::Read(input, mapVersion);
 
     count = infile->read(inBuf, sizeof(inBuf));
     if (count < sizeof(inBuf)) {
@@ -537,9 +540,10 @@ void NewfullMap::Init(i32 size, bool two_layers)
 //   -> objects -> timed events
 //
 // Each layer is Size x Size cells of seven bytes, row by row.
-i32 NewfullMap::Read(TAbstractFile* infile, i32 size, bool two_layers,
+i32 NewfullMap::Read(TMapInput input, i32 size, bool two_layers,
                      i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
 
     Init(size, two_layers);
@@ -577,10 +581,10 @@ i32 NewfullMap::Read(TAbstractFile* infile, i32 size, bool two_layers,
     gpGame->university_pool.clear();
     gpGame->creature_banks.clear();
 
-    count = readMapObjects(infile, mapVersion);
+    count = readMapObjects(input, mapVersion);
     if (count < 0)
         return -1;
-    count = readTimedEventList(infile, mapVersion);
+    count = readTimedEventList(input, mapVersion);
     if (count < 0)
         return -1;
 
@@ -1223,15 +1227,16 @@ i32 NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     return 0;
 }
 
-i32 NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
+i32 NewfullMap::readTreasureData(TMapInput input, TreasureData* treasure)
 {
+    auto* infile = input.file;
     i32 count;
     i16 short_buffer;
     char char_buffer;
     i32 x;
     char padding[kNumTreasureReserved];
 
-    count = NewSMapHeader::readString(infile, treasure->Message);
+    count = input.readString(treasure->Message);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer)) {
@@ -1336,8 +1341,9 @@ i32 NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
 // Treasure and monster records each have their own list of custom data.
 static const i32 MAX_CUSTOM_OBJECTS_PER_LIST = 4000;
 
-i32 NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
+i32 NewfullMap::readArtifactData(TMapInput input, CObject* artifactObject)
 {
+    auto* infile = input.file;
     i32 count;
     char char_buffer;
     i32 ListSize = CustomTreasureList.size();
@@ -1349,7 +1355,7 @@ i32 NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 
     if (char_buffer) {
         TreasureData treasure;
-        if (readTreasureData(infile, &treasure) == 0) {
+        if (readTreasureData(input, &treasure) == 0) {
             if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 artifactObject->custom_artifact_info.custom = 1;
@@ -1363,8 +1369,9 @@ i32 NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
     return 0;
 }
 
-i32 NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject)
+i32 NewfullMap::readSpellScrollData(TMapInput input, CObject* scrollObject)
 {
+    auto* infile = input.file;
     i32 count;
     char char_buffer;
     i32 ListSize = CustomTreasureList.size();
@@ -1376,7 +1383,7 @@ i32 NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
 
     if (char_buffer) {
         TreasureData treasure;
-        if (readTreasureData(infile, &treasure) == 0) {
+        if (readTreasureData(input, &treasure) == 0) {
             if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 scrollObject->custom_spell_scroll_info.custom = 1;
@@ -1400,8 +1407,9 @@ i32 NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
     return 0;
 }
 
-i32 NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
+i32 NewfullMap::readResourceData(TMapInput input, CObject* resourceObject)
 {
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     char char_buffer;
@@ -1414,7 +1422,7 @@ i32 NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 
     if (char_buffer) {
         TreasureData treasure;
-        if (readTreasureData(infile, &treasure) == 0) {
+        if (readTreasureData(input, &treasure) == 0) {
             if (ListSize < MAX_CUSTOM_OBJECTS_PER_LIST) {
                 CustomTreasureList.push_back(treasure);
                 resourceObject->custom_resource_info.custom = 1;
@@ -1455,9 +1463,10 @@ static TCreatureType readSavedCreatureId(TAbstractFile* infile, i32 saveVersion)
 
 // Artifact IDs follow the map header. Creature IDs follow the version
 // supplied by the caller.
-i32 NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
+i32 NewfullMap::readBlackBox(TMapInput input, BlackBoxData& thisBox,
                              i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     i16 short_buffer;
@@ -1471,7 +1480,7 @@ i32 NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         return -1;
     thisBox.HasCustomTreasure = char_buffer != 0;
     if (thisBox.HasCustomTreasure) {
-        if (readTreasureData(infile, &thisBox) != 0)
+        if (readTreasureData(input, &thisBox) != 0)
             return -1;
     }
 
@@ -1591,7 +1600,7 @@ i32 NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
 
 // The editor limits events and Pandora's Boxes separately. The game pools
 // their rewards in BlackBoxList and checks only the combined limit.
-i32 NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
+i32 NewfullMap::readBlackBoxData(TMapInput input, CObject* blackboxObject,
                                  i32 mapVersion)
 {
     i32 ListSize = BlackBoxList.size();
@@ -1599,7 +1608,7 @@ i32 NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
     blackboxObject->extraInfo = 0;
 
     BlackBoxData thisBox;
-    if (readBlackBox(infile, thisBox, mapVersion) != 0)
+    if (readBlackBox(input, thisBox, mapVersion) != 0)
         return -1;
 
     if (ListSize < MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP) {
@@ -1858,9 +1867,10 @@ i32 NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     return 0;
 }
 
-i32 NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
+i32 NewfullMap::readEventData(TMapInput input, CObject* eventObject,
                               i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
     char char_buffer;
     i32 ListSize = BlackBoxList.size();
@@ -1868,7 +1878,7 @@ i32 NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     eventObject->extraInfo = 0;
 
     BlackBoxData thisBox;
-    if (readBlackBox(infile, thisBox, mapVersion) != 0)
+    if (readBlackBox(input, thisBox, mapVersion) != 0)
         return -1;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2148,13 +2158,14 @@ i32 NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     return 0;
 }
 
-i32 NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
+i32 NewfullMap::readSignData(TMapInput input, CObject* signObject)
 {
+    auto* infile = input.file;
     i32 count;
     Sign tempSign;
     char padding[kNumSignReserved];
 
-    count = NewSMapHeader::readString(infile, tempSign.signText);
+    count = input.readString(tempSign.signText);
     if (count > 0)
         tempSign.hasText = 1;
 
@@ -2168,8 +2179,9 @@ i32 NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 }
 
 // Read the monster disposition as a signed byte.
-i32 NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
+i32 NewfullMap::readMonsterData(TMapInput input, CObject* monsterObject)
 {
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     i16 short_buffer;
@@ -2221,7 +2233,7 @@ i32 NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
     if (char_buffer) {
         MonsterData monster;
-        count = NewSMapHeader::readString(infile, monster.Message);
+        count = input.readString(monster.Message);
 
         for (x = 0; x < NUM_RESOURCES; ++x) {
             count = infile->read(&int_buffer, sizeof(int_buffer));
@@ -2356,9 +2368,10 @@ i32 NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // The map header determines whether the town has an identifier and a
 // list of required spells. The caller's map version determines the width
 // of creature IDs and whether the town has an alignment player.
-i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
+i32 NewfullMap::readTownData(TMapInput input, CObject* townObject,
                              i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     i16 short_buffer;
@@ -2389,7 +2402,7 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
     tempTown.bCustomName = char_buffer;
     if (char_buffer)
-        NewSMapHeader::readString(infile, tempTown.cName);
+        input.readString(tempTown.cName);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer)) {
@@ -2466,7 +2479,7 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     numTownEvents = int_buffer;
     for (x = 0; x < numTownEvents; ++x) {
         TTownEvent thisEvent;
-        thisEvent.Read(infile, mapVersion);
+        thisEvent.Read(input, mapVersion);
         thisEvent.TownNum = gpGame->townExtraPool.size();
         TownEventList.push_back(thisEvent);
     }
@@ -2514,11 +2527,12 @@ i32 NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // Use a hero ID from the map, then the player's reserved hero, then a
 // starting hero chosen for that player. The object keeps the chosen ID.
 // Only the trailing padding read is checked.
-i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
+i32 NewfullMap::readHeroData(TMapInput input, CObject* heroObject,
                              i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
-    char tempText[100] = { 0 };
+    THeroName name;
     i32 x;
     bool customName;
     bool customExperience;
@@ -2539,11 +2553,8 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     const bool isRandomHero = HeroID == eHeroNone;
 
     customName = read_char(infile) != 0;
-    if (customName) {
-        count = read_long(infile);
-        infile->read(tempText, count);
-        tempText[count] = 0;
-    }
+    if (customName)
+        name = THeroName(input.readString());
 
     // Only Shadow of Death has a separate flag for custom experience.
     // Campaigns ignore experience below the lowest starting roll.
@@ -2592,7 +2603,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     if (customName) {
         hero_data->bCustomName = true;
-        strcpy(hero_data->Name, tempText);
+        hero_data->Name = name;
     }
 
     if (customExperience) {
@@ -2665,7 +2676,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         if (read_char(infile)) {
             hero_data->m_hasCustomBiography = true;
-            hero_data->m_biography = read_string32(infile);
+            hero_data->m_biography = input.readString();
         }
 
         i32 sex = read_char(infile);
@@ -2767,23 +2778,10 @@ i32 NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     return 0;
 }
 
-// Never called.
-// Map readers use NewSMapHeader::readString. This helper leaks its buffer.
-std::string read_string(TAbstractFile* infile)
-{
-    i32 length = read_long(infile);
-    if (length <= 0)
-        return std::string("");
-    char* buffer = new char[length + 1];
-    infile->read(buffer, length);
-    buffer[length] = 0;
-    return std::string(buffer);
-}
-
-i32 NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
+i32 NewfullMap::readSeerData(TMapInput input, CObject* seerObject)
 {
     TSeerHut SeerData;
-    SeerData.read_definition(infile);
+    SeerData.read_definition(input);
     SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
     if (SeerData.get_quest())
@@ -2791,10 +2789,10 @@ i32 NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     return 0;
 }
 
-void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
+void NewfullMap::read_quest_guard(TMapInput input, CObject* tempObject)
 {
     type_quest_guard questGuard;
-    questGuard.read_definition(infile);
+    questGuard.read_definition(input);
     m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
     if (questGuard.get_quest())
@@ -2968,9 +2966,10 @@ void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObjec
 
 // Retail bug: only a short header read reports failure. The dispatcher
 // ignores failures while reading each object's data.
-i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
+i32 NewfullMap::readObject(TMapInput input, CObject& tempObject,
                            i32 mapVersion)
 {
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     char char_buffer;
@@ -3006,13 +3005,13 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     case RANDOM_ARTIFACT_2:
     case RANDOM_ARTIFACT_3:
     case RANDOM_ARTIFACT_4:
-        readArtifactData(infile, &tempObject);
+        readArtifactData(input, &tempObject);
         break;
 
     case HERO:
     case PRISON:
     case RANDOM_HERO:
-        readHeroData(infile, &tempObject, mapVersion);
+        readHeroData(input, &tempObject, mapVersion);
         break;
 
     case BOAT:
@@ -3021,7 +3020,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
 
     case RANDOM_TOWN:
     case TOWN:
-        readTownData(infile, &tempObject, mapVersion);
+        readTownData(input, &tempObject, mapVersion);
         break;
 
     case MONSTER:
@@ -3033,11 +3032,11 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     case RANDOM_MONSTER_5:
     case RANDOM_MONSTER_6:
     case RANDOM_MONSTER_7:
-        readMonsterData(infile, &tempObject);
+        readMonsterData(input, &tempObject);
         break;
 
     case EVENT:
-        readEventData(infile, &tempObject, mapVersion);
+        readEventData(input, &tempObject, mapVersion);
         break;
 
     case HERO_PLACEHOLDER:
@@ -3045,7 +3044,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case SPELL_SCROLL:
-        readSpellScrollData(infile, &tempObject);
+        readSpellScrollData(input, &tempObject);
         break;
 
     case SHIPYARD:
@@ -3054,7 +3053,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
 
     case RANDOM_RESOURCE:
     case RESOURCE:
-        readResourceData(infile, &tempObject);
+        readResourceData(input, &tempObject);
         break;
 
     case HOLY_GRAIL:
@@ -3062,7 +3061,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case BLACK_BOX:
-        readBlackBoxData(infile, &tempObject, mapVersion);
+        readBlackBoxData(input, &tempObject, mapVersion);
         break;
 
     case SCHOLAR:
@@ -3070,7 +3069,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case SEER:
-        readSeerData(infile, &tempObject);
+        readSeerData(input, &tempObject);
         break;
 
     case SHRINE1:
@@ -3081,7 +3080,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
 
     case OCEAN_BOTTLE:
     case SIGN:
-        readSignData(infile, &tempObject);
+        readSignData(input, &tempObject);
         break;
 
     case MINE:
@@ -3117,7 +3116,7 @@ i32 NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case QUEST_GUARD:
-        read_quest_guard(infile, &tempObject);
+        read_quest_guard(input, &tempObject);
         break;
 
     case WITCH_HUT:
@@ -3190,30 +3189,23 @@ i32 NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
 // The .msk resource supplies dimensions, placement and shadow. The map
 // supplies passability and triggers. If the object's mask is missing,
 // report its type before replacing the type with its base type.
-i32 NewfullMap::readObjectType(TAbstractFile* infile,
+i32 NewfullMap::readObjectType(TMapInput input,
                                CObjectType& tempObjectType)
 {
+    utf8::Text text;
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     char char_buffer;
-    char tempText[100] = { 0 };
     i32 x;
     u8 inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
-    count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
-        return -1;
-    count = infile->read(tempText, int_buffer);
-    tempObjectType.ImageName = tempText;
-
-    std::reverse(tempText, tempText + strlen(tempText));
-    tempText[0] = 'k';
-    tempText[1] = 's';
-    tempText[2] = 'm';
-    std::reverse(tempText, tempText + strlen(tempText));
+    tempObjectType.ImageName = input.readString();
+    const auto& image = tempObjectType.ImageName;
+    auto objectImage = image.substr(0, image.rfind('.')) + ".msk";
 
     bool error = false;
-    LODFile* maskFile = ResourceManager::PointToSpriteResource(tempText);
+    LODFile* maskFile = ResourceManager::PointToSpriteResource(objectImage);
     if (maskFile == NULL) {
         error = true;
         maskFile = ResourceManager::PointToSpriteResource(
@@ -3270,11 +3262,10 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
         return -1;
     tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer);
     if (error) {
-        sprintf(gText,
-                language::Tr("map.error.mask_missing"),
-                tempObjectType.ImageName.c_str(),
+        text = language::FormatText(language::Tr("map.error.mask_missing"),
+                tempObjectType.ImageName,
                 gQuickViewText[tempObjectType.Type]);
-        platform::showNotice(NULL, gText, language::Tr("map.error.title"), platform::noticePlain);
+        platform::showNotice(NULL, text, language::Tr("map.error.title"), platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3466,8 +3457,7 @@ void NewfullMap::set_base_type_ids()
         j = m_objectTypeTemplates[objectClass].size();
         while (j--) {
             if (m_objectTypeTemplates[objectClass][j].Extra == extra
-                && m_objectTypeTemplates[objectClass][j].ImageName.compare(
-                       ObjectTypes[i].ImageName) == 0)
+                && m_objectTypeTemplates[objectClass][j].ImageName == ObjectTypes[i].ImageName)
                 break;
         }
         if (j >= 0)
@@ -3476,8 +3466,10 @@ void NewfullMap::set_base_type_ids()
     }
 }
 
-i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
+i32 NewfullMap::readMapObjects(TMapInput input, i32 mapVersion)
 {
+    utf8::Text text;
+    auto* infile = input.file;
     i32 count;
     i32 int_buffer;
     i32 x;
@@ -3493,7 +3485,7 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     numObjects = int_buffer;
     ObjectTypes.resize(numObjects);
     for (x = 0; x < ObjectTypes.size(); ++x) {
-        count = readObjectType(infile, ObjectTypes[x]);
+        count = readObjectType(input, ObjectTypes[x]);
         if (count < 0)
             return -1;
         if (x == ObjectTypes.size() / 2)
@@ -3513,7 +3505,7 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     Sprites.resize(numObjects);
     for (x = 0; x < ObjectTypes.size(); ++x) {
         Sprites[x] =
-            ResourceManager::GetSprite(ObjectTypes[x].ImageName.c_str());
+            ResourceManager::GetSprite(ObjectTypes[x].ImageName);
         if (x == ObjectTypes.size() / 3)
             IncProgressBar(true);
         if (x == ObjectTypes.size() / 3 * 2)
@@ -3539,18 +3531,17 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     for (x = 0; x < Objects.size(); ++x) {
         i32 v;
 
-        count = readObject(infile, Objects[x], mapVersion);
+        count = readObject(input, Objects[x], mapVersion);
         if (count < 0)
             return -1;
 
         for (v = 0; v < InvalidPlacementList.size(); ++v) {
             if (Objects[x].TypeID == InvalidPlacementList[v]) {
-                sprintf(gText,
-                        language::Tr("map.error.invalid_object"),
+                text = language::FormatText(language::Tr("map.error.invalid_object"),
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                platform::showNotice(NULL, gText, language::Tr("map.error.title"), platform::noticePlain);
+                platform::showNotice(NULL, text, language::Tr("map.error.title"), platform::noticePlain);
             }
         }
 
@@ -3620,7 +3611,7 @@ i32 NewfullMap::loadMapObjects(TAbstractFile* infile)
     Sprites.resize(ObjectTypes.size());
     for (x = 0; x < ObjectTypes.size(); ++x) {
         Sprites[x] =
-            ResourceManager::GetSprite(ObjectTypes[x].ImageName.c_str());
+            ResourceManager::GetSprite(ObjectTypes[x].ImageName);
         if (x == ObjectTypes.size() / 3)
             IncProgressBar(true);
         if (x == ObjectTypes.size() / 3 * 2)
@@ -4013,7 +4004,7 @@ void NewfullMap::setObjectType(CObject* object, i32 objectType,
             static_cast<i16>(ObjectTypes.size());
         ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
         CSprite* sprite = ResourceManager::GetSprite(
-            m_objectTypeTemplates[objectType][i].ImageName.c_str());
+            m_objectTypeTemplates[objectType][i].ImageName);
         Sprites.push_back(sprite);
     }
 

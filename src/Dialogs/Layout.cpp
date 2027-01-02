@@ -1,13 +1,13 @@
 #include "Dialogs/Layout.h"
 
-#include "Platform/CodePages.h"
+#include "Platform/Utf8.h"
 
 #include <algorithm>
 
 namespace dialogs {
 namespace {
 
-// The capital of a letter of the languages of the code pages 1250 to 1252.
+// The Latin and Cyrillic letters used for list navigation and mnemonics.
 u32 capital(u32 letter)
 {
     if ((letter >= 'a' && letter <= 'z') || (letter >= 0xE0 && letter <= 0xFE && letter != 0xF7)
@@ -30,23 +30,26 @@ u32 capital(u32 letter)
 
 // The text's letters for the order of a list, as Windows sorts words:
 // without the hyphens and apostrophes inside them.
-std::vector<u32> sortKey(const std::string& text, i32 codePage)
+std::vector<u32> sortKey(const utf8::Text& text)
 {
     std::vector<u32> key;
-    for (char byte : text)
-        if (byte != '-' && byte != '\'')
-            key.push_back(capital(platform::characterOfByte(codePage, static_cast<u8>(byte))));
+    size_t at = 0;
+    while (at < text.size()) {
+        const u32 letter = utf8::View(text).nextCharacter(at);
+        if (letter != '-' && letter != '\'')
+            key.push_back(capital(letter));
+    }
     return key;
 }
 
-i32 widthOf(const std::string& text)
+i32 widthOf(const utf8::Text& text)
 {
     return Desktop::current().painter().textWidth(text);
 }
 
-void checkCaption(const Control& control, const std::string& text, i32 room, i32 height, std::vector<Misfit>& found)
+void checkCaption(const Control& control, const utf8::Text& text, i32 room, i32 height, std::vector<Misfit>& found)
 {
-    const std::string caption = captionOf(text).text;
+    const utf8::Text caption = captionOf(text).text;
     if (caption.empty())
         return;
     const i32 lines = std::max(1, height / kLineHeight);
@@ -95,58 +98,67 @@ void check(const Dialog& dialog, std::vector<Misfit>& found)
 
 }
 
-Caption captionOf(const std::string& text)
+Caption captionOf(const utf8::Text& text)
 {
     Caption caption;
-    for (size_t place = 0; place < text.size(); ++place) {
-        if (text[place] == '&' && place + 1 < text.size()) {
-            ++place;
-            if (text[place] != '&')
+    size_t place = 0;
+    utf8::View input = text;
+    while (place < text.size()) {
+        u32 letter = input.nextCharacter(place);
+        if (letter == '&' && place < text.size()) {
+            letter = input.nextCharacter(place);
+            if (letter != '&')
                 caption.underlined = static_cast<i32>(caption.text.size());
         }
-        caption.text += text[place];
+        caption.text.append(letter);
     }
     return caption;
 }
 
-std::string captionShowing(const std::string& text)
+utf8::Text captionShowing(const utf8::Text& text)
 {
-    std::string caption;
-    for (char letter : text)
-        caption.append(letter == '&' ? 2 : 1, letter);
+    utf8::Text caption;
+    size_t at = 0;
+    while (at < text.size()) {
+        auto letter = utf8::View(text).nextCharacter(at);
+        if (letter == '&')
+            caption += "&";
+        caption.append(letter);
+    }
     return caption;
 }
 
-i32 mnemonicOf(const std::string& text)
+i32 mnemonicOf(const utf8::Text& text)
 {
     const Caption caption = captionOf(text);
-    return caption.underlined == -1 ? 0
-                                    : upperCase(static_cast<u8>(caption.text[static_cast<size_t>(caption.underlined)]),
-                                                Desktop::current().codePage());
+    if (caption.underlined < 0)
+        return 0;
+    size_t at = caption.underlined;
+    return upperCase(utf8::View(caption.text).nextCharacter(at));
 }
 
-std::vector<std::string> breakLines(const std::string& text, i32 width)
+std::vector<utf8::Text> breakLines(const utf8::Text& text, i32 width)
 {
-    std::vector<std::string> lines;
+    std::vector<utf8::Text> lines;
     size_t start = 0;
     while (start <= text.size()) {
         const size_t end = std::min(text.find('\n', start), text.size());
-        std::string line = text.substr(start, end - start);
-        if (!line.empty() && line.back() == '\r')
-            line.pop_back();
+        utf8::Text line = text.substr(start, end - start);
+        if (!line.empty() && line.bytes().back() == '\r')
+            line.popBack();
         start = end + 1;
         // As many words as fit, and a word alone even if it does not.
         while (widthOf(line) > width) {
-            size_t fits = std::string::npos;
-            for (size_t space = line.find(' '); space != std::string::npos; space = line.find(' ', space + 1)) {
-                if (fits != std::string::npos && widthOf(line.substr(0, space)) > width)
+            size_t fits = utf8::Text::npos;
+            for (size_t space = line.find(' '); space != utf8::Text::npos; space = line.find(' ', space + 1)) {
+                if (fits != utf8::Text::npos && widthOf(line.substr(0, space)) > width)
                     break;
                 fits = space;
             }
-            if (fits == std::string::npos)
+            if (fits == utf8::Text::npos)
                 break;
             lines.push_back(line.substr(0, fits));
-            line.erase(0, fits + 1);
+            line = line.substr(fits + 1);
         }
         lines.push_back(line);
     }
@@ -163,17 +175,15 @@ std::vector<Misfit> misfits(const Dialog& dialog)
     return found;
 }
 
-i32 upperCase(i32 character, i32 codePage)
+i32 upperCase(i32 character)
 {
-    const u32 unicode = platform::characterOfByte(codePage, static_cast<u8>(character));
-    const i32 byte = platform::byteOfCharacter(codePage, capital(unicode));
-    return byte ? byte : character;
+    return capital(character);
 }
 
-bool comesBefore(const std::string& left, const std::string& right, i32 codePage)
+bool comesBefore(const utf8::Text& left, const utf8::Text& right)
 {
-    const std::vector<u32> leftKey = sortKey(left, codePage);
-    const std::vector<u32> rightKey = sortKey(right, codePage);
+    const std::vector<u32> leftKey = sortKey(left);
+    const std::vector<u32> rightKey = sortKey(right);
     return leftKey == rightKey ? left < right : leftKey < rightKey;
 }
 

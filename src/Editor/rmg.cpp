@@ -53,6 +53,7 @@
 #include "terrainplacement.h"
 #include "gzfile.h"
 #include "messages.h"
+#include "text_compare.h"
 #include "resourcemanager.h"
 #include "bitset_iterator.h"
 #include "rmg.h"
@@ -440,14 +441,10 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
 // reports each zone's site and an unconnected cell.
 #ifdef _DEBUG
 namespace {
-void rmgTrace(const char* format, ...)
+template<class... Args>
+void rmgTrace(utf8::View format, const Args&... args)
 {
-    va_list args;
-    char buffer[4096];
-    va_start(args, format);
-    vsprintf(buffer, format, args);
-    va_end(args);
-    platform::debugOutput(buffer);
+    platform::debugOutput(language::FormatText(format, args...));
     platform::debugOutput("\n");
 }
 }  // namespace
@@ -557,9 +554,9 @@ i32 TRmgWaterContent::zoneSpacingDivisor() const
     return divisors[m_level];
 }
 
-const char* TRmgWaterContent::description() const
+utf8::View TRmgWaterContent::description() const
 {
-    static const char* const names[kLevelCount] = {
+    static constexpr utf8::View names[kLevelCount] = {
         HOMM3_CODE("random_map.water.none"), HOMM3_CODE("random_map.water.normal"),
         HOMM3_CODE("random_map.water.islands")
     };
@@ -662,7 +659,7 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951
 };
 
-static const char* g_rmgPlayerNames[kNumPlayers] = {
+static constexpr utf8::View g_rmgPlayerNames[kNumPlayers] = {
     HOMM3_CODE("random_map.color.red"),
     HOMM3_CODE("random_map.color.blue"),
     HOMM3_CODE("random_map.color.tan"),
@@ -673,7 +670,7 @@ static const char* g_rmgPlayerNames[kNumPlayers] = {
     HOMM3_CODE("random_map.color.pink")
 };
 
-static const char* g_rmgTownNames[kNumTownTypes] = {
+static constexpr utf8::View g_rmgTownNames[kNumTownTypes] = {
     HOMM3_CODE("random_map.town.castle"),
     HOMM3_CODE("random_map.town.rampart"),
     HOMM3_CODE("random_map.town.tower"),
@@ -3135,9 +3132,9 @@ t_abstract_random_generator::~t_abstract_random_generator()
 namespace {
 // Whether a spreadsheet field holds something: not null, not empty and not
 // starting with a space.
-static bool isRmgTemplateFieldSet(const char* value)
+static bool isRmgTemplateFieldSet(utf8::View value)
 {
-    return value && value[0] && value[0] != ' ';
+    return !value.empty() && !value.startsWith(" ");
 }
 } // namespace
 
@@ -3166,19 +3163,19 @@ void t_abstract_random_generator::read_weights()
     i32 subtype;
     for (; row < sheet->GetNumberOfRows();) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
-        if (values[0][0] == ' ' || !values[0][0])
+        if (!isRmgTemplateFieldSet(values[0]))
             break;
         type_obstacle_weight rule;
         rule.m_index = row - RMG_FIRST_DATA_ROW;
-        objectType = static_cast<TAdventureObjectType>(atoi(values[RMG_PLACEMENT_COLUMN_OBJECT_TYPE]));
-        subtype = atoi(values[RMG_PLACEMENT_COLUMN_SUBTYPE]);
-        terrain = static_cast<TTerrainType>(atoi(values[RMG_PLACEMENT_COLUMN_TERRAIN]));
+        objectType = static_cast<TAdventureObjectType>(utf8::integer(values[RMG_PLACEMENT_COLUMN_OBJECT_TYPE]));
+        subtype = utf8::integer(values[RMG_PLACEMENT_COLUMN_SUBTYPE]);
+        terrain = static_cast<TTerrainType>(utf8::integer(values[RMG_PLACEMENT_COLUMN_TERRAIN]));
         objectTypes.push_back(objectType);
         terrains.push_back(terrain);
         subtypes.push_back(subtype);
         for (terrain = eTerrainDirt; terrain <= eTerrainWater;
              terrain = static_cast<TTerrainType>(terrain + 1))
-            rule.m_terrainScores[terrain] = atoi(values[terrain + RMG_PLACEMENT_COLUMN_TERRAIN_SCORES]);
+            rule.m_terrainScores[terrain] = utf8::integer(values[terrain + RMG_PLACEMENT_COLUMN_TERRAIN_SCORES]);
         while (terrain < kNumTerrainTypes) {
             rule.m_terrainScores[terrain] = RMG_PLACEMENT_INVALID;
             terrain = static_cast<TTerrainType>(terrain + 1);
@@ -3194,10 +3191,10 @@ void t_abstract_random_generator::read_weights()
         type_obstacle_weight& rule = m_placementRules[row - RMG_FIRST_DATA_ROW];
         rule.m_adjacentScores.resize(ruleCount, 0);
         for (index = 0; index < ruleCount; ++index)
-            rule.m_adjacentScores[index] = atoi(values[index + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
+            rule.m_adjacentScores[index] = utf8::integer(values[index + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
         rule.m_blockedScores.resize(ruleCount, 0);
         for (index = 0; index < ruleCount; ++index)
-            rule.m_blockedScores[index] = atoi(values[index + ruleCount + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
+            rule.m_blockedScores[index] = utf8::integer(values[index + ruleCount + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
     }
     ResourceManager::Dispose(sheet);
 
@@ -3746,7 +3743,7 @@ static void readRmgTemplateZones(
             continue;
 
         slot = new type_zone_def;
-        slot->m_zoneIndex = atoi(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]);
+        slot->m_zoneIndex = utf8::integer(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]);
         slot->m_kind = RMG_TEMPLATE_TREASURE;
         if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_HUMAN]))
             slot->m_kind = RMG_TEMPLATE_HUMAN;
@@ -3756,11 +3753,11 @@ static void readRmgTemplateZones(
             slot->m_kind = RMG_TEMPLATE_TREASURE;
         if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_KIND_JUNCTION]))
             slot->m_kind = RMG_TEMPLATE_JUNCTION;
-        slot->m_size = atoi(values[RMG_TEMPLATE_COLUMN_SIZE]);
-        slot->m_minimumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_HUMAN_PLAYERS]);
-        slot->m_maximumHumanPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_HUMAN_PLAYERS]);
-        slot->m_minimumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_PLAYERS]);
-        slot->m_maximumPlayers = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_PLAYERS]);
+        slot->m_size = utf8::integer(values[RMG_TEMPLATE_COLUMN_SIZE]);
+        slot->m_minimumHumanPlayers = utf8::integer(values[RMG_TEMPLATE_COLUMN_MINIMUM_HUMAN_PLAYERS]);
+        slot->m_maximumHumanPlayers = utf8::integer(values[RMG_TEMPLATE_COLUMN_MAXIMUM_HUMAN_PLAYERS]);
+        slot->m_minimumPlayers = utf8::integer(values[RMG_TEMPLATE_COLUMN_MINIMUM_PLAYERS]);
+        slot->m_maximumPlayers = utf8::integer(values[RMG_TEMPLATE_COLUMN_MAXIMUM_PLAYERS]);
         if (slot->m_minimumHumanPlayers > humanPlayers ||
             slot->m_maximumHumanPlayers < humanPlayers ||
             slot->m_minimumPlayers > computerPlayers + humanPlayers ||
@@ -3769,23 +3766,23 @@ static void readRmgTemplateZones(
             continue;
         }
 
-        slot->m_playerIndex = atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_INDEX]) - 1;
+        slot->m_playerIndex = utf8::integer(values[RMG_TEMPLATE_COLUMN_PLAYER_INDEX]) - 1;
         slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] =
-            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_COUNT]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_COUNT]);
         slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] =
-            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_COUNT]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_COUNT]);
         slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_DENSITY] =
-            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_DENSITY]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_PLAYER_BASIC_DENSITY]);
         slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_DENSITY] =
-            atoi(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_DENSITY]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_PLAYER_CASTLE_DENSITY]);
         slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] =
-            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_COUNT]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_COUNT]);
         slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] =
-            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_COUNT]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_COUNT]);
         slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_DENSITY] =
-            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_DENSITY]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_NEUTRAL_BASIC_DENSITY]);
         slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_DENSITY] =
-            atoi(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_DENSITY]);
+            utf8::integer(values[RMG_TEMPLATE_COLUMN_NEUTRAL_CASTLE_DENSITY]);
         slot->m_neutralTownsMatchZone = false;
         if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_NEUTRAL_TOWNS_MATCH_ZONE]))
             slot->m_neutralTownsMatchZone = true;
@@ -3803,9 +3800,9 @@ static void readRmgTemplateZones(
                 slot->m_allowedTowns[index] = 0;
         }
         for (index = 0; index < NUM_RESOURCES; ++index)
-            slot->m_mineCounts[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_COUNTS + index]);
+            slot->m_mineCounts[index] = utf8::integer(values[RMG_TEMPLATE_COLUMN_MINE_COUNTS + index]);
         for (index = 0; index < NUM_RESOURCES; ++index)
-            slot->m_mineDensities[index] = atoi(values[RMG_TEMPLATE_COLUMN_MINE_DENSITIES + index]);
+            slot->m_mineDensities[index] = utf8::integer(values[RMG_TEMPLATE_COLUMN_MINE_DENSITIES + index]);
         slot->m_useNativeTerrain = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_USE_NATIVE_TERRAIN]);
         anyTerrain = false;
         for (index = 0; index < eTerrainWater; ++index) {
@@ -3816,7 +3813,7 @@ static void readRmgTemplateZones(
         }
         if (!anyTerrain)
             slot->m_allowedTerrain[eTerrainDirt] = 1;
-        switch (tolower(values[RMG_TEMPLATE_COLUMN_MONSTER_STRENGTH][0])) {
+        switch (foldCase(values[RMG_TEMPLATE_COLUMN_MONSTER_STRENGTH].bytes()[0])) {
         case 'n': slot->m_monsterStrength = RMG_ZONE_MONSTERS_NONE; break;
         case 'w': slot->m_monsterStrength = RMG_ZONE_MONSTERS_WEAK; break;
         case 'a': slot->m_monsterStrength = RMG_ZONE_MONSTERS_AVERAGE; break;
@@ -3834,11 +3831,11 @@ static void readRmgTemplateZones(
         if (mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
             slot->m_allowedMonsters[eTownConflux] = 0;
         for (index = 0; index < RMG_TREASURE_BAND_COUNT; ++index) {
-            slot->m_treasure[index].m_minimum = atoi(values[
+            slot->m_treasure[index].m_minimum = utf8::integer(values[
                 RMG_TEMPLATE_COLUMN_TREASURE_MINIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
-            slot->m_treasure[index].m_maximum = atoi(values[
+            slot->m_treasure[index].m_maximum = utf8::integer(values[
                 RMG_TEMPLATE_COLUMN_TREASURE_MAXIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
-            slot->m_treasure[index].m_density = atoi(values[
+            slot->m_treasure[index].m_density = utf8::integer(values[
                 RMG_TEMPLATE_COLUMN_TREASURE_DENSITY + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
         }
         mapTemplate->m_zones.push_back(slot);
@@ -3863,32 +3860,25 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
         const TSpreadsheetResource::TStringVector& fields = sheet->GetRow(connectionRow);
         if (fields.size() <= RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS)
             continue;
-        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0]
-            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
+        if (!isRmgTemplateFieldSet(fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE]))
             continue;
-        // Retail bug: the second zone's blank test reads the first zone's
-        // column again, so a second zone given as spaces is not skipped
-        // here: it reads as zone 0, which find_zone then rarely finds.
-        // The game's own rmg.txt has no such row.
-        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE][0]
-            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
+        // Retail checks the first zone for a leading space twice.
+        if (fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE].empty())
             continue;
-        firstZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE]);
-        secondZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE]);
+        firstZone = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE]);
+        secondZone = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE]);
         first = mapTemplate->find_zone(firstZone);
         second = mapTemplate->find_zone(secondZone);
         if (!first || !second)
             continue;
         connection.m_destination = second;
-        connection.m_value = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_VALUE]);
-        connection.m_unguarded = fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0]
-            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0] != ' ';
-        connection.m_placeBorderObjects = fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0]
-            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0] != ' ';
-        connection.m_minimumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_HUMAN_PLAYERS]);
-        connection.m_maximumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_HUMAN_PLAYERS]);
-        connection.m_minimumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_PLAYERS]);
-        connection.m_maximumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS]);
+        connection.m_value = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_VALUE]);
+        connection.m_unguarded = isRmgTemplateFieldSet(fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED]);
+        connection.m_placeBorderObjects = isRmgTemplateFieldSet(fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD]);
+        connection.m_minimumHumanPlayers = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_HUMAN_PLAYERS]);
+        connection.m_maximumHumanPlayers = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_HUMAN_PLAYERS]);
+        connection.m_minimumPlayers = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_PLAYERS]);
+        connection.m_maximumPlayers = utf8::integer(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS]);
         connection.m_connected = false;
         if (connection.m_minimumHumanPlayers > humanPlayers
             || connection.m_maximumHumanPlayers < humanPlayers
@@ -3939,12 +3929,12 @@ void type_random_map_generator::loadTemplates()
             continue;
         }
         mapTemplate = new type_map_def;
-        mapTemplate->m_minimumSize = atoi(values[RMG_TEMPLATE_COLUMN_MINIMUM_SIZE]);
-        mapTemplate->m_maximumSize = atoi(values[RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE]);
+        mapTemplate->m_minimumSize = utf8::integer(values[RMG_TEMPLATE_COLUMN_MINIMUM_SIZE]);
+        mapTemplate->m_maximumSize = utf8::integer(values[RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE]);
         mapTemplate->m_name = values[RMG_TEMPLATE_COLUMN_NAME];
         firstRow = row++;
         while (row < sheet->GetNumberOfRows()
-            && (!sheet->GetRow(row)[0][0] || sheet->GetRow(row)[0][0] == ' '))
+            && !isRmgTemplateFieldSet(sheet->GetRow(row)[0]))
             ++row;
         endRow = row;
         if (mapSize < mapTemplate->m_minimumSize || mapSize > mapTemplate->m_maximumSize) {
@@ -9668,77 +9658,39 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
     write_char(outfile, m_map.get_levels() > 1);
 
-    std::string mapName(
-        language::Tr("random_map.name"));
-    write_long(outfile, mapName.length());
-    outfile->write(mapName.c_str(), mapName.length());
-
-    // Retail bug: nothing bounds the description: a long template name, or
-    // eight human seats each with a chosen town, wrote past the 500 bytes
-    // Complete has here (sprintf, then unbounded appends). A translation can
-    // be longer, so there is room for it.
-    char description[2000];
-    sprintf(
-        description,
-        language::Tr("random_map.description"),
-        m_templateName.c_str(),
-        m_randomSeed,
-        m_map.get_width(),
-        m_map.get_levels(),
-        m_humanPlayerCount,
-        m_computerPlayerCount,
-        m_waterContent.description(),
+    write_string32(outfile, language::Tr("random_map.name"));
+    auto description = language::FormatText(
+        language::Tr("random_map.description"), m_templateName, m_randomSeed,
+        m_map.get_width(), m_map.get_levels(), m_humanPlayerCount,
+        m_computerPlayerCount, m_waterContent.description(),
         m_monsterStrength.descriptionLevel());
 
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
-        strcat(
-            description,
-            language::Tr("random_map.edition.original"));
+        description += language::Tr("random_map.edition.original");
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
-        strcat(
-            description,
-            language::Tr("random_map.edition.first_expansion"));
+        description += language::Tr("random_map.edition.first_expansion");
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
-        strcat(
-            description,
-            language::Tr("random_map.edition.second_expansion"));
+        description += language::Tr("random_map.edition.second_expansion");
         break;
     }
 
     i32 index;
     for (index = 0; index < kNumPlayers; ++index) {
         if (m_fixedHumanPlayers[index]) {
-            strcat(
-                description,
-                ", ");
-            strcat(description, language::Tr(g_rmgPlayerNames[index]));
-            strcat(
-                description,
-                language::Tr("random_map.player_is_human"));
+            description += ", " + language::Tr(g_rmgPlayerNames[index]);
+            description += language::Tr("random_map.player_is_human");
         }
-
         if (m_townChoices[index] != eTownNeutral) {
-            strcat(
-                description,
-                ", ");
-            strcat(description, language::Tr(g_rmgPlayerNames[index]));
-            strcat(
-                description,
-                language::Tr("random_map.town_choice"));
-            strcat(
-                description,
-                // Retail bug: the town named is the one numbered like the
-                // player (red castle, blue rampart, ...), not the town
-                // chosen.
-                language::Tr(g_rmgTownNames[index]));
+            description += ", " + language::Tr(g_rmgPlayerNames[index]);
+            description += language::Tr("random_map.town_choice");
+            // Retail bug: this names the town numbered like the player.
+            description += language::Tr(g_rmgTownNames[index]);
         }
     }
-
-    write_long(outfile, strlen(description));
-    outfile->write(description, strlen(description));
+    write_string32(outfile, description);
 
     write_char(outfile, GAME_DIFFICULTY_NORMAL);
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -10019,9 +9971,7 @@ static void assignRmgTeams(
 // Both footprint passes restart the bit counter.
 static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
 {
-    i32 nameLength = prototype->getImageName().length();
-    write_long(outfile, nameLength);
-    outfile->write(prototype->getImageName().c_str(), nameLength);
+    write_string32(outfile, prototype->getImageName());
     u8 mask[OBJECT_MASK_HEIGHT];
     i32 x;
     i32 y;
@@ -10531,7 +10481,7 @@ type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, ty
 }
 
 // Generates a map into a new gzip file (compression level 6).
-type_map_generator_error type_map_generator::make_map(const char* fileName, type_progress_bar* progress)
+type_map_generator_error type_map_generator::make_map(utf8::View fileName, type_progress_bar* progress)
 {
     type_map_generator_error result;
     try {

@@ -3,6 +3,7 @@
 // written from Shadow of Death on; a Restoration of Erathia map keeps 300
 // characters of the message.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 
 #include <assert.h>
 #include <algorithm>
@@ -43,12 +44,12 @@ void TTimedEvent::setSubsequentInterval(u32 newInterval)
 // The event's record in the map file.
 void TTimedEvent::read(TRawIStream* pIStream, i32 version)
 {
-    std::string text;
+    utf8::Text text;
     *pIStream >> text;
     setName(text);
     *pIStream >> text;
-    if (version <= akMapFileVersion[GAME_VERSION_ROE] && text.size() > s_kMaxMessageLen)
-        text.erase(s_kMaxMessageLen);
+    if (version <= akMapFileVersion[GAME_VERSION_ROE])
+        text.truncate(s_kMaxMessageLen);
     setMessage(text);
     *pIStream >> _m_resourceQuantities;
     u8 players;
@@ -70,22 +71,22 @@ void TTimedEvent::read(TRawIStream* pIStream, i32 version)
 void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     getline(*pIStream, line);
-    if (line != std::string(kNameStr) + ':')
+    if (line != utf8::Text(kNameStr) + ":")
         throw TImportTextFailure();
     getline(*pIStream, line);
-    replace(line.begin(), line.end(), '\t', ' ');
+    replaceAll(line, "\t", " ");
     if (_isspace(line))
         throw TImportTextFailure();
     setName(line);
     getline(*pIStream, line);
-    if (line != std::string(kMessageStr) + ':')
+    if (line != utf8::Text(kMessageStr) + ":")
         throw TImportTextFailure();
     getline(*pIStream, line);
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
-    replace(line.begin(), line.end(), '\t', '\n');
+    if (version == GAME_VERSION_ROE)
+        line.truncate(s_kMaxMessageLen);
+    replaceAll(line, "\t", "\n");
     setMessage(line);
 }
 
@@ -119,8 +120,8 @@ void TTimedEvent::exportText(std::ostream* pOStream, EGameVersion version) const
     assert(pOStream != NULL);
     assert(!_isspace(_m_name));
     *pOStream << kNameStr << ':' << '\n' << _m_name << '\n';
-    std::string message = _m_message;
-    replace(message.begin(), message.end(), '\n', '\t');
+    utf8::Text message = _m_message;
+    replaceAll(message, "\n", "\t");
     *pOStream << kMessageStr << ':' << '\n' << message << '\n';
 }
 

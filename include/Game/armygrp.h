@@ -1,7 +1,7 @@
 #ifndef HOMM3_ARMYGRP_H
 #define HOMM3_ARMYGRP_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "creature_flags.h"
@@ -276,11 +276,11 @@ const i32 GOOD_MORALE_LUCK_ROLL = 24;
 
 struct TSpellTraits {
     i32 m_karma;              // Negative for harmful spells, positive for beneficial spells.
-    const char* m_sample;
+    utf8::View m_sample;
     TSpellEffectID m_effect;
     u32 m_flags;
-    const char* m_name;
-    const char* m_abbreviated_name;
+    utf8::View m_name;
+    utf8::View m_abbreviated_name;
     i32 m_level;                // the dragons' magic-immunity gate
     TSpellSchool m_school;
     i32 m_manaCost[kNumMasteries + 1];
@@ -289,7 +289,7 @@ struct TSpellTraits {
     // nine faction weights used by town::initialize_spells.
     i32 m_townGetsItChance[kNumTownTypes];
     i32 m_AI_value[kNumMasteries + 1];
-    const char* m_description[kNumMasteries + 1];
+    utf8::View m_description[kNumMasteries + 1];
 };
 
 // The built-in spell table supplies these flags before SPTRAITS.TXT loads.
@@ -378,12 +378,12 @@ inline TSpellSchool boostedSpellSchools(TSpecialTerrainType terrain)
 struct TCreatureTypeTraits {
     TTownType townType;
     i32 level;
-    const char* cSamplePrefix;
-    const char* m_sprite_name;
+    utf8::View cSamplePrefix;
+    utf8::View m_sprite_name;
     u32 attributes;
-    const char* m_name;
-    const char* m_plural_name;
-    const char* special_ability;
+    utf8::View m_name;
+    utf8::View m_plural_name;
+    utf8::View special_ability;
     i32 cost[NUM_RESOURCES];
     i32 baseFightValue;
     i32 AI_value;
@@ -407,7 +407,7 @@ extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWea
 
 // CreatureBackgroundNames: neutral first, then the nine town alignments.
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
-extern const char* CreatureBackgroundNames[kNumTownTypes + 1];
+extern utf8::View CreatureBackgroundNames[kNumTownTypes + 1];
 
 class armyGroup {
 public:
@@ -455,14 +455,14 @@ public:
                     TSpecialTerrainType magicTerrain,
                     bool apply_limits) const;
     // Windows passes the full terrain type in place of a cursed-ground flag.
-    std::string get_morale_description(TCreatureType creature, i32 morale,
+    utf8::Text get_morale_description(TCreatureType creature, i32 morale,
                                const class hero* ownerHero,
                                const class town* ownerTown,
                                const class hero* other_hero,
                                const armyGroup* other_group,
                                TSpecialTerrainType magicTerrain,
                                bool hasAngelicAlliance) const;
-    std::string get_luck_description(TCreatureType creature, i32 luck,
+    utf8::Text get_luck_description(TCreatureType creature, i32 luck,
                              const class hero* our_hero,
                              const class town* our_town,
                              const class hero* enemy_hero,
@@ -475,7 +475,8 @@ public:
     void Dismiss(i32 whichIndex);
     void Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex);
     i32 GetNumArmies() const;
-    static const char* GetArmySizeName(i32 howMany, i32 iNameSet);
+    static utf8::Text stackCount(i32 count);
+    static utf8::View GetArmySizeName(i32 howMany, i32 iNameSet);
 };
 
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,

@@ -17,7 +17,7 @@ const i32 ALL_PLAYERS_MASK = (1 << kNumPlayers) - 1;
 
 const i32 kMaxHeroesPerPlayer = 8;
 
-// The setup, save record and hot-seat list reserve one extra byte.
+// Player names count Unicode scalar values.
 const i32 kMaxPlayerNameLength = 20;
 
 #endif

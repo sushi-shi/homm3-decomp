@@ -1,7 +1,10 @@
 #ifndef HOMM3_GAME_H
 #define HOMM3_GAME_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
+
+struct TMapInput;
 #include "keycolor.h"
 #include "playercount.h"
 
@@ -39,7 +42,7 @@ const i32 PYRAMID_SPELL_LEVEL = 5;
 
 // Rows in RANDTVRN.TXT and matching flags in the save.
 const i32 RANDOM_TAVERN_RUMOUR_COUNT = 256;
-extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
+extern utf8::View cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -108,7 +111,7 @@ struct HeroExtra {
     THeroID id;
     i32 m_mapIdentifier;
     bool bCustomName;
-    char Name[kMaxHeroNameLength + 1];
+    THeroName Name;
     bool m_customExperience;
     i32 Experience;
     bool bCustomPortraitNumber;
@@ -231,8 +234,7 @@ public:
     u32 DeadGuyFlags;
     u32 LeanToFlags;
     u32 dpid;
-    // SetName copies at most twenty bytes, leaving the last byte untouched.
-    char cName[kMaxPlayerNameLength + 1];
+    utf8::FixedText<kMaxPlayerNameLength> cName;
     bool isLocal;
     bool isHuman;
     i32 quickCombat;
@@ -254,12 +256,12 @@ public:
     i32 FindTown(i32 id) const;
     i32 BuildingsOwned(TTownType townType, i32 buildingId, i32 mageLevel);
     bool IsLocalHuman() const;
-    const char* GetName();
+    utf8::View GetName();
     // The name on the screen, in the selected language where the game gave it.
-    const char* get_shown_name() const;
+    utf8::View get_shown_name() const;
     bool has_typed_name() const;
     bool has_color_name() const;
-    void SetName(char* cNewName);
+    void SetName(utf8::View cNewName);
     void AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void GetNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void ClearNetInfo();
@@ -275,7 +277,7 @@ public:
 struct t_hero_identity {
 public:
     THeroID m_heroId;
-    std::string m_name;
+    THeroName m_name;
 };
 
 // Shared by the scenario list, the loaded map and the saved-game header.
@@ -298,7 +300,7 @@ public:
         i8 hasRandomHero;
         THeroID nonRandomHeroId;
         THeroID nonRandomHeroCustomPortrait;
-        char nonRandomHeroCustomName[kMaxHeroNameLength];
+        THeroName nonRandomHeroCustomName;
         i32 m_numPlaceholders;
         std::vector<t_hero_identity> m_heroes;
 
@@ -313,21 +315,20 @@ public:
             hasRandomHero = 0;
             nonRandomHeroId = eHeroNone;
             nonRandomHeroCustomPortrait = eHeroNone;
-            nonRandomHeroCustomName[0] = 0;
             m_numPlaceholders = 0;
         }
 
         // NewSMapHeader::Read delegates the version-specific slot fields here.
-        void read(TAbstractFile* infile, i32 mapVersion);
+        void read(TMapInput input, i32 mapVersion);
     };
 
     // The map key supplies the hero ID.
     class t_hero_customization {
     public:
         THeroID m_portrait;
-        std::string m_name;
+        THeroName m_name;
         std::bitset<kNumPlayers> m_players;
-        t_hero_customization(THeroID portrait, std::string name,
+        t_hero_customization(THeroID portrait, THeroName name,
                              std::bitset<kNumPlayers> availability)
             : m_portrait(portrait), m_name(name), m_players(availability)
         {
@@ -360,13 +361,10 @@ public:
     MapText Name;
     MapText Description;
     std::bitset<kNumHeroes> m_availableHeroes;
-    i32 Get(const char* directory, const char* filename, i32 campaignMap);
-    i32 Read(TAbstractFile* infile, i32 campaignMap);
+    i32 Get(utf8::View directory, utf8::View filename, i32 campaignMap);
+    i32 Read(TMapInput input, i32 campaignMap);
     i32 Save(TAbstractFile* outfile);
     i32 Load(TAbstractFile* infile, i32 saveVersion);
-    // Map strings carry a four-byte length. Saved strings use two bytes.
-    static i32 readString(TAbstractFile* infile, std::string& s);
-    static i32 readString(TAbstractFile* infile, MapText& text);
     i32 readVictoryCondition(char type, TAbstractFile* infile);
     i32 readLossCondition(char type, TAbstractFile* infile);
     i32 saveVictoryCondition(char type, TAbstractFile* outfile);
@@ -391,14 +389,13 @@ public:
 
     // Replace the base header and both strings. The hero availability
     // mask in this derived class stays intact.
-    void AssignData(CMapHeaderData* pData, char* sName, char* sDesc)
+    void AssignData(const NewSMapHeader& other)
     {
-        static_cast<CMapHeaderData&>(*this) = *pData;
-        Name = sName;
-        Description = sDesc;
+        static_cast<CMapHeaderData&>(*this) = other;
+        Name = other.Name;
+        Description = other.Description;
     }
 
-    void GetData(CMapHeaderData* pData, char* sName, char* sDesc);
 };
 
 // Per-town overrides read from the map.
@@ -487,8 +484,8 @@ struct SGameSetupOptions {
     i8 playerPos[kNumPlayers];
     i8 difficulty;
     // NewSMapHeader::Get receives the directory and filename separately.
-    char cFilename[GAME_FILENAME_SIZE];
-    char m_path[GAME_DIRECTORY_SIZE];
+    utf8::Field<GAME_FILENAME_SIZE> cFilename;
+    utf8::Field<GAME_DIRECTORY_SIZE> m_path;
     // -1 marks a slot that cannot switch to computer control.
     i8 canFlipFromToComputer[kNumPlayers];
     i8 curSelectedPlayer;
@@ -512,8 +509,6 @@ struct SGameSetupOptions {
         }
         difficulty = GAME_DIFFICULTY_EASY;
         turnDuration = TURN_DURATION_UNLIMITED;
-        memset(cFilename, 0, sizeof(cFilename));
-        memset(m_path, 0, sizeof(m_path));
         curSelectedPlayer = 0;
         bThisFileInitialized = 0;
         initializationNumHumans = 0;
@@ -545,7 +540,7 @@ public:
     // This flag takes one byte in memory and two in the file.
     bool m_campaignGame;
     t_campaign_state m_campaign;
-    std::string m_fileName;
+    utf8::Text m_fileName;
     i32 m_difficultyRating;
     i32 m_numDeadPlayers;
     char m_playerDead[kNumPlayers];
@@ -567,7 +562,7 @@ public:
 private:
     // The scenario's file. The list of saved games puts the save's own name into
     // m_mapSetup.
-    std::string m_mapFile;
+    utf8::Text m_mapFile;
 };
 
 // UpdateGameVars uses both tables to restore the player slots.
@@ -636,7 +631,7 @@ extern playerData* gpCurPlayer;
 class game {
 public:
     // Current map and save formats. Each reader handles older versions too.
-    enum { MapVersion = MAP_FORMAT_SHADOW_OF_DEATH, SavedGameVersion = 42 };
+    enum { MapVersion = MAP_FORMAT_SHADOW_OF_DEATH, SavedGameVersion = 43 };
 
     game();
     ~game();
@@ -660,7 +655,7 @@ public:
     i8 bNewCampaignStarted;
     // Transfers, autosaves and player-exit saves leave this name unchanged.
     // Loading a game restores it from the saved header.
-    char cGameFilename[GAME_PATH_SIZE];
+    utf8::Text cGameFilename;
     i8 numPlayers;
     i8 numDeadPlayers;
     i8 playerDead[kNumPlayers];
@@ -733,7 +728,7 @@ public:
     char numObelisks;
     // Each obelisk records one visit bit per player.
     char obeliskPool[MAX_OBELISKS_ON_MAP];
-    char cCurRumour[0x12d];
+    utf8::Text cCurRumour;
     bool rumourAllocInfo[RANDOM_TAVERN_RUMOUR_COUNT];
     typedef std::vector<TRumour> TRumourList;
     TRumourList MapRumours;
@@ -786,7 +781,7 @@ public:
                               bool bUpdate);
     i32 ProcessIconSelect(i32 codeY, bool bRightMouse);
     bool IsLocalHuman(i32 gamePos) const;
-    const char* GetPlayerName(i32 gamePos);
+    utf8::View GetPlayerName(i32 gamePos);
     playerData* GetLocalPlayer();
     i32 GetLocalPlayerGamePos() const;
     i32 GetGamePosFromDPID(u32 dpid) const;
@@ -797,9 +792,9 @@ public:
     SpellID GetRandomSpell(const i32 spell_level);
     // Human players may have a preselected hero in this optional array.
     void CreateTownHeroes(THeroID* startingHeroIds);
-    static i32 saveString(TAbstractFile* outfile, std::string& s);
+    static i32 saveString(TAbstractFile* outfile, utf8::View text);
     static i32 saveString(TAbstractFile* outfile, const MapText& text);
-    static i32 loadString(TAbstractFile* infile, std::string& s);
+    static i32 loadString(TAbstractFile* infile, utf8::Text& text);
     static i32 loadString(TAbstractFile* infile, MapText& text);
 
 private:
@@ -855,7 +850,7 @@ public:
     void SetupAdjacentMons();
     void ShowComputerScreen();
     // Hotseat shows the turn banner before handing control to another player.
-    void WaitForPlayer(char* cText, i32 iPlayer);
+    void WaitForPlayer(utf8::View cText, i32 iPlayer);
     i32 TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                          bool inGame, bool makeOrig);
     i32 ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
@@ -864,7 +859,7 @@ public:
     void ShowHeroesLogo();
     void SetMapSize(i32 width, i32 height);
     void CheckForTimeEvent();
-    void GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message);
+    void GiveTimeEventReward(const TTimedEvent& thisEvent, utf8::View message);
     void CheckForTownEvent();
     void GiveTownEventReward(const TTownEvent& thisEvent);
     bool IsHuman(i32 gamePos) const;
@@ -882,8 +877,8 @@ private:
     i32 LoadHeroPool(TAbstractFile* infile, i32 saveVersion);
 
 public:
-    i32 LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad);
-    bool SaveGame(const char* filename, bool bDetermineSuffix,
+    i32 LoadGame(utf8::View filename, i32 bIsOrigData, i32 bIsQuickLoad);
+    bool SaveGame(utf8::View filename, bool bDetermineSuffix,
                   bool bCampaignWinMode, bool compressIt, bool xferFile);
 
 private:
@@ -905,14 +900,14 @@ public:
     void GiveTroopsToNeutralTown(i32 iTownId);
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
-    void start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+    void start_map(TMapInput input, THeroID* playerHeroFaces,
                    t_scenario* campaignContext, type_game_type gameType);
-    bool NewMap(const char* mapPath, const char* mapName,
+    bool NewMap(utf8::View mapPath, utf8::View mapName,
                 THeroID* playerHeroFaces, type_game_type gameType);
     void SetupFirstPlayer();
-    bool load_map(TAbstractFile& mapFile);
+    bool load_map(TMapInput input);
     void applyMapHeaderAvailability();
-    void readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion);
+    void readMapHeroSetups(TMapInput input, i32 mapVersion);
 
     void set_recruits();
     void RandomizeHolyGrail();
@@ -937,7 +932,7 @@ public:
     void replace_recruit(i32 playerPos, i32 recruitSlot);
     bool GrowCoverOfDarkness();
     void initialize_new_game(i32 difficulty, i32 campaignMap,
-                             NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile);
+                             NewSMapHeader* psMapHeaderDefault);
     void ResetGame(i32 difficulty, i32 campaignMap, NewSMapHeader* defaultMapHeader);
 
 private:
@@ -1140,7 +1135,7 @@ public:
     i32 GetCurrTownId() { return gpCurPlayer->currTown; }
     bool TownAlreadyBuiltOn(i32 id) const;
 
-    const char* GetTownName(i32 iTownId) const
+    utf8::View GetTownName(i32 iTownId) const
     {
         return GetTown(iTownId)->get_name();
     }
@@ -1188,17 +1183,17 @@ public:
     i32 GetNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
     NewmapCell* get_cell(type_point point);
-    void GetLossConditionText(char* rText);
-    void GetVictoryConditionText(char* rText);
-    i32 GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos);
+    void GetLossConditionText(utf8::Text& rText);
+    void GetVictoryConditionText(utf8::Text& rText);
+    i32 GetSideDesc(utf8::Text& rText, i32 iStartPos, i32 iEndPos);
 };
 
 // ConvertObject picks the replacement sprite by resource ID or town type.
-extern const char* gResourceSpriteFilenames[NUM_RESOURCES];
-extern const char* gArtifactSpritePrefix;
-extern const char* gTownSpriteNames[kNumTownTypes];
-extern const char* gCastleSpriteNames[kNumTownTypes];
-extern const char* gCapitolSpriteNames[kNumTownTypes];
+extern utf8::View gResourceSpriteFilenames[NUM_RESOURCES];
+extern utf8::View gArtifactSpritePrefix;
+extern utf8::View gTownSpriteNames[kNumTownTypes];
+extern utf8::View gCastleSpriteNames[kNumTownTypes];
+extern utf8::View gCapitolSpriteNames[kNumTownTypes];
 // LoadRemote preserves the current week and month events across a reload.
 // The week values follow PerWeek and DoNewTurn.
 enum type_week_type {
@@ -1255,7 +1250,6 @@ void StartAITheme();
 // Local player position for all other protocols.
 extern i32 giThisGamePos;
 
-void DebugOut(char* format, ...);
 bool InitializeRandomTavernText();
 void ComputeUALoc(i32 whichPlayer);
 
@@ -1315,36 +1309,33 @@ class TCheatCode {
 public:
     TCheatCode();
 
-    TCheatCode(const char* _code) { encode(_code); }
+    TCheatCode(utf8::View _code) { encode(_code); }
 
-    bool compare(const char* arg) const
+    bool compare(utf8::View arg) const
     {
         return compareIgnoringCase(code, arg) == 0;
     }
-    const char* GetCode() const;
+    utf8::View GetCode() const;
 
 private:
-    void encode(const char* _code);
-    static const char* a;
-    static const char* b;
-    char code[200];
+    void encode(utf8::View _code);
+    utf8::Text code;
 };
 
-// Substitute letters and preserve other characters. Leave room for the
-// terminator even if the input fills the entire array.
-inline void TCheatCode::encode(const char* _code)
+// Only ASCII letters participate in the substitution.
+inline void TCheatCode::encode(utf8::View input)
 {
-    i32 i;
-    i32 length = strlen(_code);
-    if (length > static_cast<i32>(sizeof code - 1))
-        length = sizeof code - 1;
-    for (i = 0; i < length; i++) {
-        if (isalpha(_code[i]))
-            code[i] = b[tolower(_code[i]) - 'a'];
-        else
-            code[i] = _code[i];
+    code.clear();
+    size_t at = 0;
+    const auto size = input.size();
+    while (at < size) {
+        u32 c = input.nextCharacter(at);
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
+        if (c >= 'a' && c <= 'z')
+            c = 'a' + (c - 'a' + 13) % 26;
+        code.append(c);
     }
-    code[i] = 0;
 }
 
 #endif

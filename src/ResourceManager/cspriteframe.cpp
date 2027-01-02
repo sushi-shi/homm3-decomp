@@ -38,7 +38,7 @@ CSpriteFrame::CSpriteFrame()
 {
 }
 
-CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
+CSpriteFrame::CSpriteFrame(utf8::View name, i32 w, i32 h,
                            TPixel* data, i32 csize,
                            TEncodingMethod encoding)
     : resource(name, RType_sprite),
@@ -53,7 +53,7 @@ CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
         memcpy(map, data, DataSize);
 }
 
-CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
+CSpriteFrame::CSpriteFrame(utf8::View name, i32 w, i32 h,
                            TPixel* data, i32 csize,
                            TEncodingMethod encoding,
                            i32 cw, i32 ch, i32 cx, i32 cy)
@@ -70,7 +70,7 @@ CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
         memcpy(map, data, DataSize);
 }
 
-CSpriteFrame::CSpriteFrame(const char* name, bool cropped)
+CSpriteFrame::CSpriteFrame(utf8::View name, bool cropped)
     : resource(name, RType_sprite),
       DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
       Width(0), Height(0), CroppedWidth(0), CroppedHeight(0),
@@ -151,7 +151,7 @@ i32 CSpriteFrame::get_memory_usage() const
 }
 
 // Convert the PCX to tightly packed rows, top row first.
-i32 CSpriteFrame::importPCXFile(const char* filename)
+i32 CSpriteFrame::importPCXFile(utf8::View filename)
 {
     imgdes pcxfile;
     i32 result;
@@ -194,7 +194,7 @@ i32 CSpriteFrame::importPCXFile(const char* filename)
 //   ........    bottomoff = 1
 //   ^^    ^^
 // leftoff  rightoff
-i32 CSpriteFrame::importCroppedPCXFile(const char* filename)
+i32 CSpriteFrame::importCroppedPCXFile(utf8::View filename)
 {
     imgdes pcxfile;
     i32 result;

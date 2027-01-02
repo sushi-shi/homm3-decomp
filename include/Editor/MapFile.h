@@ -6,6 +6,8 @@
 #ifndef HOMM3_EDITOR_MAPFILE_H
 #define HOMM3_EDITOR_MAPFILE_H
 
+#include "Platform/Utf8.h"
+
 #include <memory>
 #include <streambuf>
 #include <string>
@@ -21,7 +23,7 @@ public:
     TMapDocLoadFailure();
 
 protected:
-    explicit TMapDocLoadFailure(const std::string& message) : TRuntimeError(message) {}
+    explicit TMapDocLoadFailure(const utf8::Text& message) : TRuntimeError(message) {}
 };
 
 // A map file of a format the editor does not know.
@@ -38,14 +40,16 @@ private:
 };
 
 // The unpacked stream, for the document, the random maps and the tests.
-std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf);
+std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf,
+                                const textimport::Map& text);
 void writeMap(const TGameMap& map, std::streambuf* pStreamBuf);
 
 // The same, packed as a map file holds it.
-std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data);
+std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data,
+                                  const utf8::Text& path = {});
 std::string packMap(const TGameMap& map);
 
-std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const std::string& pathName);
-void saveMap(const TGameMap& map, const std::string& pathName);
+std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const utf8::Text& pathName);
+void saveMap(const TGameMap& map, const utf8::Text& pathName);
 
 #endif

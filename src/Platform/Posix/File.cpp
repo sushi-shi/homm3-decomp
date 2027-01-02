@@ -1,11 +1,11 @@
 #include "Platform/File.h"
+#include "Platform/Utf8.h"
 #include "Platform/GzFile.h"
 #include "Platform/Time.h"
 
 #include "../Files.h"
 #include "../Host.h"
 #include "../Session.h"
-#include "../System.h"
 #include "../Window.h"
 #include "text_compare.h"
 
@@ -126,16 +126,10 @@ void append(std::vector<std::string>& out, const std::vector<std::string>& compo
     }
 }
 
-// The game's own folders are ASCII. A backslash right after a byte above
-// 0x80 is therefore the second byte of a double-byte character in a saved
-// game's or a map's name, as in Big5's A5 5C, whatever the language is now.
 std::string withSlashes(const char* gamePath)
 {
     std::string path(gamePath);
-    for (std::string::size_type i = 0; i < path.size(); ++i) {
-        if (path[i] == '\\' && (i == 0 || static_cast<u8>(path[i - 1]) <= 0x80))
-            path[i] = '/';
-    }
+    std::replace(path.begin(), path.end(), '\\', '/');
     return path;
 }
 
@@ -164,9 +158,7 @@ Parsed parse(const char* gamePath)
     }
     if (!top)
         parsed.components = g_currentFolder;
-    std::vector<std::string> names = split(path);
-    std::transform(names.begin(), names.end(), names.begin(), platform::system::hostName);
-    append(parsed.components, names);
+    append(parsed.components, split(path));
     return parsed;
 }
 
@@ -267,20 +259,12 @@ std::optional<std::string> spellForReading(const Parsed& parsed)
     return std::nullopt;
 }
 
-std::string lowered(const std::string& text)
-{
-    std::string result = text;
-    for (char& value : result)
-        value = static_cast<char>(foldCase(value));
-    return result;
-}
-
 bool wildcard(const char* pattern, const char* name)
 {
     if (*pattern == '\0')
         return *name == '\0';
     if (*pattern == '*') {
-        for (const char* rest = name;; ++rest) {
+        for (const char* rest = name;; rest += utf8::length(rest)) {
             if (wildcard(pattern + 1, rest))
                 return true;
             if (*rest == '\0')
@@ -289,9 +273,9 @@ bool wildcard(const char* pattern, const char* name)
     }
     if (*name == '\0')
         return false;
-    if (*pattern != '?' && foldCase(*pattern) != foldCase(*name))
-        return false;
-    return wildcard(pattern + 1, name + 1);
+    if (*pattern == '?')
+        return wildcard(pattern + 1, name + utf8::length(name));
+    return foldCase(*pattern) == foldCase(*name) && wildcard(pattern + 1, name + 1);
 }
 
 // What a mode of fopen or gzopen does with the file:
@@ -321,7 +305,7 @@ std::string platform::files::currentFolder()
 {
     std::string folder = kGameFolder;
     for (const std::string& component : g_currentFolder)
-        folder += "\\" + platform::system::gameName(component);
+        folder += "\\" + component;
     return folder;
 }
 
@@ -377,7 +361,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<Entry> entries;
     if (parsed.components.empty())
         return entries;
-    std::string pattern = platform::system::gameName(parsed.components.back());
+    const std::string pattern = parsed.components.back();
     parsed.components.pop_back();
 
     std::vector<std::string> folders;
@@ -392,7 +376,7 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             folders.push_back(spelled);
     }
 
-    std::vector<std::string> seen;
+    std::vector<utf8::Text> seen;
     for (const std::string& folder : folders) {
         DIR* listing = opendir(folder.c_str());
         // The game lists folders that need not exist.
@@ -400,10 +384,10 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             continue;
         platform::session::noteRead(folder);
         while (const dirent* item = readdir(listing)) {
-            std::string name = platform::system::gameName(item->d_name);
-            if (!matches(pattern.c_str(), name.c_str()))
+            const auto name = utf8::View::parse(item->d_name);
+            if (!name || !matches(pattern.c_str(), name.c_str()))
                 continue;
-            std::string key = lowered(name);
+            const auto key = utf8::Text::lowerAscii(name);
             if (std::find(seen.begin(), seen.end(), key) != seen.end())
                 continue;
             struct stat status;
@@ -425,28 +409,14 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     }
     // NTFS lists a folder in the order of its upper-cased names.
     std::sort(entries.begin(), entries.end(), [](const Entry& left, const Entry& right) {
-        return lowered(left.name) < lowered(right.name);
+        return utf8::Text::lowerAscii(left.name) < utf8::Text::lowerAscii(right.name);
     });
     return entries;
 }
 
-bool platform::resolvePath(const char* path, char* buffer, size_t size)
+utf8::Text platform::absolutePath(utf8::View path)
 {
-    Parsed parsed = parse(path);
-    const std::optional<std::string> found = spellForReading(parsed);
-    std::string result = found ? *found : spellForWriting(parsed, false);
-    if (hasDrive(result))
-        result.insert(0, "/");
-    if (result.size() >= size)
-        return false;
-    result.copy(buffer, result.size());
-    buffer[result.size()] = 0;
-    return found.has_value();
-}
-
-std::string platform::absolutePath(const char* path)
-{
-    std::string text = withSlashes(path);
+    std::string text = withSlashes(path.c_str());
     const bool trailing = !text.empty() && text.back() == '/';
     std::string drive;
     if (text.empty() || text[0] != '/') {
@@ -466,32 +436,32 @@ std::string platform::absolutePath(const char* path)
         result += "/" + component;
     if (components.empty() || trailing)
         result += "/";
-    return result;
+    return utf8::Text::fromBytes(std::move(result));
 }
 
 // A host path starts with '/', and one with a drive has it behind that.
-std::string platform::gamePathOf(const std::string& systemPath)
+utf8::Text platform::gamePathOf(const utf8::Text& systemPath)
 {
-    std::string path = systemPath;
+    std::string path = systemPath.bytes();
     if (hasDrive(path)) {
         std::replace(path.begin(), path.end(), '\\', '/');
         path.insert(0, "/");
     }
-    return path;
+    return utf8::Text::fromBytes(std::move(path));
 }
 
-std::string platform::systemPathOf(const std::string& gamePath)
+utf8::Text platform::systemPathOf(utf8::View gamePath)
 {
     const Parsed parsed = parse(gamePath.c_str());
     const std::optional<std::string> found = spellForReading(parsed);
-    return found ? *found : spellForWriting(parsed, false);
+    return utf8::Text::fromBytes(found ? *found : spellForWriting(parsed, false));
 }
 
 // The installed game is never written: "r+" of one of its files opens it
 // for reading only, which is all the game does with them.
-FILE* platform::openFile(const char* path, const char* mode)
+FILE* platform::openFile(utf8::View path, const char* mode)
 {
-    const Parsed parsed = parse(path);
+    const Parsed parsed = parse(path.c_str());
     const Access access = accessOf(mode);
     if (access == Access::Create) {
         const std::string written = spellForWriting(parsed, true);
@@ -517,9 +487,9 @@ void platform::beforeLoading()
 // zlib opens the file itself: its mode is not one of fopen's. A saved
 // game's "wb6+" has the compression level in it, and a Mac's fopen
 // ignores the level and all that follows.
-gzFile platform::openGzFile(const char* path, const char* mode)
+gzFile platform::openGzFile(utf8::View path, const char* mode)
 {
-    const Parsed parsed = parse(path);
+    const Parsed parsed = parse(path.c_str());
     if (accessOf(mode) != Access::Create) {
         const std::optional<std::string> found = spellForReading(parsed);
         return found ? gzopen(found->c_str(), mode) : nullptr;

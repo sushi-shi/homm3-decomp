@@ -3,6 +3,8 @@
 #ifndef HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 #define HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 
+#include "Platform/Utf8.h"
+
 #include "fixed_ints.h"
 #include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
@@ -28,8 +30,8 @@ public:
     dialogs::Edit& _m_descriptionEdit = get<dialogs::Edit>(IDC_MAP_DESCRIPTION_EDIT);
     dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_MAP_NAME_EDIT);
     i32 _m_difficulty;
-    std::string _m_description;
-    std::string _m_name;
+    utf8::Text _m_description;
+    utf8::Text _m_name;
     i32 _m_bTwoLevel;
     i32 _m_version;
     dialogs::Button& _m_abRadio = get<dialogs::Button>(IDC_VERSION_AB_RADIO);

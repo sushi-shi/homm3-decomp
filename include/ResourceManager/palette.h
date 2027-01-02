@@ -1,6 +1,7 @@
 #ifndef HOMM3_PALETTE_H
 #define HOMM3_PALETTE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "hsv.h"
 #include "resource.h"
@@ -57,7 +58,7 @@ public:
     TPalette16(const TPalette24& p24);
     TPalette16(const TRGBA* rgba);
     TPalette16(const tagRGBQUAD* quad);
-    TPalette16(const char* name, const TPalette24& p24);
+    TPalette16(utf8::View name, const TPalette24& p24);
     TPalette16(const tagRGBQUAD* quad, i32 rbits, i32 rshift,
                i32 gbits, i32 gshift, i32 bbits, i32 bshift);
     TPalette16(const TPalette24& p24,
@@ -66,7 +67,7 @@ public:
     TPalette16(const TRGBA* rgba,
                i32 rbits, i32 rshift, i32 gbits, i32 gshift,
                i32 bbits, i32 bshift);
-    TPalette16(const char* name, const TPalette24& p24,
+    TPalette16(utf8::View name, const TPalette24& p24,
                i32 rbits, i32 rshift, i32 gbits, i32 gshift,
                i32 bbits, i32 bshift);
 

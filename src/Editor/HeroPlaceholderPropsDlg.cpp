@@ -8,7 +8,7 @@
 
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/HeroPlaceholderPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Player.h"
@@ -56,7 +56,7 @@ i32 THeroPlaceholderPropsDlg::run()
 // with none, the specific hero radio is disabled too.
 void THeroPlaceholderPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pNewPlaceholder->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pNewPlaceholder->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_OWNER_COMBO_STATIC).setText(SHeroPlaceholderPropsDlgText::kOwnerStaticStr);
@@ -119,7 +119,7 @@ void THeroPlaceholderPropsDlg::onInit()
         _m_heroCombo.enable(false);
         if (_m_classCombo.count() == 0)
             _m_specificHeroRadio.enable(false);
-        _m_powerRatingEdit.setText(std::to_string(i32(_m_pNewPlaceholder->getPowerRank())));
+        _m_powerRatingEdit.setText(utf8::Text::number(i32(_m_pNewPlaceholder->getPowerRank())));
     }
 }
 
@@ -140,9 +140,7 @@ void THeroPlaceholderPropsDlg::onOK()
     } else {
         if (_m_pNewPlaceholder->hasHeroID())
             _m_pNewMap->clearPlaceholderHeroID(_m_bSecondLayer, _m_objectID);
-        i32 powerRank = 0;
-        std::string text = _m_powerRatingEdit.text();
-        sscanf(text.c_str(), "%d", &powerRank);
+        i32 powerRank = utf8::integer(_m_powerRatingEdit.text());
         powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         _m_pNewPlaceholder->setPowerRank(powerRank);
     }
@@ -191,7 +189,7 @@ void THeroPlaceholderPropsDlg::OnHeroRadio()
         _m_powerRatingStatic.enable();
         _m_powerRatingEdit.enable();
         _m_powerRatingSpin.enable();
-        _m_powerRatingEdit.setText(std::to_string(THeroPlaceholder::s_kMinPowerRank));
+        _m_powerRatingEdit.setText(utf8::Text::number(THeroPlaceholder::s_kMinPowerRank));
     }
 }
 
@@ -199,12 +197,10 @@ void THeroPlaceholderPropsDlg::OnHeroRadio()
 // text that is not a number.
 void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
 {
-    i32 powerRank = 0;
-    std::string text = _m_powerRatingEdit.text();
-    sscanf(text.c_str(), "%d", &powerRank);
+    i32 powerRank = utf8::integer(_m_powerRatingEdit.text());
     if (powerRank < THeroPlaceholder::s_kMinPowerRank || powerRank > THeroPlaceholder::s_kMaxPowerRank) {
         powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
-        _m_powerRatingEdit.setText(std::to_string(powerRank));
+        _m_powerRatingEdit.setText(utf8::Text::number(powerRank));
     }
 }
 

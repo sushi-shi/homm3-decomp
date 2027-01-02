@@ -1,6 +1,7 @@
 #ifndef HOMM3_TEXTNTRY_H
 #define HOMM3_TEXTNTRY_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "textwdgt.h"
 
@@ -24,19 +25,19 @@ public:
     textEntryWidget();
     textEntryWidget(i32 textEntryWidgetX, i32 textEntryWidgetY,
                     i32 textEntryWidgetWidth, i32 textEntryWidgetHeight,
-                    i32 textStringSize, const char* textString, const char* textFontName,
-                    i32 color, u32 justification, const char* backgroundIconName,
+                    i32 textStringSize, utf8::View textString, utf8::View textFontName,
+                    i32 color, u32 justification, utf8::View backgroundIconName,
                     i32 textBackgroundFrame, i32 textEntryWidgetId,
                     i32 textEntryWidgetStyle, i32 iReadType,
                     i32 textInsetX, i32 textInsetY);
     virtual ~textEntryWidget();
     virtual i32 Main(message& msg);
     virtual void Draw() const;
-    void SetupDisplayString(const char* cCore, u16 inCursorIndex);
+    void SetupDisplayString(utf8::View cCore, u16 inCursorIndex);
     Bitmap816* textBack;
     CTextEntrySave* saveBack;
-    u16 cursorIndex; // insertion point in Text
-    u16 bufferSize;
+    u16 cursorIndex; // UTF-8 byte offset of the insertion point in Text
+    u16 bufferSize; // characters including the terminator
     i16 textWidth;
     i16 textHeight;
     i16 textX;
@@ -45,13 +46,13 @@ public:
     i16 attributes;
     // Retail bug: neither constructor initializes the scrolling mode.
     i16 type;
-    i16 displayOffset; // first character shown
+    i16 displayOffset; // UTF-8 byte offset of the first character shown
     i8 cursorFlashOn;
     bool focus;
     char GetCharPressed(message& msg);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
-    virtual void SetText(const char* new_text);
+    virtual void SetText(utf8::View new_text);
     virtual void SetFocus(bool state);
     virtual i32 OnKeyPress(message& msg);
     virtual bool IgnoreKey(message& msg);

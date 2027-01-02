@@ -2,6 +2,9 @@
 
 [Format index](README.md) | [Save order](saves.md) | [Object pools](save-world.md#object-pools)
 
+For the port's current names and byte counts see [UTF-8 saves](saves.md#utf-8-saves).
+The following layouts describe the original releases.
+
 These records immediately follow the obelisk table. Only towns have a
 count in front of them. Hero **slots** include heroes who are not on
 the map. All thresholds below are save revisions.

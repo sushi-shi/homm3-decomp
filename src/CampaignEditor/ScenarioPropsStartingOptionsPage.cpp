@@ -12,7 +12,7 @@
 #include "artifact.h"
 #include "artifact_type.h"
 #include "sskilltraits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameResource.h"
 #include "CampaignEditor/Hero.h"
 #include "Editor/Player.h"
@@ -30,7 +30,7 @@ class TGetScenarioStartingBonusNameFunc : private TScenarioStartingBonus::TVisit
 public:
     TGetScenarioStartingBonusNameFunc(const TScenario& scenario, i32 player);
 
-    string operator()(const TScenarioStartingBonus& bonus);
+    utf8::Text operator()(const TScenarioStartingBonus& bonus);
 
 private:
     void visit(const TScenarioBonusSpell& bonus) override;
@@ -42,13 +42,13 @@ private:
     void visit(const TScenarioBonusSecondarySkill& bonus) override;
     void visit(const TScenarioBonusResource& bonus) override;
 
-    string _getHeroName(const TScenarioHeroBonus& bonus) const;
+    utf8::Text _getHeroName(const TScenarioHeroBonus& bonus) const;
     // The player whose bonuses these are (hero names, main town buildings).
     const TCampaignScenarioMap::TPlayerInfo& _getPlayer() const { return _m_scenario.getMap()->getPlayer(_m_player); }
 
     const TScenario& _m_scenario;
     i32 _m_player;
-    string _m_name;
+    utf8::Text _m_name;
 };
 
 // One option type's controls: a panel of the page.
@@ -213,13 +213,13 @@ TGetScenarioStartingBonusNameFunc::TGetScenarioStartingBonusNameFunc(const TScen
 {
 }
 
-string TGetScenarioStartingBonusNameFunc::operator()(const TScenarioStartingBonus& bonus)
+utf8::Text TGetScenarioStartingBonusNameFunc::operator()(const TScenarioStartingBonus& bonus)
 {
     bonus.accept(*this);
     return _m_name;
 }
 
-string TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus& bonus) const
+utf8::Text TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus& bonus) const
 {
     i32 hero = bonus.getHero();
     if (hero == kMostPowerfulHero)
@@ -228,86 +228,86 @@ string TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus&
         return kGeneratedHeroStr;
     // A hero whom the player does not have can only be in a file of another
     // program.
-    const map<i32, string>::const_iterator it = _getPlayer().getHeroes().find(hero);
+    const map<i32, utf8::Text>::const_iterator it = _getPlayer().getHeroes().find(hero);
     return it != _getPlayer().getHeroes().end() ? it->second : _m_scenario.getMap()->getHeroName(hero);
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
 {
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
-                                  TFormattedStdString(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name).c_str(),
-                                  _getHeroName(bonus).c_str());
+    _m_name = language::FormatText(kGiveBonusToFormatStr,
+                                  language::FormatText(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name),
+                                  _getHeroName(bonus));
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonus)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[bonus.getStack().getCreatureType()];
     u32 quantity = bonus.getStack().getQuantity();
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
-                                  TFormattedStdString("%d %s", quantity,
-                                                      quantity == 1 ? traits.m_name : traits.m_plural_name).c_str(),
-                                  _getHeroName(bonus).c_str());
+    _m_name = language::FormatText(kGiveBonusToFormatStr,
+                                  language::FormatText("%d %s", quantity,
+                                                      quantity == 1 ? traits.m_name : traits.m_plural_name),
+                                  _getHeroName(bonus));
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusBuilding& bonus)
 {
     // Only in a file of another program can the town lack the building.
     i32 townType = _getPlayer().getMainTownType();
-    const char* pName = townType != eTownNeutral
+    utf8::View pName = townType != eTownNeutral
         ? akTownTypeTraits[townType].m_akBuildingTraits[bonus.getBuilding()].m_pName : NULL;
-    _m_name = TFormattedStdString(kBuildingBonusFmtStr, pName != NULL ? pName : "");
+    _m_name = language::FormatText(kBuildingBonusFmtStr, pName != NULL ? pName : "");
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusArtifact& bonus)
 {
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr, akArtifactTraits[bonus.getArtifact()].m_name,
-                                  _getHeroName(bonus).c_str());
+    _m_name = language::FormatText(kGiveBonusToFormatStr, akArtifactTraits[bonus.getArtifact()].m_name,
+                                  _getHeroName(bonus));
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& bonus)
 {
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
-                                  TFormattedStdString("%s %s", akSpellTraits[bonus.getSpell()].m_name,
-                                                      akArtifactTraits[eArtifactSpellScroll].m_name).c_str(),
-                                  _getHeroName(bonus).c_str());
+    _m_name = language::FormatText(kGiveBonusToFormatStr,
+                                  language::FormatText("%s %s", akSpellTraits[bonus.getSpell()].m_name,
+                                                      akArtifactTraits[eArtifactSpellScroll].m_name),
+                                  _getHeroName(bonus));
 }
 
 // The skills the bonus raises: "+2 Attack, +1 Knowledge".
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& bonus)
 {
-    string skills;
+    utf8::Text skills;
     for (u32 skill = 0; skill < kNumPrimarySkills; ++skill) {
         const u32 quantity = bonus.getSkills()[skill];
         if (quantity > 0)
-            skills += TFormattedStdString(skills.empty() ? "+%d %s" : ", +%d %s", quantity,
+            skills += language::FormatText(skills.empty() ? utf8::View("+%d %s") : utf8::View(", +%d %s"), quantity,
                                           akHeroPrimarySkillTraits[skill].m_name);
     }
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr, skills.c_str(), _getHeroName(bonus).c_str());
+    _m_name = language::FormatText(kGiveBonusToFormatStr, skills, _getHeroName(bonus));
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSecondarySkill& bonus)
 {
-    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
-                                  TFormattedStdString("%s %s",
+    _m_name = language::FormatText(kGiveBonusToFormatStr,
+                                  language::FormatText("%s %s",
                                                       akHeroSkillMasteryTraits[bonus.getLevel() - eMasteryBasic].m_name,
-                                                      akSSkillTraits[bonus.getSkill()].m_name).c_str(),
-                                  _getHeroName(bonus).c_str());
+                                                      akSSkillTraits[bonus.getSkill()].m_name),
+                                  _getHeroName(bonus));
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusResource& bonus)
 {
-    string resource;
+    utf8::Text resource;
     if (bonus.getResource() == kWoodAndOre)
-        resource = TFormattedStdString("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
+        resource = language::FormatText("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
                                        akGameResourceTypeTraits[eResourceOre].m_name);
     else if (bonus.getResource() == kRareResources)
-        resource = TFormattedStdString("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
+        resource = language::FormatText("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
                                        akGameResourceTypeTraits[eResourceSulfur].m_name,
                                        akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
                                        akGameResourceTypeTraits[eResourceGems].m_name);
     else
         resource = akGameResourceTypeTraits[bonus.getResource()].m_name;
-    _m_name = TFormattedStdString(kRecipientBonusFmtStr, bonus.getAmount(), resource.c_str());
+    _m_name = language::FormatText(kRecipientBonusFmtStr, bonus.getAmount(), resource);
 }
 
 TScenarioOptionsBonusDlg::TScenarioOptionsBonusDlg(const TScenario& scenario, i32 campaignVersion)
@@ -600,7 +600,7 @@ void TScenarioOptionsCrossoverScenarioDlg::_insertChoice(i32 index,
     const TCampaignScenarioMap* pMap = _m_campaign.getScenario(choice.getScenario()).getMap();
     const TCampaignMapTraits::TRegionTraits& region = _m_campaign.getMapTraits().m_akRegionTraits[choice.getScenario()];
     _m_choiceList.insert(
-        index, TFormattedStdString("%s - %s\t%s", pMap->m_name.c_str(),
+        index, language::FormatText("%s - %s\t%s", pMap->m_name,
                                 region.m_name,
                                 akPlayerTraits[choice.getPlayer()].m_pName));
     _m_choices.insert(_m_choices.begin() + index, choice);
@@ -796,10 +796,10 @@ bool TScenarioOptionsStartingHeroDlg::isAvailable() const
 void TScenarioOptionsStartingHeroDlg::_insertChoice(i32 index, const TScenarioOptionsStartingHero::TChoice& choice)
 {
     _m_choiceList.insert(
-        index, TFormattedStdString("%s\t%s",
+        index, language::FormatText("%s\t%s",
                                 choice.getHero() == TScenarioOptionsStartingHero::kRandomHero
                                     ? kRandomHeroStr
-                                    : _m_scenario.getMap()->getHeroName(choice.getHero()).c_str(),
+                                    : _m_scenario.getMap()->getHeroName(choice.getHero()),
                                 akPlayerTraits[choice.getPlayer()].m_pName));
     _m_choices.insert(_m_choices.begin() + index, choice);
     if (choice.getHero() == TScenarioOptionsStartingHero::kRandomHero)

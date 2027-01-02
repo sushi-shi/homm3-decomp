@@ -114,10 +114,10 @@ class Catalogs(unittest.TestCase):
 
     def test_what_cannot_be_read_is_an_error(self):
         good = self.catalog().write()
-        for bad in (b'', good.replace(b'TEXTS 1', b'TEXTS 2'), good.replace(b'map\ten', b'maps\ten'),
+        for bad in (b'', good.replace(b'TEXTS 2', b'TEXTS 1'), good.replace(b'map\ten', b'maps\ten'),
                     good.replace(b'\\\\', b'\\x'), good + b'map.name\t1\tshort mark\n',
-                    good + b'map.name\t0000000000000001\ttwice\n', good + b'\xff\n',
-                    b'HOMM3 MAP TEXTS 1\nmap.name\t0000000000000001\tno language\n'):
+                    good + b'map.name\t0000000000000001\t0000000000000001\ttwice\n', good + b'\xff\n',
+                    b'HOMM3 MAP TEXTS 2\nmap.name\t0000000000000001\t0000000000000001\tno language\n'):
             with self.assertRaises(map_catalog.Damaged, msg=bad[:60]):
                 map_catalog.read(bad)
 
@@ -254,13 +254,21 @@ class AuthorsTool(unittest.TestCase):
             self.assertEqual(found['event.1.message'], RUSSIAN['event.1.message'])
         self.run_tool('insert', self.map, self.folder / 'Small.ru.po')
 
+    def test_merge_utf8_without_a_release_codepage(self):
+        copy = self.folder / 'Japanese.h3m'
+        title = 'Łódź 世界 😃'
+        copy.write_bytes(member(MapWriter(words={'map.name': title}, codepage='utf-8').out))
+        self.run_tool('merge', self.map, copy, '--to', 'ja')
+        _, entries = map_catalog.read_po((self.folder / 'Small.ja.po').read_bytes())
+        self.assertIn(('map.name', title), [(code, text) for code, _, text, _ in entries])
+
     def test_what_check_finds(self):
         self.run_tool('extract', self.map, '--to', 'fr')
         po = self.folder / 'Small.fr.po'
         for code, text, problem in (
                 ('map.name', 'Un {nom', 'braces'), ('map.name', 'Un %s', 'conversions'),
                 ('hero.7.name', 'Bien trop long', 'at most 12'),
-                ('rumour.1', '\u0416', 'code page 1252'), ('no.such.text', 'Rien', 'no such text')):
+                ('no.such.text', 'Rien', 'no such text')):
             self.run_tool('extract', self.map, '--to', 'fr')
             self.translated(po, {code: text})
             if code == 'no.such.text':
@@ -269,6 +277,56 @@ class AuthorsTool(unittest.TestCase):
             self.assertIn(problem, self.run_tool('check', self.map, po, fails=True))
             self.assertIn('nothing was written', self.run_tool('insert', self.map, po, fails=True))
             po.unlink()
+
+    def test_explicit_codepage_applies_to_bytes_that_also_form_utf8(self):
+        title = '魔'
+        data = member(MapWriter(words={'map.name': title}, codepage='cp936').out)
+        self.map.write_bytes(data)
+        self.assertEqual(map_texts.Map(self.map).originals['map.name'], 'ħ')
+        self.assertEqual(map_texts.Map(self.map, codepage=936).originals['map.name'], title)
+        self.map.write_bytes(map_catalog.with_catalog(data, map_catalog.Catalog('zh', 936)))
+        self.assertEqual(map_texts.Map(self.map).originals['map.name'], title)
+
+    def test_catalog_matches_the_original_on_disk_and_in_a_utf8_save(self):
+        title = '魔'
+        raw = map_text.fingerprint(title.encode('cp936'))
+        converted = map_text.fingerprint(title.encode())
+        data = member(MapWriter(words={'map.name': title}, codepage='cp936').out)
+        catalog = map_catalog.Catalog('zh', 936)
+        catalog.languages['en'] = {'map.name': (raw, 'Magic')}
+        held = map_catalog.in_file(map_catalog.with_catalog(data, catalog))
+        self.assertEqual(held.languages['en']['map.name'], (raw, 'Magic'))
+        self.assertEqual(held.utf8_marks, {('map.name', raw): converted})
+        self.assertEqual(map_catalog.read(held.write()), held)
+
+    def test_hero_mark_uses_the_same_scalar_limit_as_the_game(self):
+        for encoding, page in (('utf-8', 65001), ('cp1251', 1251)):
+            with self.subTest(page=page):
+                name = 'Александровна'
+                raw = map_text.fingerprint(name.encode(encoding))
+                words = {'hero.7.name': name, 'map.name': name}
+                data = member(MapWriter(words=words, codepage=encoding).out)
+                catalog = map_catalog.Catalog('ru', page)
+                catalog.languages['en'] = {code: (raw, 'Alex') for code in words}
+                held = map_catalog.in_file(map_catalog.with_catalog(data, catalog))
+                self.assertEqual(held.utf8_marks['hero.7.name', raw], map_text.fingerprint(name[:12].encode()))
+                self.assertEqual(held.utf8_marks.get(('map.name', raw), raw), map_text.fingerprint(name.encode()))
+                self.assertEqual(map_catalog.read(held.write()), held)
+
+    def test_utf8_map_and_translation_with_mixed_scripts(self):
+        title = 'Łódź 世界 😃'
+        words = {'map.name': title}
+        self.map.write_bytes(member(MapWriter(words=words, codepage='utf-8').out))
+        self.run_tool('extract', self.map, '--to', 'fr')
+        po = self.folder / 'Small.fr.po'
+        header, entries = map_catalog.read_po(po.read_bytes())
+        self.assertEqual(header['X-Map-Codepage'], '65001')
+        self.assertEqual(dict((code, text) for code, text, _, _ in entries)['map.name'], title)
+        translated = 'Île Ж 🏰'
+        self.translated(po, {'map.name': translated})
+        self.run_tool('insert', self.map, po)
+        catalog = map_catalog.in_file(self.map.read_bytes())
+        self.assertEqual(catalog.languages['fr']['map.name'], (map_text.fingerprint(title.encode()), translated))
 
     def test_a_map_in_another_language(self):
         data = member(MapWriter(words=RUSSIAN, codepage='cp1251').out)

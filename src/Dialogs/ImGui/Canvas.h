@@ -7,7 +7,7 @@
 
 #include <imgui.h>
 
-#include <string>
+#include "Platform/Utf8.h"
 
 namespace dialogs::paint {
 
@@ -61,10 +61,9 @@ struct Area {
 
 Area placed(const Rect& rect, ImVec2 origin);
 
-// Bytes of the texts' code page and what Dear ImGui takes, with line ends of
-// one or of two characters.
-std::string toUtf8(const std::string& bytes);
-std::string fromUtf8(const std::string& text);
+// The editors store CRLF in multi-line fields. ImGui edits LF.
+std::string withLF(std::string text);
+utf8::Text withCRLF(const std::string& text);
 
 struct TextStyle {
     ImU32 color = color::Text;
@@ -74,18 +73,18 @@ struct TextStyle {
 };
 
 // One line in the middle of the height, cut off at the area's right end.
-void drawLine(const Area& area, const std::string& bytes, const TextStyle& style, i32 underlined = -1);
+void drawLine(const Area& area, const utf8::Text& bytes, const TextStyle& style, i32 underlined = -1);
 // The same with a "&" for the underlined letter.
-void drawCaption(const Area& area, const std::string& bytes, const TextStyle& style);
+void drawCaption(const Area& area, const utf8::Text& bytes, const TextStyle& style);
 // Several lines from the top, broken at the area's width.
-void drawLines(const Area& area, const std::string& bytes, const TextStyle& style);
+void drawLines(const Area& area, const utf8::Text& bytes, const TextStyle& style);
 
 void fill(const Area& area, ImU32 color, float rounding = 0);
 void frame(const Area& area, ImU32 color, float rounding = 0);
 // A small triangle in the middle of an area, pointing to a side.
 void arrow(const Area& area, ImGuiDir side, ImU32 color);
 
-float widthOf(const std::string& utf8);
+float widthOf(const utf8::Text& utf8);
 
 // Shift, Ctrl and Alt as of now, as Modifier has them.
 u32 modifiersNow();

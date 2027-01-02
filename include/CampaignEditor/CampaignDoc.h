@@ -7,7 +7,7 @@
 
 #include <memory>
 #include <optional>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
@@ -37,29 +37,29 @@ public:
 
     // The game path (Platform/File.h) of the campaign's file, "" for a new
     // campaign, and its name for the title of the window.
-    const std::string& GetPathName() const { return _m_pathName; }
-    void SetPathName(const std::string& pathName);
-    std::string GetTitle() const;
+    const utf8::Text& GetPathName() const { return _m_pathName; }
+    void SetPathName(const utf8::Text& pathName);
+    utf8::Text GetTitle() const;
 
     void OnNewDocument();
     // They report a failure themselves and return false.
-    bool OnOpenDocument(const std::string& pathName);
-    bool OnSaveDocument(const std::string& pathName);
+    bool OnOpenDocument(const utf8::Text& pathName);
+    bool OnSaveDocument(const utf8::Text& pathName);
     // Asks whether to save the campaign before it goes. False if it stays.
     bool SaveModified();
 
     // The folder that files are asked for in, and that the scenarios' maps are
     // refreshed from: the game's Maps, or that of the last campaign the player
     // chose. New files, also the exported maps, go to the player's own Maps.
-    void setFolderOf(const std::string& pathName);
-    std::string getFolderToSave() const;
-    std::optional<std::string> promptFileName(dialogs::FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
-                                              const std::string& name) const;
+    void setFolderOf(const utf8::Text& pathName);
+    utf8::Text getFolderToSave() const;
+    std::optional<utf8::Text> promptFileName(dialogs::FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
+                                              const utf8::Text& name) const;
     // The same for a campaign.
-    std::optional<std::string> promptCampaignFileName(dialogs::FileQuestion::Purpose purpose, const std::string& name) const;
+    std::optional<utf8::Text> promptCampaignFileName(dialogs::FileQuestion::Purpose purpose, const utf8::Text& name) const;
 
-    std::auto_ptr<TCampaignScenarioMap> loadScenarioMap(const std::string& pathName);
-    void exportScenarioMap(const TCampaignScenarioMap* pMap, const std::string& pathName);
+    std::auto_ptr<TCampaignScenarioMap> loadScenarioMap(const utf8::Text& pathName);
+    void exportScenarioMap(const TCampaignScenarioMap* pMap, const utf8::Text& pathName);
 
 protected:
     void OnFileSave();
@@ -72,17 +72,17 @@ protected:
 private:
     bool _save();
     bool _saveAs();
-    std::optional<std::string> _promptTextFileName(dialogs::FileQuestion::Purpose purpose) const;
-    bool _load(const std::string& pathName);
+    std::optional<utf8::Text> _promptTextFileName(dialogs::FileQuestion::Purpose purpose) const;
+    bool _load(const utf8::Text& pathName);
 
     TRecentFiles* _m_pRecentFiles;
     TCampaignView* _m_pView;
     std::unique_ptr<TCampaign> _m_pCampaign;
     i32 _m_version;
     bool _m_bModified;
-    std::string _m_pathName;
+    utf8::Text _m_pathName;
     // A game path with a separator at its end.
-    std::string _m_folder;
+    utf8::Text _m_folder;
     bool _m_bNewCampaign;
     // What File New asked for: the campaign version and type the next new
     // document gets.
@@ -93,8 +93,6 @@ private:
         i32 m_type;
     };
     TNewCampaignOptions _m_newOptions;
-    // Whether the campaign or one of its maps told the code page of the texts.
-    bool _m_bCodePageKnown;
 };
 
 #endif

@@ -16,7 +16,7 @@
 #ifndef HOMM3_RMG_H
 #define HOMM3_RMG_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -77,7 +77,7 @@ public:
     bool hasWater() const { return m_level != eNone; }
     bool isIslandMap() const { return m_level == eIslands; }
     i32 zoneSpacingDivisor() const;
-    const char* description() const;
+    utf8::View description() const;
 
 private:
     enum Level {
@@ -1343,7 +1343,7 @@ public:
 // borrows them for the duration of a generation attempt.
 class type_map_def {
 public:
-    std::string m_name;
+    utf8::Text m_name;
     std::vector<type_zone_def*> m_zones;
     char m_opaque0020[0x10];
     i32 m_minimumSize;
@@ -1597,7 +1597,7 @@ public:
     bool m_questArtifactPoolLow;
     const TRmgWaterContent m_waterContent;
     const TRmgMonsterStrength m_monsterStrength;
-    std::string m_templateName;
+    utf8::Text m_templateName;
     std::vector<type_map_def*> m_templates;
     std::vector<type_map_zone*> m_zones;
     std::vector<type_treasure_def*> m_objectGenerators;

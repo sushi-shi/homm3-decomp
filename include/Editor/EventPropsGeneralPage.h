@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_EVENTPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_EVENTPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -19,7 +19,7 @@ public:
     TEventPropsGeneralPage(TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion);
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
     bool getBAllowPlayer(TPlayer player) const;
     bool getBAllowComputer() const { return _m_bAllowComputer != 0; }
     bool getBCancelAfterVisit() const { return _m_bCancelAfterVisit != 0; }
@@ -28,7 +28,7 @@ public:
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
     i32 _m_bAllowComputer;
     i32 _m_bCancelAfterVisit;
-    std::string _m_message;
+    utf8::Text _m_message;
 
     void onInit() override;
     void onOK() override;

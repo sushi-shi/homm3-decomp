@@ -2,10 +2,11 @@
 #ifndef HOMM3_MAPTEXT_H
 #define HOMM3_MAPTEXT_H
 
+#include <memory>
 #include <string>
 
 #include "fixed_ints.h"
-#include "mapcodepage.h"
+#include "Platform/Utf8.h"
 
 // What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
@@ -30,20 +31,16 @@ enum EMapText {
     MAP_TEXT_EPILOGUE
 };
 
-// A map's header keeps this many bytes of its name and description.
-const u32 kKeptMapName = 59;
-const u32 kKeptMapDescription = 299;
-
 // The map that a text is from: a file of the maps folder or, for a campaign,
 // also of the bitmap archives. Without a file the map is not known.
 struct TMapOfText {
-    std::string folder;
-    std::string file;
+    utf8::Text folder;
+    utf8::Text file;
     i32 scenario;       // of a campaign, from 1; 0 for the campaign's own text
                         // and for a map
 
     TMapOfText() : scenario(0) {}
-    TMapOfText(const std::string& in, const std::string& name, i32 which = 0)
+    TMapOfText(const utf8::Text& in, const utf8::Text& name, i32 which = 0)
         : folder(in), file(name), scenario(which) {}
 };
 
@@ -52,72 +49,77 @@ struct type_point;
 
 namespace language {
 
+namespace maptext {
+struct TMapFile;
+std::shared_ptr<const TMapFile> catalogFile(const TMapOfText& map);
+void forget(const utf8::Text& file);
+}
+
+
 // The map that is being played.
 TMapOfText RunningMap();
 // A map by its place and name; without a file where the name is not a map's.
-TMapOfText MapOfFile(const char* folder, const char* file);
+TMapOfText MapOfFile(utf8::View folder, utf8::View file);
 // The scenario that a campaign is at.
 TMapOfText MapOfCampaign(const t_campaign_state& campaign);
 
 // What the player sees where a map says original: the translation into the
 // selected language that the map itself has, or the language pack, else into
-// English, else the map's own text in the letters of its code page. The
+// English, else the original UTF-8 text. The
 // result stays valid while original does. The place on the map chooses
 // between two objects that say the same in one language and not in another.
-const char* Shown(const char* original, EMapText kind, const TMapOfText& from);
-const char* Shown(const char* original, EMapText kind);
-const char* Shown(const char* original, EMapText kind, const type_point& place);
+utf8::View Shown(utf8::View original, EMapText kind, const TMapOfText& from);
+utf8::View Shown(utf8::View original, EMapText kind);
+utf8::View Shown(utf8::View original, EMapText kind, const type_point& place);
 // The translation alone, or NULL: for a text that may be the game's own
 // (owntext.h) where the map has none.
-const char* Translated(const char* original, EMapText kind);
-const char* Translated(const char* original, EMapText kind, const TMapOfText& from);
-const char* Translated(const char* original, EMapText kind, const type_point& place);
+utf8::View Translated(utf8::View original, EMapText kind);
+utf8::View Translated(utf8::View original, EMapText kind, const TMapOfText& from);
+utf8::View Translated(utf8::View original, EMapText kind, const type_point& place);
 
-// The code page of a map's texts, and how it is known.
-i32 CodePageOf(const TMapOfText& from, EMapCodePage& source);
-// The player's choice for a map that names none, which the game remembers: the
-// known pages one after the other, then back to what the game finds.
-void ChooseNextCodePage(const TMapOfText& from);
-// A page with some of its letters, which need no translation.
-std::string LettersOf(i32 codePage);
+// The importer's optional control for ambiguous older maps.
+utf8::Text ImportLabel(const TMapOfText& from);
+void SelectNextImport(const TMapOfText& from);
 
 // The files of the maps folder may have changed: read them again when asked.
 void MapsMayHaveChanged();
 
 // Reports a text on the screen that a translation of the map was made for.
-void WatchMapText(const char* text);
+void WatchMapText(utf8::View text);
 
 }
 
-// A text that a map brought. Saves, the network and the rules use what the map
-// says, byte for byte, so that a game goes on in any language and in the original
-// program. Only what is drawn is translated.
-//
-//     map, saved game  <--->  original()        shown()  --->  screen
+// The original and its display translation are both UTF-8. Changing
+// the language selects another translation and leaves the original alone.
 class MapText {
 public:
-    MapText() {}
-    MapText(const std::string& original) : m_original(original) {}
-    MapText(const char* original) : m_original(original) {}
+    MapText() = default;
+    explicit MapText(utf8::Text original) : m_original(std::move(original)) {}
 
-    const std::string& original() const { return m_original; }
+    MapText& operator=(utf8::Text original)
+    {
+        m_original = std::move(original);
+        return *this;
+    }
+
+    const utf8::Text& original() const { return m_original; }
     bool empty() const { return m_original.empty(); }
 
-    const char* shown(EMapText kind) const
+    utf8::View shown(EMapText kind) const
     {
-        return language::Shown(m_original.c_str(), kind);
+        return language::Shown(m_original, kind);
     }
-    const char* shown(EMapText kind, const type_point& place) const
+    utf8::View shown(EMapText kind, const type_point& place) const
     {
-        return language::Shown(m_original.c_str(), kind, place);
+        return language::Shown(m_original, kind, place);
     }
-    const char* shown(EMapText kind, const TMapOfText& from) const
+    utf8::View shown(EMapText kind, const TMapOfText& from) const
     {
-        return language::Shown(m_original.c_str(), kind, from);
+        return language::Shown(m_original, kind, from);
     }
 
 private:
-    std::string m_original;
+    utf8::Text m_original;
 };
 
 #endif

@@ -10,5 +10,5 @@ baseManager::baseManager()
     priority = -1;
     id = -1;
     status = STATUS_INACTIVE;
-    strcpy(cMgrName, "Unknown");
+    cMgrName = "Unknown";
 }

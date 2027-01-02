@@ -37,7 +37,7 @@ bool isUsable(const Dialog& dialog, i32 id)
 
 std::string textOf(const Dialog& dialog, i32 id)
 {
-    return dialog.control(id).text();
+    return dialog.control(id).text().bytes();
 }
 
 bool isChecked(const Dialog& dialog, i32 id)
@@ -54,7 +54,7 @@ void setChecked(Dialog& dialog, i32 id, bool checked)
 std::string chosenText(const Dialog& dialog, i32 id)
 {
     const auto& items = dialog.get<ItemControl>(id);
-    return items.itemText(items.selected());
+    return items.itemText(items.selected()).bytes();
 }
 
 intptr_t chosen(const Dialog& dialog, i32 id)
@@ -71,7 +71,7 @@ void chooseData(Dialog& dialog, i32 id, intptr_t data)
 bool cannotType(Dialog& dialog, i32 id, const std::string& text)
 {
     try {
-        type(dialog, id, text);
+        type(dialog, id, utf8::Text::fromBytes(text));
     } catch (const std::logic_error&) {
         return true;
     }
@@ -230,7 +230,7 @@ i32 itemBelow(const Dialog& dialog, i32 id)
 {
     const auto& items = dialog.get<ItemControl>(id);
     for (i32 index = 0; index < items.count(); ++index) {
-        const std::string& text = items.itemText(index);
+        const std::string& text = items.itemText(index).bytes();
         if (text.compare(text.size() - 4, 4, ", 1)") == 0)
             return index;
     }
@@ -417,7 +417,7 @@ void mainTowns(Script& script)
         press(page, IDC_GENERATE_HERO_CHECK);
     });
     player = subject.map().getPlayers()[owner];
-    check(player.getBGenerateHero() && createTownStr(subject.map(), player.getMainTownRef()) == town,
+    check(player.getBGenerateHero() && createTownStr(subject.map(), player.getMainTownRef()).bytes() == town,
           "the player has a main town again");
 
     Subject old(script, "a map of the first game with a player's town", [&owner](const TGameMap& map) {
@@ -508,12 +508,12 @@ void addRumor(Script& script, Page& page, const std::string& name)
 {
     script.then([name](Dialog& front) {
         check(!isUsable(front, IDOK), "a rumor needs a name and a text");
-        type(front, IDC_RUMOR_NAME_EDIT, name);
+        type(front, IDC_RUMOR_NAME_EDIT, utf8::Text::fromBytes(name));
         check(!isUsable(front, IDOK), "a rumor needs a text");
         type(front, IDC_RUMOR_TEXT_EDIT, " \r\n");
         check(!isUsable(front, IDOK), "a blank text is none");
         check(cannotType(front, IDC_RUMOR_TEXT_EDIT, std::string(301, 'x')), "a rumor has 300 letters");
-        type(front, IDC_RUMOR_TEXT_EDIT, name + "\r\nis near");
+        type(front, IDC_RUMOR_TEXT_EDIT, utf8::Text::fromBytes(name + "\r\nis near"));
         press(front, IDOK);
     });
     press(page, IDC_RUMORS_ADD_BUTTON);
@@ -580,8 +580,8 @@ void addEvent(Script& script, Page& page, const std::string& name, const std::st
     script.then([name, day](Dialog& front) {
         check(!isUsable(front, IDOK), "an event needs a name");
         Page& general = turnTo(front, IDD_EDIT_TIMED_EVENT_GENERAL);
-        type(general, IDC_EVENT_NAME_EDIT, name);
-        type(general, IDC_EVENT_FIRST_OCCURENCE_EDIT, day);
+        type(general, IDC_EVENT_NAME_EDIT, utf8::Text::fromBytes(name));
+        type(general, IDC_EVENT_FIRST_OCCURENCE_EDIT, utf8::Text::fromBytes(day));
         press(front, IDOK);
     });
     press(page, IDC_EVENTS_ADD_BUTTON);
@@ -748,7 +748,7 @@ void victoryConditions(Script& script)
         press(condition, IDC_CITADEL_RADIO);
     });
     const auto& upgrade = subject.victory<TVCUpgradeTown>();
-    check(createTownStr(subject.map(), upgrade.getTownRef()) == object && upgrade.getHallLevel() == VICTORY_HALL_CAPITOL
+    check(createTownStr(subject.map(), upgrade.getTownRef()).bytes() == object && upgrade.getHallLevel() == VICTORY_HALL_CAPITOL
               && upgrade.getCastleLevel() == VICTORY_CASTLE_CITADEL && upgrade.getBAllowNormalVictory(),
           "the town to upgrade");
 
@@ -757,7 +757,7 @@ void victoryConditions(Script& script)
         choose(condition, IDC_TOWN_COMBO, 2);
         object = chosenText(condition, IDC_TOWN_COMBO);
     });
-    check(createTownStr(subject.map(), subject.victory<TVCBuildHolyGrailStruct>().getTownRef()) == object,
+    check(createTownStr(subject.map(), subject.victory<TVCBuildHolyGrailStruct>().getTownRef()).bytes() == object,
           "the town of the grail");
     set(IDC_BUILD_GRAIL_RADIO, [&object](Dialog& condition) {
         check(chosenText(condition, IDC_TOWN_COMBO) == object, "the town of the grail is shown");
@@ -769,7 +769,7 @@ void victoryConditions(Script& script)
         choose(condition, IDC_HERO_COMBO, 1);
         object = chosenText(condition, IDC_HERO_COMBO);
     });
-    check(createHeroStr(subject.map(), subject.victory<TVCDefeatHero>().getHeroRef()) == object, "the hero to defeat");
+    check(createHeroStr(subject.map(), subject.victory<TVCDefeatHero>().getHeroRef()).bytes() == object, "the hero to defeat");
 
     set(IDC_CAPTURE_TOWN_RADIO, [&object](Dialog& condition) {
         setGeneral(condition, true, true);
@@ -777,7 +777,7 @@ void victoryConditions(Script& script)
         object = chosenText(condition, IDC_TOWN_COMBO);
     });
     const auto& capture = subject.victory<TVCCaptureTown>();
-    check(createTownStr(subject.map(), capture.getTownRef()) == object && capture.getBAllowNormalVictory()
+    check(createTownStr(subject.map(), capture.getTownRef()).bytes() == object && capture.getBAllowNormalVictory()
               && capture.getBAppliesToComputer(),
           "the town to capture");
 
@@ -787,7 +787,7 @@ void victoryConditions(Script& script)
         object = chosenText(condition, IDC_MONSTER_COMBO);
     });
     const auto& monster = subject.victory<TVCDefeatMonster>();
-    check(createMonsterStr(subject.map(), monster.getMonsterRef()) == object && !monster.getBAllowNormalVictory(),
+    check(createMonsterStr(subject.map(), monster.getMonsterRef()).bytes() == object && !monster.getBAllowNormalVictory(),
           "the monster to defeat");
 
     set(IDC_FLAG_GENERATORS_RADIO, [](Dialog& condition) { setGeneral(condition, true, false); });
@@ -805,7 +805,7 @@ void victoryConditions(Script& script)
         object = chosenText(condition, IDC_TOWN_COMBO);
     });
     const auto& transport = subject.victory<TVCTransportArtifact>();
-    check(transport.getArtifact() == eArtifactCentaursAxe && createTownStr(subject.map(), transport.getTownRef()) == object
+    check(transport.getArtifact() == eArtifactCentaursAxe && createTownStr(subject.map(), transport.getTownRef()).bytes() == object
               && transport.getBAppliesToComputer(),
           "the artifact to transport");
 
@@ -821,12 +821,12 @@ void lossConditions(Script& script)
         choose(condition, IDC_TOWN_COMBO, 1);
         object = chosenText(condition, IDC_TOWN_COMBO);
     });
-    check(createTownStr(subject.map(), subject.loss<TLCLoseTown>().getTownRef()) == object, "the town to keep");
+    check(createTownStr(subject.map(), subject.loss<TLCLoseTown>().getTownRef()).bytes() == object, "the town to keep");
     subject.set(IDD_MAP_SPECS_LOSS_COND, IDC_LOSE_HERO_RADIO, [&object](Dialog& condition) {
         choose(condition, IDC_HERO_COMBO, 1);
         object = chosenText(condition, IDC_HERO_COMBO);
     });
-    check(createHeroStr(subject.map(), subject.loss<TLCLoseHero>().getHeroRef()) == object, "the hero to keep");
+    check(createHeroStr(subject.map(), subject.loss<TLCLoseHero>().getHeroRef()).bytes() == object, "the hero to keep");
     subject.set(IDD_MAP_SPECS_LOSS_COND, IDC_TIME_EXPIRES_RADIO, [](Dialog& condition) {
         check(condition.get<Combo>(IDC_TIME_LIMIT_COMBO).count() == 23, "from two days to twelve months");
         choose(condition, IDC_TIME_LIMIT_COMBO, 22);
@@ -874,7 +874,7 @@ void foreignConditions(Script& script)
         void onMapObjectRemoved(bool, TMapLayerObjectID) override {}
     } client;
     std::stringbuf source(bytes[0], std::ios_base::in);
-    const std::auto_ptr<TGameMap> foreign = readMap(&client, &source);
+    const std::auto_ptr<TGameMap> foreign = readMap(&client, &source, {});
     check(dynamic_cast<const TLCLoseTown&>(*foreign->getPLossCondition()).getTownRef() == TMapObjectRef(),
           "the condition names no town");
     check(changes(*foreign, IDD_MAP_SPECS_LOSS_COND, IDC_TOWN_COMBO) && !foreign->getPLossCondition(),

@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "abstractfile.h"
+#include "Platform/Utf8.h"
 #include <bitset>
 #include <algorithm>
 #include <string>
@@ -120,32 +121,38 @@ inline bool write_bitset(TAbstractFile* outfile, const std::bitset<N>& bits)
     return outfile->write(packed, sizeof(packed)) == sizeof(packed);
 }
 
-// Strings start with a four-byte length. Resize once and copy the
-// bytes from the stream in chunks of at most 512, without a terminator.
-inline std::string read_string32(TAbstractFile* infile)
+// Lengths describe bytes on disk. A map reader supplies its own importer.
+inline i32 read_bytes32(TAbstractFile* infile, std::string& bytes)
 {
-    std::string::size_type remaining = read_ulong(infile);
-    std::string text;
-    text.resize(remaining);
-    std::string::iterator dest = text.begin();
-    while (remaining > 0) {
-        enum { bufferSize = 512 };
-        char chunk[bufferSize];
-        std::string::size_type count = remaining < bufferSize ? remaining : bufferSize;
-        infile->read(chunk, count);
-        std::copy(chunk, chunk + count, dest);
-        dest += count;
-        remaining -= count;
-    }
+    i32 size;
+    if (infile->read(&size, sizeof(size)) != sizeof(size) || size < 0)
+        return -1;
+    bytes.resize(size);
+    if (size && infile->read(bytes.data(), size) != size)
+        return -1;
+    return size;
+}
+
+inline i32 read_string32(TAbstractFile* infile, utf8::Text& text)
+{
+    std::string bytes;
+    const i32 size = read_bytes32(infile, bytes);
+    if (size >= 0)
+        text = utf8::Text::fromBytes(std::move(bytes));
+    return size;
+}
+
+inline utf8::Text read_string32(TAbstractFile* infile)
+{
+    utf8::Text text;
+    read_string32(infile, text);
     return text;
 }
 
-// The return value covers the string contents only. A failed length
-// write goes unnoticed if the contents are written in full.
-inline bool write_string32(TAbstractFile* outfile, const std::string& text)
+inline bool write_string32(TAbstractFile* outfile, utf8::View text)
 {
-    write_ulong(outfile, text.size());
-    return outfile->write(text.c_str(), text.size()) == text.size();
+    return write_ulong(outfile, text.size())
+        && (text.empty() || outfile->write(text.c_str(), text.size()) == text.size());
 }
 
 #endif

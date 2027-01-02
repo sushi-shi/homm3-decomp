@@ -350,22 +350,6 @@ bool InitializeSpellTraitsTable()
     return true;
 }
 
-namespace {
-class TAutoStrPtr {
-public:
-
-    TAutoStrPtr() : m_string(NULL) {}
-
-    ~TAutoStrPtr() { delete[] m_string; }
-
-    void set(char* pStr) { m_string = pStr; }
-
-    char* get() const { return m_string; }
-
-private:
-    char* m_string;
-};
-}
 
 static void InitializeSpellTraits(
     i32 id, const TSpreadsheetResource::TStringVector& resource)
@@ -375,64 +359,52 @@ static void InitializeSpellTraits(
     assert(resource.size() >= 33);
     TSpellTraits& traits = g_spellTraitsImp[id];
 
-    static TAutoStrPtr aNameAutoStrs[kNumSpellsAndCreatureEffects];
+    traits.m_name = ResourceManager::KeepText(resource[0]);
 
-    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(aNameAutoStrs[id].get(), resource[0]);
-    traits.m_name = aNameAutoStrs[id].get();
+    traits.m_abbreviated_name = ResourceManager::KeepText(resource[1]);
 
-    static TAutoStrPtr aAbbNameAutoStrs[kNumSpellsAndCreatureEffects];
-
-    aAbbNameAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
-    strcpy(aAbbNameAutoStrs[id].get(), resource[1]);
-    traits.m_abbreviated_name = aAbbNameAutoStrs[id].get();
-
-    traits.m_level = atoi(resource[2]);
+    traits.m_level = utf8::integer(resource[2]);
     traits.m_school = const_invalid_school;
-    if (resource[3][0] && resource[3][0] != ' ')
+    if (!resource[3].empty() && resource[3].bytes().front() != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolEarth);
-    if (resource[4][0] && resource[4][0] != ' ')
+    if (!resource[4].empty() && resource[4].bytes().front() != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolWater);
-    if (resource[5][0] && resource[5][0] != ' ')
+    if (!resource[5].empty() && resource[5].bytes().front() != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolFire);
-    if (resource[6][0] && resource[6][0] != ' ')
+    if (!resource[6].empty() && resource[6].bytes().front() != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolAir);
 
     i32 i;
     i32 col = 7;
     for (i = 0; i <= eMasteryExpert; ++i) {
-        traits.m_manaCost[i] = atoi(resource[col]);
+        traits.m_manaCost[i] = utf8::integer(resource[col]);
         ++col;
     }
 
     assert(col == 11);
-    traits.m_power_factor = atoi(resource[col++]);
+    traits.m_power_factor = utf8::integer(resource[col++]);
 
     assert(col == 12);
     for (i = 0; i <= eMasteryExpert; ++i) {
-        traits.m_mastery_bonus[i] = atoi(resource[col]);
+        traits.m_mastery_bonus[i] = utf8::integer(resource[col]);
         ++col;
     }
 
     assert(col == 16);
     for (i = 0; i < kNumTownTypes; ++i) {
-        traits.m_townGetsItChance[i] = atoi(resource[col]);
+        traits.m_townGetsItChance[i] = utf8::integer(resource[col]);
         ++col;
     }
 
     assert(col == 25);
     for (i = 0; i <= eMasteryExpert; ++i) {
-        traits.m_AI_value[i] = atoi(resource[col]);
+        traits.m_AI_value[i] = utf8::integer(resource[col]);
         ++col;
     }
 
-    static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][kNumMasteries + 1];
     assert(col == 29);
     for (i = 0; i <= eMasteryExpert; ++i) {
-        aDescAutoStrs[id][i].set(
-            new char[strlen(resource[col]) + 1]);
-        strcpy(aDescAutoStrs[id][i].get(), resource[col]);
-        traits.m_description[i] = aDescAutoStrs[id][i].get();
+        traits.m_description[i] = ResourceManager::KeepText(resource[col]);
         ++col;
     }
 }

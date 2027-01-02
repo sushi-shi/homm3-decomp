@@ -35,13 +35,14 @@ const std::vector<std::string>& installedMaps()
 {
     static const std::vector<std::string> maps = [] {
         std::vector<std::string> names;
-        for (const char* pattern : { "Maps\\*.h3m", "Maps\\*.tut" }) {
+        constexpr utf8::View patterns[] = { "Maps\\*.h3m", "Maps\\*.tut" };
+        for (const auto pattern : patterns) {
             platform::FoundFile found;
             const intptr_t search = platform::findFirst(pattern, &found);
             if (search == -1)
                 continue;
             do
-                names.push_back(found.name);
+                names.push_back(found.name.bytes());
             while (platform::findNext(search, &found));
             platform::closeFind(search);
         }
@@ -50,9 +51,9 @@ const std::vector<std::string>& installedMaps()
     return maps;
 }
 
-std::string mapPath(const std::string& name)
+utf8::Text mapPath(const std::string& name)
 {
-    return "Maps\\" + name;
+    return utf8::Text::fromBytes("Maps\\" + name);
 }
 
 std::string packedBytes(const std::string& name)
@@ -123,9 +124,9 @@ std::vector<CampaignMap> campaignMaps()
     std::vector<CampaignMap> maps;
     for (const char* archiveName : { "Data\\H3bitmap.lod", "Data\\H3ab_bmp.lod" }) {
         LODFile archive;
-        check(archive.open(archiveName, 1) == 0, archiveName);
+        check(archive.open(utf8::View::parse(archiveName), 1) == 0, archiveName);
         for (const LODEntry& entry : archive.subindex) {
-            const std::string name = entry.name;
+            const std::string name = entry.name.c_str();
             if (name.size() < 4 || compareIgnoringCase(name.c_str() + name.size() - 4, ".h3c") != 0)
                 continue;
             std::string data(entry.size, '\0');

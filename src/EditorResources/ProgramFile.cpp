@@ -176,7 +176,7 @@ Result<ProgramFile> ProgramFile::read(std::vector<u8> file)
         const Headers headers = readHeaders(reader);
         program.m_resources = ResourceTree(reader, headers).read();
     } catch (const Damaged& damaged) {
-        return Problem{ damaged.what() };
+        return Problem{ utf8::Text::fromBytes(damaged.what()) };
     }
     return program;
 }

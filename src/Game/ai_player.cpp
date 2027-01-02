@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -372,17 +373,17 @@ void type_AI_player::end_turn()
         }
     }
 
-    std::string msg;
+    utf8::Text msg;
     for (i = 0; i < NUM_RESOURCES; i++) {
         if (player->resources[i] < 0) {
-            msg += format_string(
+            msg += language::FormatText(
                 "Warning!  AI player has %i %s.\n",
                 player->resources[i],
                 gResourceNames[i]);
         }
     }
-    if (msg.length() > 0)
-        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
+    if (!msg.empty())
+        NormalDialog(msg, NORMAL_DIALOG_DEFAULT);
 }
 
 // Offer allies any surplus above reserves. An AI recipient accepts
@@ -470,12 +471,12 @@ void type_AI_player::make_gift(i32 player_id)
             }
         }
 
-        std::string msg;
+        utf8::Text msg;
         if (gpGame->player[player_id].IsLocalHuman()) {
-            msg = format_string(
+            msg = language::FormatText(
                 (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
                 gColors[team]);
-            extended_dialog(msg.c_str(), list);
+            extended_dialog(msg, list);
         }
 
         list.clear();
@@ -495,13 +496,13 @@ void type_AI_player::make_gift(i32 player_id)
 
         if (gpGame->player[player_id].IsLocalHuman() && list.size() > 0) {
             if (list.size() == 1) {
-                msg = format_string(
+                msg = language::FormatText(
                     (*GameText)[
                         GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
                     gColors[team],
                     gResourceNames[list[0].resource]);
             } else {
-                msg = format_string(
+                msg = language::FormatText(
                     (*GameText)[
                         GENERAL_TEXT_MULTIPLE_RESOURCE_REQUEST_FORMAT],
                     gColors[team]);
@@ -509,7 +510,7 @@ void type_AI_player::make_gift(i32 player_id)
             i32 timeout = 0;
             if (g_turnDuration.IsOn())
                 timeout = DIALOG_TIMEOUT_MS;
-            extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, timeout);
+            extended_dialog(msg, list, DIALOG_CENTER, DIALOG_CENTER, timeout);
         }
     }
 }

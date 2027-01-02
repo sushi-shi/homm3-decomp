@@ -90,7 +90,7 @@ void save(const Picture& picture, const std::string& name)
 std::vector<u8> fileOf(const char* name)
 {
     std::vector<u8> bytes;
-    if (FILE* file = platform::openFile(name, "rb")) {
+    if (FILE* file = platform::openFile(utf8::View::parse(name), "rb")) {
         u8 block[4096];
         while (const size_t count = fread(block, 1, sizeof(block), file))
             bytes.insert(bytes.end(), block, block + count);
@@ -129,33 +129,33 @@ i32 buttonsOf(const ProgramFile& program, i32 id)
 
 void checkPictures(const EditorProgram& wanted)
 {
-    const std::string name = wanted.file;
+    const std::string name(wanted.file.bytes());
     const Result<EditorPictures> result = installedPictures(wanted);
     if (const Problem* problem = std::get_if<Problem>(&result)) {
-        check(false, problem->text);
+        check(false, problem->text.bytes());
         return;
     }
     const EditorPictures& pictures = std::get<EditorPictures>(result);
     printf("%s\n", name.c_str());
 
-    const Result<ProgramFile> read = ProgramFile::read(fileOf(wanted.file));
+    const Result<ProgramFile> read = ProgramFile::read(fileOf(wanted.file.c_str()));
     const ProgramFile& program = std::get<ProgramFile>(read);
 
     const std::string prefix = std::filesystem::path(name).stem().string() + "-";
     for (const ToolbarFile& file : wanted.toolbars) {
         const Picture& toolbar = pictures.toolbars.at(file.id);
         const std::map<u32, i32> colors = colorsOf(toolbar);
-        check(buttonsOf(program, file.id) == file.buttons, name + ": the buttons of " + file.file);
-        check(colors.size() > 1 && !colors.count(0xffc0c0c0), name + ": the colors of " + file.file);
-        printf("  toolbar %d %s: %d buttons, %d colors\n", file.id, file.file, file.buttons,
+        check(buttonsOf(program, file.id) == file.buttons, name + ": the buttons of " + file.file.c_str());
+        check(colors.size() > 1 && !colors.count(0xffc0c0c0), name + ": the colors of " + file.file.c_str());
+        printf("  toolbar %d %s: %d buttons, %d colors\n", file.id, file.file.c_str(), file.buttons,
                static_cast<i32>(colors.size()));
         save(toolbar, prefix + "toolbar-" + std::to_string(file.id));
     }
     for (const auto* files : { &wanted.bitmaps, &wanted.cutOuts }) {
         for (const PictureFile& file : *files) {
             const Picture& bitmap = pictures.bitmaps.at(file.id);
-            check((bitmap.pixels.front() == 0) == (files == &wanted.cutOuts), name + ": the corner of " + file.file);
-            printf("  bitmap %d %s: %d by %d, %d colors\n", file.id, file.file, bitmap.width, bitmap.height,
+            check((bitmap.pixels.front() == 0) == (files == &wanted.cutOuts), name + ": the corner of " + file.file.c_str());
+            printf("  bitmap %d %s: %d by %d, %d colors\n", file.id, file.file.c_str(), bitmap.width, bitmap.height,
                    static_cast<i32>(colorsOf(bitmap).size()));
             save(bitmap, prefix + "bitmap-" + std::to_string(file.id));
         }
@@ -165,11 +165,11 @@ void checkPictures(const EditorProgram& wanted)
         const Picture& picture = cursor.picture;
         const std::map<u32, i32> colors = colorsOf(picture);
         check(picture.width == 32 && picture.height == 32 && cursor.hotspotX < 32 && cursor.hotspotY < 32,
-              name + ": the size of " + file.file);
+              name + ": the size of " + file.file.c_str());
         check(colors.size() == 2 && colors.count(0xff000000) && colors.count(0xffffffff)
                   && picture.pixels.front() == 0,
-              name + ": black and white on nothing in " + file.file);
-        printf("  cursor %d %s: points with %d, %d\n", file.id, file.file, cursor.hotspotX, cursor.hotspotY);
+              name + ": black and white on nothing in " + file.file.c_str());
+        printf("  cursor %d %s: points with %d, %d\n", file.id, file.file.c_str(), cursor.hotspotX, cursor.hotspotY);
         save(picture, prefix + "cursor-" + std::to_string(file.id));
     }
     for (const PictureFile& file : wanted.icons) {
@@ -177,11 +177,11 @@ void checkPictures(const EditorProgram& wanted)
         for (const Picture& picture : pictures.icons.at(file.id)) {
             sizes += " " + std::to_string(picture.width);
             check(picture.width == picture.height && colorsOf(picture).size() > 10,
-                  name + ": the picture of " + file.file);
+                  name + ": the picture of " + file.file.c_str());
             save(picture, prefix + "icon-" + std::to_string(file.id) + "-" + std::to_string(picture.width));
         }
-        check(sizes == " 16 32 48 64", name + ": the sizes of " + file.file + ":" + sizes);
-        printf("  icon %d %s:%s\n", file.id, file.file, sizes.c_str());
+        check(sizes == " 16 32 48 64", name + ": the sizes of " + file.file.c_str() + ":" + sizes);
+        printf("  icon %d %s:%s\n", file.id, file.file.c_str(), sizes.c_str());
     }
 
     // What the program has besides: MFC's own.

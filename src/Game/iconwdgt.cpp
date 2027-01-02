@@ -20,7 +20,7 @@ iconWidget::iconWidget() : widget(0, 0, 0, 0, 0, 0)
     IsFlipped = false;
 }
 
-iconWidget::iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+iconWidget::iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image,
                        i32 frame, i32 sequence, bool flipped,
                        u32 back_color, i32 style)
     : widget(x, y, w, h, id, style),
@@ -37,7 +37,7 @@ iconWidget::iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
 }
 
 void iconWidget::initialize(i32 x, i32 y, i32 w, i32 h, i32 id,
-    const char* image, i32 frame, i32 sequence, bool flipped,
+    utf8::View image, i32 frame, i32 sequence, bool flipped,
     u32 back_color, i32 style)
 {
     widget::initialize(x, y, w, h, id, style);
@@ -77,7 +77,7 @@ i32 iconWidget::Main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
-                SetSprite(reinterpret_cast<const char*>(msg.extra));
+                SetSprite(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_ICON_FRAME:
                 SetIconFrame(msg.extra & 0xFFFF);
@@ -89,7 +89,7 @@ i32 iconWidget::Main(message& msg)
                 BackColor = msg.extra & 0xFFFF;
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PALETTE:
-                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                SetPalette(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);
@@ -286,7 +286,7 @@ void iconWidget::SetIconSequence(i32 new_sequence)
     Frame = 0;
 }
 
-void iconWidget::SetPalette(const char* palette_name)
+void iconWidget::SetPalette(utf8::View palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
@@ -301,7 +301,7 @@ void iconWidget::SetPlayerPaletteColors(i32 whichPlayer)
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 
-void iconWidget::SetSprite(const char* new_sprite)
+void iconWidget::SetSprite(utf8::View new_sprite)
 {
     if (Sprite)
         ResourceManager::Dispose(Sprite);

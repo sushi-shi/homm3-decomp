@@ -4,7 +4,7 @@
 // OK.
 #include "Editor/common.h"
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ShrinePropsDlg.h"
@@ -35,7 +35,7 @@ i32 TShrinePropsDlg::run()
 // scroll to the shrine's; a random spell disables the list.
 void TShrinePropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pShrine->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pShrine->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_RANDOM_SPELL_RADIO).setText(SShrinePropsDlgText::kRandomSpellRadioStr);
@@ -45,7 +45,7 @@ void TShrinePropsDlg::onInit()
     _m_spellChoice = _m_spell != eSpellNone;
     Dialog::onInit();
     i32 level = _m_pShrine->getSpellLevel();
-    _m_spellGroup.setText(TFormattedStdString(SShrinePropsDlgText::kSpellStaticFmtStr, level));
+    _m_spellGroup.setText(language::FormatText(SShrinePropsDlgText::kSpellStaticFmtStr, level));
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == level)

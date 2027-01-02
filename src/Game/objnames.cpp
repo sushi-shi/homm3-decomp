@@ -177,21 +177,8 @@ void InitializeAdvObjectTypeTraitsTable()
         throw TRuntimeError();
 
     assert(pTextResource->GetNumberOfStrings() >= ADVENTURE_OBJECT_TRAIT_COUNT);
-    u32 total = 0;
-    u32 line;
-    for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
-        total += strlen(pTextResource->GetText(line)) + 1;
-
-    // The names live as long as the game. A language switch copies them
-    // again into a new buffer; tables may still point at the old.
-    char* next = new char[total];
-    for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line) {
-        const char* text = pTextResource->GetText(line);
-        u32 size = strlen(text) + 1;
-        memcpy(next, text, size);
-        aAdvObjectTypeTraitsImp[line].m_name = next;
-        next += size;
-    }
+    for (u32 line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
+        aAdvObjectTypeTraitsImp[line].m_name = ResourceManager::KeepText(pTextResource->GetText(line));
 }
 
 // A language switch loads the object names again. The other traits

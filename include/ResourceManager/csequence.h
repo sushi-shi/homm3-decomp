@@ -1,6 +1,7 @@
 #ifndef HOMM3_CSEQUENCE_H
 #define HOMM3_CSEQUENCE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "cspriteframe.h"
 
@@ -14,10 +15,10 @@ private:
     CSpriteFrame** f;
 
     friend class CSprite;
-    i32 AddFrame(const char* name);
-    i32 AddFrame(const char* name, i32 w, i32 h, u8* data,
+    i32 AddFrame(utf8::View name);
+    i32 AddFrame(utf8::View name, i32 w, i32 h, u8* data,
                  i32 csize, TEncodingMethod encoding);
-    i32 AddFrame(const char* name, i32 w, i32 h, u8* data,
+    i32 AddFrame(utf8::View name, i32 w, i32 h, u8* data,
                  i32 csize, TEncodingMethod encoding,
                  i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY);
     i32 AddFrame(CSpriteFrame* frame);

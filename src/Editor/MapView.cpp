@@ -4,6 +4,7 @@
 // events become document operations, or strokes on the obstacle tool's own
 // mask, whose undo history follows the document's revisions.
 #include "Editor/MapView.h"
+#include "Editor/StringUtil.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -15,7 +16,7 @@
 #include "retailobjecttype.h"
 #include "Dialogs/Desktop.h"
 #include "Editor/FindDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapValidation.h"
@@ -27,22 +28,20 @@ namespace {
 // edit takes it, and the line breaks inside them get the CR here.
 class TMapValidationDlg : public dialogs::Dialog {
 public:
-    explicit TMapValidationDlg(const std::string& problems);
+    explicit TMapValidationDlg(const utf8::Text& problems);
 
 protected:
     void onInit() override;
 
 private:
-    std::string _m_problems;
+    utf8::Text _m_problems;
 };
 
-TMapValidationDlg::TMapValidationDlg(const std::string& problems) : Dialog(IDD_MAP_VALIDATION)
+TMapValidationDlg::TMapValidationDlg(const utf8::Text& problems)
+    : Dialog(IDD_MAP_VALIDATION), _m_problems(problems)
 {
-    for (const char letter : problems) {
-        if (letter == '\n' && (_m_problems.empty() || _m_problems.back() != '\r'))
-            _m_problems += '\r';
-        _m_problems += letter;
-    }
+    replaceAll(_m_problems, "\r\n", "\n");
+    replaceAll(_m_problems, "\n", "\r\n");
 }
 
 void TMapValidationDlg::onInit()
@@ -55,7 +54,7 @@ void TMapValidationDlg::onInit()
     control(IDC_PROBLEMS_EDIT).focus();
 }
 
-void showMessage(const std::string& text)
+void showMessage(const utf8::Text& text)
 {
     dialogs::messageBox(text, kAppTitleStr, dialogs::Buttons::OK, dialogs::Sign::Warning);
 }
@@ -214,7 +213,7 @@ void TMapView::onToolkitGrabObject(TToolkitWnd*, const TObjectType& objType)
     try {
         _m_pNewFloatingObj = _getPMap()->createObject(objType, _m_currentPlayer);
     } catch (const TCreateObjFailureTooManyInstancesOfTypeOnMap& e) {
-        showMessage(TFormattedStdString(kMaxObjectsOfTypeFmtStr, e.getCap(), akAdvObjectTypeTraits[e.getType()].m_name));
+        showMessage(language::FormatText(kMaxObjectsOfTypeFmtStr, e.getCap(), akAdvObjectTypeTraits[e.getType()].m_name));
         return;
     } catch (const TCreateObjFailureNoAvailableHeroesInClass&) {
         showMessage(kNoMoreClassHeroesStr);
@@ -223,7 +222,7 @@ void TMapView::onToolkitGrabObject(TToolkitWnd*, const TObjectType& objType)
         showMessage(kSelectPlayerBeforePlacingHeroStr);
         return;
     } catch (const TCreateObjFailureTooManyHeroesForPlayer&) {
-        showMessage(TFormattedStdString(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer));
+        showMessage(language::FormatText(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer));
         return;
     } catch (const TCreateObjFailureHolyGrailAlreadyPlaced&) {
         showMessage(kGrailAlreadyPlacedStr);
@@ -263,7 +262,7 @@ void TMapView::onEditObjectSelected(TMapEditingWnd*, u32 objID)
     const TGameMap* pMap = _getPMap();
     _m_pStatusUI->setObjectName(objID != TGameMap::TLayer::s_kInvalidObjID
                                     ? pMap->getLayer(_m_bViewUnderground).getObject(objID).getTypeName()
-                                    : std::string());
+                                    : utf8::Text());
 }
 
 // Open an object's properties on a copy of the map. When the dialog
@@ -318,7 +317,7 @@ void TMapView::onEditCopyObject(TMapEditingWnd*, u32 objID)
 // does not fit. A Grail within nine cells of the edge says so.
 void TMapView::onEditPlaceObject(TMapEditingWnd*, const TGUIGameObject&, u32 x, u32 y)
 {
-    const TFormattedStdString grailTooCloseToEdge(kGrailPlacedTooCloseToEdgeFmtStr, TGameMap::s_kGrailMargin);
+    const auto grailTooCloseToEdge = language::FormatText(kGrailPlacedTooCloseToEdgeFmtStr, TGameMap::s_kGrailMargin);
     _m_pFloatingObj = NULL;
     if (_m_pNewFloatingObj.get() == NULL) {
         try {
@@ -550,11 +549,11 @@ void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> 
     try {
         _placeObjectImpl(pObj, x, y);
     } catch (const TPlaceObjFailureTooManyInstancesOfTypeOnMap& e) {
-        showMessage(TFormattedStdString(kMaxObjectsOfTypeFmtStr, e.getCap(), akAdvObjectTypeTraits[e.getType()].m_name));
+        showMessage(language::FormatText(kMaxObjectsOfTypeFmtStr, e.getCap(), akAdvObjectTypeTraits[e.getType()].m_name));
     } catch (const TPlaceObjFailureNoAvailableHeroesInClass&) {
         showMessage(kNoMoreClassHeroesStr);
     } catch (const TPlaceObjFailureTooManyHeroesForPlayer&) {
-        showMessage(TFormattedStdString(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer));
+        showMessage(language::FormatText(kMaxHeroesPerPlayerFmtStr, kMaxHeroesPerPlayer));
     } catch (const TPlaceObjFailureHolyGrailAlreadyPlaced&) {
         showMessage(kGrailAlreadyPlacedStr);
     } catch (const TPlaceObjFailureNotSupportedByReleaseVersion&) {

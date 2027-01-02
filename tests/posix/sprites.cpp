@@ -36,6 +36,7 @@
 
 #include "../../src/Platform/Host.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "csprite.h"
 #include "lodfile.h"
@@ -540,8 +541,8 @@ void compareFrame(const std::string& file, const CSprite& sprite, i32 group, i32
 
 std::string resolved(const std::string& path)
 {
-    char buffer[4096];
-    return platform::resolvePath(path.c_str(), buffer, sizeof(buffer)) ? buffer : "";
+    const auto gamePath = utf8::View::parse(path.c_str());
+    return platform::fileExists(gamePath) ? platform::systemPathOf(gamePath).bytes() : "";
 }
 
 // Frames of one name in several files, which the game's cache tells apart
@@ -562,7 +563,7 @@ i32 main(i32 argc, char** argv)
     std::string data = resolved(std::string(argv[1]) + "/Data");
     if (data.empty())
         data = argv[1];
-    ResourceManager::SetPath((data + "/").c_str());
+    ResourceManager::SetPath(utf8::Text::fromBytes(data + "/"));
     ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     CSpriteFrame::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;
@@ -579,12 +580,12 @@ i32 main(i32 argc, char** argv)
     std::map<std::string, bool> seen;
     for (const char* archiveName : { "h3sprite.lod", "h3ab_spr.lod" }) {
         std::unique_ptr<LODFile> archive(new LODFile);
-        if (archive->open(resolved(data + "/" + archiveName).c_str(), 1) != 0) {
+        if (archive->open(utf8::Text::fromBytes(resolved(data + "/" + archiveName)), 1) != 0) {
             printf("cannot open %s\n", archiveName);
             return 1;
         }
         for (const LODEntry& entry : archive->subindex) {
-            std::string name = entry.name;
+            std::string name = entry.name.c_str();
             std::transform(name.begin(), name.end(), name.begin(),
                            [](u8 c) { return static_cast<char>(tolower(c)); });
             if (name.size() < 4 || name.compare(name.size() - 4, 4, ".def") != 0)
@@ -650,11 +651,11 @@ i32 main(i32 argc, char** argv)
     // in either order.
     for (const auto& pair : sharing) {
         for (bool swap : { false, true }) {
-            CSprite* first = ResourceManager::GetSprite((swap ? pair.second : pair.first).c_str());
+            CSprite* first = ResourceManager::GetSprite(utf8::View::parse((swap ? pair.second : pair.first).c_str()));
             const std::string& name = swap ? pair.first : pair.second;
-            CSprite* second = ResourceManager::GetSprite(name.c_str());
-            LODFile* source = ResourceManager::PointToSpriteResource(name.c_str());
-            LODEntry* entry = source ? source->getItemIndex(name.c_str()) : nullptr;
+            CSprite* second = ResourceManager::GetSprite(utf8::View::parse(name.c_str()));
+            LODFile* source = ResourceManager::PointToSpriteResource(utf8::View::parse(name.c_str()));
+            LODEntry* entry = source ? source->getItemIndex(utf8::View::parse(name.c_str())) : nullptr;
             std::vector<u8> bytes(entry ? static_cast<std::size_t>(entry->size) : 0);
             Definition definition;
             if (!first || !second || !entry || source->read(bytes.data(), entry->size) != 0

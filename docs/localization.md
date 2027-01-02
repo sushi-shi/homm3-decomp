@@ -43,28 +43,23 @@ pack in `~/.local/share/homm3/languages/ru` is found with no setting at
 all; `HOMM3_USER_DATA` names another player's folder.
 
 ```text
-languages/ru/pack.ini       format=, name=, codepage=, letters=, release=, place.*=, smaller.*=, scancodes=, shift=, keyboard=
+languages/ru/pack.ini       format=, name=, glyphs= or wide=, codepage=, release=, place.*=, smaller.*=, scancodes=, shift=, keyboard=
 languages/ru/lang.lod       the localized members, in the LOD format
 languages/ru/maps/*.lang    the translations of the game's maps and campaigns
 languages/ru/messages.mo    the messages compiled into the game, by their codes
 languages/ru/messages.po    the same for people, with the places in the two programs
 languages/ru/untranslated.txt   what stays English and is seen, with the reason
 languages/ru/coverage.tsv   every message and text cell, its status and its origin
-languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
+languages/zh-tw/characters.bin  the wide glyphs and their Unicode values
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
-**The format.** `format=` in `pack.ini` is 5. The game reads that format
-only, and only the code pages of the known releases (1250, 1251, 1252, 936
-and 950). It leaves any other pack out of the switch and reports the
-file and the reason, as "the pack has format 4 and this game reads format 5.
-Make the pack again with this version's tools/language_pack.py". Packs up to
-format 2 had `language.ini` in place of `pack.ini` and no number, so a
-game from before this rule finds nothing in a newer pack and does not
-list it. Raise `PACK_FORMAT` in the tool and `kPackFormat` in
-[language.cpp](../src/Game/language.cpp) together. Format 5 came
-when messages of the layer over Windows left the game: a pack made before
-carries their codes, which the game no longer knows.
+**The format.** `format=6` identifies packs whose tables, messages, names and
+catalogs contain UTF-8. Rebuild previous packs with this version of
+`tools/language_pack.py`. The game leaves incompatible packs out of the
+language list and reports which file needs to be rebuilt. Change
+`PACK_FORMAT` in the tool and `kPackFormat` in
+[language.cpp](../src/Game/language.cpp) together.
 
 [tools/language_pack.py](../tools/language_pack.py) makes a pack (it needs
 Python 3 with numpy, as `nix develop .#linux` has). From one installed
@@ -113,8 +108,8 @@ search order) with the English one and takes those that differ:
 - the pictures (`.pcx`, `.def`) that put the release's words on the
   English art, by the rule below.
 
-A text that the game passes to `printf` must take what the game passes; see
-[arguments](#messages-compiled-into-the-game).
+A translated format string must accept the [arguments](#messages-compiled-into-the-game)
+that the game supplies.
 
 **Pictures.** A localized picture either puts the release's words on the
 English art (a button, a title, a label) or is other art (the Shadow of
@@ -249,8 +244,8 @@ the pack keeps English, and the messages it took with their addresses.
 **Language names.** The switch shows each language by the name its
 release's installer gives it: the GOG installers' language list reads
 English, Français, Polski and Русский (the Inno Setup header of each of
-the three installers). The tool writes the name into `pack.ini` in the
-release's code page; `English` is compiled in.
+the three installers). The tool writes the name into `pack.ini` in UTF-8.
+`English` is compiled in.
 
 The files of the other releases name their language nowhere. Those
 names are the ones Windows gives: Čeština, Deutsch, Español, Italiano, and
@@ -314,10 +309,10 @@ given back.
 
 ## The game's own texts in a saved game
 
-When a game begins, the original copies some texts out of its tables, in the
-language of that moment, and saves the copies. A saved game keeps those bytes, as
-the original and other players' games need them. Only what is shown changes
-([owntext.h](../include/Game/owntext.h)):
+At the start of a game some text is copied from the selected language's
+tables. New saves keep those UTF-8 originals. The display language can
+change independently ([owntext.h](../include/Game/owntext.h)). There is no
+conversion of older saved games.
 
 ```text
 saved "Orrin"  --->  hotraits.txt, row 2:  en Orrin, fr Orrin, ru ...
@@ -370,8 +365,8 @@ repeated in the registry. Its code is its place, `genrltxt.txt:343` or
 `help.txt:633:1` with a column.
 
 A pack's `messages.po` is an ordinary PO file, with the code as context, and
-`messages.mo` is GNU gettext's binary form of it in the language's code
-page. The game reads it with a few lines of its own
+`messages.mo` is its binary GNU gettext form. Both contain UTF-8. The game
+reads the catalog directly
 ([messages.cpp](../src/ResourceManager/messages.cpp)) and needs no gettext
 library. The packs stay outside the repository, so no build step runs
 xgettext or msgfmt; the tool writes both files. A catalog whose English text
@@ -397,10 +392,12 @@ messages. 23 messages have the same English words as a row of the
 text files ([locales/same_words.txt](../locales/same_words.txt)); where the
 program gives none, the pack takes the release's words from there.
 
-**Arguments.** A text the game passes to `printf` takes what the game
-passes. A release that wants another order gets its arguments numbered:
-Buka's `%s %d уровня` becomes `%2$s %1$d уровня`, and
-`language::FormatText`, which `format_string` uses too, places them.
+**Arguments.** [`language::FormatText`](../include/ResourceManager/messages.h)
+takes a UTF-8 format and typed arguments. The formatter retains the percent
+syntax of the game's tables. A translation can number arguments to change
+their order. Buka's `%s %d уровня` becomes `%2$s %1$d уровня`. Width and
+precision for `%s` count Unicode scalar values, so a precision cannot cut
+through a character.
 [locales/arguments.txt](../locales/arguments.txt) says where the game can do
 that and where it passes more than the English text shows (the monster
 quests pass the region that the French text names).
@@ -454,11 +451,43 @@ failed start and of a crash; in every language but Simplified Chinese,
 
 ## Code pages and fonts
 
-Each release's text and fonts use its Windows code page: Cyrillic in 1251,
-Polish and Czech in 1250, the languages of Western Europe in 1252. The game
-draws bytes as glyph numbers of the selected fonts, as each release does. A
-pack's text is never converted; a map's own text is, from
-[its code page](map-texts.md#the-code-page-of-a-map).
+**Game text is UTF-8.** The pack builder decodes the localized release
+and English fallback cells when creating a pack. `codepage=` records the
+source for the extraction and validation tools. The game reads the resulting
+UTF-8 tables, messages and keyboard characters. [TextImport](../src/TextImport/)
+converts the original English archives and [older maps](map-texts.md#the-code-page-of-a-map)
+as they enter the program. Loose text overrides must be UTF-8.
+
+[`utf8::Text`](../include/Platform/Utf8.h) owns a string. `utf8::View` borrows
+one for the lifetime of the owner. Tables, widgets and formatting use the
+same pair of types. The Clang C++17 build checks literals at compile
+time. A literal can initialize either type directly. A pointer, runtime
+array or `std::string` needs an explicit conversion at the file or
+library boundary.
+
+- `View::parse` borrows a valid NUL-terminated C string. It returns a
+  null view for malformed UTF-8. An empty string has a non-null view.
+- `Text::fromBytes` takes ownership of the bytes up to the first NUL,
+  replacing malformed sequences with U+FFFD. It never guesses an encoding.
+- `.bytes()` and `.c_str()` give a library access to the encoded bytes.
+  `size()` counts bytes and `characters()` counts Unicode scalar values.
+  `FixedText<N>` reserves space for N such values and a terminating zero.
+
+Borrow the text only while its owner is alive and unchanged. Give a literal
+its type before passing it through a forwarding template.
+
+```cpp
+utf8::Text name = "Александр";
+utf8::View label = name;
+auto line = language::FormatText("%s %d", label, 7);
+auto level = language::FormatText("%s %d", utf8::View("Level"), 7);
+```
+
+The original bitmap fonts keep their pictures in numbered slots. `glyphs=`
+maps the upper 128 slots to Unicode values. `wide=1` selects the separate
+glyph sheets for Chinese. For each character the renderer looks in the current
+language first, then in the other installed fonts. Missing pictures are shown
+as `?`. Text storage and clipboard contents are independent of this choice.
 
 **Which font.** The windows were made for Complete's fonts, so a language keeps
 each of them that draws all of its letters, and a pack brings a font only
@@ -507,12 +536,12 @@ in the smallest:
 
 The next face of `bigfont.fnt`, whose texts are titles, is `medfont.fnt`, then
 come `smalfont.fnt` and `tiny.fnt`; `pack.ini` names each step
-(`smaller.medfont.fnt=medfont2.fnt`). In a double-byte language each font
+(`smaller.medfont.fnt=medfont2.fnt`). In Chinese each font
 takes the characters of the next lower size, and a line can end at any
 character, so nothing is divided.
 
 A word is divided behind its own hyphen, or else between syllables as far as
-the letters tell them (`codepage::mayDivide`), and no letter is lost. The
+the letters tell them (`mayDivide` in [font.cpp](../src/ResourceManager/font.cpp)), and no letter is lost. The
 original cuts such a word at the field's edge and leaves out a letter. This is a
 choice of the typesetting and not a text of a release. It is needed for the
 names of creatures in the popup of a starting town, 52 pixels wide, in six
@@ -535,24 +564,14 @@ names in it (`FORMATS_IN_FIELDS`). It goes the same way as the game, lists how
 each label is shown, and fails on one that stays cut. None does. The game
 reports any other text that it cuts, which ends an unattended run.
 
-- Saved games, maps and campaigns store names as bytes. A game saved in
-  Russian loads in any language and shows its texts in the selected one. A name
-  that is neither the game's nor the map's shows as the selected fonts' glyphs
-  for those bytes, as it would in the English release.
-- File names are bytes too. The Russian default save name is
-  `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
-  name on the host. In the browser, whose file names are Unicode, each byte
-  above 127 is the character of that number ([FileName.h](../src/Platform/FileName.h)).
-  Case matching covers ASCII only.
-- Text entry turns a key's scan code into a character in
-  `inputManager::AsciiConvert`, through the table `MakeScanCodeTable`
-  fills, a step to lower case without Shift and a switch of Shift cases.
-  Each release compiled its own table and switch, and the tool reads both
-  from its program (`scancodes=`, `shift=`); `language::TypedKey` then
-  converts as that release does. On the port the character the player's
-  own layout types comes first, where the language can write it, and
-  these tables are the fallback ([porting](porting.md#the-window)). The original
-  reads scan codes only, and the layout plays no part there.
+- A filename such as `НОВАЯ ИГРА.gm1` has the same UTF-8 spelling in the
+  dialog, directory listing and file API on every platform. Case matching
+  covers ASCII only. A text entry moves and deletes whole characters.
+  Fixed-width records stop at the last complete character that fits.
+- The active keyboard layout supplies a Unicode character. For events
+  without one, `language::TypedKey` uses the tables extracted from the
+  original program (`scancodes=`, `shift=`, `keyboard=`). The builder
+  converts those tables to Unicode while preserving function keys.
   - Russian (Buka): the English table and switch, then each character
     passes through a table of the Russian ЙЦУКЕН keyboard (`keyboard=`),
     so the keys type Cyrillic. Holding Ctrl types Latin: the table is
@@ -568,16 +587,11 @@ reports any other text that it cuts, which ends an unattended run.
 
 ## Double-byte languages
 
-Text stays bytes in the language's code page, and nothing takes it apart by
-bytes ([charset.h](../include/ResourceManager/charset.h)). `font` decodes a
-string into cells, one for each character, and measures, wraps, clips,
-colours and draws those; in a single-byte language a cell is a byte, so its
-screens did not change by a pixel. Text entry moves, deletes and inserts
-whole characters, and a copy into a fixed field ends between two.
-
-A pack's `characters.bin` lists the characters of its code page with their
-Unicode values and brings a sheet of glyphs for each of the game's fonts.
-Western letters and digits stay the game's own.
+The renderer measures, wraps, clips, colors and draws one cell for each
+Unicode scalar value. Its byte offset points into the UTF-8 string.
+A Chinese pack's `characters.bin` maps Unicode values to glyphs on a
+sheet for each font ([charset.h](../include/ResourceManager/charset.h)).
+Western letters and digits use the ordinary bitmap fonts.
 
 | Font of the game | Rows | Traditional | Simplified |
 | --- | --- | --- | --- |
@@ -620,17 +634,12 @@ their size from their text. The port differs where that code is wrong:
 - the Simplified program of 2000 draws the medium font with 12 pixels and its
   dialogs at least 612 pixels wide; the port does as in 2001.
 
-A character without a glyph is drawn as `?` and reported, and a byte that is
-no character is drawn as the Western letter and reported.
 [tools/check_glyphs.py](../tools/check_glyphs.py) compares the glyphs with
-an independent font: an order wrong by one place shows real characters too.
+an independent font. A character is still stored as UTF-8 when the font
+lacks its glyph. A filename such as `龍功` has no embedded path separator.
 
-- Saved games: a name's second byte may be a backslash. A file's name on the
-  host keeps the bytes, and a game saved as 龍功 loads in every language.
-- Typing: the port takes the character that a key types in Unicode
-  (`platform::encodeCharacter`). An input method composes several characters
-  from many keys, which arrive as SDL's text input events; the port does
-  not listen to those yet.
+The game supports individual keystrokes. Composing text with an input
+method still requires SDL text input events in game widgets.
 
 ## Differences of the localized builds
 
@@ -686,7 +695,7 @@ and text typed on the release's keyboard, the main menu, the high scores,
 the credits, the campaign screen and the scenario list with its advanced
 options. Each of these must differ from English. The game then starts
 again on the same player folder and must come up in that language. Packs of
-an older and a newer format and of an unknown code page must be refused
+an older and a newer format must be refused
 with the reason.
 
 With all packs installed, the test presses the button until English comes

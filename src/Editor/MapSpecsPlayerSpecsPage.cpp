@@ -25,10 +25,10 @@ static const i32 g_townTypeCheckIds[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAM
 
 namespace {
 // The name of a computer behaviour, as the behaviour combo lists it.
-const char* getBehaviorTypeName(TPlayerInfo::TBehaviorType behaviorType)
+utf8::View getBehaviorTypeName(TPlayerInfo::TBehaviorType behaviorType)
 {
     assert(behaviorType >= 0 && behaviorType < TPlayerInfo::s_kNumBehaviorTypes);
-    static const char* const akBehaviorTypeName[TPlayerInfo::s_kNumBehaviorTypes] = {
+    static const utf8::View akBehaviorTypeName[TPlayerInfo::s_kNumBehaviorTypes] = {
         kRandomStr, kWarriorStr, kBuilderStr, kExplorerStr
     };
     return akBehaviorTypeName[behaviorType];

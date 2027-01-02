@@ -1,6 +1,7 @@
 #ifndef HOMM3_PREFS_H
 #define HOMM3_PREFS_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -23,10 +24,6 @@ enum EScrollSpeed {
     SCROLL_SPEED_FAST,
     SCROLL_SPEED_COUNT
 };
-
-// Both the network preferences and the edit control use this byte count.
-const i32 kNetworkNameBytes = kMaxPlayerNameLength + 1;
-const i32 kNetworkNameReadBytes = 31;
 
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
@@ -55,18 +52,15 @@ struct configStruct {
     i32 bCombatShowMouseHex;        // "Show Combat Mouse Hex"
     i32 iCombatGridLevel;           // "Combat Shade Level"
     i32 iCombatViewArmy;            // "Combat Army Info Level"
-    char bFirstInstall;
 
     // A three-character machine ID forms the middle of the three names
     // below. RC receives a save, SC sends a save and RD receives a diff.
     char cUniqueSystemID[4];
     i32 iCombatSpeed;
-    char cCurRemoteReceive[13];     // RMT%sRC.BIN
-    char cRemoteReceiveDiff[13];     // RMT%sRD.BIN
-    char cCurRemoteSend[13];        // RMT%sSC.BIN
-    // Only the in-memory copy needs room for a full registry read.
-    // The edit control and registry write still take 21 bytes.
-    char cNetName[kNetworkNameReadBytes + 1];
+    utf8::Text cCurRemoteReceive;     // RMT%sRC.BIN
+    utf8::Text cRemoteReceiveDiff;     // RMT%sRD.BIN
+    utf8::Text cCurRemoteSend;        // RMT%sSC.BIN
+    utf8::Text cNetName;
 };
 
 extern configStruct gConfig;

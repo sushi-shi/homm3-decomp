@@ -3,6 +3,7 @@
 // kind (0 for none, then the format's numbers 1..9) and its terms; three
 // messages from map version 19, one before it.
 #include "Editor/common.h"
+#include "Editor/StringUtil.h"
 #include "terrain.h"
 
 #include <algorithm>
@@ -286,7 +287,7 @@ void TQuestLocation::setDeadline(i32 newDeadline)
     _m_deadline = newDeadline;
 }
 
-void TQuestLocation::setMessage(u32 i, const std::string& newMessage)
+void TQuestLocation::setMessage(u32 i, const utf8::Text& newMessage)
 {
     _m_aMessage[i] = newMessage;
 }
@@ -300,38 +301,38 @@ void TQuestLocation::read(TRawIStream* pIStream, i32 version)
         *pIStream >> deadline;
         _m_deadline = deadline;
         if (version >= MAP_FORMAT_QUEST_MESSAGES) {
-            std::string message;
+            utf8::Text message;
             for (u32 i = 0; i < s_kNumMessages; ++i) {
                 *pIStream >> message;
                 _m_aMessage[i] = message;
             }
         } else {
-            std::string message;
+            utf8::Text message;
             *pIStream >> message;
             _m_aMessage[0] = message;
         }
     } else {
         _m_deadline = QUEST_NO_DEADLINE;
         for (u32 i = 0; i < s_kNumMessages; ++i)
-            _m_aMessage[i] = std::string();
+            _m_aMessage[i] = utf8::Text();
     }
 }
 
 void TQuestLocation::importText(std::istream* pIStream, EGameVersion version)
 {
-    std::string line;
+    utf8::Text line;
     getline(*pIStream, line);
-    if (line != std::string(kMessageStr) + ':')
+    if (line != utf8::Text(kMessageStr) + ":")
         throw TImportTextFailure();
     for (u32 i = 0; i < s_kNumMessages; ++i)
         if (!_m_aMessage[i].empty()) {
             getline(*pIStream, line);
-            replace(line.begin(), line.end(), '\t', '\n');
+            replaceAll(line, "\t", "\n");
             _m_aMessage[i] = line;
         }
 }
 
-const std::string& TQuestLocation::getMessage(u32 i) const
+const utf8::Text& TQuestLocation::getMessage(u32 i) const
 {
     return _m_aMessage[i];
 }
@@ -366,9 +367,9 @@ void TQuestLocation::exportText(std::ostream* pOStream, EGameVersion version) co
     *pOStream << kMessageStr << ':' << '\n';
     for (u32 i = 0; i < s_kNumMessages; ++i)
         if (!_m_aMessage[i].empty()) {
-            std::string message = _m_aMessage[i];
-            replace(message.begin(), message.end(), '\n', '\t');
-            *pOStream << message.c_str();
+            utf8::Text message = _m_aMessage[i];
+            replaceAll(message, "\n", "\t");
+            *pOStream << message;
             *pOStream << '\n';
         }
 }
@@ -377,5 +378,5 @@ void TQuestLocation::resetQuestTerms()
 {
     _m_deadline = QUEST_NO_DEADLINE;
     for (u32 i = 0; i < s_kNumMessages; ++i)
-        _m_aMessage[i] = std::string();
+        _m_aMessage[i] = utf8::Text();
 }

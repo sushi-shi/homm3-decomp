@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "prefs.h"
 #include "terrain.h"
 #include "text.h"
@@ -137,8 +138,8 @@ void TCampaignBrief::ResetMapAndDescription(i32 which)
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
     TMapOfText map = m_campaign->get_map(which);
-    msg.extra = reinterpret_cast<intptr_t>(
-        m_scenarios[which].Name.shown(MAP_TEXT_NAME, map));
+    msg.text =
+        m_scenarios[which].Name.shown(MAP_TEXT_NAME, map);
     BroadcastMessage(msg);
     m_scroller->set_text(
         m_scenarios[which].Description.shown(MAP_TEXT_DESCRIPTION, map));
@@ -325,7 +326,7 @@ void TCampaignBrief::UpdateBonusIcons()
         m_startBonusBorders[i]->show();
         m_startBonusBorders[i]->set_visible(
             i == gpGame->sCampaign.get_bonus_choice());
-        const char* name =
+        utf8::View name =
             scenario->get_bonus_image_name(gpGame->sCampaign, i);
         if (scenario->bonus_is_bitmap(i)) {
             m_bitmapBonusImages[i]->show();
@@ -337,10 +338,10 @@ void TCampaignBrief::UpdateBonusIcons()
             m_spriteBonusImages[i]->SetIconFrame(scenario->get_bonus_frame(i));
             m_bitmapBonusImages[i]->hide();
         }
-        std::string text;
+        utf8::Text text;
         text = scenario->get_right_click_text(*m_campaign, i);
-        m_bitmapBonusImages[i]->set_help_text("", text.c_str(), true);
-        m_spriteBonusImages[i]->set_help_text("", text.c_str(), true);
+        m_bitmapBonusImages[i]->set_help_text("", text, true);
+        m_spriteBonusImages[i]->set_help_text("", text, true);
     }
     while (i < kMaxStartingChoices) {
         m_startBonusBorders[i]->hide();
@@ -350,7 +351,7 @@ void TCampaignBrief::UpdateBonusIcons()
     }
 }
 
-std::string t_scenario::get_right_click_text(
+utf8::Text t_scenario::get_right_click_text(
     t_campaign_header& campaign, i32 option) const
 {
     return m_options->get_right_click_text(campaign, option);
@@ -404,19 +405,19 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     memset(zBuffer, 0, width * height * sizeof(*zBuffer));
     Widgets.reserve(NWIDGETS);
 
-    const std::string filename = gpGame->sCampaign.get_file_name();
-    const char* campaignFilename = filename.c_str();
+    const utf8::Text filename = gpGame->sCampaign.get_file_name();
+    utf8::View campaignFilename = filename;
     m_campaign = new t_campaign_header(campaignFilename);
     if (!m_campaign->open()) {
         switch (m_campaign->get_error()) {
         case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
-                format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
+                language::FormatText((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename),
                 NORMAL_DIALOG_DEFAULT);
             break;
         case t_campaign_header::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             NormalDialog(
-                format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT], campaignFilename).c_str(),
+                language::FormatText((*GameText)[GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT], campaignFilename),
                 NORMAL_DIALOG_DEFAULT);
             break;
         }
@@ -442,7 +443,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                 m_campaign->get_map_header(i, mapHeader);
                 gpGame->SetupOrigData();
                 gpGame->initialize_new_game(
-                    scenario->get_difficulty(), i, &mapHeader, NULL);
+                    scenario->get_difficulty(), i, &mapHeader);
             }
             static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
             preview.m_gameSetup = gpGame->sSetup;
@@ -522,7 +523,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (!m_campaign->m_campaignName.empty()) {
         Widgets.push_back(new textWidget(
-                        481, 22, 246, 32, m_campaign->get_name().c_str(),
+                        481, 22, 246, 32, m_campaign->get_name(),
                         "bigfont.fnt",
                         font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID, font::VERT_CENTER_JUSTIFIED));
     }
@@ -533,7 +534,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     if (!m_campaign->m_campaignDesc.empty()) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
-                        m_campaign->get_description().c_str(),
+                        m_campaign->get_description(),
                         "smalfont.fnt",
                         font::WHITE, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
     }
@@ -561,19 +562,17 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     735, 26, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
                     "scnrmpsz.def"));
 
-    sprintf(gText,
-            "%s:",
+    utf8::Text text = language::FormatText("%s:",
             (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(
-                    480, 404, 44, 23, gText,
+                    480, 404, 44, 23, text,
                     "smalfont.fnt",
                     font::WHITE, BACKGROUND_ID,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    sprintf(gText,
-            "%s:",
+    text = language::FormatText("%s:",
             (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(
-                    612, 404, 58, 23, gText,
+                    612, 404, 58, 23, text,
                     "smalfont.fnt",
                     font::WHITE, BACKGROUND_ID,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
@@ -759,10 +758,10 @@ i32 TCampaignBrief::message_handler(message& msg)
                 i32 helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
                     if (helpID < 100) {
-                        std::string text;
+                        utf8::Text text;
                         text = brief->m_campaign->get_scenario(helpID)
                                 ->get_right_click_text(brief->m_campaign->get_map(helpID));
-                        NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
+                        NormalDialog(text, NORMAL_DIALOG_POPUP);
                     } else
                         // Unreachable. Only conquered and enabled regions
                         // write to zBuffer. Both give a help index in 0..31.
@@ -798,7 +797,7 @@ i32 TCampaignBrief::message_handler(message& msg)
 
                 i32 gamePos =
                     brief->m_campaign->get_starting_position(selected, choice);
-                strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
+                gpGame->player[gamePos].SetName(gConfig.cNetName);
                 giThisGamePos = gamePos;
                 brief->m_campaign->start_scenario(selected, choice);
                 IncProgressBar(true);
@@ -938,10 +937,10 @@ i32 TCampaignBrief::message_handler(message& msg)
 
 // Retail bug: the header is never deleted, so each call leaks one
 // t_campaign_header. The score list keeps the name that the file has.
-std::string get_campaign_name()
+utf8::Text get_campaign_name()
 {
-    const std::string fileName = gpGame->sCampaign.get_file_name();
-    t_campaign_header* header = new t_campaign_header(fileName.c_str());
+    const utf8::Text fileName = gpGame->sCampaign.get_file_name();
+    t_campaign_header* header = new t_campaign_header(fileName);
 
     header->open();
     return header->m_campaignName.original();

@@ -1,6 +1,7 @@
 #ifndef HOMM3_OBJNAMES_H
 #define HOMM3_OBJNAMES_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 
 enum {
@@ -18,7 +19,7 @@ struct TAdvObjectTypeTraits {
     // The random map generator can count this square as passable after
     // the object is cleared, for example by collecting a resource.
     bool m_clearedOnVisit;
-    const char* m_name;
+    utf8::View m_name;
     // The type used to look up the object template.
     i32 m_baseType;
     // Terrain view draws decorations alongside the ground.

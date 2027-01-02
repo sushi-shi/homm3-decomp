@@ -2,12 +2,13 @@
 // displays the corresponding title from CmpMusic.txt.
 #ifndef HOMM3_CAMPAIGNMUSIC_H
 #define HOMM3_CAMPAIGNMUSIC_H
+#include "Platform/Utf8.h"
 
 // The engine name is fixed. The loader reads the display title
 // from CmpMusic.txt.
 struct SCampaignMusicCue {
-    const char* m_name;
-    char* m_track;
+    utf8::View m_name;
+    utf8::View m_track;
 };
 
 enum ECampaignMusicConstants {

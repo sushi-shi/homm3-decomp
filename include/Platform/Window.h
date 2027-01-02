@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_WINDOW_INTERFACE_H
 #define HOMM3_PLATFORM_WINDOW_INTERFACE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
 
@@ -17,7 +18,7 @@ struct WindowState;
 typedef WindowState* WindowHandle;
 
 struct WindowSetup {
-    const char* title;
+    utf8::View title;
     bool fullScreen;
     // The menu bar in a window.
     Menu menu;

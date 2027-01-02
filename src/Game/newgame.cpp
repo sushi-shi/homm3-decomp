@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -49,10 +50,9 @@ TTownType pick_alignment(i32 legal_alignments, bool getFirstAvail)
 // sentinel for a slot the computer takes.
 const i32 g_setupPlayerPosComputer = 10;
 
-// Use a supplied header first, then an open stream, then the file
-// selected in the setup dialog.
+// Use the supplied header or the file selected in the setup dialog.
 void game::initialize_new_game(i32 difficulty, i32 campaignMap,
-                               NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
+                               NewSMapHeader* psMapHeaderDefault)
 {
     sSetup.bThisFileInitialized = 0;
     sSetup.curSelectedPlayer = -1;
@@ -61,8 +61,6 @@ void game::initialize_new_game(i32 difficulty, i32 campaignMap,
 
     if (psMapHeaderDefault) {
         this->sMapHeader = *psMapHeaderDefault;
-    } else if (infile) {
-        this->sMapHeader.Read(infile, campaignMap);
     } else {
         this->sMapHeader.Get(sSetup.m_path, sSetup.cFilename, campaignMap);
     }
@@ -134,14 +132,14 @@ void game::ShowScenInfo()
     }
 }
 
-void game::GetLossConditionText(char* rText)
+void game::GetLossConditionText(utf8::Text& rText)
 {
     if (sMapHeader.m_lossCondition.Type != eLCNone) {
         switch (sMapHeader.m_lossCondition.Type) {
         case eLCLoseTown: {
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_lossCondition.TownX, sMapHeader.m_lossCondition.TownY, sMapHeader.m_lossCondition.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT],
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT],
                     targetTown->IsCastle()
                         ? (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE]
                         : (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN],
@@ -150,7 +148,7 @@ void game::GetLossConditionText(char* rText)
         }
         case eLCLoseHero: {
             hero* targetHero = GetHero(sMapHeader.m_lossCondition.HeroID);
-            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->get_name());
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->get_name());
             break;
         }
         case eLCTimeExpires: {
@@ -158,25 +156,25 @@ void game::GetLossConditionText(char* rText)
             i32 lossWeek = (sMapHeader.m_lossCondition.NumDays
                 - (lossMonth - 1) * DAYS_PER_MONTH - 1) / DAYS_PER_WEEK + 1;
             i32 dayOfWeek = (sMapHeader.m_lossCondition.NumDays - 1) % DAYS_PER_WEEK + 1;
-            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
         }
     } else {
-        strcpy(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_STANDARD]);
+        rText = (*GameText)[GENERAL_TEXT_LOSS_CONDITION_STANDARD];
     }
 }
 
 // A monster objective uses the plural creature name in both the
 // surface and underground descriptions.
-void game::GetVictoryConditionText(char* rText)
+void game::GetVictoryConditionText(utf8::Text& rText)
 {
     if (sMapHeader.m_victoryCondition.Type != eVCNone) {
         switch (sMapHeader.m_victoryCondition.Type) {
         case eVCCaptureTown: {
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_CAPTURE_TOWN_FORMAT],
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_CAPTURE_TOWN_FORMAT],
                     targetTown->IsCastle()
                         ? (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE]
                         : (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN],
@@ -185,25 +183,25 @@ void game::GetVictoryConditionText(char* rText)
         }
         case eVCDefeatHero: {
             hero* targetHero = GetHero(sMapHeader.m_victoryCondition.HeroID);
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->get_name());
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->get_name());
             break;
         }
         case eVCAquireArtifact:
             if (sMapHeader.m_victoryCondition.ArtifactNum == eArtifactHolyGrail) {
-                strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
+                rText = (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL];
             } else {
-                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],
+                rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],
                         akArtifactTraits[sMapHeader.m_victoryCondition.ArtifactNum].m_name);
             }
             break;
         case eVCAccumulateResource:
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], sMapHeader.m_victoryCondition.NumResources,
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], sMapHeader.m_victoryCondition.NumResources,
                     gResourceNames[sMapHeader.m_victoryCondition.ResourceType]);
             break;
         case eVCUpgradeTown: {
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->get_name());
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->get_name());
             break;
         }
         case eVCBuildHolyGrailStruct: {
@@ -212,10 +210,10 @@ void game::GetVictoryConditionText(char* rText)
             if (town_loc != anytown_loc) {
                 town* targetTown = GetTown(GetTownId(
                     sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
+                rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
                         targetTown->get_name());
             } else {
-                strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE]);
+                rText = (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE];
             }
             break;
         }
@@ -233,19 +231,19 @@ void game::GetVictoryConditionText(char* rText)
             const i32 format = objective.MonsterZ
                 ? GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT
                 : GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT;
-            sprintf(rText, (*GameText)[format], GetArmyName(objective.CreatureType),
+            rText = language::FormatText((*GameText)[format], GetArmyName(objective.CreatureType),
                     mapDirectionText(column, row));
             break;
         }
         case eVCAccumulateCreature:
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], sMapHeader.m_victoryCondition.NumCreatures,
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], sMapHeader.m_victoryCondition.NumCreatures,
                     akCreatureTypeTraits[sMapHeader.m_victoryCondition.CreatureType].m_plural_name);
             break;
         case eVCFlagAllCreatureGenerators:
-            strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS]);
+            rText = (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS];
             break;
         case eVCFlagAllMines:
-            strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
+            rText = (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES];
             break;
         case eVCTransportArtifact: {
             // Never read. The lookup uses the original
@@ -253,22 +251,22 @@ void game::GetVictoryConditionText(char* rText)
             type_point town_loc(sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ);
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
+            rText = language::FormatText((*GameText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
                     akArtifactTraits[sMapHeader.m_victoryCondition.ArtifactNum].m_name,
                     targetTown->get_name());
             break;
         }
         }
         if (sMapHeader.m_victoryCondition.AllowNormalVictory)
-            strcat(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED]);
+            rText += (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED];
     } else {
-        strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD]);
+        rText = (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD];
     }
 }
 
 // Never called. Describe one alliance and return whether it includes the
 // local player. The setup range includes both endpoints.
-i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
+i32 game::GetSideDesc(utf8::Text& rText, i32 iStartPos, i32 iEndPos)
 {
     i32 i;
     i32 iThisSetupPos = -1;
@@ -280,44 +278,39 @@ i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
     i32 numMembers = iEndPos - iStartPos + 1;
     i32 numOthers = numMembers - (bYourSide != 0);
     i32 count;
-    char cTemp[100];
     if (bYourSide) {
         if (numOthers) {
             if (numOthers > 1)
-                strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLIES]);
+                rText = (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLIES];
             else
-                strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLY]);
+                rText = (*GameText)[GENERAL_TEXT_SIDE_YOU_AND_ALLY];
             count = 0;
             for (i = iStartPos; i <= iEndPos; i++) {
                 if (i != iThisSetupPos) {
                     count++;
-                    sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
-                    cTemp[0] = toupper(cTemp[0]);
-                    strcat(rText, cTemp);
+                    rText += gColors[sSetup.color[i]];
                     if (count < numOthers - 1)
-                        strcat(rText, ", ");
+                        rText += ", ";
                     else if (count < numOthers)
-                        strcat(rText, (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR]);
+                        rText += (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR];
                 }
             }
         } else {
-            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_YOU]);
+            rText = (*GameText)[GENERAL_TEXT_SIDE_YOU];
         }
     } else {
         if (numMembers > 1)
-            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_ENEMY_ALLIANCE]);
+            rText = (*GameText)[GENERAL_TEXT_SIDE_ENEMY_ALLIANCE];
         else
-            strcpy(rText, (*GameText)[GENERAL_TEXT_SIDE_ENEMY]);
+            rText = (*GameText)[GENERAL_TEXT_SIDE_ENEMY];
         count = 0;
         for (i = iStartPos; i <= iEndPos; i++) {
             count++;
-            sprintf(cTemp, "%s", gColors[sSetup.color[i]]);
-            cTemp[0] = toupper(cTemp[0]);
-            strcat(rText, cTemp);
+            rText += gColors[sSetup.color[i]];
             if (count < numOthers - 1)
-                strcat(rText, ", ");
+                rText += ", ";
             else if (count < numOthers)
-                strcat(rText, (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR]);
+                rText += (*GameText)[GENERAL_TEXT_ARMY_ENTRY_SEPARATOR];
         }
     }
     return bYourSide;

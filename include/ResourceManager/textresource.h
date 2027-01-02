@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 #include "resource.h"
 
 // GENRLTXT.TXT rows start at zero for the heading. A bare LF can occur
@@ -776,88 +777,61 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED = 764
 };
 
-// Text points into the resource's own copy of the file. The loader
-// terminates each row in place.
+namespace ResourceManager {
+// Trait tables retain these views across spreadsheet disposal and
+// language switches. Each distinct text is owned once for the run.
+utf8::View KeepText(utf8::View text);
+}
+
+// Each row owns its text. A cached resource keeps its identity during
+// a language switch while the rows move together with their storage.
 class TTextResource : public resource {
 public:
-    TTextResource();
-    TTextResource(const char* name, i32 size, const char* data);
-    virtual ~TTextResource();
-    virtual i32 get_memory_usage() const;
-
-    typedef std::vector<char*> TTextVector;
+    TTextResource() : resource(nullptr, RType_null) {}
+    TTextResource(utf8::View name, utf8::View data);
+    i32 get_memory_usage() const override;
 
     i32 GetNumberOfStrings() const { return Text.size(); }
+    utf8::View GetText(i32 r) const { return Text[r]; }
+    utf8::View operator[](i32 i) const { return GetText(i); }
 
-    const char* GetText(i32 r) const { return Text[r]; }
-
-    const char* operator[](i32 i) const { return GetText(i); }
-
-    // Exchange rows with another copy of the same file, as a language
-    // switch does. Holders of this object then read the other text.
-    void swap_content(TTextResource& other)
+    // Editor tables own their strings after the file is released.
+    template<size_t N>
+    void readGroup(i32& row, utf8::Text (&entries)[N]) const
     {
-        Text.swap(other.Text);
-        char* data = Data;
-        Data = other.Data;
-        other.Data = data;
+        for (auto& entry : entries)
+            entry = Text[row++];
+        ++row; // heading of the next group
     }
+
+    void swap_content(TTextResource& other) { Text.swap(other.Text); }
 
 private:
-    TTextVector Text;
-    char* Data;
+    std::vector<utf8::Text> Text;
 };
 
-// Each spreadsheet row owns a vector of pointers into Data. Different
-// rows can have different numbers of tab-separated cells.
 class TSpreadsheetResource : public resource {
 public:
-    TSpreadsheetResource();
-    TSpreadsheetResource(const char* name, i32 size, const char* data);
-    virtual ~TSpreadsheetResource();
-    virtual i32 get_memory_usage() const;
+    TSpreadsheetResource() : resource(nullptr, RType_null) {}
+    TSpreadsheetResource(utf8::View name, utf8::View data);
+    i32 get_memory_usage() const override;
 
-    typedef std::vector<char*> TStringVector;
-    typedef std::vector<TStringVector*> TArray;
+    using TStringVector = std::vector<utf8::Text>;
 
     i32 GetNumberOfRows() const { return Spreadsheet.size(); }
+    i32 GetNumberOfColumns(i32 r) const { return GetRow(r).size(); }
+    utf8::View GetSpreadsheet(i32 r, i32 c) const { return GetRow(r)[c]; }
+    const TStringVector& GetRow(i32 r) const { return Spreadsheet[r]; }
 
-    i32 GetNumberOfColumns(i32 r) const
-    {
-        assert((r >= 0) && (r < Spreadsheet.size()));
-        return Spreadsheet[r]->size();
-    }
-
-    const char* GetSpreadsheet(i32 r, i32 c) const
-    {
-        assert((r >= 0) && (r < Spreadsheet.size()));
-        assert((c >= 0) && (c < Spreadsheet[r]->size()));
-        return (*Spreadsheet[r])[c];
-    }
-
-    const TStringVector& GetRow(i32 r) const
-    {
-        assert((r >= 0) && (r < Spreadsheet.size()));
-        return *Spreadsheet[r];
-    }
-
-    // Exchange cells with another copy of the same file, as a language
-    // switch does. Holders of this object then read the other cells.
     void swap_content(TSpreadsheetResource& other)
     {
         Spreadsheet.swap(other.Spreadsheet);
-        char* data = Data;
-        Data = other.Data;
-        other.Data = data;
-        i32 size = m_dataSize;
-        m_dataSize = other.m_dataSize;
-        other.m_dataSize = size;
+        std::swap(m_dataSize, other.m_dataSize);
     }
 
 private:
-    TArray Spreadsheet;
-    char* Data;
-    i32 m_dataSize;
+    std::vector<TStringVector> Spreadsheet;
+    i32 m_dataSize = 0;
 };
 
 extern const TTextResource* GameText;

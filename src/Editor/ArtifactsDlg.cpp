@@ -36,17 +36,16 @@ const TArtifactsDlg::TSlots& getListedSlots()
     return listedSlots;
 }
 
-const char* getLocationName(TArtifactSlot slot)
+utf8::View getLocationName(TArtifactSlot slot)
 {
-    return slot < TArtifactsDlg::s_kBackpackSlot ? akArtifactSlotTraits[slot].m_name : kBackpackStr;
+    return slot < TArtifactsDlg::s_kBackpackSlot ? akArtifactSlotTraits[slot].m_name : utf8::View(kBackpackStr);
 }
 
 // -1 if a text comes before another without regard to case, 1 if it comes
 // after it.
-i32 compareTexts(const char* left, const char* right)
+i32 compareTexts(utf8::View left, utf8::View right)
 {
-    const i32 codePage = dialogs::Desktop::current().codePage();
-    return dialogs::comesBefore(left, right, codePage) ? -1 : dialogs::comesBefore(right, left, codePage) ? 1 : 0;
+    return dialogs::comesBefore(left, right) ? -1 : dialogs::comesBefore(right, left) ? 1 : 0;
 }
 }
 
@@ -63,10 +62,10 @@ bool TArtifactsDlg::_compareItems(intptr_t data1, intptr_t data2, i32 column)
 {
     TItem item1 = _unpackItem(data1);
     TItem item2 = _unpackItem(data2);
-    const char* name1 = akArtifactTraits[item1.m_artifact].m_name;
-    const char* name2 = akArtifactTraits[item2.m_artifact].m_name;
-    const char* location1 = getLocationName(item1.m_slot);
-    const char* location2 = getLocationName(item2.m_slot);
+    utf8::View name1 = akArtifactTraits[item1.m_artifact].m_name;
+    utf8::View name2 = akArtifactTraits[item2.m_artifact].m_name;
+    utf8::View location1 = getLocationName(item1.m_slot);
+    utf8::View location2 = getLocationName(item2.m_slot);
     i32 result;
     if (column == 0) {
         result = compareTexts(name1, name2);

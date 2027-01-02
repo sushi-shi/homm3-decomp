@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 #include "Platform/Rect.h"
 
@@ -718,10 +719,10 @@ bool type_record_player_death::save(TAbstractFile* outfile)
 void type_record_player_death::replay(bool draw)
 {
     if (draw) {
-        std::string result;
-        result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+        utf8::Text result;
+        result = language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->GetPlayerName(m_deadPlayer));
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+        NormalDialog(result, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      RES_COLOR, m_deadPlayer, const_no_resource, -1,
                      NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
     }

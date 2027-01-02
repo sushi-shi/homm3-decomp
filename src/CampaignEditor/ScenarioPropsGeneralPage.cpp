@@ -84,7 +84,7 @@ void TScenarioPropsGeneralPage::onInit()
     for (u32 player = 0; player < kNumPlayers; player++)
         _m_regionColorCombo.setItemData(_m_regionColorCombo.add(akPlayerTraits[player].m_pColorName), player);
     _m_regionColorCombo.select(_m_regionColorCombo.itemWith(_getScenario().getRegionColor()));
-    const char* const akDifficultyNames[TScenario::kNumDifficulties] = {
+    const utf8::View akDifficultyNames[TScenario::kNumDifficulties] = {
         kEasyDifficultyStr, kNormalDifficultyStr, kToughDifficultyStr, kExpertDifficultyStr, kImpossibleDifficultyStr
     };
     for (u32 difficulty = 0; difficulty < TScenario::kNumDifficulties; difficulty++)
@@ -151,7 +151,7 @@ void TScenarioPropsGeneralPage::onOK()
 
 void TScenarioPropsGeneralPage::OnImportButton()
 {
-    std::optional<std::string> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Open,
+    std::optional<utf8::Text> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Open,
                                                                   dialogs::filterOf(kMapFileFilterStr), "");
     if (pathName) {
         std::auto_ptr<TCampaignScenarioMap> pMap = _m_pDoc->loadScenarioMap(*pathName);
@@ -178,9 +178,9 @@ void TScenarioPropsGeneralPage::OnImportButton()
 void TScenarioPropsGeneralPage::OnRefreshButton()
 {
     const TCampaignScenarioMap* pMap = _getScenario().getMap();
-    std::optional<std::string> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Open,
+    std::optional<utf8::Text> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Open,
                                                                   dialogs::filterOf(kMapFileFilterStr),
-                                                                  dialogs::pathOfText(pMap->m_fileName));
+                                                                  pMap->m_fileName);
     if (pathName) {
         std::auto_ptr<TCampaignScenarioMap> pNewMap = _m_pDoc->loadScenarioMap(*pathName);
         if (pNewMap.get() != NULL) {
@@ -196,9 +196,9 @@ void TScenarioPropsGeneralPage::OnRefreshButton()
 void TScenarioPropsGeneralPage::OnExportButton()
 {
     const TCampaignScenarioMap* pMap = _getScenario().getMap();
-    std::optional<std::string> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Save,
+    std::optional<utf8::Text> pathName = _m_pDoc->promptFileName(dialogs::FileQuestion::Purpose::Save,
                                                                   dialogs::filterOf(kMapFileFilterStr),
-                                                                  dialogs::pathOfText(pMap->m_fileName));
+                                                                  pMap->m_fileName);
     if (pathName)
         _m_pDoc->exportScenarioMap(pMap, *pathName);
 }

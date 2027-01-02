@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 #include "includes.h"
 
@@ -49,14 +50,14 @@ void TSplitWindow::UpdateSplitArmy(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
 
-    sprintf(gText, "%d", m_sourceTroops);
+    utf8::Text messageText = utf8::Text::number(m_sourceTroops);
     msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
-    msg.extra = reinterpret_cast<intptr_t>(gText);
+    msg.text = messageText;
     BroadcastMessage(msg);
 
-    sprintf(gText, "%d", m_destinationTroops);
+    messageText = utf8::Text::number(m_destinationTroops);
     msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
-    msg.extra = reinterpret_cast<intptr_t>(gText);
+    msg.text = messageText;
     BroadcastMessage(msg);
 
     if (bUpdate)
@@ -83,27 +84,26 @@ TSplitWindow::TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy)
         0, 0, width, height, SPLIT_WIDGET_BACKGROUND, "GPuCrDiv.pcx",
         widget::BITMAP_BORDER));
 
-    sprintf(gText,
-            (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
+    utf8::Text text = language::FormatText((*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
     Widgets.push_back(new textWidget(
-        0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
+        0, 20, width, 30, text, "bigfont.fnt", font::HEADING,
         SPLIT_WIDGET_TITLE, font::CENTER_JUSTIFIED));
 
-    strcpy(gText, CreatureBackgroundNames[
-        gpGame->get_creature_alignment(m_creature) + 1]);
+    text = CreatureBackgroundNames[
+        gpGame->get_creature_alignment(m_creature) + 1];
 
     Widgets.push_back(new bitmapBorder(
-        20, 54, 100, 130, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+        20, 54, 100, 130, NO_WIDGET_ID, text, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        177, 54, 100, 130, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+        177, 54, 100, 130, NO_WIDGET_ID, text, widget::BITMAP_BORDER));
 
-    strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
+    text = akCreatureTypeTraits[m_creature].m_sprite_name;
     Widgets.push_back(new iconWidget(
-        20, 54, 100, 130, SPLIT_WIDGET_SOURCE_CREATURE, gText, 0, cs_wait, false, 0,
+        20, 54, 100, 130, SPLIT_WIDGET_SOURCE_CREATURE, text, 0, cs_wait, false, 0,
         widget::ICON_WIDGET_CREATURE));
     Widgets.push_back(new iconWidget(
-        177, 54, 100, 130, SPLIT_WIDGET_DESTINATION_CREATURE, gText, 0, cs_wait, false, 0,
+        177, 54, 100, 130, SPLIT_WIDGET_DESTINATION_CREATURE, text, 0, cs_wait, false, 0,
         widget::ICON_WIDGET_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
@@ -216,23 +216,22 @@ void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrc
 
 void TSplitWindow::SetRolloverText(i32 codeY)
 {
+    utf8::Text text;
     switch (codeY) {
     case DIALOG_RETURN_OK:
-        sprintf(gText,
-                (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
                 akCreatureTypeTraits[m_creature].m_plural_name);
         break;
     case DIALOG_RETURN_CANCEL:
-        sprintf(gText, "%s",
-                (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER]);
+        text = (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER];
         break;
     default:
-        strcpy(gText, "");
+        text = "";
         break;
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                     SPLIT_WIDGET_ROLLOVER_TEXT, reinterpret_cast<intptr_t>(gText));
+                     SPLIT_WIDGET_ROLLOVER_TEXT, text);
     DrawWindow(false, SPLIT_WIDGET_ROLLOVER_BACK, SPLIT_WIDGET_ROLLOVER_TEXT);
     gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }
@@ -254,14 +253,14 @@ i32 TSplitWindow::WindowHandler(message& msg)
 
             switch (msg.codeY) {
             case SPLIT_WIDGET_SOURCE_ENTRY:
-                m_sourceTroops = atoi(reinterpret_cast<const char*>(msg.extra));
+                m_sourceTroops = utf8::integer(msg.text);
                 m_sourceTroops = limit(0, m_sourceTroops, m_totalTroops);
                 m_destinationTroops = m_totalTroops - m_sourceTroops;
                 m_destinationEntry->SetFocus(false);
                 break;
 
             case SPLIT_WIDGET_DESTINATION_ENTRY:
-                m_destinationTroops = atoi(reinterpret_cast<const char*>(msg.extra));
+                m_destinationTroops = utf8::integer(msg.text);
                 m_destinationTroops = limit(
                     0, m_destinationTroops, m_totalTroops);
                 m_sourceTroops = m_totalTroops - m_destinationTroops;
@@ -751,7 +750,13 @@ i32 armyGroup::get_creature_total(TCreatureType monType) const
     return total;
 }
 
-const char* armyGroup::GetArmySizeName(i32 howMany, i32 iNameSet)
+utf8::Text armyGroup::stackCount(i32 count)
+{
+    return count < STACK_COUNT_ABBREVIATION_THRESHOLD
+        ? utf8::Text::number(count) : language::FormatText("%dk", count / 1000);
+}
+
+utf8::View armyGroup::GetArmySizeName(i32 howMany, i32 iNameSet)
 {
     if (howMany < 5)
         return gArmySizeNames[0][iNameSet];
@@ -1068,7 +1073,7 @@ void armyGroup::merge_armies(armyGroup& source)
     } while (best_army >= 0);
 }
 
-std::string armyGroup::get_morale_description(
+utf8::Text armyGroup::get_morale_description(
     TCreatureType creature, i32 morale, const hero* ownerHero,
     const town* ownerTown, const hero* other_hero,
     const armyGroup* other_group, TSpecialTerrainType magicTerrain,
@@ -1083,7 +1088,7 @@ std::string armyGroup::get_morale_description(
     i32 currentMorale = GetMorale(
         ownerHero, ownerTown, other_hero, other_group, false,
         hasAngelicAlliance, false);
-    std::string result;
+    utf8::Text result;
 
     if (ownerHero)
         result = ownerHero->get_morale_description();
@@ -1131,7 +1136,7 @@ std::string armyGroup::get_morale_description(
             penalty = -3;
         else
             penalty = 2 - numAlignments;
-        result += format_string(cMoraleInfo[29],
+        result += language::FormatText(cMoraleInfo[29],
                                 numAlignments, penalty);
     } else if (numAlignments == 1) {
         result += cMoraleInfo[30];
@@ -1145,7 +1150,7 @@ std::string armyGroup::get_morale_description(
         angel_type = eCreatureAngel;
         if (IsMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
-        result += format_string(cMoraleInfo[32],
+        result += language::FormatText(cMoraleInfo[32],
                                 GetArmyName(angel_type));
     }
 
@@ -1156,18 +1161,18 @@ std::string armyGroup::get_morale_description(
         if (other_group->IsMember(eCreatureGhostDragon))
             dragonType = eCreatureGhostDragon;
         if (dragonType != eCreatureNone)
-            result += format_string(
+            result += language::FormatText(
                 cMoraleInfo[33],
                 GetArmyName(dragonType));
     }
 
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
-            result += format_string(
+            result += language::FormatText(
                 "\n%s +1", GetBuildingName(ownerTown->GetTownType(), TAVERN_ID));
         if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
-            result += format_string(
+            result += language::FormatText(
                 "\n%s +2", GetBuildingName(ownerTown->GetTownType(),
                                          const_brotherhood_of_the_sword));
     }
@@ -1175,7 +1180,7 @@ std::string armyGroup::get_morale_description(
     if (creature == eCreatureMinotaur
         || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
-            result += format_string(cMoraleInfo[35],
+            result += language::FormatText(cMoraleInfo[35],
                                     GetArmyName(creature));
             currentMorale = 1;
         }
@@ -1186,7 +1191,7 @@ std::string armyGroup::get_morale_description(
         || (other_hero && other_hero->IsWieldingArtifact(
                             eArtifactSpiritOfOppression))) {
         if (currentMorale > 0) {
-            result = format_string(
+            result = language::FormatText(
                 cMoraleInfo[34],
                 akArtifactTraits[eArtifactSpiritOfOppression].m_name);
             currentMorale = 0;
@@ -1195,12 +1200,12 @@ std::string armyGroup::get_morale_description(
 
     morale -= currentMorale;
     if (morale)
-        result += format_string(cMoraleInfo[36], morale);
+        result += language::FormatText(cMoraleInfo[36], morale);
 
     return result;
 }
 
-std::string armyGroup::get_luck_description(
+utf8::Text armyGroup::get_luck_description(
     TCreatureType creature, i32 luck, const hero* our_hero,
     const town* our_town, const hero* enemy_hero,
     const armyGroup* enemy_group, TSpecialTerrainType magicTerrain) const
@@ -1212,14 +1217,14 @@ std::string armyGroup::get_luck_description(
                         eArtifactHourglassOfTheEvilHour))
         || (enemy_hero && enemy_hero->IsWieldingArtifact(
                            eArtifactHourglassOfTheEvilHour))) {
-        return format_string(cLuckInfo[23],
+        return language::FormatText(cLuckInfo[23],
                              akArtifactTraits[
                                  eArtifactHourglassOfTheEvilHour].m_name);
     }
 
     i32 currentLuck = GetLuck(
         our_hero, our_town, enemy_hero, enemy_group, false, false);
-    std::string result;
+    utf8::Text result;
     if (our_hero)
         result = our_hero->get_luck_description();
 
@@ -1238,25 +1243,25 @@ std::string armyGroup::get_luck_description(
         if (enemy_group->IsMember(eCreatureArchDevil))
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
-            result += format_string(cMoraleInfo[33],
+            result += language::FormatText(cMoraleInfo[33],
                                     GetArmyName(devilType));
     }
 
     if (our_town && our_town->townType == eTownRampart
         && our_town->HasBuilding(const_rainbow, true)) {
-        result += format_string(
+        result += language::FormatText(
             "\n%s +2", GetBuildingName(eTownRampart, const_rainbow));
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += format_string(language::Tr("combat.luck.always"),
+        result += language::FormatText(language::Tr("combat.luck.always"),
                                 GetArmyName(creature));
         currentLuck = 1;
     }
 
     luck -= currentLuck;
     if (luck)
-        result += format_string(cMoraleInfo[36], luck);
+        result += language::FormatText(cMoraleInfo[36], luck);
 
     return result;
 }

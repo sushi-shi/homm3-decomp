@@ -23,7 +23,7 @@ THeroPropsBiographyPage::~THeroPropsBiographyPage()
 {
 }
 
-void THeroPropsBiographyPage::setDefaultBiography(const std::string& biography)
+void THeroPropsBiographyPage::setDefaultBiography(const utf8::Text& biography)
 {
     _m_defaultBiography = biography;
     replaceAll(_m_defaultBiography, "\n", "\r\n");
@@ -56,7 +56,7 @@ void THeroPropsBiographyPage::onOK()
         _m_pNewHero->setBiography(_m_customBiography);
     } else {
         _m_pNewHero->setBCustomBiography(false);
-        _m_pNewHero->setBiography(std::string());
+        _m_pNewHero->setBiography(utf8::Text());
     }
     _m_bModified = _m_bModified || _m_pOldHero->getBCustomBiography() != _m_pNewHero->getBCustomBiography()
                    || _m_pOldHero->getBiography() != _m_pNewHero->getBiography();

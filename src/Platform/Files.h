@@ -1,7 +1,7 @@
 // The game's file system on the host. C++17, platform only.
 //
 // The game names files the Windows way, relative to its current folder
-// (".\DATA\h3bitmap.lod", or "*.GM1" after changeFolder("games")), or under
+// (".\DATA\h3bitmap.lod" or "games\*.GM1"), or under
 // the folder currentFolder reports, kGameFolder. Such a game path has two
 // roots: the player's folder, which holds everything the game writes, and the
 // installed game, which is only read.
@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 namespace platform::files {
 
@@ -54,7 +55,7 @@ bool inInstalledGame(const std::string& hostPath);
 // names match its last component (* and ?, ASCII case ignored), from both
 // roots; a name in the player's folder hides the same one installed.
 struct Entry {
-    std::string name;
+    utf8::Text name;
     std::string hostPath;
     bool directory = false;
     bool readOnly = false;

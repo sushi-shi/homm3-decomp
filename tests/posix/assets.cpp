@@ -32,6 +32,7 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/Movie.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "bitmap16.h"
 #include "bitmap24.h"
 #include "bitmap816.h"
@@ -56,8 +57,8 @@ void check(bool passed, const std::string& name, const char* what)
 
 std::string resolved(const std::string& path)
 {
-    char buffer[4096];
-    return platform::resolvePath(path.c_str(), buffer, sizeof(buffer)) ? buffer : "";
+    const auto gamePath = utf8::View::parse(path.c_str());
+    return platform::fileExists(gamePath) ? platform::systemPathOf(gamePath).bytes() : "";
 }
 
 u32 little(const u8* bytes)
@@ -281,7 +282,7 @@ void checkPicture(LODFile& archive, LODEntry& entry)
     // three bytes a pixel has no palette.
     i32 header[3] = {};
     if (!archive.pointAt(entry.name) || entry.size < static_cast<i32>(sizeof(header))) {
-        check(false, entry.name, "is no picture");
+        check(false, entry.name.c_str(), "is no picture");
         return;
     }
     std::vector<u8> bytes(static_cast<std::size_t>(entry.size));
@@ -291,20 +292,20 @@ void checkPicture(LODFile& archive, LODEntry& entry)
         Bitmap16Bit* picture = ResourceManager::GetBitmap16(entry.name);
         check(picture && picture->GetWidth() == header[1] && picture->GetHeight() == header[2]
                   && picture->GetMap(0, 0),
-              entry.name, "does not load in its size");
+              entry.name.c_str(), "does not load in its size");
         ResourceManager::Dispose(picture);
     } else {
         Bitmap816* picture = ResourceManager::GetBitmap816(entry.name);
         check(picture && picture->GetWidth() == header[1] && picture->GetHeight() == header[2]
                   && picture->GetMap(0, 0),
-              entry.name, "does not load in its size");
+              entry.name.c_str(), "does not load in its size");
         ResourceManager::Dispose(picture);
     }
 }
 
 void checkGraphics(const std::string& data)
 {
-    ResourceManager::SetPath((data + "/").c_str());
+    ResourceManager::SetPath(utf8::Text::fromBytes(data + "/"));
     ResourceManager::SetPixelFormat(0xf800, 0x07e0, 0x001f);
     ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;
     if (!ResourceManager::Open(true, true, &error)) {
@@ -314,12 +315,12 @@ void checkGraphics(const std::string& data)
     i32 kinds[4] = {};
     for (const char* name : { "h3bitmap.lod", "h3ab_bmp.lod", "h3sprite.lod", "h3ab_spr.lod" }) {
         std::unique_ptr<LODFile> archive(new LODFile);
-        if (archive->open(resolved(data + "/" + name).c_str(), 1) != 0) {
+        if (archive->open(utf8::Text::fromBytes(resolved(data + "/" + name)), 1) != 0) {
             check(false, name, "cannot open the archive");
             continue;
         }
         for (LODEntry& entry : archive->subindex) {
-            const char* dot = strrchr(entry.name, '.');
+            const char* dot = strrchr(entry.name.c_str(), '.');
             const std::string kind = dot ? dot : "";
             if (strcasecmp(kind.c_str(), ".pcx") == 0) {
                 ++kinds[0];
@@ -331,18 +332,18 @@ void checkGraphics(const std::string& data)
                 for (i32 i = 0; sprite && i < sprite->GetNumSeqs(); ++i)
                     frames += sprite->GetNumFrames(i);
                 check(sprite && sprite->GetWidth() > 0 && sprite->GetHeight() > 0 && frames > 0,
-                      entry.name, "loads no frames");
+                      entry.name.c_str(), "loads no frames");
                 ResourceManager::Dispose(sprite);
             } else if (strcasecmp(kind.c_str(), ".fnt") == 0) {
                 ++kinds[2];
                 font* face = ResourceManager::GetFont(entry.name);
-                check(face && face->fs.height > 0 && face->GetCharacterWidth('A') > 0, entry.name,
+                check(face && face->fs.height > 0 && face->GetCharacterWidth('A') > 0, entry.name.c_str(),
                       "has no letters");
                 ResourceManager::Dispose(face);
             } else if (strcasecmp(kind.c_str(), ".pal") == 0) {
                 ++kinds[3];
                 TPalette16* palette = ResourceManager::GetPalette(entry.name);
-                check(palette != nullptr, entry.name, "does not load");
+                check(palette != nullptr, entry.name.c_str(), "does not load");
                 ResourceManager::Dispose(palette);
             }
         }

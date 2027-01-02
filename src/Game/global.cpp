@@ -189,8 +189,7 @@ u8 giSetupGameType;
 // Unused. Neither bSaveMusicPosition, bMusicIsLooping, gLastFilename,
 // giTCPType, giTCPNumPlayers, gcTCPName nor gbRemoteGameOpen is read.
 u8 bSaveMusicPosition[60];
-char gcBotViewText[150];
-char gText[768];
+utf8::Text gcBotViewText;
 i32 gGameCommand;
 i32 giTCPNumPlayers;
 i64 gTownEligibleBuildMask[kNumTownTypes];
@@ -218,15 +217,13 @@ i32 giWeekTypeExtra;
 // town claims and hero level-up dialogs.
 i32 gbInNewGameSetup;
 u8 bMusicIsLooping[60];
-char gLastFilename[GAME_PATH_SIZE];
+utf8::Text gLastFilename;
 bool gbRetreatWin;
 palette* gPalette;
 // The kingdom overview returns the requested action and its argument.
 i32 giOverviewReturnAction;
-char gcRegAppPath[351];
 i32 giOverviewReturnActionExtra;
-char gcTCPName[21];
-// ReadPrefs zeroes this complete object.
+utf8::Text gcTCPName;
 configStruct gConfig;
 i32 gbRemoteGameOpen;
 // PerMonth records the effect here and the creature in giMonthTypeExtra.

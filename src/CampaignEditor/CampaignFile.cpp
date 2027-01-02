@@ -10,13 +10,14 @@
 #include "herospec.h"
 #include "secondaryskill.h"
 #include "spell_type.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameResource.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
 #include "Editor/StringUtil.h"
 #include "CampaignEditor/CampaignFile.h"
+#include "Platform/Utf8.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Town.h"
 
@@ -38,7 +39,7 @@ protected:
 
 class TFileContent {
 public:
-    explicit TFileContent(const string& data) : m_data(data) {}
+    explicit TFileContent(const std::string& data) : m_data(data) {}
 
     auto_ptr<streambuf> createInflateBuf() const;
 
@@ -46,12 +47,12 @@ public:
     i32 getSize() const { return m_data.size(); }
 
 private:
-    string m_data;
+    std::string m_data;
 };
 
 class TStrGzInflateBufBase {
 public:
-    explicit TStrGzInflateBufBase(const string& data) : m_strBuf(data, ios::in) {}
+    explicit TStrGzInflateBufBase(const std::string& data) : m_strBuf(data, ios::in) {}
 
 protected:
     stringbuf m_strBuf;
@@ -59,7 +60,7 @@ protected:
 
 class TStrGzInflateBuf : private TStrGzInflateBufBase, public TGzMemberBuf {
 public:
-    explicit TStrGzInflateBuf(const string& data)
+    explicit TStrGzInflateBuf(const std::string& data)
         : TStrGzInflateBufBase(data), TGzMemberBuf(&m_strBuf) {}
 };
 
@@ -67,7 +68,7 @@ public:
 // the header read out of it.
 class TGzDeflatedScenarioMap : public TFileContent, public TCampaignScenarioMap {
 public:
-    TGzDeflatedScenarioMap(const string& fileName, const string& data, i32 campaignVersion, bool bAnyVersion);
+    TGzDeflatedScenarioMap(const utf8::Text& fileName, const std::string& data, i32 campaignVersion, bool bAnyVersion);
 };
 
 class TScenarioStartingBonusWriter : private TScenarioStartingBonus::TVisitor {
@@ -124,12 +125,12 @@ struct TScenarioRecord {
     void read(TRawIStream& iStream, i32 version);
     void write(TRawOStream& oStream, i32 version) const;
 
-    string m_mapFileName;
+    utf8::Text m_mapFileName;
     u32 m_mapSize;
     vector<bool> m_prerequisites;
     i32 m_regionColor;
     i32 m_difficulty;
-    string m_regionDesc;
+    utf8::Text m_regionDesc;
     auto_ptr<TScenarioPrologue> m_pPrologue;
     auto_ptr<TScenarioPrologue> m_pEpilogue;
     TScenarioCrossover m_crossover;
@@ -146,10 +147,11 @@ enum {
     kCurrentFileVersion = CAMPAIGN_FORMAT_SOD
 };
 
-TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, const string& data, i32 campaignVersion,
+TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const utf8::Text& fileName, const std::string& data, i32 campaignVersion,
                                                bool bAnyVersion)
     : TFileContent(data),
-      TCampaignScenarioMap(fileName, createInflateBuf().get(), campaignVersion, bAnyVersion)
+      TCampaignScenarioMap(fileName, createInflateBuf().get(), campaignVersion, bAnyVersion,
+                           textimport::Map::fromData(data))
 {
 }
 
@@ -449,7 +451,7 @@ void TScenarioRecord::read(TRawIStream& iStream, i32 version)
     m_mapSize = readValue<i32>(iStream);
     vector<u8> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
     readToIter(iStream, prerequisiteBytes.begin(), prerequisiteBytes.end());
-    if (m_mapFileName.length() != 0) {
+    if (!m_mapFileName.empty()) {
         for (u32 i = 0; i < m_prerequisites.size(); i++)
             m_prerequisites[i] = (prerequisiteBytes[i / 8] & (1 << (i % 8))) != 0;
     } else {
@@ -478,7 +480,7 @@ void TScenarioRecord::read(TRawIStream& iStream, i32 version)
     } else {
         m_regionColor = 0;
         m_difficulty = TScenario::eDifficultyNormal;
-        m_regionDesc = string();
+        m_regionDesc = utf8::Text();
         m_pPrologue = auto_ptr<TScenarioPrologue>();
         m_pEpilogue = auto_ptr<TScenarioPrologue>();
         m_crossover = TScenarioCrossover();
@@ -491,7 +493,7 @@ void TScenarioRecord::write(TRawOStream& oStream, i32 version) const
     oStream << m_mapFileName;
     writeValue<i32>(oStream, m_mapSize);
     vector<u8> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
-    if (m_mapFileName.length() != 0) {
+    if (!m_mapFileName.empty()) {
         for (u32 i = 0; i < m_prerequisites.size(); i++) {
             if (m_prerequisites[i])
                 prerequisiteBytes[i / 8] |= 1 << (i % 8);
@@ -522,13 +524,13 @@ TCampaignDocLoadFailure::TCampaignDocLoadFailure() : TRuntimeError(kInvalidCampa
 {
 }
 
-TCampaignDocLoadFailure::TCampaignDocLoadFailure(const string& mapFailureText)
+TCampaignDocLoadFailure::TCampaignDocLoadFailure(const utf8::Text& mapFailureText)
     : TRuntimeError(kInvalidCampaignFileStr), _m_mapFailureText(mapFailureText)
 {
 }
 
 TCampaignDocInvalidFileVersion::TCampaignDocInvalidFileVersion(i32 fileVersion, i32 currentVersion)
-    : TCampaignDocLoadFailure(TFormattedStdString(kInvalidCampaignVersionFmtStr, fileVersion, currentVersion), ""),
+    : TCampaignDocLoadFailure(language::FormatText(kInvalidCampaignVersionFmtStr, fileVersion, currentVersion), ""),
       _m_fileVersion(fileVersion), _m_currentVersion(currentVersion)
 {
 }
@@ -614,7 +616,7 @@ void saveCampaign(const TCampaign& campaign, i32 version, streambuf* pStreamBuf)
 // The original editor ended with an error message, or crashed, if the first
 // ten bytes were damaged or the campaign map was none of its own. Here these
 // files fail to load like the others.
-pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
+pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf, const textimport::Map& text)
 {
     auto_ptr<TCampaign> pCampaign;
     i32 campaignVersion;
@@ -622,7 +624,7 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
     u32 scenario;
     try {
         TGzMemberBuf inflateBuf(pStreamBuf);
-        TRawIStream iStream(&inflateBuf);
+        TRawIStream iStream(&inflateBuf, text);
         i32 fileVersion;
         iStream.read(reinterpret_cast<char*>(&fileVersion), sizeof(fileVersion));
         for (campaignVersion = 0;;) {
@@ -641,8 +643,8 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
         pCampaign = auto_ptr<TCampaign>(new TCampaign(type));
         if (pCampaign.get() == NULL)
             throw TAllocationFailure();
-        string name;
-        string description;
+        utf8::Text name;
+        utf8::Text description;
         iStream >> name >> description;
         bool bDifficultyChoice = readValue<i8>(iStream) != 0;
         pCampaign->setName(name);
@@ -667,7 +669,7 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
             TScenarioRecord& record = records[scenario];
             if (record.m_mapFileName.empty())
                 continue;
-            string data(record.m_mapSize, '\0');
+            std::string data(record.m_mapSize, '\0');
             if (pStreamBuf->sgetn(&data[0], record.m_mapSize) < record.m_mapSize)
                 throw TCampaignDocLoadFailure();
             try {
@@ -716,25 +718,25 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
     return make_pair(*pCampaign, campaignVersion);
 }
 
-void saveCampaignFile(const TCampaign& campaign, i32 version, const string& pathName)
+void saveCampaignFile(const TCampaign& campaign, i32 version, const utf8::Text& pathName)
 {
     stringbuf fileBuf;
     saveCampaign(campaign, version, &fileBuf);
     writeFile(pathName, fileBuf.str());
 }
 
-pair<TCampaign, i32> loadCampaignFile(const string& pathName)
+pair<TCampaign, i32> loadCampaignFile(const utf8::Text& pathName)
 {
     stringbuf fileBuf(readFile(pathName), ios::in);
-    return loadCampaign(&fileBuf);
+    return loadCampaign(&fileBuf, textimport::Map(pathName));
 }
 
 // The original editor ended with an error message if the deflated data was
 // damaged. Here such a map is invalid like one that is too short.
-auto_ptr<TCampaignScenarioMap> loadScenarioMap(const string& pathName, i32 campaignVersion)
+auto_ptr<TCampaignScenarioMap> loadScenarioMap(const utf8::Text& pathName, i32 campaignVersion)
 {
-    string fileName = pathName.substr(pathName.find_last_of("\\/") + 1);
-    string data = readFile(pathName);
+    utf8::Text fileName = pathName.substr(pathName.findLastOf("\\/") + 1);
+    std::string data = readFile(pathName);
     try {
         return auto_ptr<TCampaignScenarioMap>(new TGzDeflatedScenarioMap(fileName, data, campaignVersion, false));
     } catch (const TCampaignScenarioMap::TCreateFailure&) {
@@ -744,43 +746,46 @@ auto_ptr<TCampaignScenarioMap> loadScenarioMap(const string& pathName, i32 campa
     }
 }
 
-void exportScenarioMap(const TCampaignScenarioMap* pMap, const string& pathName)
+void exportScenarioMap(const TCampaignScenarioMap* pMap, const utf8::Text& pathName)
 {
     const TGzDeflatedScenarioMap* pDeflatedMap = static_cast<const TGzDeflatedScenarioMap*>(pMap);
-    writeFile(pathName, string(pDeflatedMap->getData(), pDeflatedMap->getSize()));
+    writeFile(pathName, std::string(pDeflatedMap->getData(), pDeflatedMap->getSize()));
 }
 
-void exportTextFile(const TCampaign& campaign, i32 version, const string& pathName)
+void exportTextFile(const TCampaign& campaign, i32 version, const utf8::Text& pathName)
 {
     ostringstream stream;
     campaign.exportText(stream, version);
-    string text = stream.str();
+    auto text = utf8::Text::fromBytes(stream.str());
     replaceAll(text, "\n", "\r\n");
-    writeFile(pathName, text);
+    writeFile(pathName, text.bytes());
 }
 
 // Import the texts into a copy of the campaign and keep the copy only when
 // the whole file reads.
-void importTextFile(TCampaign* pCampaign, i32 version, const string& pathName)
+void importTextFile(TCampaign* pCampaign, i32 version, const utf8::Text& pathName)
 {
-    string text = readFile(pathName);
+    auto bytes = readFile(pathName);
+    if (!utf8::valid(bytes.c_str()))
+        throw TCampaign::TImportTextFailure();
+    auto text = utf8::Text::fromBytes(std::move(bytes));
     replaceAll(text, "\r\n", "\n");
-    istringstream stream(text);
+    istringstream stream(text.bytes());
     TCampaign campaign(*pCampaign);
     campaign.importText(stream, version);
     *pCampaign = campaign;
 }
 
-string getCreateFailureText(const string& fileName, const TCampaignScenarioMap::TCreateFailure& failure)
+utf8::Text getCreateFailureText(const utf8::Text& fileName, const TCampaignScenarioMap::TCreateFailure& failure)
 {
     if (dynamic_cast<const TCampaignScenarioMap::TMapFileIsInvalid*>(&failure) != NULL)
-        return TFormattedStdString(kMapBadFmtStr, fileName.c_str());
+        return language::FormatText(kMapBadFmtStr, fileName);
     if (dynamic_cast<const TCampaignScenarioMap::TMapIsUnplayable*>(&failure) != NULL)
-        return TFormattedStdString(kScenarioNoHumanPlayerFmtStr, fileName.c_str());
+        return language::FormatText(kScenarioNoHumanPlayerFmtStr, fileName);
     const TCampaignScenarioMap::TMapFileIsIncorrectVersion& versionFailure =
         static_cast<const TCampaignScenarioMap::TMapFileIsIncorrectVersion&>(failure);
     i32 maxVersion = versionFailure.m_maxVersion;
     if (versionFailure.m_version <= maxVersion && versionFailure.m_version >= maxVersion - 1)
-        return TFormattedStdString(kOlderVersionFmtStr, fileName.c_str());
-    return TFormattedStdString(kMapInvalidVersionFmtStr, fileName.c_str());
+        return language::FormatText(kOlderVersionFmtStr, fileName);
+    return language::FormatText(kMapInvalidVersionFmtStr, fileName);
 }

@@ -1,6 +1,7 @@
 #ifndef HOMM3_ICONWDGT_H
 #define HOMM3_ICONWDGT_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "csprite.h"
 #include "widget.h"
@@ -55,7 +56,7 @@ const i16 FLAG_HEIGHT = 20;
 class iconWidget : public widget {
 public:
     iconWidget();
-    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image,
                     i32 frame, i32 sequence, bool flipped,
                     u32 back_color, i32 style);
 
@@ -65,7 +66,7 @@ public:
     bool IsFlipped;
     i32 PostPostWalkSequence;
     u16 BackColor;
-    iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+    iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image,
                i32 frame = 0, i32 sequence = 0, bool flipped = false,
                u32 back_color = 0, i32 style = widget::ICON_WIDGET);
     virtual ~iconWidget();
@@ -79,9 +80,9 @@ public:
 
     void SetIconFrame(i32 newFrame);
     void SetIconSequence(i32 new_sequence);
-    void SetPalette(const char* palette_name);
+    void SetPalette(utf8::View palette_name);
     void SetPlayerPaletteColors(i32 whichPlayer);
-    void SetSprite(const char* new_sprite);
+    void SetSprite(utf8::View new_sprite);
     void NextRandomFrame();
     void NextRandomSiegeEngineFrame();
 };

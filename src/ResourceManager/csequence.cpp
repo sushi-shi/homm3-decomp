@@ -22,7 +22,7 @@ CSequence::~CSequence()
         delete[] f;
 }
 
-i32 CSequence::AddFrame(const char* name)
+i32 CSequence::AddFrame(utf8::View name)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = new CSpriteFrame(name, false);
@@ -31,7 +31,7 @@ i32 CSequence::AddFrame(const char* name)
     return 0;
 }
 
-i32 CSequence::AddFrame(const char* name, i32 w, i32 h, u8* data,
+i32 CSequence::AddFrame(utf8::View name, i32 w, i32 h, u8* data,
                         i32 csize, TEncodingMethod encoding)
 {
     if (numFrames < allocatedFrames) {
@@ -41,7 +41,7 @@ i32 CSequence::AddFrame(const char* name, i32 w, i32 h, u8* data,
     return 0;
 }
 
-i32 CSequence::AddFrame(const char* name, i32 w, i32 h, u8* data,
+i32 CSequence::AddFrame(utf8::View name, i32 w, i32 h, u8* data,
                         i32 csize, TEncodingMethod encoding,
                         i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY)
 {

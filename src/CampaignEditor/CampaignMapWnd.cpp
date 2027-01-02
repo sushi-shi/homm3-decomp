@@ -178,15 +178,15 @@ void TCampaignMapWnd::onPointerMoved(dialogs::Point)
     setTip(getTip(_getPointedPixel()));
 }
 
-string TCampaignMapWnd::getTip(dialogs::Point pixel) const
+utf8::Text TCampaignMapWnd::getTip(dialogs::Point pixel) const
 {
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     const i32 scenario = _getScenario(pixel);
     if (scenario == getNumRegions(pCampaign->getMapTraits()))
-        return string();
+        return utf8::Text();
     const TCampaignMapTraits::TRegionTraits& traits = pCampaign->getMapTraits().m_akRegionTraits[scenario];
     const TCampaignScenarioMap* pMap = pCampaign->getScenario(scenario).getMap();
-    return pMap != NULL ? pMap->m_name + " - " + traits.m_name : string(traits.m_name);
+    return pMap != NULL ? pMap->m_name + " - " + traits.m_name : utf8::Text(traits.m_name);
 }
 
 void TCampaignMapWnd::OnScenarioProperties()

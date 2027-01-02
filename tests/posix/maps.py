@@ -350,8 +350,7 @@ class Test:
                            {'copy.h3m': self.translated(language)})
         self.same(shown, wanted, self.SCREENS)
         self.same(shown, os.path.join(self.args.work, 'english'), self.SCREENS, equal=False)
-        # The saved game holds the map's own texts, for any other language and
-        # the original game.
+        # The saved game holds the map's own texts as UTF-8 for any language.
         saves = glob.glob(os.path.join(shown, 'user', '[Gg][Aa][Mm][Ee][Ss]', '*.GM1'))
         self.check(len(saves) == 1, '%s: %d saved games' % (language, len(saves)))
         for path in saves:
@@ -359,14 +358,14 @@ class Test:
             save = zlib.decompressobj(-15).decompress(pathlib.Path(path).read_bytes()[10:])
             for code, text in self.texts.items():
                 if text.reader == map_text.PLAYER and '.sign.' in code or code == 'map.name':
-                    self.check(text.data in save, '%s: %s is not in the save' % (language, code))
+                    self.check(map_catalog.decode(text.data, 1252).encode() in save, '%s: %s is not in the save' % (language, code))
 
     def section(self, language):
         """In the map itself and beside it, before the pack's."""
         catalog = self.catalog(language, '1. ')
         catalog.languages['xx'] = {'map.name': (0, 'Nothing')}
         inside = map_catalog.with_catalog(packed(self.plain), catalog)
-        beside = self.catalog(language, '2. ').write()
+        beside = self.catalog(language, '2. ').write(map_text.read(packed(self.plain)))
         for name, prefix, maps in (
                 ('inside', '1. ', {MAP: inside, 'pirates.lang': beside}),
                 ('beside', '2. ', {MAP: packed(self.plain), 'pirates.lang': beside})):
@@ -403,7 +402,7 @@ class Test:
         inside = self.play('campaign-%s-inside' % language, CAMPAIGN, language, {
             'own.h3c': map_catalog.with_catalog(self.campaign_file, catalog)})
         beside = self.play('campaign-%s-beside' % language, CAMPAIGN, language, {
-            'own.h3c': self.campaign_file, 'own.lang': catalog.write()})
+            'own.h3c': self.campaign_file, 'own.lang': catalog.write(map_text.read(self.campaign_file))})
         self.same(inside, beside, ('campaigns', 'briefing'))
         self.same(inside, plain, ('campaigns', 'briefing'), equal=False)
 
@@ -503,8 +502,8 @@ class Test:
         first start, or which somebody typed. A saved game does not hold it."""
         maps, areas = {'own.h3m': self.own_map(1)}, {'players': OWN_SCREENS['players']}
 
-        def shown(name, page):
-            name = name.encode(page)
+        def shown(name):
+            name = name.encode()
             work = self.play('names-' + name.hex(), START + '+500 key Escape\n' + PLAYERS, 'de',
                              maps, player=name)
             settings = pathlib.Path(work, 'user', 'registry.reg').read_bytes()
@@ -512,11 +511,11 @@ class Test:
                        '%s: the settings have another name' % os.path.basename(work))
             return work
 
-        german = shown('Spieler', 'cp1252')
-        for name, page in ('Player', 'cp1252'), ('\u0418\u0433\u0440\u043e\u043a', 'cp1251'):
-            self.same(shown(name, page), german, areas, areas=areas)
+        german = shown('Spieler')
+        for name in ('Player', 'Игрок'):
+            self.same(shown(name), german, areas, areas=areas)
         # His flag is tan, "Braun" in German. A typed name stays as it is.
-        typed = [shown(name, 'cp1252') for name in ('Tan', 'Braun')]
+        typed = [shown(name) for name in ('Tan', 'Braun')]
         for first, second in itertools.combinations([german] + typed, 2):
             self.same(first, second, areas, equal=False, areas=areas)
 
@@ -535,7 +534,7 @@ class Test:
             archive = Lod(os.path.join(self.args.packs, language, 'lang.lod'))
             data = archive.read(file)
         else:
-            data = self.members[file][2].read(self.members[file][3])
+            data = self.members[file][2].read(self.members[file][3]).decode("cp1252").encode()
         return [row.split(b'\t') for row in rows_of(data)[0]]
 
     def own_scores(self, language):
@@ -550,7 +549,7 @@ class Test:
             return self.play(work, SCORES, language, files={'DATA/HiScore.dat': b''.join(records)})
 
         def record(name, land, score, days, cheated):
-            return struct.pack('<41s41s2x3iB3x', name, land, score, days, 0, cheated)
+            return struct.pack('<161s241s2x3iB3x', name, land, score, days, 0, cheated)
 
         self.same(shown('scores-in-' + language, language), shown('scores-' + language, ''),
                   SCORE_NAMES, areas=SCORE_NAMES)

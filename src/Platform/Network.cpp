@@ -8,7 +8,7 @@
 namespace platform {
 
 // Logged, not reported: the game tells the player itself.
-bool openConnection(ConnectionKind, const char*)
+bool openConnection(ConnectionKind, utf8::View)
 {
     host::log("network play is not available in the port");
     return false;
@@ -16,9 +16,9 @@ bool openConnection(ConnectionKind, const char*)
 
 void closeConnection() {}
 
-bool ownAddress(char*, u32)
+utf8::Text ownAddress()
 {
-    return false;
+    return {};
 }
 
 std::vector<NetworkSession> findSessions(u32)
@@ -26,12 +26,12 @@ std::vector<NetworkSession> findSessions(u32)
     return {};
 }
 
-bool hostSession(const char*, const char*, i32, NetworkPlayer*)
+bool hostSession(utf8::View, utf8::View, i32, NetworkPlayer*)
 {
     return false;
 }
 
-JoinResult joinSession(u32, const char*, NetworkPlayer*)
+JoinResult joinSession(u32, utf8::View, NetworkPlayer*)
 {
     return joinFailed;
 }

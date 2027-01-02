@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -30,6 +31,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     bool is_siege, i32 experience)
     : heroWindow(165, 19, 470, 561, DROP_SHADOW)
 {
+    utf8::Text text;
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
 
     Widgets.push_back(new bitmapBorder(
@@ -151,16 +153,16 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     i32 videoId;
     if (my_side == winning_side) {
         if (gbSurrenderWin)
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED];
         else if (gbRetreatWin)
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED];
         else
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY];
         if (my_hero) {
-            char cTemp[150];
-            sprintf(cTemp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
+            utf8::Text cTemp;
+            cTemp = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
                 my_hero->get_name(), experience);
-            strcat(gText, cTemp);
+            text += cTemp;
         }
         if (is_siege && my_hero == defender) {
             videoId = VIDEO_ID_DEFEND_CASTLE;
@@ -171,11 +173,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else if (my_hero) {
         if (gbSurrenderWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], my_hero->get_name());
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], my_hero->get_name());
         else if (gbRetreatWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], my_hero->get_name());
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], my_hero->get_name());
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], my_hero->get_name());
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], my_hero->get_name());
         if (is_siege && my_hero == defender) {
             videoId = VIDEO_ID_LOSE_CASTLE;
             combatMusic = COMBAT_MUSIC_LOSE_CASTLE;
@@ -191,11 +193,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else {
         if (gbSurrenderWin)
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED];
         else if (gbRetreatWin)
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED];
         else
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED];
         if (is_siege) {
             videoId = VIDEO_ID_LOSE_CASTLE;
             combatMusic = COMBAT_MUSIC_LOSE_CASTLE;
@@ -212,7 +214,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     }
 
     Widgets.push_back(new textWidget(
-        68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
+        68, 202, 332, 70, text, "smalfont.fnt", font::WHITE,
         RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     // The display has room for seven types even if more took losses.
@@ -227,7 +229,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     i32 rowY;
     i32 firstX;
     i32 spacing;
-    char cText[100];
+    utf8::Text cText;
     const i16 lossRowWidth = 468;
     const i16 lossTextHeight = 36;
 
@@ -267,7 +269,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 x, rowY, SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                 BACKGROUND_ID, "cprsmall.def",
                 iDeadArmyTypes[side][slot] + CREATURE_PORTRAIT_FIRST_FRAME));
-            sprintf(cText, "%d", iDeadArmyNumTroops[side][slot]);
+            cText = utf8::Text::number(iDeadArmyNumTroops[side][slot]);
             Widgets.push_back(new textWidget(
                 x - 5, rowY + 38, 32, 32, cText, "smalfont.fnt",
                 font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED));

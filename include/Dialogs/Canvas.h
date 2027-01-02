@@ -14,6 +14,8 @@
 #ifndef HOMM3_DIALOGS_CANVAS_H
 #define HOMM3_DIALOGS_CANVAS_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Control.h"
 
 namespace dialogs {
@@ -46,7 +48,7 @@ public:
     virtual void picture(Point at, const u16* pixels, i32 width, i32 height, i32 pitch, u32 version) = 0;
     // One line in the middle of an area. A turned one reads upwards.
     enum class Turn : u8 { None, Up };
-    virtual void text(const Rect& area, const std::string& text, u32 color, Turn turn = Turn::None) = 0;
+    virtual void text(const Rect& area, const utf8::Text& text, u32 color, Turn turn = Turn::None) = 0;
 };
 
 // How the pointer looks: one of the system's, or a picture of the program's.
@@ -94,8 +96,8 @@ public:
     void setCursor(const Cursor& cursor) { m_cursor = &cursor; }
     const Cursor& cursor() const { return *m_cursor; }
     // The words beside a pointer that rests on the canvas.
-    void setTip(const std::string& tip) { m_tip = tip; }
-    const std::string& tip() const { return m_tip; }
+    void setTip(const utf8::Text& tip) { m_tip = tip; }
+    const utf8::Text& tip() const { return m_tip; }
 
     Point pointer() const { return m_pointer; }
     // Whether the pointer is on the client area and nothing covers it there.
@@ -141,7 +143,7 @@ private:
 
     ScrollBar m_scrollBars[2];
     const Cursor* m_cursor;
-    std::string m_tip;
+    utf8::Text m_tip;
     Point m_pointer;
     bool m_over = false;
 };

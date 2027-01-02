@@ -18,7 +18,7 @@
 #include "textresource.h"
 #include "Dialogs/Desktop.h"
 #include "Platform/Settings.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditor.h"
 #include "Editor/MapEditorText.h"
@@ -105,11 +105,11 @@ void setToolsObjectsMenuTexts(dialogs::Menu* pMenu)
 void setPlayerMenuTexts(dialogs::Menu* pMenu)
 {
     using namespace SPlayerMenuText;
-    const char* const apFormats[kNumPlayers] = { kPlayer1FmtStr, kPlayer2FmtStr, kPlayer3FmtStr, kPlayer4FmtStr,
+    const utf8::View apFormats[kNumPlayers] = { kPlayer1FmtStr, kPlayer2FmtStr, kPlayer3FmtStr, kPlayer4FmtStr,
                                                  kPlayer5FmtStr, kPlayer6FmtStr, kPlayer7FmtStr, kPlayer8FmtStr };
-    std::vector<std::string> texts = { kNoneStr };
+    std::vector<utf8::Text> texts = { kNoneStr };
     for (i32 player = 0; player < kNumPlayers; ++player)
-        texts.push_back(TFormattedStdString(apFormats[player], akPlayerTraits[player].m_pColorName));
+        texts.push_back(language::FormatText(apFormats[player], akPlayerTraits[player].m_pColorName));
     pMenu->setTexts(texts);
 }
 
@@ -246,8 +246,8 @@ const TCommandRow aCommandRows[] = {
 
 // A command's status bar prompt and tool tip.
 struct TCommandTexts {
-    std::string m_prompt;
-    std::string m_toolTip;
+    utf8::Text m_prompt;
+    utf8::Text m_toolTip;
 };
 
 // A row's first cell is the prompt and its second, when there is one, the
@@ -275,7 +275,7 @@ std::map<i32, TCommandTexts> readCommandTexts()
     const TCommandTexts playerTexts = getRowTexts(*pSpreadsheet.get(), kPlayerCommandRow);
     for (i32 player = 0; player < kNumPlayers; ++player)
         texts[aPlayerCommands[player]] = {
-            TFormattedStdString(playerTexts.m_prompt.c_str(), akPlayerTraits[player].m_pColorName), playerTexts.m_toolTip
+            language::FormatText(playerTexts.m_prompt, akPlayerTraits[player].m_pColorName), playerTexts.m_toolTip
         };
     return texts;
 }
@@ -293,7 +293,7 @@ bool isRecentFileCommand(i32 command)
     return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles;
 }
 
-const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Layout";
+const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Map Editor\\Layout";
 const char kToolBarEntry[] = "ToolBar";
 const char kModeBarEntry[] = "ModeBar";
 const char kStatusBarEntry[] = "StatusBar";
@@ -331,7 +331,7 @@ TMainFrame::TMainFrame(TMapEditorApp* pApp)
     setMenuTexts(&menu());
     _m_toolBar.setPictures(getToolbarPictures(IDR_MAINFRAME));
     _m_modeBar.setPictures(getToolbarPictures(IDR_MODE_BAR));
-    const auto textWidth = [](const std::string& text) {
+    const auto textWidth = [](const utf8::Text& text) {
         return dialogs::Desktop::current().painter().textWidth(text) + 2 * dialogs::kCellWidth;
     };
     i32 playerWidth = textWidth(kPlayerNoneStr);
@@ -425,7 +425,7 @@ void TMainFrame::_saveLayout()
     platform::closeSettings(settings);
 }
 
-void TMainFrame::showDocumentName(const std::string& name)
+void TMainFrame::showDocumentName(const utf8::Text& name)
 {
     setTitle(name + " - " + kAppTitleStr);
 }
@@ -441,28 +441,28 @@ void TMainFrame::hideObjectName()
     statusBar().panes()[1] = {};
 }
 
-void TMainFrame::setObjectName(const std::string& name)
+void TMainFrame::setObjectName(const utf8::Text& name)
 {
     statusBar().setText(1, name);
 }
 
 void TMainFrame::setCurPlayer(TPlayer player)
 {
-    statusBar().setText(2, player != ePlayerNone ? akPlayerTraits[player].m_pName : kPlayerNoneStr);
+    statusBar().setText(2, player != ePlayerNone ? akPlayerTraits[player].m_pName : utf8::View(kPlayerNoneStr));
 }
 
 // Width x height x levels, as 72x72x2.
 void TMainFrame::setMapSize(u32 width, u32 height, bool bTwoLayer)
 {
-    statusBar().setText(3, TFormattedStdString("%dx%dx%d", width, height, bTwoLayer ? 2 : 1));
+    statusBar().setText(3, language::FormatText("%dx%dx%d", width, height, bTwoLayer ? 2 : 1));
 }
 
-std::string TMainFrame::prompt(i32 command) const
+utf8::Text TMainFrame::prompt(i32 command) const
 {
     return getCommandTexts(isRecentFileCommand(command) ? i32{ ID_FILE_MRU_FILE1 } : command).m_prompt;
 }
 
-std::string TMainFrame::tip(i32 command) const
+utf8::Text TMainFrame::tip(i32 command) const
 {
     return getCommandTexts(command).m_toolTip;
 }
@@ -477,7 +477,7 @@ i32 TMainFrame::onIdle()
     return _m_pApp->OnIdle();
 }
 
-void TMainFrame::onFileDropped(const std::string& name)
+void TMainFrame::onFileDropped(const utf8::Text& name)
 {
     _m_pApp->OnFileDropped(name);
 }

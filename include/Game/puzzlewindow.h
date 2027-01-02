@@ -1,6 +1,7 @@
 #ifndef HOMM3_PUZZLEWINDOW_H
 #define HOMM3_PUZZLEWINDOW_H
 
+#include "Platform/Utf8.h"
 #include <bitset>
 
 #include "fixed_ints.h"
@@ -51,7 +52,7 @@ extern i16 g_puzzlePieceOrder[][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 // Each town's puzzle has one row of x coordinates and one of y coordinates.
 enum { PUZZLE_COORDINATE_X = 0, PUZZLE_COORDINATE_Y = 1 };
 extern i16 g_puzzleCoordinates[][2][TPuzzleWindow::PUZZLE_PIECE_COUNT];
-extern const char* g_puzzleFilePrefixes[];
+extern utf8::View g_puzzleFilePrefixes[];
 type_point AI_attempt_puzzle_guess(i32 player);
 
 #endif

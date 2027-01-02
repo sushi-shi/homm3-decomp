@@ -1,6 +1,7 @@
 #ifndef HOMM3_ARMY_H
 #define HOMM3_ARMY_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "includes.h"
 
@@ -474,8 +475,8 @@ public:
     void remove_aura();
     void remove_binding();
     bool cannot_attack() const;
-    inline const char* GetName() const;
-    inline const char* GetName(i32 count) const;
+    inline utf8::View GetName() const;
+    inline utf8::View GetName(i32 count) const;
     bool IsIncapacitated() const;
     // NextArmy checks this before testing for incapacitation.
     bool was_reset_this_round() const { return reset_this_round; }
@@ -613,12 +614,12 @@ inline ECombatSide army::get_controlling_side() const
         return get_owning_side();
     }
 
-inline const char* army::GetName() const
+inline utf8::View army::GetName() const
     {
         return GetArmyName(armyType, numTroops);
     }
 
-inline const char* army::GetName(i32 count) const
+inline utf8::View army::GetName(i32 count) const
     {
         return GetArmyName(armyType, count);
     }

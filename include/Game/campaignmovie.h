@@ -2,11 +2,12 @@
 // preview image. The game uses its own playback table.
 #ifndef HOMM3_CAMPAIGNMOVIE_H
 #define HOMM3_CAMPAIGNMOVIE_H
+#include "Platform/Utf8.h"
 
 // Each static preview filename is paired with a title from CmpMovie.txt.
 struct TCampaignMovieTraits {
-    const char* m_imageName;
-    char* m_name;
+    utf8::View m_imageName;
+    utf8::View m_name;
 };
 
 enum ECampaignMovieConstants {

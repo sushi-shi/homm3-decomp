@@ -280,7 +280,7 @@ void save(Session& session, const std::string& name)
     });
 }
 
-void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string& path, const Place& place)
+void tryOne(dialogs::WindowPainter& window, const Kind& kind, const utf8::Text& path, const Place& place)
 {
     Session session(window, path);
     Edit edit(session, path);
@@ -342,7 +342,7 @@ void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string&
 
 void specifications(dialogs::WindowPainter& window)
 {
-    const std::string path = map_test::mapPath("Arrogance.h3m");
+    const auto path = map_test::mapPath("Arrogance.h3m");
     Session session(window, path);
     Edit edit(session, path);
     const auto open = [&session] { session.command(ID_TOOLS_MAP_SPECIFICATIONS); };
@@ -427,7 +427,7 @@ void map_window::properties(dialogs::WindowPainter& window)
     // The scenarios have no placeholder, only the maps of the campaigns do.
     const std::vector<map_test::CampaignMap> campaigns = map_test::campaignMaps();
     std::vector<bool> found(kKinds.size());
-    const auto tryMap = [&](const TGameMap& map, const std::string& name, const std::function<std::string()>& pathOf) {
+    const auto tryMap = [&](const TGameMap& map, const std::string& name, const std::function<utf8::Text()>& pathOf) {
         for (size_t kind = 0; kind < kKinds.size(); ++kind) {
             if (found[kind])
                 continue;
@@ -444,7 +444,7 @@ void map_window::properties(dialogs::WindowPainter& window)
     for (const map_test::CampaignMap& map : campaigns)
         tryMap(*map_test::load(map), map.name, [&map] {
             writeFile("campaign.h3m", map.data);
-            return std::string("campaign.h3m");
+            return utf8::Text("campaign.h3m");
         });
     for (size_t kind = 0; kind < kKinds.size(); ++kind)
         check(found[kind], std::string("the maps have ") + kKinds[kind].name);

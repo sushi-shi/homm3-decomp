@@ -7,11 +7,18 @@
 
 #include <vector>
 
-void DebugOut(char* format, ...);
 
 // Debug only. The release build skips both the trace call and evaluation
 // of its arguments.
 #ifdef _DEBUG
+#include "messages.h"
+#include "Platform/Notice.h"
+
+template<class... Args>
+void DebugOut(utf8::View pattern, Args&&... args)
+{
+    platform::debugOutput(language::FormatText(pattern, std::forward<Args>(args)...));
+}
 #define DEBUG_TRACE(args) DebugOut args
 #else
 #define DEBUG_TRACE(args)

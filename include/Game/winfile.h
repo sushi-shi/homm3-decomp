@@ -1,7 +1,7 @@
 #ifndef HOMM3_WINFILE_H
 #define HOMM3_WINFILE_H
 
-#include <stdio.h>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "platform.h"
@@ -21,11 +21,11 @@ public:
     File();
     ~File();
 
-    static bool Exists(const char* sFilename);
-    static bool Delete(const char* sFilename);
+    static bool Exists(utf8::View sFilename);
+    static bool Delete(utf8::View sFilename);
 
     virtual bool Close();
-    virtual bool Open(const char* sFilename, FileMode mode);
+    virtual bool Open(utf8::View sFilename, FileMode mode);
     virtual bool IsOpen();
     virtual u32 Read(void* pData, u32 dBytes);
     virtual u32 Write(void* pData, u32 dBytes);
@@ -45,22 +45,6 @@ private:
         m_hFile = NULL;
         open = 0;
     }
-};
-
-// Text files use line-oriented streams.
-class CTextFile {
-public:
-    CTextFile();
-    virtual ~CTextFile();
-
-    virtual bool Open(const char* fileName, FileMode mode);
-    virtual bool Close();
-    virtual bool IsOpen();
-    virtual bool ReadLine(char* buffer, i32 bufferSize);
-    virtual bool WriteLine(char* line);
-
-protected:
-    FILE* m_file;
 };
 
 #endif

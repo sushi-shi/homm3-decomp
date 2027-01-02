@@ -5,7 +5,7 @@
 
 #include "fixed_ints.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <variant>
 #include <vector>
 
@@ -15,7 +15,7 @@ namespace editorresources {
 // Of a ProgramFile it goes on from the file's name, as in "is not a Windows
 // program".
 struct Problem {
-    std::string text;
+    utf8::Text text;
 };
 
 template <class T>

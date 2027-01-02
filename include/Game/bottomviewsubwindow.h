@@ -1,6 +1,7 @@
 #ifndef HOMM3_BOTTOMVIEWSUBWINDOW_H
 #define HOMM3_BOTTOMVIEWSUBWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "subwindow.h"
 #include "playercount.h"
@@ -89,12 +90,12 @@ public:
 class TBottomViewResourceMessage : public type_bottom_view_window {
 public:
     TBottomViewResourceMessage(heroWindow* parent, i32 res,
-                               i32 quantity, const std::string& message);
+                               i32 quantity, const utf8::Text& message);
 };
 
 class TBottomViewMessage : public type_bottom_view_window {
 public:
-    TBottomViewMessage(heroWindow* parent, const std::string& message);
+    TBottomViewMessage(heroWindow* parent, const utf8::Text& message);
 };
 
 #endif

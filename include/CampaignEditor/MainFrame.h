@@ -6,7 +6,7 @@
 #define HOMM3_CAMPAIGN_EDITOR_MAINFRAME_H
 
 #include <map>
-#include <string>
+#include "Platform/Utf8.h"
 #include <utility>
 
 #include "CampaignEditor/CampaignView.h"
@@ -19,7 +19,7 @@ public:
     // The application, which opens a campaign dropped on the window.
     class TClient {
     public:
-        virtual bool OpenDocumentFile(const std::string& pathName) = 0;
+        virtual bool OpenDocumentFile(const utf8::Text& pathName) = 0;
     };
 
     // The tool bar has the pictures, or words if there are none.
@@ -27,24 +27,24 @@ public:
 
     TCampaignView& getView() { return _m_view; }
     // The document's name and the editor's.
-    std::string title() const override;
-    std::string prompt(i32 id) const override;
-    std::string tip(i32 id) const override;
+    utf8::Text title() const override;
+    utf8::Text prompt(i32 id) const override;
+    utf8::Text tip(i32 id) const override;
     bool onClose() override;
-    void onFileDropped(const std::string& path) override;
+    void onFileDropped(const utf8::Text& path) override;
     bool hasChanges() const override;
 
 protected:
     void OnAppExit();
 
 private:
-    void setScenarioName(const std::string& name) override;
+    void setScenarioName(const utf8::Text& name) override;
 
     TClient* _m_pClient;
     TCampaignDoc* _m_pDocument;
     TCampaignView _m_view;
     // The prompt and the tool tip of each command.
-    std::map<i32, std::pair<std::string, std::string>> _m_commandTexts;
+    std::map<i32, std::pair<utf8::Text, utf8::Text>> _m_commandTexts;
 };
 
 #endif

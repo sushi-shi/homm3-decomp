@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdio.h>
 
 #include "struct.h"
@@ -56,8 +57,6 @@ bool gbGoSolo = false;
 i32 giSoloPos = 0;
 
 // Cheat codes use the second alphabet for ROT13.
-const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
-const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 
 // Never called.
 // The executive uses heroWindow::Sleep, which counts nested sleeps.
@@ -67,28 +66,28 @@ void TAdventureMapWindow::SleepAllWidgets(bool put_to_sleep)
         (*it)->sleep(put_to_sleep);
 }
 
-static void CheckAdvCheatCode(std::string& chatString)
+static void CheckAdvCheatCode(utf8::Text& chatString)
 {
-    static const char trinityCode[] = "ajpgevavgl";
-    static const char agentsCode[] = "ajpntragf";
-    static const char lotsOfGunsCode[] = "ajpybgfbsthaf";
-    static const char neoCode[] = "ajparb";
-    static const char followTheWhiteRabbitCode[] = "ajpsbyybjgurjuvgrenoovg";
-    static const char nebuchadnezzarCode[] = "ajparohpunqarmmne";
-    static const char morpheusCode[] = "ajpzbecurhf";
-    static const char oracleCode[] = "ajpbenpyr";
-    static const char whatIsTheMatrixCode[] = "ajpjungvfgurzngevk";
-    static const char ignoranceIsBlissCode[] = "ajpvtabenaprvfoyvff";
-    static const char theConstructCode[] = "ajpgurpbafgehpg";
-    static const char bluePillCode[] = "ajpoyhrcvyy";
-    static const char redPillCode[] = "ajperqcvyy";
-    static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
-    static const char zionCode[] = "ajpmvba";
-    static const char phisherPriceCode[] = "ajpcuvfurecevpr";
+    static constexpr utf8::View trinityCode = "ajpgevavgl";
+    static constexpr utf8::View agentsCode = "ajpntragf";
+    static constexpr utf8::View lotsOfGunsCode = "ajpybgfbsthaf";
+    static constexpr utf8::View neoCode = "ajparb";
+    static constexpr utf8::View followTheWhiteRabbitCode = "ajpsbyybjgurjuvgrenoovg";
+    static constexpr utf8::View nebuchadnezzarCode = "ajparohpunqarmmne";
+    static constexpr utf8::View morpheusCode = "ajpzbecurhf";
+    static constexpr utf8::View oracleCode = "ajpbenpyr";
+    static constexpr utf8::View whatIsTheMatrixCode = "ajpjungvfgurzngevk";
+    static constexpr utf8::View ignoranceIsBlissCode = "ajpvtabenaprvfoyvff";
+    static constexpr utf8::View theConstructCode = "ajpgurpbafgehpg";
+    static constexpr utf8::View bluePillCode = "ajpoyhrcvyy";
+    static constexpr utf8::View redPillCode = "ajperqcvyy";
+    static constexpr utf8::View thereIsNoSpoonCode = "ajpgurervfabfcbba";
+    static constexpr utf8::View zionCode = "ajpmvba";
+    static constexpr utf8::View phisherPriceCode = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
     i32 i;
     bool cheatUsed = false;
-    TCheatCode code(chatString.c_str());
+    TCheatCode code(chatString);
 
     if (code.compare(trinityCode)
         && currentHero) {
@@ -215,9 +214,9 @@ class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     CAdventurMapChatEdit(
         i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth,
-        i32 textWidgetHeight, i32 textStringSize, const char* textString,
-        const char* textFontName, i32 colorIndex, font::EJustify justification,
-        const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId,
+        i32 textWidgetHeight, i32 textStringSize, utf8::View textString,
+        utf8::View textFontName, i32 colorIndex, font::EJustify justification,
+        utf8::View backgroundIconName, i32 backgroundFrame, i32 textWidgetId,
         i32 textWidgetStyle, i32 iReadType, i32 textInsetX, i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
                         textWidgetHeight, textStringSize, textString,
@@ -228,9 +227,9 @@ public:
     }
 
     // "gosolo" enables automatic combat and saves the local player's position.
-    virtual void SendChat(const char* sChat, i32 toWho)
+    virtual void SendChat(utf8::View sChat, i32 toWho)
     {
-        std::string chatString = sChat;
+        utf8::Text chatString = sChat;
 
         if (!gpGame->IsMultiplayer())
             CheckAdvCheatCode(chatString);
@@ -250,7 +249,7 @@ public:
             gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
         }
 
-        ::SendChat(chatString.c_str(), toWho);
+        ::SendChat(chatString, toWho);
         SendChatCleanup();
     }
 };
@@ -353,7 +352,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     i32 widgetId;
     // Never read.
     // This string lives through widget creation but stays empty.
-    std::string unusedText;
+    utf8::Text unusedText;
 
     buttonX = HERO_PORTRAIT_LEFT;
     buttonY = LOCATOR_TOP;
@@ -441,7 +440,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     Widgets.push_back(ChatTextWidget);
 
     chatEdit = new CAdventurMapChatEdit(
-        ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, CHAT_LINE_LIMIT,
+        ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, CHAT_LINE_LIMIT + 1,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
@@ -613,7 +612,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 
     i32 width;
     i32 height;
-    const char* text = gAdventureWindowHelp[helpID].RightClick;
+    utf8::View text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
     i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
     i32 dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
@@ -623,6 +622,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 
 bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
 {
+    utf8::Text text;
     static i32 lastIMHoverID = NO_WIDGET_ID;
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -634,7 +634,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
         return true;
     lastIMHoverID = hoverID;
 
-    const char* rolloverText = "";
+    utf8::View rolloverText = "";
     const i32 heroSlot = heroRolloverSlot(hoverID);
     if (hoverID == NO_WIDGET_ID) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -642,16 +642,16 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
         THeroID heroID = player->heroes[topHero + heroSlot];
         if (heroID != eHeroNone) {
             hero* mapHero = gpGame->GetHero(heroID);
-            sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     mapHero->get_name(), mapHero->get_class_name());
-            rolloverText = gText;
+            rolloverText = text;
         }
     } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
         i32 townID = player->towns[topTown + hoverID - TOWN_0_ID];
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
-            sprintf(gText, "%s, %s", mapTown->get_name(), mapTown->GetTypeName());
-            rolloverText = gText;
+            text = language::FormatText("%s, %s", mapTown->get_name(), mapTown->GetTypeName());
+            rolloverText = text;
         }
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
         // Resource totals, date and icons have right-click help only.
@@ -661,7 +661,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-        ROLLOVER_ID, reinterpret_cast<intptr_t>(rolloverText));
+        ROLLOVER_ID, rolloverText);
     DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
     gpWindowManager->UpdateScreen(RolloverWidget->x + x,
         RolloverWidget->y + y, RolloverWidget->width,
@@ -985,13 +985,13 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 
 bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
 {
-    static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
+    static utf8::View button_sprites[2] = { "iam010.def", "iam003.def" };
 
     static i32 current_level = -1;
     if (level != current_level) {
         current_level = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(button_sprites[level]));
+            ELEVATION_TOGGLE_ID, button_sprites[level]);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
         // Not with a message, as in SetSleepImage.
@@ -1005,7 +1005,7 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
 // The Sleep and Wake buttons share a widget. Swap the hotkey with the image.
 void TAdventureMapWindow::SetSleepImage(i32 image)
 {
-    static const char* button_sprites[2] = { "iam005.def", "iam011.def" };
+    static utf8::View button_sprites[2] = { "iam005.def", "iam011.def" };
 
     static const i32 button_keys[2] = { KEYCODE_Z, KEYCODE_W };
 
@@ -1013,7 +1013,7 @@ void TAdventureMapWindow::SetSleepImage(i32 image)
     if (image != current_image) {
         current_image = image;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            SLEEP_ID, reinterpret_cast<intptr_t>(button_sprites[image]));
+            SLEEP_ID, button_sprites[image]);
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());

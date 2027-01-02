@@ -1,9 +1,9 @@
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <zlib.h>
 
 #include "remote.h"
+#include "Platform/Utf8.h"
 
 #include "advmgr.h"
 #include "armygrp.h"
@@ -40,10 +40,9 @@ i32 g_playerTurn = 0;
 void StartMouseThread();
 void StopMouseThread();
 
-const i32 g_chatHistoryLines = 20;
 const i32 g_chatLifetimeMs = 20000;
 
-CChatManager chatMan(g_chatHistoryLines);
+CChatManager chatMan;
 
 CLogFile logFile(
     "game.log");
@@ -128,10 +127,9 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 
     case RS_PING_RESPONSE:
         {
-            char sTemp[256];
+            utf8::Text sTemp;
             CPingMsg* pingMsg = static_cast<CPingMsg*>(pNetMsg);
-            sprintf(sTemp,
-                    (*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
+            sTemp = language::FormatText((*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
                     GameTime::ElapsedSince(pingMsg->m_pingTime));
             ReceiveChat(sTemp, pingMsg->m_from);
         }
@@ -362,31 +360,21 @@ CNetMsgHandler* CDPlayHeroes::GetNetMsgHandler()
     return m_pNetMsgHandler;
 }
 
-CChatManager::CChatManager(i32 maxChatLines)
+CChatManager::CChatManager()
 {
     currMsg = 0;
     pauseTime = 0;
     changed = true;
     lastWidget = NULL;
-    maxLines = maxChatLines;
-    widgetText = NULL;
-    msgArray = NULL;
     position = -1;
     chatKilled = false;
-    isSysMsg = false;
     m_chatMemSample = NULL;
     g_chatSample = NULL;
     g_playerDropSample = NULL;
     g_sysMsgSample = NULL;
     g_turnDurSample = NULL;
     g_playerEnterSample = NULL;
-    SetMaxLines(maxChatLines);
-}
-
-CChatManager::~CChatManager()
-{
-    delete[] widgetText;
-    delete[] msgArray;
+    msgCount = 0;
 }
 
 void CChatManager::Init()
@@ -423,52 +411,37 @@ void CChatManager::ShutDown()
 //      logical row      0     1     2     3
 //                       ^                 ^     ^
 //                     currMsg          newest  next free
-void CChatManager::AddChat(const char* cChatMsg, ...)
+void CChatManager::AddChat(utf8::View text)
 {
-    char cOut[1024];
-    va_list args;
-    va_start(args, cChatMsg);
-    vsprintf(cOut, cChatMsg, args);
-    va_end(args);
+    append(text, false);
+    PlayChatSound(nullptr);
+}
 
+void CChatManager::append(utf8::View text, bool system)
+{
     const bool atNewestMessage = position == msgCount - 1;
 
-    if (msgCount >= g_chatHistoryLines) {
+    if (msgCount >= maxLines) {
         msgArray[currMsg].killTime = 0;
         currMsg = (currMsg + 1) % maxLines;
         --msgCount;
     }
 
     i32 msgNbr = GetNextFreeMsgNbr();
-    // Retail bug: a line of 127 or more bytes can lack a terminator.
-    // The constructor clears only the first byte of each text buffer.
-    strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
-#if HOMM3_FIX_BUGS
-    msgArray[msgNbr].sText[CHAT_LINE_LIMIT] = '\0';
-#endif
+    msgArray[msgNbr].sText = system ? (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX] + text
+                                    : utf8::Text(text);
     msgArray[msgNbr].killTime = 0;
-    msgArray[msgNbr].isSystem = isSysMsg;
+    msgArray[msgNbr].isSystem = system;
     ++msgCount;
     if (atNewestMessage)
         position = msgCount - 1;
     changed = true;
-
-    if (!isSysMsg) {
-        PlayChatSound(NULL);
-    }
 }
 
 // In the last 59 seconds, suppress the text during a popup or while
 // the adventure map is suspended. The warning sound still plays.
-void CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
+void CChatManager::TurnDurationMsg(utf8::View text)
 {
-    char cOut[1024];
-    char cOut2[1024];
-    va_list args;
-    va_start(args, cChatMsg);
-    vsprintf(cOut, cChatMsg, args);
-    va_end(args);
-
     bool canDisplay = true;
     if (gpAdvManager
         && gpAdvManager->status == baseManager::STATUS_SUSPENDED)
@@ -482,78 +455,27 @@ void CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
 
     if (!g_turnDuration.IsClose(59000))
         canDisplay = true;
-    if (canDisplay) {
-        sprintf(
-            cOut2,
-            "%s%s",
-            (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-            cOut);
-        isSysMsg = true;
-        AddChat(cOut2);
-        isSysMsg = false;
-    }
-
+    if (canDisplay)
+        append(text, true);
     PlayChatSound(g_turnDurSample);
 }
 
-void CChatManager::SystemMsg(const char* cChatMsg, ...)
+void CChatManager::SystemMsg(utf8::View text)
 {
-    char cOut[1024];
-    char cOut2[1024];
-    va_list args;
-    va_start(args, cChatMsg);
-    vsprintf(cOut, cChatMsg, args);
-    va_end(args);
-    sprintf(
-        cOut2,
-        "%s%s",
-        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        cOut);
-
-    isSysMsg = true;
-    AddChat(cOut2);
-    isSysMsg = false;
+    append(text, true);
     PlayChatSound(g_sysMsgSample);
 }
 
-void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
+void CChatManager::PlayerDropMsg(utf8::View text)
 {
-    char cOut[1024];
-    char cOut2[1024];
-    va_list args;
-    va_start(args, cChatMsg);
-    vsprintf(cOut, cChatMsg, args);
-    va_end(args);
-    sprintf(
-        cOut2,
-        "%s%s",
-        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        cOut);
-
-    isSysMsg = true;
-    AddChat(cOut2);
+    append(text, true);
     PlayChatSound(g_playerDropSample);
-    isSysMsg = false;
 }
 
-void CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
+void CChatManager::PlayerEnterMsg(utf8::View text)
 {
-    char cOut[1024];
-    char cOut2[1024];
-    va_list args;
-    va_start(args, cChatMsg);
-    vsprintf(cOut, cChatMsg, args);
-    va_end(args);
-    sprintf(
-        cOut2,
-        "%s%s",
-        (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        cOut);
-
-    isSysMsg = true;
-    AddChat(cOut2);
+    append(text, true);
     PlayChatSound(g_playerEnterSample);
-    isSysMsg = false;
 }
 
 // Do not interrupt a chat sound already playing. Temporarily enable
@@ -653,7 +575,7 @@ void CChatManager::UpdateNewChat()
 // the text fits.
 void CChatManager::UpdateWidgetText(i32 numLines, textWidget* widget)
 {
-    widgetText[0] = 0;
+    widgetText.clear();
     if (msgCount == 0)
         return;
     if (position == -1)
@@ -665,7 +587,7 @@ void CChatManager::UpdateWidgetText(i32 numLines, textWidget* widget)
         firstMsg = 0;
 
     i32 msgNbr = (currMsg + firstMsg) % maxLines;
-    i32 numLineArray[g_chatHistoryLines];
+    i32 numLineArray[maxLines];
     i32 lineCount = 0;
     i32 totalLines = 0;
     for (i32 i = firstMsg; i <= lastMsg; i++) {
@@ -686,9 +608,9 @@ void CChatManager::UpdateWidgetText(i32 numLines, textWidget* widget)
     msgNbr = (currMsg + firstMsg) % maxLines;
     i32 msg = firstMsg;
     while (msg <= lastMsg) {
-        strcat(widgetText, msgArray[msgNbr].sText);
+        widgetText += msgArray[msgNbr].sText;
         if (msg < lastMsg)
-            strcat(widgetText, "\n");
+            widgetText += "\n";
         msg++;
         msgNbr = GetNextMsgNbr(msgNbr);
         if (msgNbr == currMsg)
@@ -703,7 +625,7 @@ void CChatManager::PauseTimeOuts()
 
 void CChatManager::ResumeTimeOuts()
 {
-    for (i32 i = 0; i < g_chatHistoryLines; i++) {
+    for (i32 i = 0; i < maxLines; i++) {
         if (msgArray[i].killTime > 0)
             msgArray[i].killTime += GameTime::ElapsedSince(pauseTime);
     }
@@ -722,27 +644,8 @@ void CChatManager::ClearChat()
 {
     msgCount = 0;
     changed = true;
-    for (i32 i = 0; i < g_chatHistoryLines; i++)
+    for (i32 i = 0; i < maxLines; i++)
         msgArray[i].killTime = 0;
-}
-
-// The requested size is not used. Both buffers take the size given to the
-// constructor, which is the only caller and passes the same number. The
-// global chat uses 20 lines.
-void CChatManager::SetMaxLines(i32 maxChatLines)
-{
-    if (widgetText)
-        delete[] widgetText;
-    if (msgArray)
-        delete[] msgArray;
-#if HOMM3_FIX_BUGS
-    // Each line needs one extra byte for a separator or the final NUL.
-    widgetText = new char[maxLines * (CHAT_LINE_LIMIT + 1)];
-#else
-    widgetText = new char[maxLines * CHAT_LINE_LIMIT];
-#endif
-    msgArray = new CChatStr[maxLines];
-    ClearChat();
 }
 
 void CChatManager::SetPosition(i32 newPos)
@@ -755,9 +658,9 @@ void CChatManager::SetPosition(i32 newPos)
     changed = true;
 }
 
-CChatEdit::CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, const char* textString,
-    const char* textFontName, i32 colorIndex, font::EJustify justification,
-    const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+CChatEdit::CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, utf8::View textString,
+    utf8::View textFontName, i32 colorIndex, font::EJustify justification,
+    utf8::View backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
     i32 iReadType, i32 textInsetX, i32 textInsetY)
     : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName,
           colorIndex, justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
@@ -774,7 +677,7 @@ void CChatEdit::UpdateScreen()
 
 i32 CChatEdit::OnKeyPress(message& msg)
 {
-    char key = GetCharPressed(msg);
+    i32 key = GetCharPressed(msg);
     switch (key) {
         case KEYCODE_ENTER:
             return OnEnter(msg);
@@ -798,7 +701,7 @@ i32 CChatEdit::OnKeyPress(message& msg)
 
 i32 CChatEdit::OnFunctionKey(message msg, i32 toWho)
 {
-    if (Text.length() > 0)
+    if (!Text.empty())
         SendChat(GetText(), toWho);
     SetupDisplayString(
         "", 0);
@@ -808,7 +711,7 @@ i32 CChatEdit::OnFunctionKey(message msg, i32 toWho)
 
 i32 CChatEdit::OnEnter(message msg)
 {
-    if (Text.length() > 0)
+    if (!Text.empty())
         SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
     SetupDisplayString(
         "", 0);
@@ -826,7 +729,7 @@ i32 CChatEdit::OnEscape(message msg)
 
 bool CChatEdit::IsOpen()
 {
-    if (Text.length() > 0)
+    if (!Text.empty())
         return true;
     return false;
 }
@@ -844,7 +747,7 @@ CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
     return pDPlay->GetRemoteData(bRemoveFromBuffer, NULL);
 }
 
-void InitRemote(eNetGameType iMPType, const char* sUserName)
+void InitRemote(eNetGameType iMPType, utf8::View sUserName)
 {
     GameMode = static_cast<u8>(iMPType);
     gbFollowPlayerMode = false;
@@ -852,9 +755,8 @@ void InitRemote(eNetGameType iMPType, const char* sUserName)
 
     gsThisNetPlayerInfo = CNetPlayerInfo();
 
-    strcpy(gConfig.cNetName, sUserName);
-    strcpy(gsThisNetPlayerInfo.sName,
-           gConfig.cNetName);
+    gConfig.cNetName = sUserName;
+    gsThisNetPlayerInfo.sName = gConfig.cNetName;
     WritePrefs();
     gbRemoteOn = 1;
 }
@@ -923,14 +825,14 @@ void PollRemote()
 
 // A whisper includes the recipient's name in the local echo. Only
 // the whisper marker and the message text go over the network.
-void SendChat(const char* cChat, i32 toWho)
+void SendChat(utf8::View cChat, i32 toWho)
 {
     if (compareIgnoringCase(cChat, (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
         if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
             chatMan.SystemMsg((*GameText)[GENERAL_TEXT_CHAT_PING_ALL]);
         } else {
-            chatMan.SystemMsg((*GameText)[GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT],
-                gpGame->GetPlayerName(toWho));
+            chatMan.SystemMsg(language::FormatText((*GameText)[GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT],
+                gpGame->GetPlayerName(toWho)));
         }
 
         CPingMsg ping(GameTime::Get(), RS_PING);
@@ -938,41 +840,39 @@ void SendChat(const char* cChat, i32 toWho)
         return;
     }
 
-    char sFullMsg[254];
+    utf8::Text sFullMsg;
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        const char* recipientName = recipient->get_shown_name();
+        utf8::View recipientName = recipient->get_shown_name();
         if (!recipient->IsHuman())
             recipientName = "???";
 
-        chatMan.AddChat(
+        chatMan.AddChat(language::FormatText(
             "%s: (%s:%s) %s",
             gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
             (*GameText)[GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG],
             recipientName,
-            cChat);
-        sprintf(
-            sFullMsg,
-            "(%s) %s",
+            cChat));
+        sFullMsg = language::FormatText("(%s) %s",
             (*GameText)[GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG],
             cChat);
         cChat = sFullMsg;
     } else {
-        chatMan.AddChat(
+        chatMan.AddChat(language::FormatText(
             "%s: %s",
             gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
-            cChat);
+            cChat));
     }
 
     CChatMsg msg(cChat);
     TransmitRemoteData(&msg, toWho, false, false);
 }
 
-void ReceiveChat(char* cChat, i32 fromWho)
+void ReceiveChat(utf8::View cChat, i32 fromWho)
 {
-    chatMan.AddChat("%s: %s",
-        gpGame->GetPlayerName(fromWho), cChat);
+    chatMan.AddChat(language::FormatText("%s: %s",
+        gpGame->GetPlayerName(fromWho), cChat));
 }
 
 CAnimatedDlg::CAnimatedDlg()
@@ -991,7 +891,7 @@ CAnimatedDlg::~CAnimatedDlg()
 }
 
 bool CAnimatedDlg::Setup(
-    const char* cText, font* pFont, const char* sSprite, i32 seq)
+    utf8::View cText, font* pFont, utf8::View sSprite, i32 seq)
 {
     m_sSprite = sSprite;
     m_seq = seq;
@@ -1055,7 +955,7 @@ void CAnimatedDlg::CalcSpriteDimensions(
 }
 
 void CAnimatedDlg::CalcDimensions(
-    const char* cText, font* pFont, i32& winX, i32& winY,
+    utf8::View cText, font* pFont, i32& winX, i32& winY,
     i32& winWidth, i32& winHeight)
 {
     CTextDialog::CalcDimensions(
@@ -1259,7 +1159,7 @@ void WaitForReadyToPlayMsg()
     dlg.Wait();
 }
 
-bool InitConnection(const char* address)
+bool InitConnection(utf8::View address)
 {
     if (!pDPlay)
         pDPlay = new CDPlayHeroes;
@@ -1328,8 +1228,7 @@ void UpdateCurrentPlayers()
             gpGame->player[i].dpid = 0;
             gpGame->player[i].isHuman = false;
             gpGame->player[i].isLocal = false;
-            strcpy(gpGame->player[i].cName,
-                   (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
+            gpGame->player[i].SetName((*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
         }
     }
 
@@ -1347,9 +1246,9 @@ void HandlePlayerDrop(u32 dpid)
 
     logFile.Log("Handling player drop [%d]",
                 dpid);
-    chatMan.PlayerDropMsg(
+    chatMan.PlayerDropMsg(language::FormatText(
                   (*GameText)[GENERAL_TEXT_PLAYER_DROPPED_FORMAT],
-                  gpGame->player[playerPos].get_shown_name());
+                  gpGame->player[playerPos].get_shown_name()));
     UpdateCurrentPlayers();
 
     if (g_playerTurn == playerPos
@@ -1437,23 +1336,24 @@ void OnPlayerDropUpdateMsg(u32 dpid)
 
 void HandlePlayerDead(i32 deadGuy, bool showMsg)
 {
+    utf8::Text text;
     gpGame->playerDead[deadGuy] = 1;
 
     if (deadGuy == giThisGamePos) {
         RemoteCleanup();
 
         if (showMsg) {
-            strcpy(gText, (*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED]);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            text = (*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED];
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT);
         }
 
         gbGameOver = 1;
         giEndSequence = 0;
     } else {
         if (!gbGoSolo && showMsg) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                          RES_COLOR, deadGuy, const_no_resource, -1,
                          NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }
@@ -1754,16 +1654,15 @@ void CGameTransferSmack::SetPercentage(float pct)
     SmackManager::SetSmackFrame(frame);
     DrawCurrentFrame();
 
-    char cText[256];
-    char sPct[256];
+    utf8::Text cText;
+    utf8::Text sPct;
     if (m_sending)
-        strcpy(cText, (*GameText)[GENERAL_TEXT_SENDING_GAME]);
+        cText = (*GameText)[GENERAL_TEXT_SENDING_GAME];
     else
-        strcpy(cText, (*GameText)[GENERAL_TEXT_RECEIVING_GAME]);
-    sprintf(sPct,
-            "\n%0.0f%%",
+        cText = (*GameText)[GENERAL_TEXT_RECEIVING_GAME];
+    sPct = language::FormatText("\n%0.0f%%",
             pct * 100.0f);
-    strcat(cText, sPct);
+    cText += sPct;
 
     if (m_drawText) {
         medFont->DrawBoundedString(
@@ -1808,7 +1707,7 @@ CGameTransferDlg::CGameTransferDlg(bool sending)
 
 // Center a 160 by 160 pixel window. The progress movie starts
 // 15 pixels inside it on both axes.
-void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
+void CGameTransferDlg::CalcDimensions(utf8::View cText, font* pFont,
                                       i32& winX, i32& winY,
                                       i32& winWidth, i32& winHeight)
 {
@@ -1956,7 +1855,7 @@ void CTurnDuration::CheckForWarning()
             if (minutes >= 0.8 && minutes <= 1.2)
                 chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_ONE_MINUTE_REMAINING]);
             else
-                chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes);
+                chatMan.TurnDurationMsg(language::FormatText((*GameText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes));
         } else {
             // A 29-second remainder is announced as the 30-second mark.
             i32 seconds = timeLeft / MS_PER_SECOND;
@@ -1965,7 +1864,7 @@ void CTurnDuration::CheckForWarning()
             if (seconds == 1)
                 chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_ONE_SECOND_REMAINING]);
             else
-                chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_SECONDS_REMAINING_FORMAT], seconds);
+                chatMan.TurnDurationMsg(language::FormatText((*GameText)[GENERAL_TEXT_TURN_SECONDS_REMAINING_FORMAT], seconds));
         }
 
         m_lastWarned = currTime;

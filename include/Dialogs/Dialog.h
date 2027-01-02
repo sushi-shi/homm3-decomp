@@ -5,6 +5,8 @@
 #ifndef HOMM3_DIALOGS_DIALOG_H
 #define HOMM3_DIALOGS_DIALOG_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Control.h"
 #include "Dialogs/StandardIds.h"
 
@@ -53,7 +55,7 @@ public:
     {
         auto* found = dynamic_cast<ControlClass*>(&control(id));
         if (!found)
-            throw std::logic_error(describe(id) + " is of another kind");
+            throw std::logic_error(describe(id).bytes() + " is of another kind");
         return *found;
     }
     // nullptr if there is none, or no longer.
@@ -71,7 +73,7 @@ public:
     // showValues() writes them into the controls and takeValues() reads them
     // back. Dialog does the first in onInit and the second in onOK. No
     // handler hears of the changes that showValues() makes.
-    void bindText(i32 id, std::string& value);
+    void bindText(i32 id, utf8::Text& value);
     void bindCheck(i32 id, i32& value);
     void bindRadio(i32 firstId, i32& value);
     void showValues();
@@ -99,7 +101,7 @@ public:
     // The close box.
     void cancel() { onCancel(); }
     // A file let go over the window while the dialog waits, by its path.
-    virtual void onFileDropped(const std::string&) {}
+    virtual void onFileDropped(const utf8::Text&) {}
 
     // --- Handlers --------------------------------------------------------------
 
@@ -177,7 +179,7 @@ private:
     bool notify(Event event, i32 id, i32 first, i32 second);
     // A button without a handler of its own.
     void answer(i32 id);
-    std::string describe(i32 id) const;
+    utf8::Text describe(i32 id) const;
     void detach();
     // The controls of the window that the player can use, those of the panels
     // in the panels' places.
@@ -234,7 +236,7 @@ private:
 // on the pages that did. Ctrl+Tab goes to the next page.
 class Sheet : public Dialog {
 public:
-    explicit Sheet(const std::string& title);
+    explicit Sheet(const utf8::Text& title);
 
     // The pages stay their owner's.
     void addPage(Page& page);
@@ -264,7 +266,7 @@ enum class Sign : u8 { None, Information, Question, Warning, Error };
 // Asks and waits. Returns IDOK, IDCANCEL, IDYES or IDNO; the Escape key gives
 // IDCANCEL if there is such a button, or else IDOK, and nothing between Yes
 // and No.
-i32 messageBox(const std::string& text, const std::string& title, Buttons buttons = Buttons::OK,
+i32 messageBox(const utf8::Text& text, const utf8::Text& title, Buttons buttons = Buttons::OK,
                Sign sign = Sign::None);
 
 }

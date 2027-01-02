@@ -5,7 +5,7 @@
 #include <bitset>
 #include <functional>
 #include <iosfwd>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -109,7 +109,7 @@ private:
 public:
     // Index into the object sprite table.
     u32 getImageNum() const { return _m_imageNum; }
-    const std::string& getImageName() const;
+    const utf8::Text& getImageName() const;
     // All four masks have the same bottom-right origin.
     bool getBCellPlaced(u32 x, u32 y) const
     {
@@ -153,7 +153,7 @@ public:
     // image name adds a mask record to the image registry. The trigger mask
     // excludes passable cells. The first marked cell in the 8-by-6 grid
     // determines the trigger location.
-    TObjectType& setImageName(const std::string& newImageName);
+    TObjectType& setImageName(const utf8::Text& newImageName);
     TObjectType& setBCellPassable(u32 x, u32 y, bool passable);
     TObjectType& setBCellTrigger(u32 x, u32 y, bool trigger);
 private:
@@ -210,13 +210,13 @@ class TObjectTypeTable {
 public:
     TObjectTypeTable() {}
     // The map editor's writer keeps one loaded from objtmplt.txt.
-    explicit TObjectTypeTable(const char* fileName) { load(fileName); }
+    explicit TObjectTypeTable(utf8::View fileName) { load(fileName); }
     // The map editor's hero class types: one per class and the random
     // hero's, loaded at start-up.
     explicit TObjectTypeTable(u32 numTypes) : m_objectTypes(numTypes) {}
 
     std::vector<TObjectType> m_objectTypes;
-    void load(const char* fileName);
+    void load(utf8::View fileName);
 };
 
 // Whether an object type belongs in one of the map editor's palette slots;

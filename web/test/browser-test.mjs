@@ -271,9 +271,8 @@ async function languagesTest(session, base, option, work, packageSite) {
     const played = await run(name, inGame, undefined, undefined, address, true);
     failures.push(...(await compare(name, played.shots, path.join(maps, 'shots'), 'screenshot'))
       .map((file) => `${name}: ${file} differs from Linux`));
-    // A byte of the game's name is the character of that number in the page.
-    const saved = (await fs.readdir(path.join(maps, 'user', 'GAMES'), 'buffer'))
-      .map((file) => `GAMES/${file.toString('latin1')}`);
+    const saved = (await fs.readdir(path.join(maps, 'user', 'GAMES')))
+      .map((file) => `GAMES/${file}`);
     const missing = saved.filter((file) => !played.user[file]);
     if (missing.length) failures.push(`${name}: no saved game ${missing}, only ${Object.keys(played.user)}`);
     const loaded = await run(`${name}-load`, kLoad, undefined, undefined, address, true);

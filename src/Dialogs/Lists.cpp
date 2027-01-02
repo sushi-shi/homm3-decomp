@@ -1,3 +1,4 @@
+#include "Platform/Utf8.h"
 // The controls with items: combos, lists, trees, tabs and tables.
 #include "Dialogs/Control.h"
 
@@ -40,12 +41,12 @@ i32 nextWithLetter(KeyPress press, i32 selected, i32 count, const TextOf& textOf
 {
     if (press.modifiers & (kControl | kAlt) || !isCharacter(press.key))
         return -1;
-    const i32 codePage = Desktop::current().codePage();
-    const i32 letter = upperCase(static_cast<i32>(press.key), codePage);
+    const i32 letter = upperCase(static_cast<i32>(press.key));
     for (i32 step = 1; step <= count; ++step) {
         const i32 index = (selected + step) % count;
-        const std::string& text = textOf(index);
-        if (!text.empty() && upperCase(static_cast<u8>(text[0]), codePage) == letter)
+        const utf8::Text& text = textOf(index);
+        size_t at = 0;
+        if (!text.empty() && upperCase(utf8::View(text).nextCharacter(at)) == letter)
             return index;
     }
     return -1;
@@ -65,19 +66,18 @@ const ItemControl::Item& ItemControl::at(i32 index) const
     return m_items.at(static_cast<size_t>(index));
 }
 
-i32 ItemControl::add(const std::string& text)
+i32 ItemControl::add(const utf8::Text& text)
 {
     if (!has(kSorted))
         return insert(count(), text);
-    const i32 codePage = Desktop::current().codePage();
     const auto place = std::upper_bound(m_items.begin(), m_items.end(), text,
-                                        [codePage](const std::string& left, const Item& right) {
-                                            return comesBefore(left, right.text, codePage);
+                                        [](const utf8::Text& left, const Item& right) {
+                                            return comesBefore(left, right.text);
                                         });
     return insert(static_cast<i32>(place - m_items.begin()), text);
 }
 
-i32 ItemControl::insert(i32 index, const std::string& text)
+i32 ItemControl::insert(i32 index, const utf8::Text& text)
 {
     Item item;
     item.text = text;
@@ -102,7 +102,7 @@ void ItemControl::clear()
     m_selected = -1;
 }
 
-const std::string& ItemControl::itemText(i32 index) const
+const utf8::Text& ItemControl::itemText(i32 index) const
 {
     return at(index).text;
 }
@@ -140,7 +140,7 @@ void ItemControl::choose(i32 index)
 bool ItemControl::chooseByLetter(KeyPress press)
 {
     const i32 index = nextWithLetter(press, m_selected, count(),
-                                     [this](i32 place) -> const std::string& { return itemText(place); });
+                                     [this](i32 place) -> const utf8::Text& { return itemText(place); });
     if (index == -1)
         return false;
     choose(index);
@@ -154,14 +154,14 @@ Combo::Combo(const ControlTemplate& shape) : ItemControl(shape), m_listHeight(re
     setRect({ rect().x, rect().y, rect().width, kComboHeight });
 }
 
-std::string Combo::text() const
+utf8::Text Combo::text() const
 {
     if (has(kTyped))
         return m_typed;
-    return selected() == -1 ? std::string() : itemText(selected());
+    return selected() == -1 ? utf8::Text() : itemText(selected());
 }
 
-void Combo::setText(const std::string& text)
+void Combo::setText(const utf8::Text& text)
 {
     if (!has(kTyped))
         return;
@@ -173,7 +173,7 @@ void Combo::select(i32 index)
 {
     ItemControl::select(index);
     if (has(kTyped))
-        m_typed = selected() == -1 ? std::string() : itemText(selected());
+        m_typed = selected() == -1 ? utf8::Text() : itemText(selected());
 }
 
 bool Combo::press(KeyPress press)
@@ -189,7 +189,7 @@ bool Combo::press(KeyPress press)
     return true;
 }
 
-void Combo::type(const std::string& text)
+void Combo::type(const utf8::Text& text)
 {
     if (!isUsable())
         return;
@@ -282,7 +282,7 @@ const std::vector<std::unique_ptr<Tree::Item>>& Tree::childrenOf(const Item* par
     return parent ? parent->children : m_root.children;
 }
 
-Tree::Item* Tree::add(Item* parent, const std::string& text, intptr_t data)
+Tree::Item* Tree::add(Item* parent, const utf8::Text& text, intptr_t data)
 {
     auto item = std::make_unique<Item>();
     item->text = text;
@@ -382,7 +382,7 @@ bool Tree::press(KeyPress press)
     const i32 selected = found == items.end() ? -1 : static_cast<i32>(found - items.begin());
     i32 index = moved(press.key, selected, count, rect().height / kRowHeight);
     if (index == -1)
-        index = nextWithLetter(press, selected, count, [&items](i32 place) -> const std::string& {
+        index = nextWithLetter(press, selected, count, [&items](i32 place) -> const utf8::Text& {
             return items[static_cast<size_t>(place)]->text;
         });
     if (index == -1)
@@ -393,7 +393,7 @@ bool Tree::press(KeyPress press)
 
 // --- TabStrip -----------------------------------------------------------------------
 
-i32 TabStrip::add(const std::string& text, intptr_t data)
+i32 TabStrip::add(const utf8::Text& text, intptr_t data)
 {
     m_tabs.push_back({ text, data });
     if (m_selected == -1)
@@ -458,7 +458,7 @@ void TabStrip::choose(i32 index)
 
 // --- Table ---------------------------------------------------------------------------
 
-void Table::addColumn(const std::string& title, i32 width)
+void Table::addColumn(const utf8::Text& title, i32 width)
 {
     m_columns.push_back({ title, width });
 }
@@ -468,9 +468,9 @@ i32 Table::innerWidth() const
     return rect().width - 2 - kScrollBar;
 }
 
-i32 Table::insert(i32 index, const std::string& text, intptr_t data)
+i32 Table::insert(i32 index, const utf8::Text& text, intptr_t data)
 {
-    Row row{ std::vector<std::string>(m_columns.size()), data };
+    Row row{ std::vector<utf8::Text>(m_columns.size()), data };
     row.cells.at(0) = text;
     m_rows.insert(m_rows.begin() + index, std::move(row));
     if (m_selected >= index)
@@ -478,12 +478,12 @@ i32 Table::insert(i32 index, const std::string& text, intptr_t data)
     return index;
 }
 
-void Table::setCell(i32 row, i32 column, const std::string& text)
+void Table::setCell(i32 row, i32 column, const utf8::Text& text)
 {
     m_rows.at(static_cast<size_t>(row)).cells.at(static_cast<size_t>(column)) = text;
 }
 
-const std::string& Table::cell(i32 row, i32 column) const
+const utf8::Text& Table::cell(i32 row, i32 column) const
 {
     return m_rows.at(static_cast<size_t>(row)).cells.at(static_cast<size_t>(column));
 }
@@ -528,7 +528,7 @@ bool Table::press(KeyPress press)
     i32 index = moved(press.key, m_selected, count(), std::max(1, rect().height / kRowHeight - 2));
     if (index == -1)
         index = nextWithLetter(press, m_selected, count(),
-                               [this](i32 row) -> const std::string& { return cell(row, 0); });
+                               [this](i32 row) -> const utf8::Text& { return cell(row, 0); });
     if (index == -1)
         return false;
     select(index);

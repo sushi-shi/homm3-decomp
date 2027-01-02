@@ -14,7 +14,7 @@
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNMAPWND_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "bitmap16.h"
@@ -45,7 +45,7 @@ public:
     // The map as it is drawn.
     const Bitmap16Bit& getPicture() const { return *_m_pPicture; }
     // The words for a pixel of the map, "" outside the regions.
-    std::string getTip(dialogs::Point pixel) const;
+    utf8::Text getTip(dialogs::Point pixel) const;
     // Where a pixel of the map lies in the window.
     dialogs::Point getPlace(dialogs::Point pixel) const;
 

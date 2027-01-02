@@ -13,6 +13,8 @@
 #ifndef HOMM3_DIALOGS_DESKTOP_H
 #define HOMM3_DIALOGS_DESKTOP_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Canvas.h"
 #include "Dialogs/Dialog.h"
 #include "Dialogs/FileDialog.h"
@@ -38,7 +40,7 @@ public:
     // context menu is open the player can only choose from it.
     virtual std::vector<Action> paint(Desktop& desktop, bool wait) = 0;
     // The width in pixels of a piece of text on one line.
-    virtual i32 textWidth(const std::string& text) = 0;
+    virtual i32 textWidth(const utf8::Text& text) = 0;
     // Shows the system's dialog for a file (Dialogs/FileDialog.h). The answer
     // is among the actions of a later picture. False if there is no such
     // dialog.
@@ -48,15 +50,15 @@ public:
     virtual bool isInPage() const { return false; }
     // In a page: lets the player choose a file of the computer. A copy of it
     // arrives like a file let go over the window.
-    virtual void askComputer(const std::string&) {}
+    virtual void askComputer(const utf8::Text&) {}
     // In a page: gives a file to the computer, as a download.
-    virtual void sendToComputer(const std::string&) {}
+    virtual void sendToComputer(const utf8::Text&) {}
     // The text on the system's clipboard, or on one of the painter's own.
-    virtual void setClipboard(const std::string& text) { m_clipboard = text; }
-    virtual const std::string& clipboard() { return m_clipboard; }
+    virtual void setClipboard(const utf8::Text& text) { m_clipboard = text; }
+    virtual const utf8::Text& clipboard() { return m_clipboard; }
 
 protected:
-    std::string m_clipboard;
+    utf8::Text m_clipboard;
 };
 
 class Desktop {
@@ -72,22 +74,18 @@ public:
 
     Painter& painter() { return m_painter; }
     const Resources& resources() const { return m_resources; }
-    // The code page of all texts, 1252 until the program says another.
-    i32 codePage() const { return m_codePage; }
-    void setCodePage(i32 number) { m_codePage = number; }
-
     // The words on the buttons of sheets and message boxes.
     struct Words {
-        std::string ok = "OK";
-        std::string cancel = "Cancel";
-        std::string yes = "&Yes";
-        std::string no = "&No";
+        utf8::Text ok = "OK";
+        utf8::Text cancel = "Cancel";
+        utf8::Text yes = "&Yes";
+        utf8::Text no = "&No";
         // Of the dialog for files, with "%s" for the name.
-        std::string replace = "%s already exists.\nDo you want to replace it?";
-        std::string notThere = "%s cannot be found.";
+        utf8::Text replace = "%s already exists.\nDo you want to replace it?";
+        utf8::Text notThere = "%s cannot be found.";
         // In a page, to open a file and to save one.
-        std::string fromComputer = "&From this computer...";
-        std::string toComputer = "&Save and download";
+        utf8::Text fromComputer = "&From this computer...";
+        utf8::Text toComputer = "&Save and download";
     };
     const Words& words() const { return m_words; }
     void setWords(const Words& words) { m_words = words; }
@@ -123,15 +121,15 @@ public:
     void chooseFromContextMenu(i32 command);
     // A file let go over the window, for the dialog that waits or else for the
     // main window.
-    void dropFile(const std::string& path);
+    void dropFile(const utf8::Text& path);
 
     // The file that the player wants on the computer too, once it is written
     // (askForFile and fileWritten).
-    const std::string& fileToSend() const { return m_fileToSend; }
-    void setFileToSend(const std::string& path) { m_fileToSend = path; }
+    const utf8::Text& fileToSend() const { return m_fileToSend; }
+    void setFileToSend(const utf8::Text& path) { m_fileToSend = path; }
     // The file in whose place one from the computer came (ownFile and wasReplaced).
-    const std::string& replacedFile() const { return m_replacedFile; }
-    void setReplacedFile(const std::string& path) { m_replacedFile = path; }
+    const utf8::Text& replacedFile() const { return m_replacedFile; }
+    void setReplacedFile(const utf8::Text& path) { m_replacedFile = path; }
 
 private:
     friend class Canvas;
@@ -149,7 +147,6 @@ private:
     Painter& m_painter;
     const Resources& m_resources;
     Desktop* m_previous;
-    i32 m_codePage = 1252;
     Words m_words;
     MainWindow* m_mainWindow = nullptr;
     std::vector<Dialog*> m_dialogs;
@@ -158,8 +155,8 @@ private:
     i32 m_chosen = 0;
     Canvas* m_captured = nullptr;
     i32 m_pause = kLongestPause;
-    std::string m_fileToSend;
-    std::string m_replacedFile;
+    utf8::Text m_fileToSend;
+    utf8::Text m_replacedFile;
 };
 
 }

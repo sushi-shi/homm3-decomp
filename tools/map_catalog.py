@@ -8,14 +8,15 @@ entry whose original has changed since is not used.
           beside the map as NAME.lang, in a language pack as
           maps/FILE.lang, or in the map itself.
 
-              HOMM3 MAP TEXTS 1
+              HOMM3 MAP TEXTS 2
               map<TAB>en<TAB>1252
               language<TAB>fr
-              map.name<TAB>0123456789abcdef<TAB>Arrogance
+              map.name<TAB>0123456789abcdef<TAB>0123456789abcdef<TAB>Arrogance
               ...
               language<TAB>de
 
-          The second line names the map's own language and code page. In a
+          The second line names the map's own language and code page. The
+          two fingerprints identify the field on disk and in UTF-8. In a
           translation \\n, \\t, \\r and \\\\ stand for a line break, a tab, a
           carriage return and a backslash. A line that starts with # is a comment.
 
@@ -42,7 +43,7 @@ import zlib
 import character_set
 import map_text
 
-FORMAT = 1
+FORMAT = 2
 FIRST_LINE = 'HOMM3 MAP TEXTS %d' % FORMAT
 FOOTER = struct.Struct('<3I8s')
 MAGIC = b'H3MTEXTS'
@@ -54,6 +55,15 @@ CODEPAGES = {'en': 1252, 'cs': 1250, 'de': 1252, 'es': 1252, 'fr': 1252, 'it': 1
 # Punctuation of code page 1252.
 WESTERN = (0x85, 0x91, 0x92, 0x93, 0x94, 0x96, 0x97)
 LANGUAGE = re.compile(r'[a-z]{2,3}(-[a-z]{2,4})?$')
+
+
+# THeroName in include/Game/heroid.h counts Unicode scalar values.
+HERO_NAME = 12
+
+
+def is_hero_name(code):
+    return code.split('#')[0].endswith('.name') and re.search(r'\.(hero|start|prison)\.|\bhero\.', code) \
+        is not None
 
 
 class Damaged(Exception):
@@ -108,20 +118,38 @@ class Catalog:
         self.language = language
         self.codepage = codepage
         self.languages = {}
+        # Only the fields whose spelling changes at import need a second mark.
+        self.utf8_marks = {}
 
     def __eq__(self, other):
         return vars(self) == vars(other)
 
-    def lines(self):
+    def lines(self, document=None):
         out = [FIRST_LINE, 'map\t%s\t%d' % (self.language, self.codepage)]
+        marks = self.utf8_marks.copy()
+        if document:
+            translated = {code for texts in self.languages.values() for code in texts}
+            for field in document.shown():
+                if field.code not in translated:
+                    continue
+                hero = is_hero_name(field.code)
+                if not hero and (self.codepage == 65001 or field.data.isascii()):
+                    continue
+                source = map_text.fingerprint(field.data)
+                text = decode(field.data, self.codepage)
+                if hero:
+                    text = text[:HERO_NAME]
+                # The same bytes can also occur in an uncapped field.
+                marks[field.code, source] = map_text.fingerprint(text.encode())
         for language, texts in sorted(self.languages.items()):
             out.append('language\t' + language)
-            out.extend('%s\t%016x\t%s' % (code, mark, escaped(text))
-                       for code, (mark, text) in texts.items())
+            for code, (mark, text) in texts.items():
+                converted = marks.get((code, mark), mark)
+                out.append('%s\t%016x\t%016x\t%s' % (code, mark, converted, escaped(text)))
         return out
 
-    def write(self):
-        return ('\n'.join(self.lines()) + '\n').encode('utf-8')
+    def write(self, document=None):
+        return ('\n'.join(self.lines(document)) + '\n').encode('utf-8')
 
 
 def read(data):
@@ -145,10 +173,14 @@ def read(data):
             catalog.language, catalog.codepage = fields[1], int(fields[2])
         elif fields[0] == 'language' and len(fields) == 2 and LANGUAGE.match(fields[1]):
             texts = catalog.languages.setdefault(fields[1], {})
-        elif len(fields) == 3 and texts is not None and re.match(r'[0-9a-f]{16}$', fields[1]):
+        elif len(fields) == 4 and texts is not None and all(
+                re.fullmatch(r'[0-9a-f]{16}', mark) for mark in fields[1:3]):
             if fields[0] in texts:
                 raise Damaged('line %d: %s twice' % (number, fields[0]))
-            texts[fields[0]] = int(fields[1], 16), unescaped(fields[2], number)
+            source, utf8 = int(fields[1], 16), int(fields[2], 16)
+            if source != utf8:
+                catalog.utf8_marks[fields[0], source] = utf8
+            texts[fields[0]] = source, unescaped(fields[3], number)
         else:
             raise Damaged('line %d cannot be read' % number)
     if catalog.language is None:
@@ -213,9 +245,10 @@ def with_catalog(data, catalog):
     data, _ = section_of(data)
     if catalog is None:
         return data
-    text = catalog.write()
+    document = map_text.read(data)
+    text = catalog.write(document)
     section = text + FOOTER.pack(len(text), zlib.crc32(text), FORMAT, MAGIC)
-    if map_text.read(data).kind == 'campaign':
+    if document.kind == 'campaign':
         return data + packed(section)
     plain, rest = map_text.inflated(data)
     return packed(plain + section) + rest

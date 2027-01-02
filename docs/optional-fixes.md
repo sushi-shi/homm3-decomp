@@ -67,7 +67,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Creature names | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
-| Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | Looks up the same unsigned byte for the check and the adjustment. |
 | Measuring lines | Pass text with a newline to [LineWidth](../src/ResourceManager/font.cpp). | Never returns. | Skips the newline and returns the width of the other characters. |
 | Team lists | [Show a team](../src/Game/kb.cpp) of three surviving players. | Lists `A, & B, & C`. | Lists `A, B, & C`. One- and two-person teams keep their wording. |
 | Monster locations | Read a [defeat-monster objective](../src/Game/newgame.cpp) with the target near the top or bottom center of the map. | Always describes the middle column as central. | Uses the target's row to distinguish north, center and south. |
@@ -80,7 +79,7 @@ use the same setting because fixes can change game state and AI decisions.
 | Save comparison | Compare equal eight-byte buffers in [CountSameBytes](../src/Game/diff.cpp). Also try one shorter buffer. | Reads one byte beyond the shorter buffer or both equal buffers. | Stops at the first end, keeping the run length and diff format. |
 | Player 1's gold | Fight a network battle involving the first player and let the peer send back the result ([ReceiveHeroTownData](../src/Game/events.cpp)). | The first player's gold from the message is ignored, so the machines can disagree on it. | Takes the gold for every player. The message is unchanged. |
 | Adventure control | In a network game let every human but one be defeated, with a computer player's turn just before that human's ([ComputeAdvNetControl](../src/Game/advmgr.cpp)). | The search skips the player after the current one and finds nobody. | Finds that human. Every other position gives the same answer as before. |
-| Player names | Supply a 21-character [registry name](../src/Game/misc.cpp). | Accepts registry reads up to 31 bytes. | Ends the name after at most 20 characters. The registry write and player fields remain 21 bytes. |
+| Player names | Supply a 21-byte [registry name](../src/Game/misc.cpp). | Accepts registry reads up to 31 bytes. | Ends the name at a UTF-8 character boundary within 20 bytes. Player fields always include a terminator. |
 | Chat lines | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
 | Trade messages | Receive a message that the [trade window](../src/Game/swapmgr.cpp) does not know. | Frees it twice. | Frees it once. |
@@ -144,6 +143,7 @@ mistakes in drawing are always corrected too and have
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
+| Glyph widths | Wrap `î` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | The UTF-8 renderer measures and adjusts the same glyph. |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players in the map editor. | Saves unset memory as the town flags of the others. | Saves 0. |
 | Blank texts | Import a text file into the map editor in which [a name](../src/Editor/StringUtil.cpp) has only letters above 127, such as an e with a circumflex. | Looks them up in front of the runtime's character table, may take the name for blank and then refuses the file. | Only white space is blank. |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |

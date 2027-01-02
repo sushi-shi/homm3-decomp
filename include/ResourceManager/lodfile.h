@@ -6,11 +6,12 @@
 #include <zlib.h>
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 // Directory entries give absolute file offsets. size is the number of
 // bytes after decompression. A zero csize marks uncompressed data.
 struct LODEntry {
-    char name[16];
+    utf8::Field<16> name;
     i32 offset;
     i32 size;
     i32 attrib;
@@ -32,7 +33,6 @@ struct LODHeader {
 class LODFile {
 private:
     FILE* fileptr;
-    char LODFileName[256];
     i32 opened;
     u8* dataBuffer;
     u32 dataBufferSize;
@@ -41,8 +41,8 @@ private:
     i32 matchindex;
     LODHeader header;
 
-    void Find(u32 begin, u32 end, const char* item_name);
-    FILE* getDataPtr(const char* item_name);
+    void Find(u32 begin, u32 end, utf8::View item_name);
+    FILE* getDataPtr(utf8::View item_name);
 
 public:
     enum EError {
@@ -56,19 +56,19 @@ public:
     i32 numEntries;
     std::vector<LODEntry> subindex;
     void clear();
-    i32 create(const char* filename);
-    bool exist(const char* item_name);
+    i32 create(utf8::View filename);
+    bool exist(utf8::View item_name);
     void sort();
-    i32 deleteItem(const char* item_name);
-    const char* getErrorString(i32 LODErr);
+    i32 deleteItem(utf8::View item_name);
+    utf8::View getErrorString(i32 LODErr);
     i32 addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compressItem);
     i32 GetFileSize();
     i32 pack();
     i32 squishme();
-    bool pointAt(const char* itemName);
+    bool pointAt(utf8::View itemName);
     i32 read(void* dest, i32 numBytes);
-    LODEntry* getItemIndex(const char* item_name);
-    i32 open(const char* filename, i32 flags);
+    LODEntry* getItemIndex(utf8::View item_name);
+    i32 open(utf8::View filename, i32 flags);
 
     LODFile();
     ~LODFile();

@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdio.h>
 
 #include "resourcedisplay.h"
@@ -103,6 +104,7 @@ TResourceDisplay::~TResourceDisplay()
 // Show the watched player's resources, even when the local player differs.
 void TResourceDisplay::Update(bool draw, bool update)
 {
+    utf8::Text text;
     // Map display positions to the player's resource indices.
     static const i32 slot_order[NUM_RESOURCES] = {
         WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
@@ -110,18 +112,18 @@ void TResourceDisplay::Update(bool draw, bool update)
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%d", player.resources[slot_order[i]]);
-        ResourceWidgets[i]->SetText(gText);
+        text = utf8::Text::number(player.resources[slot_order[i]]);
+        ResourceWidgets[i]->SetText(text);
     }
 
-    sprintf(gText, "%s: %d, %s: %d, %s: %d",
+    text = language::FormatText("%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<u16>(gpGame->month),
         (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
         static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<u16>(gpGame->day));
-    DayWidget->SetText(gText);
+    DayWidget->SetText(text);
     if (draw)
         Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -132,13 +134,13 @@ void TResourceDisplay::Clear()
     for (i32 i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
 
-    sprintf(gText, "%s: %d, %s: %d, %s: %d",
+    utf8::Text text = language::FormatText("%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<u16>(gpGame->month),
         (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
         static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<u16>(gpGame->day));
-    DayWidget->SetText(gText);
+    DayWidget->SetText(text);
     Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

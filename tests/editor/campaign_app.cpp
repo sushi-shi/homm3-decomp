@@ -45,7 +45,7 @@ using namespace dialogs;
 
 namespace {
 
-std::string g_workFolder;
+utf8::Text g_workFolder;
 
 // The pages of the scenario properties sheet, by their tabs.
 enum { ePageGeneral, ePagePrologue, ePageEpilogue, ePageCrossover, ePageStartingOptions, kNumPages };
@@ -56,7 +56,7 @@ Dialog& page(Dialog& sheet)
 {
     auto* pSheet = dynamic_cast<Sheet*>(&sheet);
     if (!pSheet)
-        throw std::logic_error("dialog " + std::to_string(sheet.id()) + ", \"" + sheet.text() + "\", has no pages");
+        throw std::logic_error("dialog " + std::to_string(sheet.id()) + ", \"" + sheet.text().bytes() + "\", has no pages");
     return *pSheet->activePage();
 }
 
@@ -81,7 +81,7 @@ void chooseText(Dialog& dialog, i32 id, const std::string& text)
 {
     const auto& items = dialog.get<ItemControl>(id);
     for (i32 index = 0; index < items.count(); ++index)
-        if (items.itemText(index) == text) {
+        if (items.itemText(index).bytes() == text) {
             choose(dialog, id, index);
             return;
         }
@@ -100,9 +100,9 @@ void chooseData(Dialog& dialog, i32 id, intptr_t data)
 // Files are asked for in the library's own dialog, which has no window
 // system to ask.
 // A name, or a path from the top, which is typed as the system writes it.
-void answerFile(Script& script, const std::string& name)
+void answerFile(Script& script, const utf8::Text& name)
 {
-    const std::string path = name[0] == '/' ? platform::systemPathOf(name) : name;
+    const auto path = name.startsWith("/") ? platform::systemPathOf(name) : name;
     script.then([path](Dialog& front) { typeFile(front, path); });
 }
 
@@ -112,7 +112,7 @@ void answer(Script& script, i32 id, const std::string& expected)
         std::string text;
         for (Control* control : front.children())
             if (control->kind() == Kind::Text)
-                text = control->text();
+                text = control->text().bytes();
         check(text.find(expected) != std::string::npos, "a message says \"" + expected + "\", not \"" + text + "\"");
         press(front, id);
     });
@@ -198,8 +198,8 @@ void testUnchanged(const std::string& dataFolder)
     i32 campaigns = 0;
     i32 dialogs = 0;
     for (const TOpenCampaign& shipped : openShippedCampaigns(dataFolder)) {
-        const std::string path = g_workFolder + "/shipped.h3c";
-        const std::string savedPath = g_workFolder + "/saved.h3c";
+        const auto path = g_workFolder + "/shipped.h3c";
+        const auto savedPath = g_workFolder + "/saved.h3c";
         writeBytes(path, shipped.m_data);
         Script script;
         const Desktop desktop(script, kCampaignEditorResources);
@@ -246,7 +246,7 @@ void testForeignValues(const std::string& dataFolder)
         campaign.setScenarioStartingOptions(
             scenario, std::auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsBonus(player, bonuses)));
         const std::string expected = save(campaign, shipped.m_version);
-        const std::string path = g_workFolder + "/foreign.h3c";
+        const auto path = g_workFolder + "/foreign.h3c";
         writeBytes(path, expected);
 
         Script script;
@@ -603,7 +603,7 @@ void runSheet(Script& script, TCampaignDoc& doc, i32 scenario, i32 button)
 // Every edit in every scenario with a map. With Cancel none of them stays.
 void editCampaign(const TOpenCampaign& shipped, i32 button, std::map<std::string, i32>& counts)
 {
-    const std::string path = g_workFolder + "/campaign.h3c";
+    const auto path = g_workFolder + "/campaign.h3c";
     writeBytes(path, shipped.m_data);
     Script script;
     const Desktop desktop(script, kCampaignEditorResources);
@@ -706,12 +706,12 @@ void testEdits(const std::string& dataFolder)
 // --- Commands ------------------------------------------------------------------------
 
 // A pixel of a region on the map, found by its tip.
-std::optional<Point> findRegion(const TCampaignMapWnd& map, const std::string& name)
+std::optional<Point> findRegion(const TCampaignMapWnd& map, const utf8::Text& name)
 {
     for (i32 y = 0; y < map.getPicture().GetHeight(); y += 3)
         for (i32 x = 0; x < map.getPicture().GetWidth(); x += 3) {
-            const std::string tip = map.getTip({ x, y });
-            if (tip.size() >= name.size() && tip.compare(tip.size() - name.size(), name.size(), name) == 0)
+            const auto tip = map.getTip({ x, y });
+            if (tip.size() >= name.size() && tip.substr(tip.size() - name.size()) == name)
                 return Point{ x, y };
         }
     return std::nullopt;
@@ -725,10 +725,10 @@ std::string pixelsOf(const TCampaignMapWnd& map)
 
 void testCommands(const std::string& dataFolder)
 {
-    const std::string maps = platform::gamePathOf(platform::host::userRoot()) + "/Maps/";
-    const auto fileInMaps = [&maps](const char* name) { return std::filesystem::u8path(platform::systemPathOf(maps + name)); };
-    const std::string gem = g_workFolder + "/Gem.h3c";
-    const std::string wrong = g_workFolder + "/wrong.h3c";
+    const auto maps = platform::gamePathOf(utf8::Text::fromBytes(platform::host::userRoot())) + "/Maps/";
+    const auto fileInMaps = [&maps](utf8::View name) { return std::filesystem::u8path(platform::systemPathOf(maps + name).bytes()); };
+    const auto gem = g_workFolder + "/Gem.h3c";
+    const auto wrong = g_workFolder + "/wrong.h3c";
     std::string gemData;
     for (const TShippedCampaign& shipped : readShippedCampaigns(dataFolder))
         if (shipped.m_name == "H3bitmap.lod/Gem.h3c")
@@ -748,7 +748,7 @@ void testCommands(const std::string& dataFolder)
         script.thenDesktop([&frame, id](Desktop&) { check(frame.command(id), "command " + std::to_string(id)); });
     };
     const auto then = [&](std::function<void()> step) { script.thenDesktop([step = std::move(step)](Desktop&) { step(); }); };
-    const std::string appTitle = std::string(" - ") + kAppTitleStr;
+    const auto appTitle = " - " + kAppTitleStr;
 
     then([&] {
         checkEqual(frame.title(), "Untitled" + appTitle, "a new campaign has no name");
@@ -785,7 +785,7 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_SAVE);
     answerFile(script, "Mine");
     then([&] {
-        check(platform::fileExists((maps + "Mine.h3c").c_str()), "it lies in the player's Maps, with its extension");
+        check(platform::fileExists(maps + "Mine.h3c"), "it lies in the player's Maps, with its extension");
         checkEqual(frame.title(), "Mine.h3c" + appTitle, "its name is in the title");
         checkEqual(frame.state(ID_FILE_MRU_FILE1).text, "&1 Mine.h3c", "and among the recent files");
         check(!doc.IsModified(), "it is saved");
@@ -801,13 +801,13 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_SAVE);
     script.then([](Dialog& front) { press(front, IDCANCEL); });
     then([&] {
-        check(!platform::fileExists((maps + "Mine.h3c").c_str()), "Save asks for another file than one that is gone");
+        check(!platform::fileExists(maps + "Mine.h3c"), "Save asks for another file than one that is gone");
         std::filesystem::rename(fileInMaps("Moved.h3c"), fileInMaps("Mine.h3c"));
     });
 
     // --- A region with a map, by a click and a double click on the picture
     then([&] {
-        const std::string name = doc.getCampaign()->getMapTraits().m_akRegionTraits[1].m_name;
+        const utf8::Text name = doc.getCampaign()->getMapTraits().m_akRegionTraits[1].m_name;
         const std::optional<Point> pixel = findRegion(map, name);
         check(pixel.has_value(), "a tip names the region");
         const std::string before = pixelsOf(map);
@@ -830,26 +830,26 @@ void testCommands(const std::string& dataFolder)
               "without a map there is only one to import");
         press(page(front), IDC_IMPORT_BUTTON);
     });
-    answerFile(script, platform::host::dataRoot() + "/Maps/no such map.h3m");
+    answerFile(script, utf8::Text::fromBytes(platform::host::dataRoot()) + "/Maps/no such map.h3m");
     answer(script, IDOK, "cannot be found");
-    answerFile(script, platform::host::dataRoot() + "/Maps/Arrogance.h3m");
+    answerFile(script, utf8::Text::fromBytes(platform::host::dataRoot()) + "/Maps/Arrogance.h3m");
     answer(script, IDOK, "\"Arrogance.h3m\" has an invalid format version");
     script.then([](Dialog& front) { press(page(front), IDC_IMPORT_BUTTON); });
-    answerFile(script, platform::host::dataRoot() + "/Maps/Brave New World.h3m");
+    answerFile(script, utf8::Text::fromBytes(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");
     script.then([](Dialog& front) {
         checkEqual(page(front).control(IDC_MAP_FILE_STATIC).text(), "Brave New World.h3m", "the map is there");
         check(page(front).control(IDC_MESSAGE_EDIT).isUsable(), "and can be described");
         type(page(front), IDC_MESSAGE_EDIT, "A place of its own");
         press(page(front), IDC_REFRESH_BUTTON);
     });
-    answerFile(script, platform::host::dataRoot() + "/Maps/Dawn of War.h3m");
+    answerFile(script, utf8::Text::fromBytes(platform::host::dataRoot()) + "/Maps/Dawn of War.h3m");
     script.then([](Dialog& front) {
         checkEqual(page(front).control(IDC_MAP_FILE_STATIC).text(), "Dawn of War.h3m", "another map in its place");
         press(page(front), IDC_REMOVE_BUTTON);
         checkEqual(page(front).control(IDC_MAP_FILE_STATIC).text(), kNoneStr, "and none again");
         press(page(front), IDC_IMPORT_BUTTON);
     });
-    answerFile(script, platform::host::dataRoot() + "/Maps/Brave New World.h3m");
+    answerFile(script, utf8::Text::fromBytes(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");
     script.then([](Dialog& front) {
         press(page(front), IDC_EXPORT_BUTTON);
     });
@@ -859,14 +859,14 @@ void testCommands(const std::string& dataFolder)
     // --- The maps and the texts of the campaign, out and in. The campaign lies
     // in the player's Maps, and its map only in the installed game's.
     then([&] {
-        check(!platform::fileExists((maps + "Brave New World.h3m").c_str()), "the player has no map of that name");
+        check(!platform::fileExists(maps + "Brave New World.h3m"), "the player has no map of that name");
         doc.SetModifiedFlag(false);
     });
     command(ID_FILE_REFRESH_SCENARIO_MAPS);
     then([&] { check(doc.IsModified(), "a map is read again from the installed game"); });
     command(ID_FILE_EXPORT_SCENARIO_MAPS);
     then([&] {
-        const std::string original = readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");
+        const std::string original = readBytes(platform::gamePathOf(utf8::Text::fromBytes(platform::host::dataRoot())) + "/Maps/Brave New World.h3m");
         check(readBytes(maps + "Brave New World.h3m") == original, "the campaign's map is the file as it was");
         check(readBytes(g_workFolder + "/exported.h3m") == original, "as the one from the dialog");
     });
@@ -912,7 +912,7 @@ void testCommands(const std::string& dataFolder)
     });
     command(ID_FILE_SAVE_AS);
     answerFile(script, "Mine");
-    then([&] { check(platform::fileExists((g_workFolder + "/Mine.h3c").c_str()), "Save As begins in the campaign's folder"); });
+    then([&] { check(platform::fileExists(g_workFolder + "/Mine.h3c"), "Save As begins in the campaign's folder"); });
     command(ID_FILE_SAVE_AS);
     answerFile(script, gem);
     answer(script, IDYES, "already exists");
@@ -926,15 +926,15 @@ void testCommands(const std::string& dataFolder)
     answerFile(script, wrong);
     answer(script, IDOK, "Invalid campaign file version!");
     then([&] {
-        checkEqual(frame.title(), (HOMM3_FIX_BUGS ? "Mine.h3c" : "Untitled") + appTitle, "what is open after a file that is none");
+        checkEqual(frame.title(), (HOMM3_FIX_BUGS ? utf8::View("Mine.h3c") : utf8::View("Untitled")) + appTitle, "what is open after a file that is none");
     });
     then([&] { frame.onFileDropped(gem); });
     then([&] { checkEqual(frame.title(), "Gem.h3c" + appTitle, "a file can be dropped on the window"); });
     then([&] {
         doc.SetModifiedFlag();
-        std::string shouted = gem;
+        std::string shouted = gem.bytes();
         std::transform(shouted.begin(), shouted.end(), shouted.begin(), [](unsigned char letter) { return std::toupper(letter); });
-        frame.onFileDropped(shouted);
+        frame.onFileDropped(utf8::Text::fromBytes(shouted));
     });
     then([&] { check(frame.title() == "Gem.h3c" + appTitle && doc.IsModified(), "the open file in other letters stays open"); });
 
@@ -951,39 +951,43 @@ void testCommands(const std::string& dataFolder)
     answer(script, IDNO, "Save changes to");
     app.Run();
     check(script.isDone(), "every step was taken");
-    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List")
+    checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic® III Campaign Editor\\Recent File List")
                    .getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
 }
 
-// A campaign in Russian: its code page tells the name of a map's file, which the
-// folder has in Unicode.
+// The imported campaign names its scenario in Russian.
 void testRussian()
 {
-    const std::string maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
-    // "Karta" and "Pohod" in Russian letters.
-    const std::string mapName = "\xCA\xE0\xF0\xF2\xE0.h3m";
-    const std::string name = "\xCF\xEE\xF5\xEE\xE4";
-    const std::string map = maps + "\xD0\x9A\xD0\xB0\xD1\x80\xD1\x82\xD0\xB0.h3m";
-    writeBytes(map, readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m"));
+    const auto maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
+    const auto map = maps + "Карта.h3m";
+    const auto dataRoot = platform::gamePathOf(utf8::Text::fromBytes(platform::host::dataRoot()));
+    writeBytes(map, readBytes(dataRoot + "/Maps/Brave New World.h3m"));
     {
         TCampaign campaign(5);
-        campaign.setName(name);
-        std::auto_ptr<TCampaignScenarioMap> pMap = loadScenarioMap(map, eCampaignVersionArmageddonsBlade);
-        pMap->m_fileName = mapName;
+        campaign.setName("Pohod");
+        auto pMap = loadScenarioMap(map, eCampaignVersionArmageddonsBlade);
+        pMap->m_fileName = "Karta.h3m";
         campaign.setScenarioMap(1, pMap);
-        saveCampaignFile(campaign, eCampaignVersionArmageddonsBlade, maps + "Russian.h3c");
+        // Replace the two five-byte names in the unpacked header with
+        // their Windows-1251 spellings. Keep the packed map as is.
+        std::vector<TMember> members;
+        splitMembers(save(campaign, eCampaignVersionArmageddonsBlade), members);
+        auto& header = members.front().m_plain;
+        header.replace(header.find("Pohod"), 5, "\xCF\xEE\xF5\xEE\xE4");
+        header.replace(header.find("Karta.h3m"), 5, "\xCA\xE0\xF0\xF2\xE0");
+        writeBytes(maps + "Russian.h3c", header + members.at(1).m_packed);
     }
     Script script;
     const Desktop desktop(script, kCampaignEditorResources);
     TCampaignEditorApp app{ TEditorPictures() };
     TCampaignDoc& doc = app.getDocument();
     app.OpenDocumentFile(maps + "Russian.h3c");
-    checkEqual(desktop.codePage(), 1251, "the campaign's letters tell its code page");
+    checkEqual(doc.getCampaign()->getName(), "Поход", "the campaign name is UTF-8");
     script.thenDesktop([&](Desktop&) { app.getMainFrame().command(ID_FILE_REFRESH_SCENARIO_MAPS); });
     script.thenDesktop([&](Desktop&) {
         check(doc.IsModified(), "the map is found and read again");
-        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, mapName, "and has its name");
+        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, "Карта.h3m", "and has its UTF-8 name");
         app.getMainFrame().close();
     });
     app.Run();
@@ -1003,13 +1007,13 @@ i32 main(i32 argc, char** argv)
     }
     std::filesystem::remove_all(argv[2]);
     std::filesystem::create_directories(argv[2]);
-    g_workFolder = platform::gamePathOf(argv[2]);
+    g_workFolder = platform::gamePathOf(utf8::Text::fromBytes(argv[2]));
     if (!platform::host::startup(platform::host::Program::Editor))
         return 1;
     const TResourceManagerSession resourceManager;
     InitializeTraitsTables();
     const std::string kind = argv[1];
-    const std::string dataFolder = platform::gamePathOf(platform::host::dataRoot()) + "/Data/";
+    const std::string dataFolder = platform::gamePathOf(utf8::Text::fromBytes(platform::host::dataRoot())).bytes() + "/Data/";
     if (kind == "unchanged") {
         testUnchanged(dataFolder);
         testForeignValues(dataFolder);

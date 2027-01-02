@@ -44,7 +44,7 @@ void TOptionsDlg::onInit()
     _m_minutesSpin.setRange(1, SOptions::kMaxAutosaveMinutes);
     _m_autosaveCheck.setCheck(_m_autosaveMinutes > 0);
     if (_m_autosaveMinutes > 0)
-        _m_minutesEdit.setText(std::to_string(_m_autosaveMinutes));
+        _m_minutesEdit.setText(utf8::Text::number(_m_autosaveMinutes));
     else
         _enableMinutes(false);
     _m_frequencySlider.setRange(0, TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
@@ -61,7 +61,7 @@ void TOptionsDlg::onOK()
 // The typed period, within its limits.
 i32 TOptionsDlg::_getMinutes() const
 {
-    return ::clamp<i32>(1, atoi(_m_minutesEdit.text().c_str()), SOptions::kMaxAutosaveMinutes);
+    return ::clamp<i32>(1, utf8::integer(_m_minutesEdit.text()), SOptions::kMaxAutosaveMinutes);
 }
 
 void TOptionsDlg::_enableMinutes(bool bEnable)
@@ -76,11 +76,11 @@ void TOptionsDlg::OnAutosaveCheck()
 {
     const bool bAutosave = _m_autosaveCheck.check() != 0;
     _enableMinutes(bAutosave);
-    _m_minutesEdit.setText(bAutosave ? "5" : "0");
+    _m_minutesEdit.setText(utf8::Text::number(bAutosave ? 5 : 0));
 }
 
 // Clamp the typed period when the edit loses the focus.
 void TOptionsDlg::OnKillFocusMinutesEdit()
 {
-    _m_minutesEdit.setText(std::to_string(_getMinutes()));
+    _m_minutesEdit.setText(utf8::Text::number(_getMinutes()));
 }

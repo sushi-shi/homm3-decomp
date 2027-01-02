@@ -13,7 +13,7 @@
 
 namespace map_window {
 
-Session::Session(dialogs::WindowPainter& window, const std::string& pathName, const std::string& folder)
+Session::Session(dialogs::WindowPainter& window, const utf8::Text& pathName, const std::string& folder)
     : m_window(window),
       m_hand(window, folder, 3),
       m_desktop(m_hand, kMapEditorResources)
@@ -21,7 +21,7 @@ Session::Session(dialogs::WindowPainter& window, const std::string& pathName, co
     m_app.InitInstance(pathName);
 }
 
-Session::Session(dialogs::WindowPainter& window, const std::string& pathName, std::function<void(Session&)> before)
+Session::Session(dialogs::WindowPainter& window, const utf8::Text& pathName, std::function<void(Session&)> before)
     : m_window(window),
       m_hand(window, "", 3),
       m_desktop(m_hand, kMapEditorResources)
@@ -107,7 +107,7 @@ Session& Session::drag(std::vector<TCell> cells)
     return then([this] { release(); });
 }
 
-Edit::Edit(Session& session, const std::string& pathName) : m_session(session), m_doc("other.map")
+Edit::Edit(Session& session, const utf8::Text& pathName) : m_session(session), m_doc("other.map")
 {
     m_doc.OnOpenDocument(pathName);
 }

@@ -10,10 +10,11 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
+#include "TextImport/Map.h"
 #include "artifact_type.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignVersion.h"
@@ -233,11 +234,11 @@ private:
 class TScenarioPrologue {
 public:
     TScenarioPrologue();
-    TScenarioPrologue(i32 movie, i32 music, const std::string& text);
+    TScenarioPrologue(i32 movie, i32 music, const utf8::Text& text);
 
     i32 getMovie() const { return m_movie; }
     i32 getMusic() const { return m_music; }
-    const std::string& getText() const { return m_text; }
+    const utf8::Text& getText() const { return m_text; }
 
     bool operator==(const TScenarioPrologue& other) const
     {
@@ -249,7 +250,7 @@ public:
 private:
     i32 m_movie;
     i32 m_music;
-    std::string m_text;
+    utf8::Text m_text;
 };
 
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue);
@@ -275,8 +276,8 @@ public:
 
     TCampaign& operator=(const TCampaign& other);
 
-    void setName(const std::string& newName);
-    void setDescription(const std::string& newDescription);
+    void setName(const utf8::Text& newName);
+    void setDescription(const utf8::Text& newDescription);
     void setBDifficultyChoice(bool bDifficultyChoice);
     void setMusic(i32 newMusic);
     void setScenarioMap(i32 scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
@@ -288,8 +289,8 @@ public:
     TScenario& modifyScenario(i32 scenario);
     i32 getType() const;
     const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
-    const std::string& getName() const;
-    const std::string& getDescription() const;
+    const utf8::Text& getName() const;
+    const utf8::Text& getDescription() const;
     bool getBDifficultyChoice() const;
     i32 getMusic() const;
     const TScenario& getScenario(i32 scenario) const;
@@ -384,7 +385,7 @@ public:
     const TCampaignScenarioMap* getMap() const;
     i32 getRegionColor() const;
     i32 getDifficulty() const;
-    const std::string& getRegionDesc() const;
+    const utf8::Text& getRegionDesc() const;
     const TScenarioPrologue* getPrologue() const;
     const TScenarioPrologue* getEpilogue() const;
     const TScenarioCrossover& getCrossover() const;
@@ -397,7 +398,7 @@ public:
     bool getBPrerequisite(i32 scenario) const;
     void setRegionColor(i32 newRegionColor);
     void setDifficulty(i32 newDifficulty);
-    void setRegionDesc(const std::string& newRegionDesc);
+    void setRegionDesc(const utf8::Text& newRegionDesc);
     void setPrologue(std::auto_ptr<TScenarioPrologue> pPrologue);
     void removePrologue();
     void setEpilogue(std::auto_ptr<TScenarioPrologue> pEpilogue);
@@ -560,7 +561,7 @@ public:
 
         void setBPresent(bool bPresent);
         void setMainTown(i32 townType);
-        void setHeroes(const std::map<i32, std::string>& newHeroes);
+        void setHeroes(const std::map<i32, utf8::Text>& newHeroes);
         void setBHumanPlayable(bool bHumanPlayable) { m_bHumanPlayable = bHumanPlayable; }
         void setNumPlaceholders(i32 numPlaceholders) { m_numPlaceholders = numPlaceholders; }
         void setBGenerateHeroAtMainTown(bool bGenerate) { m_bGenerateHeroAtMainTown = bGenerate; }
@@ -570,7 +571,7 @@ public:
         i32 getMainTownType() const { return m_bHasMainTown ? m_mainTownType : eTownNeutral; }
         bool getBGenerateHeroAtMainTown() const { return m_bGenerateHeroAtMainTown; }
         bool getBHasRandomHero() const { return m_bHasRandomHero; }
-        const std::map<i32, std::string>& getHeroes() const { return m_heroes; }
+        const std::map<i32, utf8::Text>& getHeroes() const { return m_heroes; }
 
         bool m_bPresent : 1;
         bool m_bHumanPlayable : 1;
@@ -579,25 +580,25 @@ public:
         bool m_bHasRandomHero : 1;
         i32 m_numPlaceholders;
         i32 m_mainTownType;
-        std::map<i32, std::string> m_heroes;
+        std::map<i32, utf8::Text> m_heroes;
     };
 
     enum { kNumPlayers = ::kNumPlayers, kNumHeroes = ::kNumHeroes };
 
-    TCampaignScenarioMap(const std::string& fileName, std::streambuf* pStreamBuf, i32 campaignVersion,
-                         bool bAnyVersion);
+    TCampaignScenarioMap(const utf8::Text& fileName, std::streambuf* pStreamBuf, i32 campaignVersion,
+                         bool bAnyVersion, const textimport::Map& text = {});
     virtual ~TCampaignScenarioMap();
 
-    std::string getHeroName(i32 hero) const;
+    utf8::Text getHeroName(i32 hero) const;
 
     const TPlayerInfo& getPlayer(i32 player) const { return m_aPlayer[player]; }
     const std::bitset<kNumHeroes>& getHeroes() const { return m_heroes; }
 
-    std::string m_fileName;
-    std::string m_name;
+    utf8::Text m_fileName;
+    utf8::Text m_name;
     TPlayerInfo m_aPlayer[kNumPlayers];
     std::bitset<kNumHeroes> m_heroes;
-    std::map<i32, std::string> m_heroNames;
+    std::map<i32, utf8::Text> m_heroNames;
 };
 
 #endif

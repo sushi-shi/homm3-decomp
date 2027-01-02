@@ -2,7 +2,7 @@
 # platform layer.
 
 # What both editors need of the game too: the tables of artifacts, creatures,
-# heroes and spells, the gzip streams and the code pages of maps. All three
+# heroes and spells, and the gzip streams. All three
 # programs link these objects.
 add_library(GameTables OBJECT)
 homm3_game_cpp(GameTables)
@@ -12,7 +12,6 @@ target_sources(GameTables PRIVATE
   error.cpp
   gzinflatebuf.cpp
   herodefs.cpp
-  mapcodepage.cpp
   spelldefs.cpp)
 
 # What only the map editor needs besides (src/Editor/Model.cmake): the objects
@@ -52,7 +51,6 @@ target_sources(Heroes3 PRIVATE
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
   ../ResourceManager/charset.cpp
-  ../ResourceManager/codepage.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp
@@ -107,6 +105,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  map_input.cpp
   maptext.cpp
   misc.cpp
   monframeinfo.cpp
@@ -169,5 +168,5 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-target_link_libraries(Heroes3 PRIVATE GameRules GameTables PosixMain zlib)
+target_link_libraries(Heroes3 PRIVATE GameRules GameTables MapText TextImport PosixMain zlib)
 homm3_platform_program(Heroes3 "Heroes III")

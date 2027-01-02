@@ -14,10 +14,8 @@
 #include "textntry.h"
 #include "redrawcheck.h"
 #include "winmgr.h"
-#include "charset.h"
 #include "language.h"
 #include "Platform/Input.h"
-#include "Platform/Keyboard.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
@@ -110,7 +108,7 @@ i32 inputManager::Open(i32 kFilter)
     id = 4;
     priority = -1;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName, "inputManager");
+    cMgrName = "inputManager";
     return 0;
 }
 
@@ -194,26 +192,27 @@ void inputManager::SetKeyCodeType(i32 newType)
 
 void inputManager::AsciiConvert(message& msg)
 {
-    // What the player's own layout types comes first. The scan code tables
-    // answer when it types nothing the language can write.
-    char typed[platform::kCharacterBytes];
-    i32 count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
-    msg.extra = 0;
-    if (count == 1) {
-        msg.codeX = static_cast<u8>(typed[0]);
+    // A non-ASCII scalar stays in extra. The high byte of codeX belongs
+    // to function keys and keypad digits.
+    if (msg.extra) {
+        if (msg.extra < 0x80) {
+            msg.codeX = static_cast<i32>(msg.extra);
+            msg.extra = 0;
+        } else {
+            msg.codeX = 0;
+        }
         return;
     }
-    // Text entry takes both bytes with GetWideCharacter.
-    if (count == 2) {
-        msg.codeX = static_cast<u8>(typed[0]);
-        msg.extra = msg.codeX << 8 | static_cast<u8>(typed[1]);
+    const bool functionKey = (msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
+        || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12;
+    if (language::TypedKey(msg.codeX, msg.qualifier)) {
+        if (!functionKey && msg.codeX >= 0x80) {
+            msg.extra = msg.codeX;
+            msg.codeX = 0;
+        }
         return;
     }
-    // A language pack brings its release's keyboard (docs/localization.md).
-    if (language::TypedKey(msg.codeX, msg.qualifier))
-        return;
-    if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
-        || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
+    if (functionKey)
         msg.codeX = scanCodeTable[msg.codeX];
     else
         msg.codeX = scanCodeTable[msg.codeX] & 0xff;
@@ -243,18 +242,6 @@ void inputManager::AsciiConvert(message& msg)
         case '/': msg.codeX = '?'; break;
         }
     }
-}
-
-// The two bytes of the character that AsciiConvert left in the message, if
-// the player typed a double-byte one.
-bool inputManager::GetWideCharacter(const message& msg, char* bytes) const
-{
-    if (CharacterSet::selected() && CharacterSet::isWide(msg.extra)) {
-        bytes[0] = static_cast<char>(msg.extra >> 8);
-        bytes[1] = static_cast<char>(msg.extra);
-        return true;
-    }
-    return false;
 }
 
 // The slots are fixed PC scan codes.

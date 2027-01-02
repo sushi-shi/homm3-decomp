@@ -3,7 +3,7 @@
 
 #include "fixed_ints.h"
 #include "playercount.h"
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "window.h"
@@ -215,6 +215,6 @@ private:
     i32 convertID2HelpID(i32 id) const;
 };
 
-std::string get_campaign_name();
+utf8::Text get_campaign_name();
 
 #endif

@@ -165,7 +165,7 @@ i32 coloredBorderFrame::Main(message& msg)
 }
 
 bitmapBorder::bitmapBorder(i32 x, i32 y, i32 w, i32 h, i32 id,
-                           const char* image, i32 style)
+                           utf8::View image, i32 style)
 {
     initialize(x, y, w, h, id, style);
     if (image)
@@ -206,7 +206,7 @@ i32 bitmapBorder::GetRealHeight() const
     return borderBitmap ? borderBitmap->GetHeight() : 0;
 }
 
-void bitmapBorder::SetPalette(const char* palette_name)
+void bitmapBorder::SetPalette(utf8::View palette_name)
 {
     if (borderBitmap) {
         TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
@@ -217,10 +217,10 @@ void bitmapBorder::SetPalette(const char* palette_name)
     }
 }
 
-void bitmapBorder::SetImage(const char* bitmap_name)
+void bitmapBorder::SetImage(utf8::View bitmap_name)
 {
     if (borderBitmap != NULL) {
-        if (strcmp(borderBitmap->get_Name(), bitmap_name) == 0)
+        if (borderBitmap->get_Name() == bitmap_name)
             return;
         ResourceManager::Dispose(borderBitmap);
     }
@@ -247,10 +247,10 @@ i32 bitmapBorder::Main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_PALETTE:
-                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                SetPalette(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_IMAGE:
-                SetImage(reinterpret_cast<const char*>(msg.extra));
+                SetImage(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);
@@ -262,7 +262,7 @@ i32 bitmapBorder::Main(message& msg)
 }
 
 bitmapBorder16::bitmapBorder16(i32 x, i32 y, i32 w, i32 h, i32 id,
-                               const char* image, i32 style)
+                               utf8::View image, i32 style)
 {
     initialize(x, y, w, h, id, style);
     if (image)
@@ -304,10 +304,10 @@ i32 bitmapBorder16::GetRealHeight() const
     return borderBitmap16 ? borderBitmap16->GetHeight() : 0;
 }
 
-void bitmapBorder16::SetImage(const char* bitmap_name)
+void bitmapBorder16::SetImage(utf8::View bitmap_name)
 {
     if (borderBitmap16 != NULL) {
-        if (strcmp(borderBitmap16->get_Name(), bitmap_name) == 0)
+        if (borderBitmap16->get_Name() == bitmap_name)
             return;
         ResourceManager::Dispose(borderBitmap16);
     }
@@ -331,7 +331,7 @@ i32 bitmapBorder16::Main(message& msg)
             case WIDGET_SET_PALETTE:
                 return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_IMAGE:
-                SetImage(reinterpret_cast<const char*>(msg.extra));
+                SetImage(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             }
         }

@@ -1,1207 +1,1205 @@
-// The editor's text strings. SText::initialize loads editor.txt once: the
-// general strings, then one group per dialog, page and menu, each after
-// its heading line. Every string is exported as a reference to its loaded
-// pointer: users load the reference, then the pointer. The groups are
-// namespaces, each headed by its editor.txt heading below.
+// Each entry refers to its slot in the text table loaded from editor.txt.
 #ifndef HOMM3_EDITOR_MAPEDITORTEXT_H
 #define HOMM3_EDITOR_MAPEDITORTEXT_H
 
+#include "Platform/Utf8.h"
+
 enum { kNumGeneralStrings = 248 };
-extern const char* const& kAppTitleStr;
-extern const char* const& kCopyrightStr;
-extern const char* const& kVersionFmtStr;
-extern const char* const& kMapFileFilterStr;
-extern const char* const& kMapFileRegNameStr;
-extern const char* const& kMapSpecsSheetCaptionStr;
-extern const char* const& kObjectPropertiesCaptionFmtStr;
-extern const char* const& kEditTimedEventSheetCaptionStr;
-extern const char* const& kSelNoneStr;
-extern const char* const& kRandomStr;
-extern const char* const& kUnknownStr;
-extern const char* const& kBackpackStr;
-extern const char* const& kExperienceStr;
-extern const char* const& kManaStr;
-extern const char* const& kMoraleStr;
-extern const char* const& kLuckStr;
-extern const char* const& kResourceStr;
-extern const char* const& kResourcesStr;
-extern const char* const& kPrimarySkillStr;
-extern const char* const& kPrimarySkillsStr;
-extern const char* const& kArtifactStr;
-extern const char* const& kArtifactsStr;
-extern const char* const& kSpellStr;
-extern const char* const& kSpellsStr;
-extern const char* const& kCreatureStr;
-extern const char* const& kCreaturesStr;
-extern const char* const& kSecondarySkillStr;
-extern const char* const& kSecondarySkillsStr;
-extern const char* const& kPlayerNameFmtStr;
-extern const char* const& kPlayerNoneStr;
-extern const char* const& kNeverStr;
-extern const char* const& kEveryDayStr;
-extern const char* const& kEvery2DaysStr;
-extern const char* const& kEvery3DaysStr;
-extern const char* const& kEvery4DaysStr;
-extern const char* const& kEvery5DaysStr;
-extern const char* const& kEvery6DaysStr;
-extern const char* const& kEvery7DaysStr;
-extern const char* const& kEvery14DaysStr;
-extern const char* const& kEvery21DaysStr;
-extern const char* const& kEvery28DaysStr;
-extern const char* const& kMaxObjectsOfTypeFmtStr;
-extern const char* const& kNoMoreClassHeroesStr;
-extern const char* const& kSelectPlayerBeforePlacingHeroStr;
-extern const char* const& kMaxHeroesPerPlayerFmtStr;
-extern const char* const& kGrailAlreadyPlacedStr;
-extern const char* const& kGrailPlacedTooCloseToEdgeFmtStr;
-extern const char* const& kNowhereToPasteStr;
-extern const char* const& kDebugBuildStr;
-extern const char* const& kReleaseBuildStr;
-extern const char* const& kNeed16BitColorStr;
-extern const char* const& kInvalidMapVersionFmtStr;
-extern const char* const& kInvalidMapFileStr;
-extern const char* const& k2DaysStr;
-extern const char* const& k3DaysStr;
-extern const char* const& k4DaysStr;
-extern const char* const& k5DaysStr;
-extern const char* const& k6DaysStr;
-extern const char* const& k1WeekStr;
-extern const char* const& k2WeeksStr;
-extern const char* const& k3WeeksStr;
-extern const char* const& k4WeeksStr;
-extern const char* const& k5WeeksStr;
-extern const char* const& k6WeeksStr;
-extern const char* const& k7WeeksStr;
-extern const char* const& k2MonthsStr;
-extern const char* const& k3MonthsStr;
-extern const char* const& k4MonthsStr;
-extern const char* const& k5MonthsStr;
-extern const char* const& k6MonthsStr;
-extern const char* const& k7MonthsStr;
-extern const char* const& k8MonthsStr;
-extern const char* const& k9MonthsStr;
-extern const char* const& k10MonthsStr;
-extern const char* const& k11MonthsStr;
-extern const char* const& k12MonthsStr;
-extern const char* const& kAnyTownStr;
-extern const char* const& kObjectAtLocationFmtStr;
-extern const char* const& kSpecificHeroAndClassFmtStr;
-extern const char* const& kRandomMonsterStr;
-extern const char* const& kRandomMonstersStr;
-extern const char* const& kWarriorStr;
-extern const char* const& kBuilderStr;
-extern const char* const& kExplorerStr;
-extern const char* const& kWarningStr;
-extern const char* const& kHeroesNeedOwnerStr;
-extern const char* const& kPlayerHasMaxHeroesStr;
-extern const char* const& kContinuingWillDeleteHeroFmtStr;
-extern const char* const& kNoMoreHeroesStr;
-extern const char* const& kNoPlayersOnMapStr;
-extern const char* const& kRandomTownStr;
-extern const char* const& kTeamFmtStr;
-extern const char* const& kThereAreNoPlayersOnMapStr;
-extern const char* const& kThereAreNoTownsOnMapStr;
-extern const char* const& kMapHasNoNameStr;
-extern const char* const& kMapHasNoDescStr;
-extern const char* const& kGrailPlacedButNoObelisksStr;
-extern const char* const& kPlayerOwnsObjectsButNotPresentFmtStr;
-extern const char* const& kTownHasShipyardButIsLandlockedFmtStr;
-extern const char* const& kOnlyOneMonolithOnMapFmtStr;
-extern const char* const& kMonolithEntranceButNoExitFmtStr;
-extern const char* const& kMonolithExitButNoEntranceFmtStr;
-extern const char* const& kSubterraneanGatesOnOneLayerMapStr;
-extern const char* const& kMoreSubterraneanGatesAboveThanBelowStr;
-extern const char* const& kMoreSubterraneanGatesBelowThanAboveStr;
-extern const char* const& kSeersHutQuestArtifactNotOnMapFmtStr;
-extern const char* const& kOnePlayerPresentButNoSpecialVictoryConditionStr;
-extern const char* const& kOnePlayerPresentButNormalVictoryNotDisabledStr;
-extern const char* const& kThereAreNoProblemsWithMapStr;
-extern const char* const& kSVCAquireArtifactButArtifactNotPresentFmtStr;
-extern const char* const& kSVCAquireArtifactButHeroHasArtifactFmtStr;
-extern const char* const& kSVCAccumCreaturePlayerAlreadyHasEnoughCreaturesFmtStr;
-extern const char* const& kSVCUpgradeTownBuildingsAlreadyBuiltFmtStr;
-extern const char* const& kSVCUpgradeTownBuildingsDisabledFmtStr;
-extern const char* const& kSVCBuildGrailStructAlreadyBuiltFmtStr;
-extern const char* const& kSVCBuildGrailStructDisabledFmtStr;
-extern const char* const& kSVCBuildGrailStructNowhereToBuildStr;
-extern const char* const& kSVCDefeatHeroBelongsToHumanFmtStr;
-extern const char* const& kSVCCaptureTownAlreadyOwnedFmtStr;
-extern const char* const& kSVCCaptureTownOwnedByHumanFmtStr;
-extern const char* const& kSVCFlagGeneratorsNoGeneratorsOnMapStr;
-extern const char* const& kSVCFlagGeneratorsPlayerOwnsAllGeneratorsFmtStr;
-extern const char* const& kSVCFlagMinesNoMinesOnMapStr;
-extern const char* const& kSVCFlagMinesPlayerAlreadyOwnsAllMinesFmtStr;
-extern const char* const& kSVCTransportArtifactNotPresentFmtStr;
-extern const char* const& kSLCLoseTownNotOwnedFmtStr;
-extern const char* const& kSLCLoseTownTeamNotHumanFmtStr;
-extern const char* const& kSLCLoseTownMultipleHumanTeamsFmtStr;
-extern const char* const& kSLCLoseTownPlayerNotHumanFmtStr;
-extern const char* const& kSLCLoseTownMultipleHumanPlayersFmtStr;
-extern const char* const& kSLCLoseHeroNotOwnedFmtStr;
-extern const char* const& kSLCLoseHeroTeamNotHumanFmtStr;
-extern const char* const& kSLCLoseHeroMultipleHumanTeamsFmtStr;
-extern const char* const& kSLCLoseHeroPlayerNotHumanFmtStr;
-extern const char* const& kSLCLoseHeroMultipleHumanPlayersFmtStr;
-extern const char* const& kRecoverAutosavedMapStr;
-extern const char* const& kTextFileFilterStr;
-extern const char* const& kUnableToImportTextFmtStr;
-extern const char* const& kTextImportedSuccessfullyFmtStr;
-extern const char* const& kMapNameStr;
-extern const char* const& kMapDescriptionStr;
-extern const char* const& kRumorsStr;
-extern const char* const& kTimedEventsStr;
-extern const char* const& kObjectsStr;
-extern const char* const& kNameStr;
-extern const char* const& kMessageStr;
-extern const char* const& kTextStr;
-extern const char* const& kVisitingHeroFmtStr;
-extern const char* const& kEndOfFileStr;
-extern const char* const& kTimedEventNameFmtStr;
-extern const char* const& kObjectNotFoundStr;
-extern const char* const& kToolbarCaptionStr;
-extern const char* const& kModeBarCaptionStr;
-extern const char* const& kOneWhirlpoolStr;
-extern const char* const& kObjectIsUnreachableFmtStr;
-extern const char* const& kOKStr;
-extern const char* const& kCancelStr;
-extern const char* const& kHelpStr;
-extern const char* const& kGeneralPageCaptionStr;
-extern const char* const& kContentsPageCaptionStr;
-extern const char* const& kResourcesPageCaptionStr;
-extern const char* const& kBuildingsPageCaptionStr;
-extern const char* const& kCreaturesPageCaptionStr;
-extern const char* const& kSecondarySkillsPageCaptionStr;
-extern const char* const& kSpecialLossConditionPageCaptionStr;
-extern const char* const& kPlayerSpecsPageCaptionStr;
-extern const char* const& kRumorsPageCaptionStr;
-extern const char* const& kTeamsPageCaptionStr;
-extern const char* const& kTimedEventsPageCaptionStr;
-extern const char* const& kSpecialVictoryConditionPageCaptionStr;
-extern const char* const& kTreasurePageCaptionStr;
-extern const char* const& kGarrisonPageCaptionStr;
-extern const char* const& kSpellsPageCaptionStr;
-extern const char* const& kGuardiansPageCaptionStr;
-extern const char* const& kArtifactsPageCaptionStr;
-extern const char* const& kAboutBoxCaptionStr;
-extern const char* const& kEditArtifactCaptionStr;
-extern const char* const& kEditCreatureStackCaptionStr;
-extern const char* const& kEditRumorCaptionStr;
-extern const char* const& kEditSecondarySkillCaptionStr;
-extern const char* const& kFindCaptionStr;
-extern const char* const& kMapValidationCaptionStr;
-extern const char* const& kNewMapCaptionStr;
-extern const char* const& kOptionsCaptionStr;
-extern const char* const& kSelectArtifactCaptionStr;
-extern const char* const& kSelectHeroClassCaptionStr;
-extern const char* const& kSelectSpellCaptionStr;
-extern const char* const& kCustomizeCheckStr;
-extern const char* const& kBrushStr;
-extern const char* const& kTerrainTypeStr;
-extern const char* const& kRiverTypeStr;
-extern const char* const& kRoadTypeStr;
-extern const char* const& kPlacementRadiusStaticStr;
-extern const char* const& kStandStillStr;
-extern const char* const& kRadiusOneSquareStr;
-extern const char* const& kRadiusTwoSquaresStr;
-extern const char* const& kRadiusThreeSquaresStr;
-extern const char* const& kRadiusFourSquaresStr;
-extern const char* const& kRadiusFiveSquaresStr;
-extern const char* const& kRadiusSixSquaresStr;
-extern const char* const& kRadiusSevenSquaresStr;
-extern const char* const& kRadiusEightSquaresStr;
-extern const char* const& kRadiusNineSquaresStr;
-extern const char* const& kRadiusTenSquaresStr;
-extern const char* const& kProblemsStaticStr;
-extern const char* const& kNoPropertiesStr;
-extern const char* const& kContinuingWillDeleteUndergroundLayerStr;
-extern const char* const& kRandomDwellingFmtStr;
-extern const char* const& kRandomTownDwellingFmtStr;
-extern const char* const& kBiographyStr;
-extern const char* const& kMapGenerationProgressCaptionStr;
-extern const char* const& kGeneratingMapStr;
-extern const char* const& kUnableToGenerateRandomMapStr;
-extern const char* const& kHeroesStr;
-extern const char* const& kQuestObjectHasNoQuestFmtStr;
-extern const char* const& kObjectNeedsABOrSoDStr;
-extern const char* const& kNoQuestStr;
-extern const char* const& kQuestExperienceLevelFmtStr;
-extern const char* const& kQuestPrimarySkillLevelFmtStr;
-extern const char* const& kQuestAchieveFmtStr;
-extern const char* const& kQuestAchieveTheFollowingStr;
-extern const char* const& kQuestDefeatHeroFmtStr;
-extern const char* const& kQuestDefeatMonsterFmtStr;
-extern const char* const& kQuestReturnWithTheFollowingStr;
-extern const char* const& kQuestReturnWithArtifactFmtStr;
-extern const char* const& kQuestReturnWithCreaturesFmtStr;
-extern const char* const& kQuestReturnWithResourcesFmtStr;
-extern const char* const& kProposalMessageStr;
-extern const char* const& kProgressMessageStr;
-extern const char* const& kCompletionMessageStr;
-extern const char* const& kAndStr;
-extern const char* const& kUndergroundStr;
-extern const char* const& kNoRewardStr;
-extern const char* const& kRewardExperienceFmtStr;
-extern const char* const& kRewardManaFmtStr;
-extern const char* const& kRewardMoraleFmtStr;
-extern const char* const& kRewardLuckFmtStr;
-extern const char* const& kRewardSpellFmtStr;
-extern const char* const& kKeymastersTentButNoBorderFmtStr;
-extern const char* const& kBorderGuardButNoKeymastersTentFmtStr;
-extern const char* const& kBorderGateButNoKeymastersTentFmtStr;
-extern const char* const& kHutOfTheMagiButNoEyeStr;
-extern const char* const& kEyeOfTheMagiButNoHutStr;
-extern const char* const& kTooFewAvailableHeroesFmtStr;
-extern const char* const& kAllArtifactsDisabledOrReservedStr;
-extern const char* const& kObjectNeedsSoDStr;
-extern const char* const& kObjectNeedsABInstalledStr;
-extern const char* const& kHeroesPageCaptionStr;
+extern const utf8::Text& kAppTitleStr;
+extern const utf8::Text& kCopyrightStr;
+extern const utf8::Text& kVersionFmtStr;
+extern const utf8::Text& kMapFileFilterStr;
+extern const utf8::Text& kMapFileRegNameStr;
+extern const utf8::Text& kMapSpecsSheetCaptionStr;
+extern const utf8::Text& kObjectPropertiesCaptionFmtStr;
+extern const utf8::Text& kEditTimedEventSheetCaptionStr;
+extern const utf8::Text& kSelNoneStr;
+extern const utf8::Text& kRandomStr;
+extern const utf8::Text& kUnknownStr;
+extern const utf8::Text& kBackpackStr;
+extern const utf8::Text& kExperienceStr;
+extern const utf8::Text& kManaStr;
+extern const utf8::Text& kMoraleStr;
+extern const utf8::Text& kLuckStr;
+extern const utf8::Text& kResourceStr;
+extern const utf8::Text& kResourcesStr;
+extern const utf8::Text& kPrimarySkillStr;
+extern const utf8::Text& kPrimarySkillsStr;
+extern const utf8::Text& kArtifactStr;
+extern const utf8::Text& kArtifactsStr;
+extern const utf8::Text& kSpellStr;
+extern const utf8::Text& kSpellsStr;
+extern const utf8::Text& kCreatureStr;
+extern const utf8::Text& kCreaturesStr;
+extern const utf8::Text& kSecondarySkillStr;
+extern const utf8::Text& kSecondarySkillsStr;
+extern const utf8::Text& kPlayerNameFmtStr;
+extern const utf8::Text& kPlayerNoneStr;
+extern const utf8::Text& kNeverStr;
+extern const utf8::Text& kEveryDayStr;
+extern const utf8::Text& kEvery2DaysStr;
+extern const utf8::Text& kEvery3DaysStr;
+extern const utf8::Text& kEvery4DaysStr;
+extern const utf8::Text& kEvery5DaysStr;
+extern const utf8::Text& kEvery6DaysStr;
+extern const utf8::Text& kEvery7DaysStr;
+extern const utf8::Text& kEvery14DaysStr;
+extern const utf8::Text& kEvery21DaysStr;
+extern const utf8::Text& kEvery28DaysStr;
+extern const utf8::Text& kMaxObjectsOfTypeFmtStr;
+extern const utf8::Text& kNoMoreClassHeroesStr;
+extern const utf8::Text& kSelectPlayerBeforePlacingHeroStr;
+extern const utf8::Text& kMaxHeroesPerPlayerFmtStr;
+extern const utf8::Text& kGrailAlreadyPlacedStr;
+extern const utf8::Text& kGrailPlacedTooCloseToEdgeFmtStr;
+extern const utf8::Text& kNowhereToPasteStr;
+extern const utf8::Text& kDebugBuildStr;
+extern const utf8::Text& kReleaseBuildStr;
+extern const utf8::Text& kNeed16BitColorStr;
+extern const utf8::Text& kInvalidMapVersionFmtStr;
+extern const utf8::Text& kInvalidMapFileStr;
+extern const utf8::Text& k2DaysStr;
+extern const utf8::Text& k3DaysStr;
+extern const utf8::Text& k4DaysStr;
+extern const utf8::Text& k5DaysStr;
+extern const utf8::Text& k6DaysStr;
+extern const utf8::Text& k1WeekStr;
+extern const utf8::Text& k2WeeksStr;
+extern const utf8::Text& k3WeeksStr;
+extern const utf8::Text& k4WeeksStr;
+extern const utf8::Text& k5WeeksStr;
+extern const utf8::Text& k6WeeksStr;
+extern const utf8::Text& k7WeeksStr;
+extern const utf8::Text& k2MonthsStr;
+extern const utf8::Text& k3MonthsStr;
+extern const utf8::Text& k4MonthsStr;
+extern const utf8::Text& k5MonthsStr;
+extern const utf8::Text& k6MonthsStr;
+extern const utf8::Text& k7MonthsStr;
+extern const utf8::Text& k8MonthsStr;
+extern const utf8::Text& k9MonthsStr;
+extern const utf8::Text& k10MonthsStr;
+extern const utf8::Text& k11MonthsStr;
+extern const utf8::Text& k12MonthsStr;
+extern const utf8::Text& kAnyTownStr;
+extern const utf8::Text& kObjectAtLocationFmtStr;
+extern const utf8::Text& kSpecificHeroAndClassFmtStr;
+extern const utf8::Text& kRandomMonsterStr;
+extern const utf8::Text& kRandomMonstersStr;
+extern const utf8::Text& kWarriorStr;
+extern const utf8::Text& kBuilderStr;
+extern const utf8::Text& kExplorerStr;
+extern const utf8::Text& kWarningStr;
+extern const utf8::Text& kHeroesNeedOwnerStr;
+extern const utf8::Text& kPlayerHasMaxHeroesStr;
+extern const utf8::Text& kContinuingWillDeleteHeroFmtStr;
+extern const utf8::Text& kNoMoreHeroesStr;
+extern const utf8::Text& kNoPlayersOnMapStr;
+extern const utf8::Text& kRandomTownStr;
+extern const utf8::Text& kTeamFmtStr;
+extern const utf8::Text& kThereAreNoPlayersOnMapStr;
+extern const utf8::Text& kThereAreNoTownsOnMapStr;
+extern const utf8::Text& kMapHasNoNameStr;
+extern const utf8::Text& kMapHasNoDescStr;
+extern const utf8::Text& kGrailPlacedButNoObelisksStr;
+extern const utf8::Text& kPlayerOwnsObjectsButNotPresentFmtStr;
+extern const utf8::Text& kTownHasShipyardButIsLandlockedFmtStr;
+extern const utf8::Text& kOnlyOneMonolithOnMapFmtStr;
+extern const utf8::Text& kMonolithEntranceButNoExitFmtStr;
+extern const utf8::Text& kMonolithExitButNoEntranceFmtStr;
+extern const utf8::Text& kSubterraneanGatesOnOneLayerMapStr;
+extern const utf8::Text& kMoreSubterraneanGatesAboveThanBelowStr;
+extern const utf8::Text& kMoreSubterraneanGatesBelowThanAboveStr;
+extern const utf8::Text& kSeersHutQuestArtifactNotOnMapFmtStr;
+extern const utf8::Text& kOnePlayerPresentButNoSpecialVictoryConditionStr;
+extern const utf8::Text& kOnePlayerPresentButNormalVictoryNotDisabledStr;
+extern const utf8::Text& kThereAreNoProblemsWithMapStr;
+extern const utf8::Text& kSVCAquireArtifactButArtifactNotPresentFmtStr;
+extern const utf8::Text& kSVCAquireArtifactButHeroHasArtifactFmtStr;
+extern const utf8::Text& kSVCAccumCreaturePlayerAlreadyHasEnoughCreaturesFmtStr;
+extern const utf8::Text& kSVCUpgradeTownBuildingsAlreadyBuiltFmtStr;
+extern const utf8::Text& kSVCUpgradeTownBuildingsDisabledFmtStr;
+extern const utf8::Text& kSVCBuildGrailStructAlreadyBuiltFmtStr;
+extern const utf8::Text& kSVCBuildGrailStructDisabledFmtStr;
+extern const utf8::Text& kSVCBuildGrailStructNowhereToBuildStr;
+extern const utf8::Text& kSVCDefeatHeroBelongsToHumanFmtStr;
+extern const utf8::Text& kSVCCaptureTownAlreadyOwnedFmtStr;
+extern const utf8::Text& kSVCCaptureTownOwnedByHumanFmtStr;
+extern const utf8::Text& kSVCFlagGeneratorsNoGeneratorsOnMapStr;
+extern const utf8::Text& kSVCFlagGeneratorsPlayerOwnsAllGeneratorsFmtStr;
+extern const utf8::Text& kSVCFlagMinesNoMinesOnMapStr;
+extern const utf8::Text& kSVCFlagMinesPlayerAlreadyOwnsAllMinesFmtStr;
+extern const utf8::Text& kSVCTransportArtifactNotPresentFmtStr;
+extern const utf8::Text& kSLCLoseTownNotOwnedFmtStr;
+extern const utf8::Text& kSLCLoseTownTeamNotHumanFmtStr;
+extern const utf8::Text& kSLCLoseTownMultipleHumanTeamsFmtStr;
+extern const utf8::Text& kSLCLoseTownPlayerNotHumanFmtStr;
+extern const utf8::Text& kSLCLoseTownMultipleHumanPlayersFmtStr;
+extern const utf8::Text& kSLCLoseHeroNotOwnedFmtStr;
+extern const utf8::Text& kSLCLoseHeroTeamNotHumanFmtStr;
+extern const utf8::Text& kSLCLoseHeroMultipleHumanTeamsFmtStr;
+extern const utf8::Text& kSLCLoseHeroPlayerNotHumanFmtStr;
+extern const utf8::Text& kSLCLoseHeroMultipleHumanPlayersFmtStr;
+extern const utf8::Text& kRecoverAutosavedMapStr;
+extern const utf8::Text& kTextFileFilterStr;
+extern const utf8::Text& kUnableToImportTextFmtStr;
+extern const utf8::Text& kTextImportedSuccessfullyFmtStr;
+extern const utf8::Text& kMapNameStr;
+extern const utf8::Text& kMapDescriptionStr;
+extern const utf8::Text& kRumorsStr;
+extern const utf8::Text& kTimedEventsStr;
+extern const utf8::Text& kObjectsStr;
+extern const utf8::Text& kNameStr;
+extern const utf8::Text& kMessageStr;
+extern const utf8::Text& kTextStr;
+extern const utf8::Text& kVisitingHeroFmtStr;
+extern const utf8::Text& kEndOfFileStr;
+extern const utf8::Text& kTimedEventNameFmtStr;
+extern const utf8::Text& kObjectNotFoundStr;
+extern const utf8::Text& kToolbarCaptionStr;
+extern const utf8::Text& kModeBarCaptionStr;
+extern const utf8::Text& kOneWhirlpoolStr;
+extern const utf8::Text& kObjectIsUnreachableFmtStr;
+extern const utf8::Text& kOKStr;
+extern const utf8::Text& kCancelStr;
+extern const utf8::Text& kHelpStr;
+extern const utf8::Text& kGeneralPageCaptionStr;
+extern const utf8::Text& kContentsPageCaptionStr;
+extern const utf8::Text& kResourcesPageCaptionStr;
+extern const utf8::Text& kBuildingsPageCaptionStr;
+extern const utf8::Text& kCreaturesPageCaptionStr;
+extern const utf8::Text& kSecondarySkillsPageCaptionStr;
+extern const utf8::Text& kSpecialLossConditionPageCaptionStr;
+extern const utf8::Text& kPlayerSpecsPageCaptionStr;
+extern const utf8::Text& kRumorsPageCaptionStr;
+extern const utf8::Text& kTeamsPageCaptionStr;
+extern const utf8::Text& kTimedEventsPageCaptionStr;
+extern const utf8::Text& kSpecialVictoryConditionPageCaptionStr;
+extern const utf8::Text& kTreasurePageCaptionStr;
+extern const utf8::Text& kGarrisonPageCaptionStr;
+extern const utf8::Text& kSpellsPageCaptionStr;
+extern const utf8::Text& kGuardiansPageCaptionStr;
+extern const utf8::Text& kArtifactsPageCaptionStr;
+extern const utf8::Text& kAboutBoxCaptionStr;
+extern const utf8::Text& kEditArtifactCaptionStr;
+extern const utf8::Text& kEditCreatureStackCaptionStr;
+extern const utf8::Text& kEditRumorCaptionStr;
+extern const utf8::Text& kEditSecondarySkillCaptionStr;
+extern const utf8::Text& kFindCaptionStr;
+extern const utf8::Text& kMapValidationCaptionStr;
+extern const utf8::Text& kNewMapCaptionStr;
+extern const utf8::Text& kOptionsCaptionStr;
+extern const utf8::Text& kSelectArtifactCaptionStr;
+extern const utf8::Text& kSelectHeroClassCaptionStr;
+extern const utf8::Text& kSelectSpellCaptionStr;
+extern const utf8::Text& kCustomizeCheckStr;
+extern const utf8::Text& kBrushStr;
+extern const utf8::Text& kTerrainTypeStr;
+extern const utf8::Text& kRiverTypeStr;
+extern const utf8::Text& kRoadTypeStr;
+extern const utf8::Text& kPlacementRadiusStaticStr;
+extern const utf8::Text& kStandStillStr;
+extern const utf8::Text& kRadiusOneSquareStr;
+extern const utf8::Text& kRadiusTwoSquaresStr;
+extern const utf8::Text& kRadiusThreeSquaresStr;
+extern const utf8::Text& kRadiusFourSquaresStr;
+extern const utf8::Text& kRadiusFiveSquaresStr;
+extern const utf8::Text& kRadiusSixSquaresStr;
+extern const utf8::Text& kRadiusSevenSquaresStr;
+extern const utf8::Text& kRadiusEightSquaresStr;
+extern const utf8::Text& kRadiusNineSquaresStr;
+extern const utf8::Text& kRadiusTenSquaresStr;
+extern const utf8::Text& kProblemsStaticStr;
+extern const utf8::Text& kNoPropertiesStr;
+extern const utf8::Text& kContinuingWillDeleteUndergroundLayerStr;
+extern const utf8::Text& kRandomDwellingFmtStr;
+extern const utf8::Text& kRandomTownDwellingFmtStr;
+extern const utf8::Text& kBiographyStr;
+extern const utf8::Text& kMapGenerationProgressCaptionStr;
+extern const utf8::Text& kGeneratingMapStr;
+extern const utf8::Text& kUnableToGenerateRandomMapStr;
+extern const utf8::Text& kHeroesStr;
+extern const utf8::Text& kQuestObjectHasNoQuestFmtStr;
+extern const utf8::Text& kObjectNeedsABOrSoDStr;
+extern const utf8::Text& kNoQuestStr;
+extern const utf8::Text& kQuestExperienceLevelFmtStr;
+extern const utf8::Text& kQuestPrimarySkillLevelFmtStr;
+extern const utf8::Text& kQuestAchieveFmtStr;
+extern const utf8::Text& kQuestAchieveTheFollowingStr;
+extern const utf8::Text& kQuestDefeatHeroFmtStr;
+extern const utf8::Text& kQuestDefeatMonsterFmtStr;
+extern const utf8::Text& kQuestReturnWithTheFollowingStr;
+extern const utf8::Text& kQuestReturnWithArtifactFmtStr;
+extern const utf8::Text& kQuestReturnWithCreaturesFmtStr;
+extern const utf8::Text& kQuestReturnWithResourcesFmtStr;
+extern const utf8::Text& kProposalMessageStr;
+extern const utf8::Text& kProgressMessageStr;
+extern const utf8::Text& kCompletionMessageStr;
+extern const utf8::Text& kAndStr;
+extern const utf8::Text& kUndergroundStr;
+extern const utf8::Text& kNoRewardStr;
+extern const utf8::Text& kRewardExperienceFmtStr;
+extern const utf8::Text& kRewardManaFmtStr;
+extern const utf8::Text& kRewardMoraleFmtStr;
+extern const utf8::Text& kRewardLuckFmtStr;
+extern const utf8::Text& kRewardSpellFmtStr;
+extern const utf8::Text& kKeymastersTentButNoBorderFmtStr;
+extern const utf8::Text& kBorderGuardButNoKeymastersTentFmtStr;
+extern const utf8::Text& kBorderGateButNoKeymastersTentFmtStr;
+extern const utf8::Text& kHutOfTheMagiButNoEyeStr;
+extern const utf8::Text& kEyeOfTheMagiButNoHutStr;
+extern const utf8::Text& kTooFewAvailableHeroesFmtStr;
+extern const utf8::Text& kAllArtifactsDisabledOrReservedStr;
+extern const utf8::Text& kObjectNeedsSoDStr;
+extern const utf8::Text& kObjectNeedsABInstalledStr;
+extern const utf8::Text& kHeroesPageCaptionStr;
 
 // editor.txt "Abandoned Mine Properties Dialog"
 namespace SAbandonedMinePropsDlgText {
 enum { kNumStrings = 7 };
-extern const char* const& kPotentialResourcesStaticStr;
-extern const char* const& kRes2CheckStr;
-extern const char* const& kRes3CheckStr;
-extern const char* const& kRes4CheckStr;
-extern const char* const& kRes5CheckStr;
-extern const char* const& kRes6CheckStr;
-extern const char* const& kRes7CheckStr;
+extern const utf8::Text& kPotentialResourcesStaticStr;
+extern const utf8::Text& kRes2CheckStr;
+extern const utf8::Text& kRes3CheckStr;
+extern const utf8::Text& kRes4CheckStr;
+extern const utf8::Text& kRes5CheckStr;
+extern const utf8::Text& kRes6CheckStr;
+extern const utf8::Text& kRes7CheckStr;
 }
 
 // editor.txt "Army Dialog"
 namespace SArmyDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kSlotStaticFmtStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kSlotStaticFmtStr;
 }
 
 // editor.txt "Garrison Properties Dialog"
 namespace SGarrisonPropertiesDlgText {
 enum { kNumStrings = 5 };
-extern const char* const& kOwnerStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kPlayerRadioFmtStr;
-extern const char* const& kCreaturesStaticStr;
-extern const char* const& kRemovableCheckStr;
+extern const utf8::Text& kOwnerStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kPlayerRadioFmtStr;
+extern const utf8::Text& kCreaturesStaticStr;
+extern const utf8::Text& kRemovableCheckStr;
 }
 
 // editor.txt "Artifact Properties General Page"
 namespace SArtifactPropsGeneralPageText {
 enum { kNumStrings = 4 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kMessageStaticStr;
-extern const char* const& kNoteStaticStr;
-extern const char* const& kSpellStaticStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kMessageStaticStr;
+extern const utf8::Text& kNoteStaticStr;
+extern const utf8::Text& kSpellStaticStr;
 }
 
 // editor.txt "Black Box Properties General Page"
 namespace SBlackBoxPropsGeneralPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kMessageStaticStr;
+extern const utf8::Text& kMessageStaticStr;
 }
 
 // editor.txt "Event Properties General Page"
 namespace SEventPropsGeneralPageText {
 enum { kNumStrings = 4 };
-extern const char* const& kAllowedPlayersStaticStr;
-extern const char* const& kPlayerCheckFmtStr;
-extern const char* const& kAllowComputerCheckStr;
-extern const char* const& kCancelCheckStr;
+extern const utf8::Text& kAllowedPlayersStaticStr;
+extern const utf8::Text& kPlayerCheckFmtStr;
+extern const utf8::Text& kAllowComputerCheckStr;
+extern const utf8::Text& kCancelCheckStr;
 }
 
 // editor.txt "Black Box Properties Contents Page"
 namespace SBlackBoxPropsContentsPageText {
 enum { kNumStrings = 28 };
-extern const char* const& kCategoryStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
-extern const char* const& kArtifactsStaticStr;
-extern const char* const& kCreatureTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kExperienceBonusStaticStr;
-extern const char* const& kLuckBonusStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kPlusOneRadioStr;
-extern const char* const& kPlusTwoRadioStr;
-extern const char* const& kPlusThreeRadioStr;
-extern const char* const& kMinusOneRadioStr;
-extern const char* const& kMinusTwoRadioStr;
-extern const char* const& kMinusThreeRadioStr;
-extern const char* const& kManaBonusStaticStr;
-extern const char* const& kGiveRadioStr;
-extern const char* const& kTakeRadioStr;
-extern const char* const& kMoraleBonusStaticStr;
-extern const char* const& kAttackSkillStaticStr;
-extern const char* const& kDefenseSkillStaticStr;
-extern const char* const& kSpellPowerStaticStr;
-extern const char* const& kKnowledgeStaticStr;
-extern const char* const& kSecondarySkillStaticStr;
-extern const char* const& kMasteryStaticStr;
-extern const char* const& kSpellsStaticStr;
+extern const utf8::Text& kCategoryStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
+extern const utf8::Text& kArtifactsStaticStr;
+extern const utf8::Text& kCreatureTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kExperienceBonusStaticStr;
+extern const utf8::Text& kLuckBonusStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kPlusOneRadioStr;
+extern const utf8::Text& kPlusTwoRadioStr;
+extern const utf8::Text& kPlusThreeRadioStr;
+extern const utf8::Text& kMinusOneRadioStr;
+extern const utf8::Text& kMinusTwoRadioStr;
+extern const utf8::Text& kMinusThreeRadioStr;
+extern const utf8::Text& kManaBonusStaticStr;
+extern const utf8::Text& kGiveRadioStr;
+extern const utf8::Text& kTakeRadioStr;
+extern const utf8::Text& kMoraleBonusStaticStr;
+extern const utf8::Text& kAttackSkillStaticStr;
+extern const utf8::Text& kDefenseSkillStaticStr;
+extern const utf8::Text& kSpellPowerStaticStr;
+extern const utf8::Text& kKnowledgeStaticStr;
+extern const utf8::Text& kSecondarySkillStaticStr;
+extern const utf8::Text& kMasteryStaticStr;
+extern const utf8::Text& kSpellsStaticStr;
 }
 
 // editor.txt "Resource Quantities Dialog"
 namespace SResourceQuantitiesDlgText {
 enum { kNumStrings = 9 };
-extern const char* const& kRes1StaticStr;
-extern const char* const& kRes2StaticStr;
-extern const char* const& kRes3StaticStr;
-extern const char* const& kRes4StaticStr;
-extern const char* const& kRes5StaticStr;
-extern const char* const& kRes6StaticStr;
-extern const char* const& kRes7StaticStr;
-extern const char* const& kGiveRadioStr;
-extern const char* const& kTakeRadioStr;
+extern const utf8::Text& kRes1StaticStr;
+extern const utf8::Text& kRes2StaticStr;
+extern const utf8::Text& kRes3StaticStr;
+extern const utf8::Text& kRes4StaticStr;
+extern const utf8::Text& kRes5StaticStr;
+extern const utf8::Text& kRes6StaticStr;
+extern const utf8::Text& kRes7StaticStr;
+extern const utf8::Text& kGiveRadioStr;
+extern const utf8::Text& kTakeRadioStr;
 }
 
 // editor.txt "Edit Secondary Skill Dialog"
 namespace SEditSecondarySkillDlgText {
 enum { kNumStrings = 5 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kMasteryStaticStr;
-extern const char* const& kBasicRadioStr;
-extern const char* const& kAdvancedRadioStr;
-extern const char* const& kExpertRadioStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kMasteryStaticStr;
+extern const utf8::Text& kBasicRadioStr;
+extern const utf8::Text& kAdvancedRadioStr;
+extern const utf8::Text& kExpertRadioStr;
 }
 
 // editor.txt "Edit Creature Stack Dialog"
 namespace SEditCreatureStackDlgText {
 enum { kNumStrings = 2 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
 }
 
 // editor.txt "Edit Timed Event General Page"
 namespace SEditTimedEventGeneralPageText {
 enum { kNumStrings = 8 };
-extern const char* const& kEventNameStaticStr;
-extern const char* const& kMessageStaticStr;
-extern const char* const& kAllowedPlayersStaticStr;
-extern const char* const& kPlayerCheckFmtStr;
-extern const char* const& kAllowComputerCheckStr;
-extern const char* const& kFirstOccurenceStaticStr;
-extern const char* const& kSubsequentOccurenceStaticStr;
-extern const char* const& kAllowHumanCheckStr;
+extern const utf8::Text& kEventNameStaticStr;
+extern const utf8::Text& kMessageStaticStr;
+extern const utf8::Text& kAllowedPlayersStaticStr;
+extern const utf8::Text& kPlayerCheckFmtStr;
+extern const utf8::Text& kAllowComputerCheckStr;
+extern const utf8::Text& kFirstOccurenceStaticStr;
+extern const utf8::Text& kSubsequentOccurenceStaticStr;
+extern const utf8::Text& kAllowHumanCheckStr;
 }
 
 // editor.txt "Edit Town Event Buildings Page"
 namespace SEditTownEventBuildingsPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kBuildingTreeStaticStr;
-extern const char* const& kBuildCheckStr;
+extern const utf8::Text& kBuildingTreeStaticStr;
+extern const utf8::Text& kBuildCheckStr;
 }
 
 // editor.txt "Edit Town Event Creatures Page"
 namespace SEditTownEventCreaturesPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kGeneratorNoStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kNoteStaticStr;
+extern const utf8::Text& kGeneratorNoStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kNoteStaticStr;
 }
 
 // editor.txt "Edit Artifact Dialog"
 namespace SEditArtifactDlgText {
 enum { kNumStrings = 2 };
-extern const char* const& kEquipWhereStaticStr;
-extern const char* const& kArtifactStaticStr;
+extern const utf8::Text& kEquipWhereStaticStr;
+extern const utf8::Text& kArtifactStaticStr;
 }
 
 // editor.txt "Edit Rumor Dialog"
 namespace SEditRumorDlgText {
 enum { kNumStrings = 2 };
-extern const char* const& kNameStaticStr;
-extern const char* const& kTextStaticStr;
+extern const utf8::Text& kNameStaticStr;
+extern const utf8::Text& kTextStaticStr;
 }
 
 // editor.txt "Find Dialog"
 namespace SFindDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kFindWhatStaticStr;
-extern const char* const& kFindNextButtonStr;
-extern const char* const& kFindPrevButtonStr;
+extern const utf8::Text& kFindWhatStaticStr;
+extern const utf8::Text& kFindNextButtonStr;
+extern const utf8::Text& kFindPrevButtonStr;
 }
 
 // editor.txt "Flaggable Properties Dialog"
 namespace SFlaggablePropsDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kOwnerStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kPlayerRadioFmtStr;
+extern const utf8::Text& kOwnerStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kPlayerRadioFmtStr;
 }
 
 // editor.txt "Hero Properties General Page"
 namespace SHeroPropsGeneralPageText {
 enum { kNumStrings = 16 };
-extern const char* const& kClassStaticStr;
-extern const char* const& kPlayerStaticStr;
-extern const char* const& kIdentityStaticStr;
-extern const char* const& kNameStaticStr;
-extern const char* const& kExperienceStaticStr;
-extern const char* const& kPortraitStaticStr;
-extern const char* const& kPatrolStaticStr;
-extern const char* const& kCustomizeNameCheckStr;
-extern const char* const& kCustomizePortraitCheckStr;
-extern const char* const& kGenderStaticStr;
-extern const char* const& kDefaultGenderRadioFmtStr;
-extern const char* const& kMaleStr;
-extern const char* const& kFemaleStr;
-extern const char* const& kMaleRadioStr;
-extern const char* const& kFemaleRadioStr;
-extern const char* const& kCustomizeGenderCheckStr;
+extern const utf8::Text& kClassStaticStr;
+extern const utf8::Text& kPlayerStaticStr;
+extern const utf8::Text& kIdentityStaticStr;
+extern const utf8::Text& kNameStaticStr;
+extern const utf8::Text& kExperienceStaticStr;
+extern const utf8::Text& kPortraitStaticStr;
+extern const utf8::Text& kPatrolStaticStr;
+extern const utf8::Text& kCustomizeNameCheckStr;
+extern const utf8::Text& kCustomizePortraitCheckStr;
+extern const utf8::Text& kGenderStaticStr;
+extern const utf8::Text& kDefaultGenderRadioFmtStr;
+extern const utf8::Text& kMaleStr;
+extern const utf8::Text& kFemaleStr;
+extern const utf8::Text& kMaleRadioStr;
+extern const utf8::Text& kFemaleRadioStr;
+extern const utf8::Text& kCustomizeGenderCheckStr;
 }
 
 // editor.txt "Hero Properties Creatures Page"
 namespace SHeroPropsCreaturesPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kFormationStaticStr;
-extern const char* const& kSpreadRadioStr;
-extern const char* const& kGroupedRadioStr;
+extern const utf8::Text& kFormationStaticStr;
+extern const utf8::Text& kSpreadRadioStr;
+extern const utf8::Text& kGroupedRadioStr;
 }
 
 // editor.txt "Secondary Skills Dialog"
 namespace SHeroPropsSecSkillsPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kMasteryStaticStr;
-extern const char* const& kSkillStaticFmtStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kMasteryStaticStr;
+extern const utf8::Text& kSkillStaticFmtStr;
 }
 
 // editor.txt "Hero Properties Artifacts Page"
 namespace SHeroPropsArtifactsPageText {
 enum { kNumStrings = 8 };
-extern const char* const& kHasSpellbookCheckStr;
-extern const char* const& kArtifactsStaticStr;
-extern const char* const& kNameColumnStr;
-extern const char* const& kLocationColumnStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
+extern const utf8::Text& kHasSpellbookCheckStr;
+extern const utf8::Text& kArtifactsStaticStr;
+extern const utf8::Text& kNameColumnStr;
+extern const utf8::Text& kLocationColumnStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
 }
 
 // editor.txt "Map Specs General Page"
 namespace SMapSpecsGeneralPageText {
 enum { kNumStrings = 14 };
-extern const char* const& kDifficultyStaticStr;
-extern const char* const& kEasyRadioStr;
-extern const char* const& kNormalRadioStr;
-extern const char* const& kToughRadioStr;
-extern const char* const& kExpertRadioStr;
-extern const char* const& kImpossibleRadioStr;
-extern const char* const& kTwoLevelMapCheckStr;
-extern const char* const& kMapNameStaticStr;
-extern const char* const& kDescriptionStaticStr;
-extern const char* const& kLimitHeroLevelCheckStr;
-extern const char* const& kMapVersionStaticStr;
-extern const char* const& kRoERadioStr;
-extern const char* const& kABRadioStr;
-extern const char* const& kSoDRadioStr;
+extern const utf8::Text& kDifficultyStaticStr;
+extern const utf8::Text& kEasyRadioStr;
+extern const utf8::Text& kNormalRadioStr;
+extern const utf8::Text& kToughRadioStr;
+extern const utf8::Text& kExpertRadioStr;
+extern const utf8::Text& kImpossibleRadioStr;
+extern const utf8::Text& kTwoLevelMapCheckStr;
+extern const utf8::Text& kMapNameStaticStr;
+extern const utf8::Text& kDescriptionStaticStr;
+extern const utf8::Text& kLimitHeroLevelCheckStr;
+extern const utf8::Text& kMapVersionStaticStr;
+extern const utf8::Text& kRoERadioStr;
+extern const utf8::Text& kABRadioStr;
+extern const utf8::Text& kSoDRadioStr;
 }
 
 // editor.txt "Map Specs Player Specs Page"
 namespace SMapSpecsPlayerSpecsPageText {
 enum { kNumStrings = 19 };
-extern const char* const& kPlayerStaticStr;
-extern const char* const& kGenerateHeroCheckStr;
-extern const char* const& kPlayabilityStaticStr;
-extern const char* const& kHumanPlayableCheckStr;
-extern const char* const& kComputerPlayableCheckStr;
-extern const char* const& kBehaviorStaticStr;
-extern const char* const& kHasMainTownCheckStr;
-extern const char* const& kAllowedAlignmentsStaticStr;
-extern const char* const& kCustomizeCheckStr;
-extern const char* const& kRandomTownCheckStr;
-extern const char* const& kCastleCheckStr;
-extern const char* const& kRampartCheckStr;
-extern const char* const& kTowerCheckStr;
-extern const char* const& kInfernoCheckStr;
-extern const char* const& kNecropolisCheckStr;
-extern const char* const& kDungeonCheckStr;
-extern const char* const& kStrongholdCheckStr;
-extern const char* const& kFortressCheckStr;
-extern const char* const& kConfluxCheckStr;
+extern const utf8::Text& kPlayerStaticStr;
+extern const utf8::Text& kGenerateHeroCheckStr;
+extern const utf8::Text& kPlayabilityStaticStr;
+extern const utf8::Text& kHumanPlayableCheckStr;
+extern const utf8::Text& kComputerPlayableCheckStr;
+extern const utf8::Text& kBehaviorStaticStr;
+extern const utf8::Text& kHasMainTownCheckStr;
+extern const utf8::Text& kAllowedAlignmentsStaticStr;
+extern const utf8::Text& kCustomizeCheckStr;
+extern const utf8::Text& kRandomTownCheckStr;
+extern const utf8::Text& kCastleCheckStr;
+extern const utf8::Text& kRampartCheckStr;
+extern const utf8::Text& kTowerCheckStr;
+extern const utf8::Text& kInfernoCheckStr;
+extern const utf8::Text& kNecropolisCheckStr;
+extern const utf8::Text& kDungeonCheckStr;
+extern const utf8::Text& kStrongholdCheckStr;
+extern const utf8::Text& kFortressCheckStr;
+extern const utf8::Text& kConfluxCheckStr;
 }
 
 // editor.txt "Map Specs Teams Page"
 namespace SMapSpecsTeamsPageText {
 enum { kNumStrings = 5 };
-extern const char* const& kEnableTeamsCheckStr;
-extern const char* const& kNumberOfTeamsStaticStr;
-extern const char* const& kTeamAssignmentsStaticStr;
-extern const char* const& kTeamNumberStaticStr;
-extern const char* const& kPlayerStaticFmtStr;
+extern const utf8::Text& kEnableTeamsCheckStr;
+extern const utf8::Text& kNumberOfTeamsStaticStr;
+extern const utf8::Text& kTeamAssignmentsStaticStr;
+extern const utf8::Text& kTeamNumberStaticStr;
+extern const utf8::Text& kPlayerStaticFmtStr;
 }
 
 // editor.txt "Map Specs Rumors Page"
 namespace SMapSpecsRumorsPageText {
 enum { kNumStrings = 5 };
-extern const char* const& kRumorsStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
+extern const utf8::Text& kRumorsStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
 }
 
 // editor.txt "Map Specs Timed Events Page"
 namespace SMapSpecsTimedEventsPageText {
 enum { kNumStrings = 7 };
-extern const char* const& kEventsStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
-extern const char* const& kMoveUpButtonStr;
-extern const char* const& kMoveDownButtonStr;
+extern const utf8::Text& kEventsStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
+extern const utf8::Text& kMoveUpButtonStr;
+extern const utf8::Text& kMoveDownButtonStr;
 }
 
 // editor.txt "Map Specs Special Victory Condition Page"
 namespace SMapSpecsVictoryCondPageText {
 enum { kNumStrings = 31 };
-extern const char* const& kSelectVictoryConditionStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kAquireArtifactRadioStr;
-extern const char* const& kAccumCreaturesRadioStr;
-extern const char* const& kAccumResourcesRadioStr;
-extern const char* const& kUpgradeTownRadioStr;
-extern const char* const& kBuildGrailRadioStr;
-extern const char* const& kDefeatHeroRadioStr;
-extern const char* const& kCaptureTownRadioStr;
-extern const char* const& kDefeatMonsterRadioStr;
-extern const char* const& kFlagGeneratorsRadioStr;
-extern const char* const& kFlagMinesRadioStr;
-extern const char* const& kTransportArtifactRadioStr;
-extern const char* const& kNormalVictoryCheckStr;
-extern const char* const& kComputerAlsoCheckStr;
-extern const char* const& kArtifactStaticStr;
-extern const char* const& kCreatureTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kResourceTypeStaticStr;
-extern const char* const& kTownStaticStr;
-extern const char* const& kHallLevelStaticStr;
-extern const char* const& kTownHallRadioStr;
-extern const char* const& kCityHallRadioStr;
-extern const char* const& kCapitolHallRadioStr;
-extern const char* const& kCastleLevelStaticStr;
-extern const char* const& kFortCastleRadioStr;
-extern const char* const& kCitadelCastleRadioStr;
-extern const char* const& kCastleCastleRadioStr;
-extern const char* const& kHeroStaticStr;
-extern const char* const& kMonsterStaticStr;
-extern const char* const& kDestinationStaticStr;
+extern const utf8::Text& kSelectVictoryConditionStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kAquireArtifactRadioStr;
+extern const utf8::Text& kAccumCreaturesRadioStr;
+extern const utf8::Text& kAccumResourcesRadioStr;
+extern const utf8::Text& kUpgradeTownRadioStr;
+extern const utf8::Text& kBuildGrailRadioStr;
+extern const utf8::Text& kDefeatHeroRadioStr;
+extern const utf8::Text& kCaptureTownRadioStr;
+extern const utf8::Text& kDefeatMonsterRadioStr;
+extern const utf8::Text& kFlagGeneratorsRadioStr;
+extern const utf8::Text& kFlagMinesRadioStr;
+extern const utf8::Text& kTransportArtifactRadioStr;
+extern const utf8::Text& kNormalVictoryCheckStr;
+extern const utf8::Text& kComputerAlsoCheckStr;
+extern const utf8::Text& kArtifactStaticStr;
+extern const utf8::Text& kCreatureTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kResourceTypeStaticStr;
+extern const utf8::Text& kTownStaticStr;
+extern const utf8::Text& kHallLevelStaticStr;
+extern const utf8::Text& kTownHallRadioStr;
+extern const utf8::Text& kCityHallRadioStr;
+extern const utf8::Text& kCapitolHallRadioStr;
+extern const utf8::Text& kCastleLevelStaticStr;
+extern const utf8::Text& kFortCastleRadioStr;
+extern const utf8::Text& kCitadelCastleRadioStr;
+extern const utf8::Text& kCastleCastleRadioStr;
+extern const utf8::Text& kHeroStaticStr;
+extern const utf8::Text& kMonsterStaticStr;
+extern const utf8::Text& kDestinationStaticStr;
 }
 
 // editor.txt "Map Specs Special Loss Condition Page"
 namespace SMapSpecsLossCondPageText {
 enum { kNumStrings = 8 };
-extern const char* const& kSelectLossConditionStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kLoseTownRadioStr;
-extern const char* const& kLoseHeroRadioStr;
-extern const char* const& kTimeExpiresRadioStr;
-extern const char* const& kTownStaticStr;
-extern const char* const& kHeroStaticStr;
-extern const char* const& kTimeLimitStaticStr;
+extern const utf8::Text& kSelectLossConditionStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kLoseTownRadioStr;
+extern const utf8::Text& kLoseHeroRadioStr;
+extern const utf8::Text& kTimeExpiresRadioStr;
+extern const utf8::Text& kTownStaticStr;
+extern const utf8::Text& kHeroStaticStr;
+extern const utf8::Text& kTimeLimitStaticStr;
 }
 
 // editor.txt "Monster Properties General Page"
 namespace SMonsterPropsGeneralPageText {
 enum { kNumStrings = 13 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kRandomQtyRadioStr;
-extern const char* const& kCustomQtyRadioStr;
-extern const char* const& kNeverGrowsCheckStr;
-extern const char* const& kDispositionStaticStr;
-extern const char* const& kDispositionCompliantRadioStr;
-extern const char* const& kDispositionFriendlyRadioStr;
-extern const char* const& kDispositionAggressiveRadioStr;
-extern const char* const& kDispositionHostileRadioStr;
-extern const char* const& kDispositionSavageRadioStr;
-extern const char* const& kNeverFleesCheckStr;
-extern const char* const& kMessageStaticStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kRandomQtyRadioStr;
+extern const utf8::Text& kCustomQtyRadioStr;
+extern const utf8::Text& kNeverGrowsCheckStr;
+extern const utf8::Text& kDispositionStaticStr;
+extern const utf8::Text& kDispositionCompliantRadioStr;
+extern const utf8::Text& kDispositionFriendlyRadioStr;
+extern const utf8::Text& kDispositionAggressiveRadioStr;
+extern const utf8::Text& kDispositionHostileRadioStr;
+extern const utf8::Text& kDispositionSavageRadioStr;
+extern const utf8::Text& kNeverFleesCheckStr;
+extern const utf8::Text& kMessageStaticStr;
 }
 
 // editor.txt "Monster Properties Treasure Page"
 namespace SMonsterPropsTreasurePageText {
 enum { kNumStrings = 9 };
-extern const char* const& kResourcesStaticStr;
-extern const char* const& kRes1StaticStr;
-extern const char* const& kRes2StaticStr;
-extern const char* const& kRes3StaticStr;
-extern const char* const& kRes4StaticStr;
-extern const char* const& kRes5StaticStr;
-extern const char* const& kRes6StaticStr;
-extern const char* const& kRes7StaticStr;
-extern const char* const& kArtifactStaticStr;
+extern const utf8::Text& kResourcesStaticStr;
+extern const utf8::Text& kRes1StaticStr;
+extern const utf8::Text& kRes2StaticStr;
+extern const utf8::Text& kRes3StaticStr;
+extern const utf8::Text& kRes4StaticStr;
+extern const utf8::Text& kRes5StaticStr;
+extern const utf8::Text& kRes6StaticStr;
+extern const utf8::Text& kRes7StaticStr;
+extern const utf8::Text& kArtifactStaticStr;
 }
 
 // editor.txt "New Map Dialog"
 namespace SNewMapDlgText {
 enum { kNumStrings = 25 };
-extern const char* const& kMapSizeStaticStr;
-extern const char* const& k36x36RadioStr;
-extern const char* const& k72x72RadioStr;
-extern const char* const& k108x108RadioStr;
-extern const char* const& k144x144RadioStr;
-extern const char* const& kTwoLevelMapCheckStr;
-extern const char* const& kMapVersionStaticStr;
-extern const char* const& kRoERadioStr;
-extern const char* const& kABRadioStr;
-extern const char* const& kGenerateRandomMapCheckStr;
-extern const char* const& kNumberOfPlayersStaticStr;
-extern const char* const& kHumanOrComputerStaticStr;
-extern const char* const& kComputerOnlyStaticStr;
-extern const char* const& kNumberOfTeamsStaticStr;
-extern const char* const& kWaterContentStaticStr;
-extern const char* const& kWaterRandomRadioStr;
-extern const char* const& kWaterNoneRadioStr;
-extern const char* const& kWaterNormalRadioStr;
-extern const char* const& kWaterIslandsRadioStr;
-extern const char* const& kMonsterStrengthStaticStr;
-extern const char* const& kMonsterRandomRadioStr;
-extern const char* const& kMonsterWeakRadioStr;
-extern const char* const& kMonsterNormalRadioStr;
-extern const char* const& kMonsterStrongRadioStr;
-extern const char* const& kSoDRadioStr;
+extern const utf8::Text& kMapSizeStaticStr;
+extern const utf8::Text& k36x36RadioStr;
+extern const utf8::Text& k72x72RadioStr;
+extern const utf8::Text& k108x108RadioStr;
+extern const utf8::Text& k144x144RadioStr;
+extern const utf8::Text& kTwoLevelMapCheckStr;
+extern const utf8::Text& kMapVersionStaticStr;
+extern const utf8::Text& kRoERadioStr;
+extern const utf8::Text& kABRadioStr;
+extern const utf8::Text& kGenerateRandomMapCheckStr;
+extern const utf8::Text& kNumberOfPlayersStaticStr;
+extern const utf8::Text& kHumanOrComputerStaticStr;
+extern const utf8::Text& kComputerOnlyStaticStr;
+extern const utf8::Text& kNumberOfTeamsStaticStr;
+extern const utf8::Text& kWaterContentStaticStr;
+extern const utf8::Text& kWaterRandomRadioStr;
+extern const utf8::Text& kWaterNoneRadioStr;
+extern const utf8::Text& kWaterNormalRadioStr;
+extern const utf8::Text& kWaterIslandsRadioStr;
+extern const utf8::Text& kMonsterStrengthStaticStr;
+extern const utf8::Text& kMonsterRandomRadioStr;
+extern const utf8::Text& kMonsterWeakRadioStr;
+extern const utf8::Text& kMonsterNormalRadioStr;
+extern const utf8::Text& kMonsterStrongRadioStr;
+extern const utf8::Text& kSoDRadioStr;
 }
 
 // editor.txt "Options Dialog"
 namespace SOptionsDlgText {
 enum { kNumStrings = 8 };
-extern const char* const& kTileFrequencyStaticStr;
-extern const char* const& kNoneStaticStr;
-extern const char* const& kLotsStaticStr;
-extern const char* const& kRepaintCheckStr;
-extern const char* const& kAutosaveOptionsStaticStr;
-extern const char* const& kEnableAutosaveCheckStr;
-extern const char* const& kAutosaveEveryStaticStr;
-extern const char* const& kMinutesStaticStr;
+extern const utf8::Text& kTileFrequencyStaticStr;
+extern const utf8::Text& kNoneStaticStr;
+extern const utf8::Text& kLotsStaticStr;
+extern const utf8::Text& kRepaintCheckStr;
+extern const utf8::Text& kAutosaveOptionsStaticStr;
+extern const utf8::Text& kEnableAutosaveCheckStr;
+extern const utf8::Text& kAutosaveEveryStaticStr;
+extern const utf8::Text& kMinutesStaticStr;
 }
 
 // editor.txt "Resource Properties General Page"
 namespace SResourcePropsGeneralPageText {
 enum { kNumStrings = 7 };
-extern const char* const& kTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kRandomQtyRadioStr;
-extern const char* const& kCustomQtyRadioStr;
-extern const char* const& kQuantityNoteStaticStr;
-extern const char* const& kMessageStaticStr;
-extern const char* const& kNoteStaticStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kRandomQtyRadioStr;
+extern const utf8::Text& kCustomQtyRadioStr;
+extern const utf8::Text& kQuantityNoteStaticStr;
+extern const utf8::Text& kMessageStaticStr;
+extern const utf8::Text& kNoteStaticStr;
 }
 
 // editor.txt "Scholar Properties Dialog"
 namespace SScholarPropsDlgText {
 enum { kNumStrings = 5 };
-extern const char* const& kRewardStaticStr;
-extern const char* const& kRandomRewardRadioStr;
-extern const char* const& kPriSkillRewardRadioStr;
-extern const char* const& kSecSkillRewardRadioStr;
-extern const char* const& kSpellRewardRadioStr;
+extern const utf8::Text& kRewardStaticStr;
+extern const utf8::Text& kRandomRewardRadioStr;
+extern const utf8::Text& kPriSkillRewardRadioStr;
+extern const utf8::Text& kSecSkillRewardRadioStr;
+extern const utf8::Text& kSpellRewardRadioStr;
 }
 
 // editor.txt "Seer's Hut Properties Dialog"
 namespace SSeersHutPropsDlgText {
 enum { kNumStrings = 11 };
-extern const char* const& kQuestStaticStr;
-extern const char* const& kEditQuestButtonStr;
-extern const char* const& kHasDeadlineCheckStr;
-extern const char* const& kMonthStaticStr;
-extern const char* const& kWeekStaticStr;
-extern const char* const& kDayStaticStr;
-extern const char* const& kCustomizeCheckStr;
-extern const char* const& kRewardStaticStr;
-extern const char* const& kEditRewardButtonStr;
-extern const char* const& kBeHeroFmtStr;
-extern const char* const& kBelongToPlayerFmtStr;
+extern const utf8::Text& kQuestStaticStr;
+extern const utf8::Text& kEditQuestButtonStr;
+extern const utf8::Text& kHasDeadlineCheckStr;
+extern const utf8::Text& kMonthStaticStr;
+extern const utf8::Text& kWeekStaticStr;
+extern const utf8::Text& kDayStaticStr;
+extern const utf8::Text& kCustomizeCheckStr;
+extern const utf8::Text& kRewardStaticStr;
+extern const utf8::Text& kEditRewardButtonStr;
+extern const utf8::Text& kBeHeroFmtStr;
+extern const utf8::Text& kBelongToPlayerFmtStr;
 }
 
 // editor.txt "Shrine Properties Dialog"
 namespace SShrinePropsDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kSpellStaticFmtStr;
-extern const char* const& kRandomSpellRadioStr;
-extern const char* const& kCustomSpellRadioStr;
+extern const utf8::Text& kSpellStaticFmtStr;
+extern const utf8::Text& kRandomSpellRadioStr;
+extern const utf8::Text& kCustomSpellRadioStr;
 }
 
 // editor.txt "Sign Properties Dialog"
 namespace SSignPropsDlgText {
 enum { kNumStrings = 1 };
-extern const char* const& kMessageStaticStr;
+extern const utf8::Text& kMessageStaticStr;
 }
 
 // editor.txt "Town Properties General Page"
 namespace STownPropsGeneralPageText {
 enum { kNumStrings = 13 };
-extern const char* const& kTownTypeStaticStr;
-extern const char* const& kPlayerStaticStr;
-extern const char* const& kTownNameStaticStr;
-extern const char* const& kCustomizeCheckStr;
-extern const char* const& kVisitingHeroStaticStr;
-extern const char* const& kHeroNameStaticStr;
-extern const char* const& kHeroClassStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kAlignmentStaticStr;
-extern const char* const& kSameAsTownFmtStr;
-extern const char* const& kSameAsOwnerOrRandomStr;
+extern const utf8::Text& kTownTypeStaticStr;
+extern const utf8::Text& kPlayerStaticStr;
+extern const utf8::Text& kTownNameStaticStr;
+extern const utf8::Text& kCustomizeCheckStr;
+extern const utf8::Text& kVisitingHeroStaticStr;
+extern const utf8::Text& kHeroNameStaticStr;
+extern const utf8::Text& kHeroClassStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kAlignmentStaticStr;
+extern const utf8::Text& kSameAsTownFmtStr;
+extern const utf8::Text& kSameAsOwnerOrRandomStr;
 }
 
 // editor.txt "Town Properties Garrison Page"
 namespace STownPropsGarrisonPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kFormationStaticStr;
-extern const char* const& kSpreadRadioStr;
-extern const char* const& kGroupedRadioStr;
+extern const utf8::Text& kFormationStaticStr;
+extern const utf8::Text& kSpreadRadioStr;
+extern const utf8::Text& kGroupedRadioStr;
 }
 
 // editor.txt "Town Properties Buildings Page"
 namespace STownPropsBuildingsPageText {
 enum { kNumStrings = 6 };
-extern const char* const& kHasFortCheckStr;
-extern const char* const& kBuildingTreeStaticStr;
-extern const char* const& kEnabledCheckStr;
-extern const char* const& kBuiltCheckStr;
-extern const char* const& kBuildAllButtonStr;
-extern const char* const& kDemolishAllButtonStr;
+extern const utf8::Text& kHasFortCheckStr;
+extern const utf8::Text& kBuildingTreeStaticStr;
+extern const utf8::Text& kEnabledCheckStr;
+extern const utf8::Text& kBuiltCheckStr;
+extern const utf8::Text& kBuildAllButtonStr;
+extern const utf8::Text& kDemolishAllButtonStr;
 }
 
 // editor.txt "Town Properties Spells Page"
 namespace STownPropsSpellsPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kSpellLevelStaticStr;
-extern const char* const& kMustAppearStaticStr;
-extern const char* const& kMayAppearStaticStr;
+extern const utf8::Text& kSpellLevelStaticStr;
+extern const utf8::Text& kMustAppearStaticStr;
+extern const utf8::Text& kMayAppearStaticStr;
 }
 
 // editor.txt "Town Properties Timed Events Page"
 namespace STownPropsTimedEventsPageText {
 enum { kNumStrings = 7 };
-extern const char* const& kEventsStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
-extern const char* const& kMoveUpButtonStr;
-extern const char* const& kMoveDownButtonStr;
+extern const utf8::Text& kEventsStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
+extern const utf8::Text& kMoveUpButtonStr;
+extern const utf8::Text& kMoveDownButtonStr;
 }
 
 // editor.txt "Edit Quest Dialog"
 namespace SEditQuestDlgText {
 enum { kNumStrings = 36 };
-extern const char* const& kCaptionStr;
-extern const char* const& kSelectQuestTypeStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kExperienceLevelRadioStr;
-extern const char* const& kPrimarySkillLevelRadioStr;
-extern const char* const& kDefeatHeroRadioStr;
-extern const char* const& kDefeatMonsterRadioStr;
-extern const char* const& kArtifactsRadioStr;
-extern const char* const& kCreaturesRadioStr;
-extern const char* const& kResourcesRadioStr;
-extern const char* const& kExperienceLevelStaticStr;
-extern const char* const& kAttackSkillStaticStr;
-extern const char* const& kDefenseSkillStaticStr;
-extern const char* const& kSpellPowerStaticStr;
-extern const char* const& kKnowledgeStaticStr;
-extern const char* const& kHeroStaticStr;
-extern const char* const& kMonsterStaticStr;
-extern const char* const& kArtifactsStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kRemoveAllButtonStr;
-extern const char* const& kCreatureTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kRes0StaticStr;
-extern const char* const& kRes1StaticStr;
-extern const char* const& kRes2StaticStr;
-extern const char* const& kRes3StaticStr;
-extern const char* const& kRes4StaticStr;
-extern const char* const& kRes5StaticStr;
-extern const char* const& kRes6StaticStr;
-extern const char* const& kBeHeroRadioStr;
-extern const char* const& kBelongToPlayerRadioStr;
-extern const char* const& kClassStaticStr;
-extern const char* const& kIdentityStaticStr;
-extern const char* const& kPlayerStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kSelectQuestTypeStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kExperienceLevelRadioStr;
+extern const utf8::Text& kPrimarySkillLevelRadioStr;
+extern const utf8::Text& kDefeatHeroRadioStr;
+extern const utf8::Text& kDefeatMonsterRadioStr;
+extern const utf8::Text& kArtifactsRadioStr;
+extern const utf8::Text& kCreaturesRadioStr;
+extern const utf8::Text& kResourcesRadioStr;
+extern const utf8::Text& kExperienceLevelStaticStr;
+extern const utf8::Text& kAttackSkillStaticStr;
+extern const utf8::Text& kDefenseSkillStaticStr;
+extern const utf8::Text& kSpellPowerStaticStr;
+extern const utf8::Text& kKnowledgeStaticStr;
+extern const utf8::Text& kHeroStaticStr;
+extern const utf8::Text& kMonsterStaticStr;
+extern const utf8::Text& kArtifactsStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kRemoveAllButtonStr;
+extern const utf8::Text& kCreatureTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kRes0StaticStr;
+extern const utf8::Text& kRes1StaticStr;
+extern const utf8::Text& kRes2StaticStr;
+extern const utf8::Text& kRes3StaticStr;
+extern const utf8::Text& kRes4StaticStr;
+extern const utf8::Text& kRes5StaticStr;
+extern const utf8::Text& kRes6StaticStr;
+extern const utf8::Text& kBeHeroRadioStr;
+extern const utf8::Text& kBelongToPlayerRadioStr;
+extern const utf8::Text& kClassStaticStr;
+extern const utf8::Text& kIdentityStaticStr;
+extern const utf8::Text& kPlayerStaticStr;
 }
 
 // editor.txt "Edit Reward Dialog"
 namespace SEditRewardDlgText {
 enum { kNumStrings = 26 };
-extern const char* const& kCaptionStr;
-extern const char* const& kSelectRewardTypeStaticStr;
-extern const char* const& kNoneRadioStr;
-extern const char* const& kExperienceRadioStr;
-extern const char* const& kManaRadioStr;
-extern const char* const& kMoraleRadioStr;
-extern const char* const& kLuckRadioStr;
-extern const char* const& kResourceRadioStr;
-extern const char* const& kPrimarySkillRadioStr;
-extern const char* const& kSecondarySkillRadioStr;
-extern const char* const& kArtifactRadioStr;
-extern const char* const& kSpellRadioStr;
-extern const char* const& kCreaturesRadioStr;
-extern const char* const& kExperienceBonusStaticStr;
-extern const char* const& kManaBonusStaticStr;
-extern const char* const& kMoraleBonusStaticStr;
-extern const char* const& kLuckBonusStaticStr;
-extern const char* const& kResourceTypeStaticStr;
-extern const char* const& kQuantityStaticStr;
-extern const char* const& kPrimarySkillStaticStr;
-extern const char* const& kBonusStaticStr;
-extern const char* const& kSecondarySkillStaticStr;
-extern const char* const& kMasteryStaticStr;
-extern const char* const& kArtifactStaticStr;
-extern const char* const& kSpellStaticStr;
-extern const char* const& kCreatureTypeStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kSelectRewardTypeStaticStr;
+extern const utf8::Text& kNoneRadioStr;
+extern const utf8::Text& kExperienceRadioStr;
+extern const utf8::Text& kManaRadioStr;
+extern const utf8::Text& kMoraleRadioStr;
+extern const utf8::Text& kLuckRadioStr;
+extern const utf8::Text& kResourceRadioStr;
+extern const utf8::Text& kPrimarySkillRadioStr;
+extern const utf8::Text& kSecondarySkillRadioStr;
+extern const utf8::Text& kArtifactRadioStr;
+extern const utf8::Text& kSpellRadioStr;
+extern const utf8::Text& kCreaturesRadioStr;
+extern const utf8::Text& kExperienceBonusStaticStr;
+extern const utf8::Text& kManaBonusStaticStr;
+extern const utf8::Text& kMoraleBonusStaticStr;
+extern const utf8::Text& kLuckBonusStaticStr;
+extern const utf8::Text& kResourceTypeStaticStr;
+extern const utf8::Text& kQuantityStaticStr;
+extern const utf8::Text& kPrimarySkillStaticStr;
+extern const utf8::Text& kBonusStaticStr;
+extern const utf8::Text& kSecondarySkillStaticStr;
+extern const utf8::Text& kMasteryStaticStr;
+extern const utf8::Text& kArtifactStaticStr;
+extern const utf8::Text& kSpellStaticStr;
+extern const utf8::Text& kCreatureTypeStaticStr;
 }
 
 // editor.txt "Hero Placeholder Properties Dialog"
 namespace SHeroPlaceholderPropsDlgText {
 enum { kNumStrings = 7 };
-extern const char* const& kOwnerStaticStr;
-extern const char* const& kIdentityStaticStr;
-extern const char* const& kAnyHeroRadioStr;
-extern const char* const& kSpecificHeroRadioStr;
-extern const char* const& kPowerRatingStaticStr;
-extern const char* const& kClassStaticStr;
-extern const char* const& kHeroIdentityStaticStr;
+extern const utf8::Text& kOwnerStaticStr;
+extern const utf8::Text& kIdentityStaticStr;
+extern const utf8::Text& kAnyHeroRadioStr;
+extern const utf8::Text& kSpecificHeroRadioStr;
+extern const utf8::Text& kPowerRatingStaticStr;
+extern const utf8::Text& kClassStaticStr;
+extern const utf8::Text& kHeroIdentityStaticStr;
 }
 
 // editor.txt "Hero Properties Biography Page"
 namespace SHeroPropsBiographyPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kCaptionStr;
-extern const char* const& kCustomizeCheckStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kCustomizeCheckStr;
 }
 
 // editor.txt "Map Specs Artifacts Page"
 namespace SMapSpecsArtifactsPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kEnabledArtifactsStaticStr;
+extern const utf8::Text& kEnabledArtifactsStaticStr;
 }
 
 // editor.txt "Map Specs Available Heroes Page"
 namespace SMapSpecsAvailableHeroesPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kAvailableHeroesStaticStr;
-extern const char* const& kPropertiesButtonStr;
+extern const utf8::Text& kAvailableHeroesStaticStr;
+extern const utf8::Text& kPropertiesButtonStr;
 }
 
 // editor.txt "Random Generator Properties Dialog"
 namespace SRandomGeneratorPropsDlgText {
 enum { kNumStrings = 16 };
-extern const char* const& kOwnerStaticStr;
-extern const char* const& kCreatureLevelStaticStr;
-extern const char* const& kMinimumStaticStr;
-extern const char* const& kMaximumStaticStr;
-extern const char* const& kAlignmentStaticStr;
-extern const char* const& kSelectOneOfRadioStr;
-extern const char* const& kSameAsRadioStr;
-extern const char* const& kCastleCheckStr;
-extern const char* const& kRampartCheckStr;
-extern const char* const& kTowerCheckStr;
-extern const char* const& kInfernoCheckStr;
-extern const char* const& kNecropolisCheckStr;
-extern const char* const& kDungeonCheckStr;
-extern const char* const& kStrongholdCheckStr;
-extern const char* const& kFortressCheckStr;
-extern const char* const& kConfluxCheckStr;
+extern const utf8::Text& kOwnerStaticStr;
+extern const utf8::Text& kCreatureLevelStaticStr;
+extern const utf8::Text& kMinimumStaticStr;
+extern const utf8::Text& kMaximumStaticStr;
+extern const utf8::Text& kAlignmentStaticStr;
+extern const utf8::Text& kSelectOneOfRadioStr;
+extern const utf8::Text& kSameAsRadioStr;
+extern const utf8::Text& kCastleCheckStr;
+extern const utf8::Text& kRampartCheckStr;
+extern const utf8::Text& kTowerCheckStr;
+extern const utf8::Text& kInfernoCheckStr;
+extern const utf8::Text& kNecropolisCheckStr;
+extern const utf8::Text& kDungeonCheckStr;
+extern const utf8::Text& kStrongholdCheckStr;
+extern const utf8::Text& kFortressCheckStr;
+extern const utf8::Text& kConfluxCheckStr;
 }
 
 // editor.txt "Witch Hut Properties Dialog"
 namespace SWitchHutPropsDlgText {
 enum { kNumStrings = 1 };
-extern const char* const& kPotentialSkillsStaticStr;
+extern const utf8::Text& kPotentialSkillsStaticStr;
 }
 
 // editor.txt "Hero Properties Primary Skils Page"
 namespace SHeroPropsPriSkillsPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kCaptionStr;
-extern const char* const& kCustomizeCheckStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kCustomizeCheckStr;
 }
 
 // editor.txt "Hero Properties Spells Page"
 namespace SHeroPropsSpellsPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kCaptionStr;
-extern const char* const& kCustomizeCheckStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kCustomizeCheckStr;
 }
 
 // editor.txt "Hero Prototype Properties Artifacts Page"
 namespace SHeroPrototypePropsArtifactsPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Hero Prototype Properties Biography Page"
 namespace SHeroPrototypePropsBiographyPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Hero Prototype Properties General Page"
 namespace SHeroPrototypePropsGeneralPageText {
 enum { kNumStrings = 3 };
-extern const char* const& kCaptionStr;
-extern const char* const& kMayBeHiredByStaticStr;
-extern const char* const& kPlayerCheckFmtStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kMayBeHiredByStaticStr;
+extern const utf8::Text& kPlayerCheckFmtStr;
 }
 
 // editor.txt "Hero Prototype Properties Primary Skills Page"
 namespace SHeroPrototypePropsPriSkillsPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Hero Prototype Properties Secondary Skills Page"
 namespace SHeroPrototypePropsSecSkillsPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Hero Prototype Properties Sheet"
 namespace SHeroPrototypePropsSheetText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Hero Prototype Properties Spells Page"
 namespace SHeroPrototypePropsSpellsPageText {
 enum { kNumStrings = 1 };
-extern const char* const& kCaptionStr;
+extern const utf8::Text& kCaptionStr;
 }
 
 // editor.txt "Primary Skills Dialog"
 namespace SPrimarySkillsDlgText {
 enum { kNumStrings = 4 };
-extern const char* const& kAttackSkillStaticStr;
-extern const char* const& kDefenseSkillStaticStr;
-extern const char* const& kSpellPowerStaticStr;
-extern const char* const& kKnowledgeStaticStr;
+extern const utf8::Text& kAttackSkillStaticStr;
+extern const utf8::Text& kDefenseSkillStaticStr;
+extern const utf8::Text& kSpellPowerStaticStr;
+extern const utf8::Text& kKnowledgeStaticStr;
 }
 
 // editor.txt "Spells Dialog"
 namespace SSpellsDlgText {
 enum { kNumStrings = 1 };
-extern const char* const& kSpellsStaticStr;
+extern const utf8::Text& kSpellsStaticStr;
 }
 
 // editor.txt "Map Specs Secondary Skills Page"
 namespace SMapSpecsSecSkillsPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kCaptionStr;
-extern const char* const& kAvailableSecSkillsStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kAvailableSecSkillsStaticStr;
 }
 
 // editor.txt "Map Specs Spells Page"
 namespace SMapSpecsSpellsPageText {
 enum { kNumStrings = 2 };
-extern const char* const& kCaptionStr;
-extern const char* const& kAvailableSpellsStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kAvailableSpellsStaticStr;
 }
 
 // editor.txt "Main Menu"
 namespace SMainMenuText {
 enum { kNumStrings = 6 };
-extern const char* const& kFileStr;
-extern const char* const& kEditStr;
-extern const char* const& kViewStr;
-extern const char* const& kToolsStr;
-extern const char* const& kPlayerStr;
-extern const char* const& kHelpStr;
+extern const utf8::Text& kFileStr;
+extern const utf8::Text& kEditStr;
+extern const utf8::Text& kViewStr;
+extern const utf8::Text& kToolsStr;
+extern const utf8::Text& kPlayerStr;
+extern const utf8::Text& kHelpStr;
 }
 
 // editor.txt "File Menu"
 namespace SFileMenuText {
 enum { kNumStrings = 8 };
-extern const char* const& kNewStr;
-extern const char* const& kOpenStr;
-extern const char* const& kSaveStr;
-extern const char* const& kSaveAsStr;
-extern const char* const& kExportTextStr;
-extern const char* const& kImportTextStr;
-extern const char* const& kRecentFileStr;
-extern const char* const& kExitStr;
+extern const utf8::Text& kNewStr;
+extern const utf8::Text& kOpenStr;
+extern const utf8::Text& kSaveStr;
+extern const utf8::Text& kSaveAsStr;
+extern const utf8::Text& kExportTextStr;
+extern const utf8::Text& kImportTextStr;
+extern const utf8::Text& kRecentFileStr;
+extern const utf8::Text& kExitStr;
 }
 
 // editor.txt "Edit Menu"
 namespace SEditMenuText {
 enum { kNumStrings = 10 };
-extern const char* const& kUndoStr;
-extern const char* const& kRedoStr;
-extern const char* const& kCutStr;
-extern const char* const& kCopyStr;
-extern const char* const& kPasteStr;
-extern const char* const& kDeleteStr;
-extern const char* const& kFindStr;
-extern const char* const& kFindNextStr;
-extern const char* const& kFindPrevStr;
-extern const char* const& kPropertiesStr;
+extern const utf8::Text& kUndoStr;
+extern const utf8::Text& kRedoStr;
+extern const utf8::Text& kCutStr;
+extern const utf8::Text& kCopyStr;
+extern const utf8::Text& kPasteStr;
+extern const utf8::Text& kDeleteStr;
+extern const utf8::Text& kFindStr;
+extern const utf8::Text& kFindNextStr;
+extern const utf8::Text& kFindPrevStr;
+extern const utf8::Text& kPropertiesStr;
 }
 
 // editor.txt "View Menu"
 namespace SViewMenuText {
 enum { kNumStrings = 10 };
-extern const char* const& kZoomInStr;
-extern const char* const& kZoomOutStr;
-extern const char* const& kUndergroundStr;
-extern const char* const& kGridStr;
-extern const char* const& kPassabilityStr;
-extern const char* const& kObjectAnimationStr;
-extern const char* const& kTerrainAnimationStr;
-extern const char* const& kToolbarStr;
-extern const char* const& kModeBarStr;
-extern const char* const& kStatusBarStr;
+extern const utf8::Text& kZoomInStr;
+extern const utf8::Text& kZoomOutStr;
+extern const utf8::Text& kUndergroundStr;
+extern const utf8::Text& kGridStr;
+extern const utf8::Text& kPassabilityStr;
+extern const utf8::Text& kObjectAnimationStr;
+extern const utf8::Text& kTerrainAnimationStr;
+extern const utf8::Text& kToolbarStr;
+extern const utf8::Text& kModeBarStr;
+extern const utf8::Text& kStatusBarStr;
 }
 
 // editor.txt "Tools Menu"
 namespace SToolsMenuText {
 enum { kNumStrings = 9 };
-extern const char* const& kTerrainStr;
-extern const char* const& kRiversStr;
-extern const char* const& kRoadsStr;
-extern const char* const& kEraseStr;
-extern const char* const& kObjectsStr;
-extern const char* const& kMapSpecificationsStr;
-extern const char* const& kValidateMapStr;
-extern const char* const& kOptionsStr;
-extern const char* const& kObstaclesStr;
+extern const utf8::Text& kTerrainStr;
+extern const utf8::Text& kRiversStr;
+extern const utf8::Text& kRoadsStr;
+extern const utf8::Text& kEraseStr;
+extern const utf8::Text& kObjectsStr;
+extern const utf8::Text& kMapSpecificationsStr;
+extern const utf8::Text& kValidateMapStr;
+extern const utf8::Text& kOptionsStr;
+extern const utf8::Text& kObstaclesStr;
 }
 
 // editor.txt "Tools|Terrain Menu"
 namespace SToolsTerrainMenuText {
 enum { kNumStrings = 14 };
-extern const char* const& k1x1Str;
-extern const char* const& k2x2Str;
-extern const char* const& k4x4Str;
-extern const char* const& kFillStr;
-extern const char* const& kDirtStr;
-extern const char* const& kSandStr;
-extern const char* const& kGrassStr;
-extern const char* const& kSnowStr;
-extern const char* const& kSwampStr;
-extern const char* const& kRoughStr;
-extern const char* const& kSubterraneanStr;
-extern const char* const& kLavaStr;
-extern const char* const& kWaterStr;
-extern const char* const& kRockStr;
+extern const utf8::Text& k1x1Str;
+extern const utf8::Text& k2x2Str;
+extern const utf8::Text& k4x4Str;
+extern const utf8::Text& kFillStr;
+extern const utf8::Text& kDirtStr;
+extern const utf8::Text& kSandStr;
+extern const utf8::Text& kGrassStr;
+extern const utf8::Text& kSnowStr;
+extern const utf8::Text& kSwampStr;
+extern const utf8::Text& kRoughStr;
+extern const utf8::Text& kSubterraneanStr;
+extern const utf8::Text& kLavaStr;
+extern const utf8::Text& kWaterStr;
+extern const utf8::Text& kRockStr;
 }
 
 // editor.txt "Tools|Rivers Menu"
 namespace SToolsRiversMenuText {
 enum { kNumStrings = 5 };
-extern const char* const& kClearStr;
-extern const char* const& kIcyStr;
-extern const char* const& kMuddyStr;
-extern const char* const& kLavaStr;
-extern const char* const& kEraserStr;
+extern const utf8::Text& kClearStr;
+extern const utf8::Text& kIcyStr;
+extern const utf8::Text& kMuddyStr;
+extern const utf8::Text& kLavaStr;
+extern const utf8::Text& kEraserStr;
 }
 
 // editor.txt "Tools|Roads Menu"
 namespace SToolsRoadsMenuText {
 enum { kNumStrings = 4 };
-extern const char* const& kDirtStr;
-extern const char* const& kGravelStr;
-extern const char* const& kCobblestoneStr;
-extern const char* const& kEraserStr;
+extern const utf8::Text& kDirtStr;
+extern const utf8::Text& kGravelStr;
+extern const utf8::Text& kCobblestoneStr;
+extern const utf8::Text& kEraserStr;
 }
 
 // editor.txt "Tools|Erase Menu"
 namespace SToolsEraseMenuText {
 enum { kNumStrings = 4 };
-extern const char* const& k1x1Str;
-extern const char* const& k2x2Str;
-extern const char* const& k4x4Str;
-extern const char* const& kFillStr;
+extern const utf8::Text& k1x1Str;
+extern const utf8::Text& k2x2Str;
+extern const utf8::Text& k4x4Str;
+extern const utf8::Text& kFillStr;
 }
 
 // editor.txt "Tools|Objects Menu"
 namespace SToolsObjectsMenuText {
 enum { kNumStrings = 15 };
-extern const char* const& kDirtObjectsStr;
-extern const char* const& kSandObjectsStr;
-extern const char* const& kGrassObjectsStr;
-extern const char* const& kSnowObjectsStr;
-extern const char* const& kSwampObjectsStr;
-extern const char* const& kRoughObjectsStr;
-extern const char* const& kSubterraneanObjectsStr;
-extern const char* const& kLavaObjectsStr;
-extern const char* const& kWaterObjectsStr;
-extern const char* const& kAllTerrainObjectsStr;
-extern const char* const& kTownsStr;
-extern const char* const& kMonstersStr;
-extern const char* const& kHeroesStr;
-extern const char* const& kArtifactsStr;
-extern const char* const& kTreasuresStr;
+extern const utf8::Text& kDirtObjectsStr;
+extern const utf8::Text& kSandObjectsStr;
+extern const utf8::Text& kGrassObjectsStr;
+extern const utf8::Text& kSnowObjectsStr;
+extern const utf8::Text& kSwampObjectsStr;
+extern const utf8::Text& kRoughObjectsStr;
+extern const utf8::Text& kSubterraneanObjectsStr;
+extern const utf8::Text& kLavaObjectsStr;
+extern const utf8::Text& kWaterObjectsStr;
+extern const utf8::Text& kAllTerrainObjectsStr;
+extern const utf8::Text& kTownsStr;
+extern const utf8::Text& kMonstersStr;
+extern const utf8::Text& kHeroesStr;
+extern const utf8::Text& kArtifactsStr;
+extern const utf8::Text& kTreasuresStr;
 }
 
 // editor.txt "Player Menu"
 namespace SPlayerMenuText {
 enum { kNumStrings = 9 };
-extern const char* const& kNoneStr;
-extern const char* const& kPlayer1FmtStr;
-extern const char* const& kPlayer2FmtStr;
-extern const char* const& kPlayer3FmtStr;
-extern const char* const& kPlayer4FmtStr;
-extern const char* const& kPlayer5FmtStr;
-extern const char* const& kPlayer6FmtStr;
-extern const char* const& kPlayer7FmtStr;
-extern const char* const& kPlayer8FmtStr;
+extern const utf8::Text& kNoneStr;
+extern const utf8::Text& kPlayer1FmtStr;
+extern const utf8::Text& kPlayer2FmtStr;
+extern const utf8::Text& kPlayer3FmtStr;
+extern const utf8::Text& kPlayer4FmtStr;
+extern const utf8::Text& kPlayer5FmtStr;
+extern const utf8::Text& kPlayer6FmtStr;
+extern const utf8::Text& kPlayer7FmtStr;
+extern const utf8::Text& kPlayer8FmtStr;
 }
 
 // editor.txt "Help Menu"
 namespace SHelpMenuText {
 enum { kNumStrings = 2 };
-extern const char* const& kHelpTopicsStr;
-extern const char* const& kAboutMapEditorStr;
+extern const utf8::Text& kHelpTopicsStr;
+extern const utf8::Text& kAboutMapEditorStr;
 }
 
 // editor.txt "Context Menu"
 namespace SContextMenuText {
 enum { kNumStrings = 12 };
-extern const char* const& kWhatsThisStr;
-extern const char* const& kUndoStr;
-extern const char* const& kRedoStr;
-extern const char* const& kCutStr;
-extern const char* const& kCopyStr;
-extern const char* const& kPasteStr;
-extern const char* const& kDeleteStr;
-extern const char* const& kFindStr;
-extern const char* const& kFindNextStr;
-extern const char* const& kFindPrevStr;
-extern const char* const& kPropertiesStr;
-extern const char* const& kPlaceObstaclesStr;
+extern const utf8::Text& kWhatsThisStr;
+extern const utf8::Text& kUndoStr;
+extern const utf8::Text& kRedoStr;
+extern const utf8::Text& kCutStr;
+extern const utf8::Text& kCopyStr;
+extern const utf8::Text& kPasteStr;
+extern const utf8::Text& kDeleteStr;
+extern const utf8::Text& kFindStr;
+extern const utf8::Text& kFindNextStr;
+extern const utf8::Text& kFindPrevStr;
+extern const utf8::Text& kPropertiesStr;
+extern const utf8::Text& kPlaceObstaclesStr;
 }
 
 // editor.txt "Tools|Erase Menu" (its second heading of that name): the
 // brushes and erasers of the Tools menu's obstacle mode.
 namespace SToolsObstaclesMenuText {
 enum { kNumStrings = 17 };
-extern const char* const& k1x1SolidBrushStr;
-extern const char* const& k2x2SolidBrushStr;
-extern const char* const& k4x4SolidBrushStr;
-extern const char* const& kSolidAreaBrushStr;
-extern const char* const& k1x1FuzzyBrushStr;
-extern const char* const& k2x2FuzzyBrushStr;
-extern const char* const& k4x4FuzzyBrushStr;
-extern const char* const& kFuzzyAreaBrushStr;
-extern const char* const& k1x1SolidEraserStr;
-extern const char* const& k2x2SolidEraserStr;
-extern const char* const& k4x4SolidEraserStr;
-extern const char* const& kSolidAreaEraserStr;
-extern const char* const& k1x1FuzzyEraserStr;
-extern const char* const& k2x2FuzzyEraserStr;
-extern const char* const& k4x4FuzzyEraserStr;
-extern const char* const& kFuzzyAreaEraserStr;
-extern const char* const& kPlaceObstaclesStr;
+extern const utf8::Text& k1x1SolidBrushStr;
+extern const utf8::Text& k2x2SolidBrushStr;
+extern const utf8::Text& k4x4SolidBrushStr;
+extern const utf8::Text& kSolidAreaBrushStr;
+extern const utf8::Text& k1x1FuzzyBrushStr;
+extern const utf8::Text& k2x2FuzzyBrushStr;
+extern const utf8::Text& k4x4FuzzyBrushStr;
+extern const utf8::Text& kFuzzyAreaBrushStr;
+extern const utf8::Text& k1x1SolidEraserStr;
+extern const utf8::Text& k2x2SolidEraserStr;
+extern const utf8::Text& k4x4SolidEraserStr;
+extern const utf8::Text& kSolidAreaEraserStr;
+extern const utf8::Text& k1x1FuzzyEraserStr;
+extern const utf8::Text& k2x2FuzzyEraserStr;
+extern const utf8::Text& k4x4FuzzyEraserStr;
+extern const utf8::Text& kFuzzyAreaEraserStr;
+extern const utf8::Text& kPlaceObstaclesStr;
 }
 
 namespace SText {

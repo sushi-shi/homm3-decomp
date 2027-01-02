@@ -206,7 +206,7 @@ void panning(Session& session)
     session.command(ID_EDIT_UNDO).command(ID_TOOLS_TERRAIN_2X2).home();
 }
 
-std::string userPath(const char* name)
+utf8::Text userPath(utf8::View name)
 {
     return platform::systemPathOf(name);
 }
@@ -218,8 +218,8 @@ void files(Session& session)
     session.command(ID_TOOLS_OBJECTS_TOWNS).drag({ TCell(5, 5) });
     // A map of the installed game gets a file of the player's.
     session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) {
-        const std::string folder = dialog.children().front()->text();
-        check(folder == platform::playersFolder("Maps"), "the player's folder is offered: " + folder);
+        const auto folder = dialog.children().front()->text();
+        check(folder == platform::playersFolder("Maps"), "the player's folder is offered: " + folder.bytes());
         typeFile(dialog, userPath("session"));
     });
     session.then([&] {
@@ -228,22 +228,22 @@ void files(Session& session)
         model.OnSaveDocument("model.map");
         checkSame(readFile("model.map"), readFile("session.h3m"), "the saved file");
         checkSame(map_test::unpackedBytes(*model.getPMap()), session.bytes(), "the map after a look around");
-        const std::string title = session.app().getMainFrame().title();
+        const std::string title = session.app().getMainFrame().title().bytes();
         check(title.compare(0, 14, "session.h3m - ") == 0, "the title has the new name: " + title);
         check(!session.doc().IsModified(), "the map is saved");
     });
     // Save asks for another file instead of one that is read-only or gone.
-    const auto file = [] { return std::filesystem::u8path(userPath("session.h3m")); };
+    const auto file = [] { return std::filesystem::u8path(userPath("session.h3m").bytes()); };
     session.then([file] { std::filesystem::permissions(file(), std::filesystem::perms::owner_read); });
     session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
     session.then([file] {
         std::filesystem::permissions(file(), std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
-        std::filesystem::rename(file(), userPath("moved.h3m"));
+        std::filesystem::rename(file(), userPath("moved.h3m").bytes());
     });
     session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
     session.then([file] {
         check(!platform::fileExists("session.h3m"), "no file is made without a question");
-        std::filesystem::rename(userPath("moved.h3m"), file());
+        std::filesystem::rename(userPath("moved.h3m").bytes(), file());
     });
     // A second time the player is asked before the file goes.
     session.command(ID_FILE_SAVE_AS).answer([&](dialogs::Dialog& dialog) { press(dialog, IDOK); });
@@ -251,11 +251,11 @@ void files(Session& session)
     session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
 
     writeFile("broken.h3m", "no map");
-    session.then([&] { session.hand().drop(userPath("missing.h3m")); }).then([] {}).answer([&](dialogs::Dialog& dialog) {
+    session.then([&] { session.hand().drop(userPath("missing.h3m").bytes()); }).then([] {}).answer([&](dialogs::Dialog& dialog) {
         std::string text;
         for (const dialogs::Control* control : dialog.children())
-            text += control->text();
-        check(text.find(std::filesystem::u8path(userPath("missing.h3m")).generic_u8string() + ": No such file") != std::string::npos,
+            text += control->text().bytes();
+        check(text.find(std::filesystem::u8path(userPath("missing.h3m").bytes()).generic_u8string() + ": No such file") != std::string::npos,
               "a missing file is named: " + text);
         press(dialog, IDOK);
     });
@@ -263,7 +263,7 @@ void files(Session& session)
     const auto afterFailure = [&](const std::string& file) {
         session.then([&, file] {
             const bool isNew = session.doc().getPathName().empty() && session.map().getWidth() == 72
-                               && session.app().getMainFrame().title().compare(0, 11, "Untitled - ") == 0;
+                               && session.app().getMainFrame().title().startsWith("Untitled - ");
             const bool isOld = session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m"));
             check(HOMM3_FIX_BUGS ? isOld : isNew, "what is open after " + file);
         });
@@ -277,15 +277,15 @@ void files(Session& session)
     session.command(ID_FILE_MRU_FILE1).then([&] {
         check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "the last file opens from the menu");
     });
-    session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
+    session.then([&] { session.hand().drop(userPath("model.map").bytes()); }).then([] {}).then([&] {
         check(session.doc().getPathName() == platform::gamePathOf(userPath("model.map")), "a dropped file opens");
     });
-    session.command(ID_TOOLS_REPAINT_MAP).then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
+    session.command(ID_TOOLS_REPAINT_MAP).then([&] { session.hand().drop(userPath("model.map").bytes()); }).then([] {}).then([&] {
         check(!session.desktop().front() && session.doc().IsModified(), "the same file again leaves the map with its changes");
     });
     // Cancel at the question whether to save: the original asks a second time.
     const auto cancel = [](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); };
-    session.then([&] { session.hand().drop(userPath("session.h3m")); }).then([] {}).answer(cancel);
+    session.then([&] { session.hand().drop(userPath("session.h3m").bytes()); }).then([] {}).answer(cancel);
     if (!HOMM3_FIX_BUGS)
         session.answer(cancel);
     session.then([&] {
@@ -294,10 +294,10 @@ void files(Session& session)
               "Cancel keeps the map");
     });
     if (!HOMM3_FIX_BUGS) {
-        session.then([&] { session.hand().drop(userPath("session.h3m")); }).then([] {}).answer(cancel);
+        session.then([&] { session.hand().drop(userPath("session.h3m").bytes()); }).then([] {}).answer(cancel);
         session.answer([](dialogs::Dialog& dialog) { press(dialog, IDNO); });
         session.then([&] { check(session.doc().getPathName().empty(), "Cancel and No leave a new map"); });
-        session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {});
+        session.then([&] { session.hand().drop(userPath("model.map").bytes()); }).then([] {});
     } else {
         session.command(ID_EDIT_UNDO);
     }
@@ -354,7 +354,8 @@ void map_window::session(dialogs::WindowPainter& window)
     TMainFrame::saveWindowSize(window.size());
     check(window.size().width == 1200 && window.size().height == 900, "a window tells its size");
     // What an earlier run left.
-    for (const char* name : { "session.h3m", "words.txt", "Maps\\Carpe Diem.h3m" })
+    constexpr utf8::View leftovers[] = { "session.h3m", "words.txt", "Maps\\Carpe Diem.h3m" };
+    for (const auto name : leftovers)
         if (platform::fileExists(name) && !platform::fileIsInstalled(name))
             platform::deleteFile(name);
     Session session(window, map_test::mapPath(kMap));

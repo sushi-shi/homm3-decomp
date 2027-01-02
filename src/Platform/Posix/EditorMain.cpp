@@ -11,5 +11,8 @@ i32 main(i32 argc, char** argv)
         return 1;
     std::atexit(platform::host::shutdown);
     // As in Main.cpp, exit is the end that the browser has too.
-    std::exit(EditorMain({ argv + 1, argv + argc }));
+    std::vector<utf8::Text> arguments;
+    for (i32 i = 1; i < argc; ++i)
+        arguments.push_back(utf8::Text::fromBytes(argv[i]));
+    std::exit(EditorMain(arguments));
 }

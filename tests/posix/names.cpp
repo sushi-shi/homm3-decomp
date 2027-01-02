@@ -127,7 +127,7 @@ void checkOrder()
 // The runtime's results in the folder C:\HEROES3, which is the game's at its
 // start. The game gets them with slashes.
 struct Absolute {
-    const char* path;
+    utf8::View path;
     const char* absolute;
 };
 
@@ -152,18 +152,17 @@ void checkAbsolutePaths()
     for (const Absolute& row : kAbsolutes) {
         std::string expected = row.absolute;
         std::replace(expected.begin(), expected.end(), '\\', '/');
-        const std::string result = platform::absolutePath(row.path);
-        check(result == expected, std::string(row.path) + " is " + result);
+        const std::string result = platform::absolutePath(row.path).bytes();
+        check(result == expected, std::string(row.path.bytes()) + " is " + result);
     }
     // A path of the host, which the original never had, stays one.
     check(platform::absolutePath("/games/h3/./maps/..\\DATA\\") == "/games/h3/DATA/",
           "a path of the host");
     check(platform::absolutePath("/") == "/", "the host's root");
-    // The backslash is the second byte of a Big5 character.
-    check(platform::absolutePath("\xa5\\\\DATA") == "C:/HEROES3/\xa5\\/DATA",
-          "a double-byte character");
+    check(platform::absolutePath("languages\\Café\\pack.ini") == "C:/HEROES3/languages/Café/pack.ini",
+          "a separator after a UTF-8 component");
     const std::string deep = "/" + std::string(300, 'a') + "/";
-    check(platform::absolutePath(deep.c_str()) == deep, "a path longer than Windows' 260");
+    check(platform::absolutePath(utf8::View::parse(deep.c_str())).bytes() == deep, "a path longer than Windows' 260");
 }
 
 }

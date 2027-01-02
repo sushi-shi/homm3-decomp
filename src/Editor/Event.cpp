@@ -2,6 +2,7 @@
 // may cancel itself after a visit. Before map version 6 an event carried its
 // own message, resources and one artifact.
 #include "Editor/common.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -25,10 +26,9 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     assert(objType.getType() == EVENT);
     assert(pIStream != NULL);
     if (version < MAP_FORMAT_SHARED_EVENT_REWARDS) {
-        std::string message;
+        utf8::Text message;
         *pIStream >> message;
-        if (message.size() > s_kMaxMessageLen)
-            message.erase(s_kMaxMessageLen);
+        message.truncate(s_kMaxMessageLen);
         setMessage(message);
         TResourceQuantities resourceQuantities;
         *pIStream >> resourceQuantities;

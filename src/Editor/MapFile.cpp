@@ -5,7 +5,7 @@
 
 #include "gzinflatebuf.h"
 #include "mapformat.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapFile.h"
 #include "Editor/RawStream.h"
@@ -15,7 +15,7 @@ TMapDocLoadFailure::TMapDocLoadFailure() : TRuntimeError(kInvalidMapFileStr)
 }
 
 TMapDocInvalidFileVersion::TMapDocInvalidFileVersion(i32 version, i32 expectedVersion)
-    : TMapDocLoadFailure(TFormattedStdString(kInvalidMapVersionFmtStr, version, expectedVersion)),
+    : TMapDocLoadFailure(language::FormatText(kInvalidMapVersionFmtStr, version, expectedVersion)),
       _m_version(version),
       _m_expectedVersion(expectedVersion)
 {
@@ -24,7 +24,8 @@ TMapDocInvalidFileVersion::TMapDocInvalidFileVersion(i32 version, i32 expectedVe
 // Read the file's format version, find the game version it belongs to and
 // load the map; a version the editor does not know throws
 // TMapDocInvalidFileVersion.
-std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf)
+std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStreamBuf,
+                                const textimport::Map& text)
 {
     TRawIStream stream(pStreamBuf);
     i32 fileVersion;
@@ -40,7 +41,7 @@ std::auto_ptr<TGameMap> readMap(TGameMap::TClient* pClient, std::streambuf* pStr
     // The error message names the newest supported map format.
     if (!found)
         throw TMapDocInvalidFileVersion(fileVersion, MAP_FORMAT_SHADOW_OF_DEATH);
-    return std::auto_ptr<TGameMap>(new TGameMap(pClient, EGameVersion(version), pStreamBuf, fileVersion));
+    return std::auto_ptr<TGameMap>(new TGameMap(pClient, EGameVersion(version), pStreamBuf, fileVersion, text));
 }
 
 void writeMap(const TGameMap& map, std::streambuf* pStreamBuf)
@@ -52,12 +53,14 @@ void writeMap(const TGameMap& map, std::streambuf* pStreamBuf)
 }
 
 // A stream that breaks off or cannot be unpacked is no map either.
-std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data)
+std::auto_ptr<TGameMap> unpackMap(TGameMap::TClient* pClient, const std::string& data,
+                                  const utf8::Text& path)
 {
     std::stringbuf buf(data, std::ios_base::in);
     try {
         TGzInflateBuf inflateBuf(&buf);
-        return readMap(pClient, &inflateBuf);
+        return readMap(pClient, &inflateBuf,
+                       path.empty() ? textimport::Map::fromData(data) : textimport::Map(path));
     } catch (const TMapDocLoadFailure&) {
         throw;
     } catch (const std::exception&) {
@@ -76,12 +79,12 @@ std::string packMap(const TGameMap& map)
     return buf.str();
 }
 
-std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const std::string& pathName)
+std::auto_ptr<TGameMap> loadMap(TGameMap::TClient* pClient, const utf8::Text& pathName)
 {
-    return unpackMap(pClient, readFile(pathName));
+    return unpackMap(pClient, readFile(pathName), pathName);
 }
 
-void saveMap(const TGameMap& map, const std::string& pathName)
+void saveMap(const TGameMap& map, const utf8::Text& pathName)
 {
     writeFile(pathName, packMap(map));
 }

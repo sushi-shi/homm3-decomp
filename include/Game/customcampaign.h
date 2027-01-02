@@ -2,7 +2,11 @@
 #ifndef HOMM3_CUSTOMCAMPAIGN_H
 #define HOMM3_CUSTOMCAMPAIGN_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
+
+struct TMapInput;
+#include "TextImport/Map.h"
 #include "maptext.h"
 #include "savegame.h"
 
@@ -14,8 +18,8 @@ struct t_campaign_movie {
     MapText m_subtitles;
 
     // subtitles: m_subtitles in the player's language.
-    void play(const char* subtitles);
-    void read(TAbstractFile* infile);
+    void play(utf8::View subtitles);
+    void read(TMapInput input);
 };
 
 // A scenario can offer a choice of bonuses from these eight types.
@@ -23,9 +27,9 @@ class t_start_bonus {
 public:
     virtual ~t_start_bonus();
     virtual bool bonus_is_bitmap() const = 0;
-    virtual const char* get_bonus_image_name() const = 0;
+    virtual utf8::View get_bonus_image_name() const = 0;
     virtual i32 get_bonus_frame() const = 0;
-    virtual std::string get_right_click_text() const = 0;
+    virtual utf8::Text get_right_click_text() const = 0;
     virtual void give_bonus(i32 whichPlayer) = 0;
     virtual void read(TAbstractFile* file) = 0;
     // Only the building bonus remaps its index for the player's town.
@@ -35,9 +39,9 @@ public:
 class t_start_spell_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -49,16 +53,16 @@ public:
 // hero's inventory.
 class t_start_spell_scroll_bonus : public t_start_spell_bonus {
 public:
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
 };
 
 class t_start_creature_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -72,9 +76,9 @@ public:
 class t_start_building_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
     virtual void update(TTownType town);
@@ -86,9 +90,9 @@ public:
 class t_start_artifact_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -100,9 +104,9 @@ public:
 class t_start_primary_skill_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -113,9 +117,9 @@ public:
 class t_start_secondary_skill_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -129,9 +133,9 @@ public:
 class t_start_resource_bonus : public t_start_bonus {
 public:
     virtual bool bonus_is_bitmap() const;
-    virtual const char* get_bonus_image_name() const;
+    virtual utf8::View get_bonus_image_name() const;
     virtual i32 get_bonus_frame() const;
-    virtual std::string get_right_click_text() const;
+    virtual utf8::Text get_right_click_text() const;
     virtual void give_bonus(i32 whichPlayer);
     virtual void read(TAbstractFile* file);
 
@@ -150,12 +154,12 @@ public:
     virtual ~t_scenario_start_options();
     virtual bool bonus_is_bitmap(i32 which) const = 0;
     virtual i32 get_bonus_count() const = 0;
-    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, i32 which) const = 0;
+    virtual utf8::View get_bonus_image_name(const t_campaign_state& campaign, i32 which) const = 0;
     virtual i32 get_bonus_frame(i32 which) const = 0;
     // By default a scenario with any carryover uses the latest pool.
     virtual i32 get_hero_pool_id(const t_scenario& scenario, i32 which) const;
     // The crossover option also needs the source map's header.
-    virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const = 0;
+    virtual utf8::Text get_right_click_text(t_campaign_header& campaign, i32 which) const = 0;
     virtual THeroID get_start_hero(i32 which) const;
     virtual i32 get_start_position(i32 which) const = 0;
     virtual void read(TAbstractFile* file) = 0;
@@ -170,9 +174,9 @@ public:
     virtual ~t_bonus_options();
     virtual bool bonus_is_bitmap(i32 which) const;
     virtual i32 get_bonus_count() const;
-    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
+    virtual utf8::View get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
     virtual i32 get_bonus_frame(i32 which) const;
-    virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
+    virtual utf8::Text get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual i32 get_start_position(i32 which) const;
     virtual void read(TAbstractFile* file);
     virtual void setup_map(t_scenario& scenario);
@@ -196,10 +200,10 @@ protected:
 public:
     virtual bool bonus_is_bitmap(i32 which) const;
     virtual i32 get_bonus_count() const;
-    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
+    virtual utf8::View get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
     virtual i32 get_bonus_frame(i32 which) const;
     virtual i32 get_hero_pool_id(const t_scenario& scenario, i32 which) const;
-    virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
+    virtual utf8::Text get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual i32 get_start_position(i32 which) const;
     virtual void read(TAbstractFile* file);
     virtual void setup_map(t_scenario& scenario);
@@ -220,9 +224,9 @@ class t_start_hero_options : public t_scenario_start_options {
 public:
     virtual bool bonus_is_bitmap(i32 which) const;
     virtual i32 get_bonus_count() const;
-    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
+    virtual utf8::View get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
     virtual i32 get_bonus_frame(i32 which) const;
-    virtual std::string get_right_click_text(t_campaign_header& campaign, i32 which) const;
+    virtual utf8::Text get_right_click_text(t_campaign_header& campaign, i32 which) const;
     virtual THeroID get_start_hero(i32 which) const;
     virtual i32 get_start_position(i32 which) const;
     virtual void read(TAbstractFile* file);
@@ -235,10 +239,11 @@ public:
 // Each scenario describes one region. Some regions have no map data.
 class t_scenario {
 public:
-    std::string m_name;
+    utf8::Text m_name;
     i32 m_offset;
 
 private:
+    textimport::Map m_text;
     // The compressed map size gives the offset to the next map.
     i32 m_mapDataSize;
 
@@ -274,12 +279,12 @@ public:
     // The briefing asks the scenario for its icon, frame and file name.
     bool bonus_is_bitmap(i32 which) const;
     i32 get_bonus_frame(i32 which) const;
-    const char* get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
+    utf8::View get_bonus_image_name(const t_campaign_state& campaign, i32 which) const;
     i32 get_starting_position(i32 choice) const;
 
     t_scenario();
     // The number of regions determines the prerequisite mask width.
-    void read(TAbstractFile* infile, i32 numScenarios,
+    void read(TMapInput input, i32 numScenarios,
               i32 campaignVersion);
     // Place a carried hero or generate one for an unfilled placeholder.
     void initializeCrossoverHero(t_hero_placeholder* placeholder,
@@ -293,7 +298,7 @@ public:
     // map: this scenario, for its texts.
     void show_movie(bool epilogue, const TMapOfText& map);
     bool available() const;
-    std::string get_right_click_text(t_campaign_header& campaign, i32 option) const;
+    utf8::Text get_right_click_text(t_campaign_header& campaign, i32 option) const;
     ~t_scenario();
     void get_map_header(std::streambuf& stream, NewSMapHeader& mapHeader,
                         i32 which);
@@ -303,7 +308,7 @@ public:
     i8 get_color() const { return m_regionColor; }
     char get_difficulty() const { return m_difficulty; }
     // Without a bonus number, return the region description. map: this scenario.
-    std::string get_right_click_text(const TMapOfText& map) const
+    utf8::Text get_right_click_text(const TMapOfText& map) const
     {
         return m_regionDesc.shown(MAP_TEXT_REGION, map);
     }
@@ -324,7 +329,7 @@ public:
 
     EFileError m_fileError;
 
-    std::string m_fileName;
+    utf8::Text m_fileName;
 
     i32 m_campaignVersion;
     i32 m_regionMap;
@@ -339,7 +344,7 @@ public:
     bool m_variableDifficulty;
     i32 m_campaignMusic;
 
-    t_campaign_header(const char* filename);
+    t_campaign_header(utf8::View filename);
     ~t_campaign_header();
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
@@ -351,15 +356,15 @@ public:
     {
         return TMapOfText("maps", m_fileName, scenario + 1);
     }
-    std::string get_name() const
+    utf8::Text get_name() const
     {
         return m_campaignName.shown(MAP_TEXT_CAMPAIGN_NAME, get_map());
     }
-    std::string get_description() const
+    utf8::Text get_description() const
     {
         return m_campaignDesc.shown(MAP_TEXT_CAMPAIGN_DESCRIPTION, get_map());
     }
-    std::string get_file_name() const;
+    utf8::Text get_file_name() const;
     void startMusic();
     void compute_scenario_flags(bool* available);
     void start_scenario(i32 which, i32 option);
@@ -409,7 +414,7 @@ inline i32 t_scenario::get_bonus_frame(i32 which) const
     return m_options->get_bonus_frame(which);
 }
 
-inline const char* t_scenario::get_bonus_image_name(
+inline utf8::View t_scenario::get_bonus_image_name(
     const t_campaign_state& campaign, i32 which) const
 {
     return m_options->get_bonus_image_name(campaign, which);

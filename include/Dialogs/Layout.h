@@ -3,6 +3,8 @@
 #ifndef HOMM3_DIALOGS_LAYOUT_H
 #define HOMM3_DIALOGS_LAYOUT_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Desktop.h"
 
 namespace dialogs {
@@ -22,23 +24,23 @@ enum {
 // A caption as it is shown: "&Add" is "Add" with a line under the letter
 // that works with the Alt key, "&&" is one "&".
 struct Caption {
-    std::string text;
+    utf8::Text text;
     i32 underlined = -1;
 };
-Caption captionOf(const std::string& text);
+Caption captionOf(const utf8::Text& text);
 // The caption that shows a text as it is, with each "&" in it.
-std::string captionShowing(const std::string& text);
+utf8::Text captionShowing(const utf8::Text& text);
 // The letter as an upper case one, or 0.
-i32 mnemonicOf(const std::string& text);
+i32 mnemonicOf(const utf8::Text& text);
 
 // The lines of a text broken at its line ends and, for a width in pixels, at
 // spaces.
-std::vector<std::string> breakLines(const std::string& text, i32 width);
+std::vector<utf8::Text> breakLines(const utf8::Text& text, i32 width);
 
 // A caption that needs more room than its control has.
 struct Misfit {
     const Control* control;
-    std::string text;
+    utf8::Text text;
     i32 needed; // pixels: the width, or the height of a text of several lines
     i32 room;
 };
@@ -49,9 +51,9 @@ std::vector<Misfit> misfits(const Dialog& dialog);
 // counts with the sheet around it.
 Rect roomForDialogs(const Resources& resources);
 
-// Text in the code page's alphabet, without regard to case.
-bool comesBefore(const std::string& left, const std::string& right, i32 codePage);
-i32 upperCase(i32 character, i32 codePage);
+// Order by Unicode letters without regard to case.
+bool comesBefore(const utf8::Text& left, const utf8::Text& right);
+i32 upperCase(i32 character);
 
 }
 

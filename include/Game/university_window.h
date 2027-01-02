@@ -1,6 +1,7 @@
 #ifndef HOMM3_UNIVERSITY_WINDOW_H
 #define HOMM3_UNIVERSITY_WINDOW_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -19,7 +20,7 @@ public:
     TSecondarySkill m_skill;
 
     type_university_skill_button(i32 _x, i32 _y, i32 _width, i32 _height,
-                                 i32 new_id, const char* _image,
+                                 i32 new_id, utf8::View _image,
                                  TSecondarySkill new_skill);
     virtual bool handle_click(bool down_click,
                                        bool right_click);

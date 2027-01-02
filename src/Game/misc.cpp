@@ -1,8 +1,10 @@
+#include "messages.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "Platform/Utf8.h"
 #include "Platform/File.h"
 
 #include "misc.h"
@@ -21,7 +23,6 @@
 #include "Platform/Random.h"
 #include "Platform/Settings.h"
 #include "Platform/Folder.h"
-#include "Platform/OpenFile.h"
 #include "language.h"
 
 static void ReadPrefsFromRegistry();
@@ -55,7 +56,7 @@ i32 Random(i32 min, i32 max)
 void GenerateUniqueSystemID()
 {
     const i32 numCharacters = 36;
-    const char* characters =
+    static constexpr char characters[] =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
@@ -91,7 +92,6 @@ void CheckConfigFile()
     gConfig.BlackoutComputer &= 1;
     gConfig.wc.bFullScreen &= 1;
     gbFirstTimeThrough &= 1;
-    gConfig.bFirstInstall &= 1;
 
     switch (gConfig.iCombatViewArmy) {
     case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
@@ -158,7 +158,7 @@ void CheckConfigFile()
 
 // Setting names shared by the preference reader and writer.
 static const char* const g_prefRegKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
+    "SOFTWARE\\New World Computing\\Heroes of Might and Magic® III\\1.0";
 static const char* const g_prefWalkSpeed =
     "Walk Speed";
 static const char* const g_prefComputerWalkSpeed =
@@ -223,8 +223,6 @@ static const char* const g_prefNetworkDefaultName =
     "Network Default Name";
 static const char* const g_prefMainGameFullScreen =
     "Main Game Full Screen";
-static const char* const g_prefAppPath =
-    "AppPath";
 static const char* const g_prefUniqueSystemId =
     "Unique System ID";
 static const char* const g_prefShowIntro =
@@ -240,19 +238,8 @@ void SetGameDefaults()
     gConfig.BlackoutComputer = 0;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
+    gConfig.cNetName = language::Tr("player.default_name");
     GenerateUniqueSystemID();
-    gConfig.bFirstInstall = 0;
-
-    platform::currentFolder(gcRegAppPath, sizeof(gcRegAppPath));
-    strcat(gcRegAppPath,
-        "\\");
-
-    platform::Settings key = NULL;
-    if (platform::openSettings(g_prefRegKey, &key)) {
-        platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        platform::closeSettings(key);
-    }
 }
 
 void SetDefaultSystemOptions()
@@ -303,14 +290,13 @@ static void ReadPrefsFromRegistry()
 {
     platform::Settings key;
     u32 cbData;
-    char appPath[260];
 
     if (platform::createSettings(g_prefRegKey, &key)) {
         giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
         cbData = 4;
         if (!platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
-            memset(&gConfig, 0, sizeof(gConfig));
+            gConfig = {};
             SetGameDefaults();
             platform::closeSettings(key);
             WritePrefs();
@@ -340,15 +326,13 @@ static void ReadPrefsFromRegistry()
         cbData = 4;
         platform::readSetting(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
         gConfig.cUniqueSystemID[3] = 0;
-        // Retail bug: the game accepted up to 31 bytes from the registry
-        // even though player names have room for only 20 characters.
-        cbData = kNetworkNameReadBytes;
-        platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
-#if HOMM3_FIX_BUGS
-        gConfig.cNetName[kMaxPlayerNameLength] = '\0';
-#else
-        gConfig.cNetName[kNetworkNameReadBytes] = '\0';
-#endif
+        char playerName[4 * kMaxPlayerNameLength + 1] = {};
+        cbData = sizeof(playerName) - 1;
+        if (platform::readSetting(key, g_prefNetworkDefaultName, playerName, &cbData)) {
+            auto name = utf8::Text::fromBytes(playerName);
+            name.truncate(kMaxPlayerNameLength);
+            gConfig.cNetName = name;
+        }
         cbData = 4;
         platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
         platform::readSetting(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
@@ -363,16 +347,6 @@ static void ReadPrefsFromRegistry()
         platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
         platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
 
-        // The game reads at most 350 bytes into the 351-byte path buffer.
-        cbData = sizeof(gcRegAppPath) - 1;
-        platform::currentFolder(appPath, sizeof(appPath));
-        strcat(appPath, "\\");
-        if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
-                compareIgnoringCase(gcRegAppPath, appPath) != 0) {
-            strcpy(gcRegAppPath, appPath);
-            platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
-        }
-
         platform::closeSettings(key);
     }
     CheckConfigFile();
@@ -381,17 +355,14 @@ static void ReadPrefsFromRegistry()
 // Name the three network transfer files using the local system ID.
 void ReadPrefs()
 {
-    memset(&gConfig, 0, sizeof(gConfig));
+    gConfig = {};
     ReadPrefsFromRegistry();
-    sprintf(gConfig.cCurRemoteReceive,
-        "RMT%sRC.BIN",
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cRemoteReceiveDiff,
-        "RMT%sRD.BIN",
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cCurRemoteSend,
-        "RMT%sSC.BIN",
-        gConfig.cUniqueSystemID);
+    gConfig.cCurRemoteReceive = language::FormatText("RMT%sRC.BIN",
+        utf8::View::parse(gConfig.cUniqueSystemID));
+    gConfig.cRemoteReceiveDiff = language::FormatText("RMT%sRD.BIN",
+        utf8::View::parse(gConfig.cUniqueSystemID));
+    gConfig.cCurRemoteSend = language::FormatText("RMT%sSC.BIN",
+        utf8::View::parse(gConfig.cUniqueSystemID));
     WritePrefsToRegistry();
 }
 
@@ -419,7 +390,8 @@ void WritePrefsToRegistry()
         platform::writeNumber(key, g_prefTestRead, &giTestRead);
         platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
         platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
-        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
+        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName.c_str(),
+                            gConfig.cNetName.size());
         platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
         platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
         platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
@@ -441,29 +413,11 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
-EInstallation FindInstallation()
-{
-    i32 file;
-    strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = platform::openDescriptor(gText);
-    if (file == -1) {
-        if (!platform::changeFolder(gcRegAppPath))
-            return INSTALLATION_DIRECTORY_MISSING;
-        file = platform::openDescriptor(gText);
-        if (file == -1)
-            return INSTALLATION_DATA_MISSING;
-    }
-    platform::closeDescriptor(file);
-    return INSTALLATION_FOUND;
-}
-
-i32 FileSize(char* filename)
+i32 FileSize(utf8::View filename)
 {
     FILE* stream = platform::openFile(filename, "r+b");
-    if (!stream) {
-        if (!stream)
-            FileError(filename);
-    }
+    if (!stream)
+        FileError(filename);
     fseek(stream, 0, SEEK_END);
     i32 size = ftell(stream);
     fseek(stream, 0, SEEK_SET);
@@ -493,17 +447,6 @@ i32 SRandom(i32 iLower, i32 iUpper)
     i32 value = platform::msvcRand();
     i32 result = value % (iUpper - iLower + 1) + iLower;
     return result;
-}
-
-std::string format_string(const char* format, ...)
-{
-    // Retail bug: vsprintf does not check whether the result fits here.
-    static char buffer[512];
-    va_list marker;
-    va_start(marker, format);
-    language::FormatTextList(buffer, format, marker);
-    va_end(marker);
-    return std::string(buffer);
 }
 
 // Initially every number in the inclusive range is available.

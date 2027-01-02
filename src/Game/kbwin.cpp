@@ -1,4 +1,5 @@
 #include "prefs.h"
+#include "Platform/Utf8.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -28,10 +29,9 @@ static void AppEvent(const platform::InputEvent& event);
 static void PLATFORM_CALL KeepSoundPlaying();
 static void SetMenus(platform::Menu menu, i32 enabled);
 
-i32 PLATFORM_CALL AppMain(const char* commandLine)
+i32 PLATFORM_CALL AppMain(utf8::Text commandLine)
 {
-    memset(gcCommandLine, 0, sizeof(gcCommandLine));
-    strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
+    gcCommandLine = std::move(commandLine);
     if (!EarlySetup())
         return 0;
     if (!AppInit())
@@ -44,9 +44,9 @@ static bool AppInit()
 {
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
-    strcat(szTitle, "  ");
-    strcat(szTitle, szProductVersion);
-    strcat(szTitle, " " __DATE__ " " __TIME__);
+    szTitle += "  ";
+    szTitle += szProductVersion;
+    szTitle += " " __DATE__ " " __TIME__;
 #endif
     platform::WindowSetup setup;
     setup.title = szTitle;
@@ -291,16 +291,16 @@ bool bWasInactive = false;
 
 // The version in the resources of the original program. The players of a
 // network game must have the same one.
-const char szProductVersion[] = "4.0";
+const utf8::View szProductVersion = "4.0";
 
 // The title has room for the version and build time in a debug build.
-char szTitle[260] = "Heroes of Might and Magic III";
+utf8::Text szTitle = "Heroes of Might and Magic III";
 
 // Unused. The color
 // cycling timer stays at zero.
 i32 lLastCycleColorsTickCount = 0;
 
-char gcCommandLine[61];
+utf8::Text gcCommandLine;
 
 // Unused. Neither
 // temporary coordinate is used.

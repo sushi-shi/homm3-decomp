@@ -14,12 +14,13 @@ any number of languages, and the maps of the game have theirs in the
 
 ## In the game
 
-The bytes of a map never change. The loaded map, a saved game and the messages
-of a network game hold the author's texts, so a save works in any language and
-in the original game, and players of one network game can each read another
-language. [MapText](../include/Game/maptext.h) looks a translation up at the
-moment a text is shown, which makes a switch of the language in a running or a
-loaded game change the map's texts too.
+Playing a map leaves its file untouched. The importer converts the author's
+text to UTF-8 before play. [MapText](../include/Game/maptext.h) looks up
+translations when it shows the text, so players can change languages during
+a game and each player in a network game can read a different language.
+Saves and network messages carry the UTF-8 originals. A hero name holds
+up to twelve Unicode scalar values. All twelve fit in a save and in the
+network record, including names with four bytes per character.
 
 ```text
    the text of the map
@@ -121,15 +122,27 @@ the same UTF-8 text ([map_catalog.py](../tools/map_catalog.py) writes it,
 with `#` is a comment.
 
 ```text
-HOMM3 MAP TEXTS 1
-map        en   1252                                the map's own language, its code page
+HOMM3 MAP TEXTS 2
+map        en   1252
 language   fr
-map.name                  ae36c856d1f487d8   L'Archipel des Pirates
-object.5.22.0.sign.text   c03fcdadc9152590   Au nord s'étend la belle ville d'Elysium.
+map.name                  ae36c856d1f487d8   ae36c856d1f487d8   L'Archipel des Pirates
+object.5.22.0.sign.text   c03fcdadc9152590   c03fcdadc9152590   Au nord s'étend la belle ville d'Elysium.
 language   de
 ...
-code                      mark of the original: 64-bit FNV-1a of its bytes
 ```
+
+The `map` line gives the original language and code page. A translation
+line contains the field code, two 64-bit FNV-1a fingerprints and the
+translation. The first fingerprint covers the original bytes in the file
+up to the first NUL. The second covers the UTF-8 text that the game
+keeps. A hero name contributes its first twelve characters. The same bytes
+in a map title contribute the whole title.
+
+The catalog tools compute both when they have the source map. The game
+checks the first against the map file to flag stale translations and uses
+the second to look up text during play or after loading a save. Neither
+operation needs to guess an encoding. Regenerate earlier catalogs from
+the original map and translations.
 
 In a scenario the section follows the map's data in the same gzip stream. A
 campaign is a chain of gzip streams, and the section is one more at its end,
@@ -141,47 +154,48 @@ because the sizes in the campaign's header count from its start:
    Isles.h3c    | gzip: header | gzip: map A | gzip: map B | gzip: catalog, footer |
 
    footer, 20 bytes at the end of the last stream:
-      catalog size:u32   CRC-32 of the catalog:u32   version:u32 = 1   "H3MTEXTS"
+      catalog size:u32   CRC-32 of the catalog:u32   version:u32 = 2   "H3MTEXTS"
 ```
 
-The original programs read a map to its last event and a campaign by its sizes,
-and never look further. Tried on a map and a campaign with nine languages:
-
-| Program of Complete 4.0 | |
-| --- | --- |
-| `HEROES3.EXE` | starts the map, shows its messages, a sign and an event, ends turns, saves, and loads the save after a restart; lists and starts the campaign. The port loads that save and shows its texts in the player's language |
-| `h3maped.exe` | opens the map; the file it saves has no section |
-| `h3ccmped.exe` | opens the campaign |
+The original programs read a map to its last event and a campaign by
+its sizes. The original editors discard an embedded section when saving.
+The game writes version 43 saves with UTF-8 text.
 
 ## The code page of a map
 
-A map says nowhere in which code page its author wrote. The game takes, in this
-order:
+New map and campaign text is UTF-8. Only the map and campaign readers in
+the game and both editors take a [TextImport](../src/TextImport/MapFile.cpp)
+importer. They read the field's byte count before converting its contents.
+The [catalog reader](../src/MapText/MapFile.cpp) and save readers read UTF-8
+directly.
 
-1. the page that the map's section or `NAME.lang` names;
-2. the page the player chose. Under the title of a scenario whose text
-   has letters outside ASCII, a button shows the page with some of its letters
-   (`1251  Абв`); each press shows the next one. The choice is kept for the
-   file's name, in the settings under `MapCodePages`;
-3. the page that the letters point to ([codepage.cpp](../src/ResourceManager/codepage.cpp)):
-   the character pairs of a Chinese page, runs of Cyrillic letters, the
-   letters that only Polish or only Czech has, or those of Western Europe;
-4. otherwise the page of the selected language, and the button has a question
-   mark: `1252  Äéñ ?`.
+A declaration or a player's choice covers the entire file. For example,
+the bytes `C4 A7` mean 魔 on page 936, even though they also spell ħ in
+UTF-8. In automatic mode each valid UTF-8 field passes through unchanged,
+even in a mixed file. The importer chooses the source in this order.
 
-The [editors](editors.md#other-languages) take the same page
-([mapcodepage.h](../include/Game/mapcodepage.h)), but for step 4 that of the
-system's language.
+1. The map's embedded catalog or adjacent `NAME.lang` can declare the
+   original encoding. `65001` means UTF-8.
+2. The new game scenario list offers a button for ambiguous maps. Each
+   press cycles the choice, refreshes the header and repeats the selection
+   for all players. The choice is kept by map filename. The save and load
+   lists never offer this button.
+3. [Encoding.cpp](../src/TextImport/Encoding.cpp) looks for Chinese
+   character pairs, runs of Cyrillic letters, and distinctive letters of
+   Central and Western European languages.
+4. The system language supplies the default when there is too little
+   evidence. A question mark on the button indicates this case.
 
-The log says which page a map got and why, for 3 and 4: `code page 1251: 537 of
-546 letters stand beside another`. On 1,114 maps of eight releases no page was
-wrong; 31 with one or two such letters were left open.
+The importer supports the Western, Central European, Cyrillic and Chinese
+releases (1252, 1250, 1251, 936 and 950). It logs automatic choices. An
+unreadable character becomes U+FFFD. Conversion is independent of the
+installed language packs and of a later language switch.
 
-A letter that the selected language's fonts lack is drawn with those of an
-installed language that has it. `letters=` of each pack lists what its fonts
-draw, as Polish and Czech share a code page but not a set of letters. In the
-game's strings such a letter is a byte 0x11 to 0x15 for the page and then
-its one or two bytes ([charset.h](../include/ResourceManager/charset.h)).
+A catalog identifies an original by the fingerprint of its bytes on disk.
+The importer pairs that fingerprint with the one of the decoded field. The
+game can therefore look up a translation using only its UTF-8 original.
+When an editor rewrites an old field as UTF-8, its on-disk fingerprint
+changes. Extract the catalog again after saving the file.
 
 ## The game's own maps
 

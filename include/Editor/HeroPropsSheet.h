@@ -9,6 +9,8 @@
 #ifndef HOMM3_EDITOR_HEROPROPSSHEET_H
 #define HOMM3_EDITOR_HEROPROPSSHEET_H
 
+#include "Platform/Utf8.h"
+
 #include <memory>
 
 #include "fixed_ints.h"
@@ -24,7 +26,7 @@ class THeroPropsSpellsPage;
 
 class THeroPropsSheet : public dialogs::Sheet, private THeroPropsCreaturesPageParentSheet {
 public:
-    THeroPropsSheet(const std::string& caption, const TGameMap& oldMap, bool bSecondLayer, u32 objID);
+    THeroPropsSheet(const utf8::Text& caption, const TGameMap& oldMap, bool bSecondLayer, u32 objID);
     virtual ~THeroPropsSheet();
 
     bool wasModified() const;

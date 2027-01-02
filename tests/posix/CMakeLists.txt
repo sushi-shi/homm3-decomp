@@ -147,6 +147,13 @@ add_test(NAME redraw
           -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
 set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
 
+# The first installed campaign supplies the map. This exercises the live
+# header reader and keyboard independently of the optional language packs.
+add_test(NAME utf8
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/utf8.py"
+          "$<TARGET_FILE:Heroes3>" "${HOMM3_DATA}")
+set_tests_properties(utf8 PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped
 # without packs.

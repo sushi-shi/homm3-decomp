@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 #include "Platform/Rect.h"
 
@@ -29,7 +30,7 @@ inline void type_university_skill_button::set_skill(
 
 type_university_skill_button::type_university_skill_button(
     i32 _x, i32 _y, i32 _width, i32 _height, i32 new_id,
-    const char* _image, TSecondarySkill new_skill)
+    utf8::View _image, TSecondarySkill new_skill)
     : iconWidget(_x, _y, _width, _height, new_id, _image,
                  new_skill * kNumMasteries, 0, false, 0, ICON_WIDGET)
 {
@@ -208,9 +209,9 @@ type_university_window::type_university_window(
     Widgets.push_back(resourceIcon);
     purchase_widgets.push_back(resourceIcon);
 
-    sprintf(gText, "%d", TUITION);
+    utf8::Text text = utf8::Text::number(TUITION);
     new_widget = new textWidget(
-        196, 259, 69, 17, gText, "smalfont.fnt", font::PRIMARY,
+        196, 259, 69, 17, text, "smalfont.fnt", font::PRIMARY,
         widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
@@ -255,7 +256,7 @@ type_university_window::type_university_window(
 
 void type_university_window::update_skill_button(type_university_skill& skill)
 {
-    std::string help_text;
+    utf8::Text help_text;
 
     if (current_hero->SSLevel[skill.m_skill] > eMasteryNone) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL];
@@ -271,7 +272,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
         skill.m_topBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
         skill.m_bottomBar->SetIconFrame(SKILL_BAR_UNAVAILABLE);
     } else {
-        help_text = format_string((*GameText)[GENERAL_TEXT_UNIVERSITY_COST_FORMAT], gSecondarySkillLevels[0],
+        help_text = language::FormatText((*GameText)[GENERAL_TEXT_UNIVERSITY_COST_FORMAT], gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
             skill.m_topBar->SetIconFrame(SKILL_BAR_AVAILABLE);
@@ -279,7 +280,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
             skill.m_bottomBar->SetIconFrame(SKILL_BAR_AVAILABLE);
     }
     skill.m_button->SetIconFrame((skill.m_skill + 1) * kNumMasteries);
-    skill.m_button->set_help_text(help_text.c_str(), NULL, true);
+    skill.m_button->set_help_text(help_text, NULL, true);
 }
 
 void type_university_window::set_selection_mode()
@@ -305,7 +306,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
 {
     // Never read.
     // The purchase button takes its help text from new_text below.
-    std::string help_text;
+    utf8::Text help_text;
     u32 i;
 
     if (current_hero->SSLevel[skill] > eMasteryNone) {
@@ -330,17 +331,17 @@ void type_university_window::skill_click(TSecondarySkill skill)
     for (i = 0; i < purchase_widgets.size(); i++)
         purchase_widgets[i]->show();
 
-    std::string new_text;
-    const char* skillName = akSSkillTraits[skill].m_name;
+    utf8::Text new_text;
+    utf8::View skillName = akSSkillTraits[skill].m_name;
 
-    new_text = format_string((*GameText)[GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT], gSecondarySkillLevels[0],
+    new_text = language::FormatText((*GameText)[GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT], gSecondarySkillLevels[0],
                              skillName, TUITION);
     selected_skill.m_skill = skill;
     selected_skill.m_button->set_skill(skill, true);
     selected_skill.m_textWidget->SetText(skillName);
-    purchase_text_widget->SetText(new_text.c_str());
-    new_text = format_string((*GameText)[GENERAL_TEXT_PURCHASE_FORMAT], skillName);
-    purchase_button->set_help_text(new_text.c_str(), NULL, true);
+    purchase_text_widget->SetText(new_text);
+    new_text = language::FormatText((*GameText)[GENERAL_TEXT_PURCHASE_FORMAT], skillName);
+    purchase_button->set_help_text(new_text, NULL, true);
     update_skill_button(selected_skill);
     purchase_button->enable(
         current_hero->get_player()->resources[GOLD] >= TUITION);
@@ -359,7 +360,7 @@ i32 type_university_window::WindowHandler(message& msg)
 
 void type_university_window::handle_widget_hover(widget* current_widget)
 {
-    const char* helpText = current_widget->get_help_text();
+    utf8::View helpText = current_widget->get_help_text();
     if (!helpText)
         rollover_widget->SetText("");
     else
@@ -405,15 +406,15 @@ i32 type_university_window::exit_click(message& msg)
 i32 type_university_window::purchase_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        std::string result;
+        utf8::Text result;
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
         i32 skill = window->selected_skill.m_skill;
-        const char* skillName = akSSkillTraits[skill].m_name;
-        result = format_string(
+        utf8::View skillName = akSSkillTraits[skill].m_name;
+        result = language::FormatText(
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
-        NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
+        NormalDialog(result, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                      RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
         return MESSAGE_DISPATCH_CONSUME;
     }

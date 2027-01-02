@@ -4,6 +4,8 @@
 // artifact is a short from map version 21, written for Armageddon's Blade
 // on.
 #include "Editor/common.h"
+#include "Editor/StringUtil.h"
+#include "Platform/Utf8.h"
 #include "terrain.h"
 
 #include <assert.h>
@@ -41,10 +43,10 @@ TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, i32 versio
         fill(_m_resourceQuantities.begin(), _m_resourceQuantities.end(), 0u);
         _m_artifact = eArtifactNone;
     } else {
-        std::string message;
+        utf8::Text message;
         *pIStream >> message;
-        if (version <= akMapFileVersion[GAME_VERSION_ROE] && message.size() > s_kMaxMessageLen)
-            message.erase(s_kMaxMessageLen);
+        if (version <= akMapFileVersion[GAME_VERSION_ROE])
+            message.truncate(s_kMaxMessageLen);
         setMessage(message);
         for (u32 type = 0; type < kNumGameResourceTypes; ++type) {
             i32 resourceQuantity;
@@ -86,7 +88,7 @@ void TMonster::setDisposition(TDisposition newDisposition)
 
 // Only the messages of a Restoration of Erathia map are limited to
 // s_kMaxMessageLen; its readers and the dialog see to that.
-void TMonster::setMessage(const std::string& newMessage)
+void TMonster::setMessage(const utf8::Text& newMessage)
 {
     _m_message = newMessage;
 }
@@ -107,14 +109,14 @@ void TMonster::setResourceQuantity(TGameResourceType type, u32 newQuantity)
 void TMonster::importText(std::istream* pIStream, EGameVersion version)
 {
     assert(pIStream != NULL);
-    std::string line;
+    utf8::Text line;
     getline(*pIStream, line);
-    if (line != std::string(kMessageStr) + ':')
+    if (line != utf8::Text(kMessageStr) + ":")
         throw TImportTextFailure();
     getline(*pIStream, line);
-    replace(line.begin(), line.end(), '\t', '\n');
-    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
-        line.erase(s_kMaxMessageLen);
+    replaceAll(line, "\t", "\n");
+    if (version == GAME_VERSION_ROE)
+        line.truncate(s_kMaxMessageLen);
     setMessage(line);
 }
 
@@ -136,7 +138,7 @@ void TMonster::write(TRawOStream* pOStream, i32 version) const
     assert(pOStream != NULL);
     TLinkableObject::write(pOStream, version);
     *pOStream << static_cast<i16>(_m_quantity) << static_cast<i8>(_m_disposition);
-    if (_m_message == std::string() && _m_resourceQuantities == TArray<u32, kNumGameResourceTypes>(0)
+    if (_m_message == utf8::Text() && _m_resourceQuantities == TArray<u32, kNumGameResourceTypes>(0)
         && _m_artifact == eArtifactNone) {
         *pOStream << static_cast<i8>(0);
     } else {
@@ -154,7 +156,7 @@ void TMonster::write(TRawOStream* pOStream, i32 version) const
     *pOStream << aReserved;
 }
 
-std::string TMonster::getTypeName() const
+utf8::Text TMonster::getTypeName() const
 {
     if (getType() == MONSTER)
         return akCreatureTypeTraits[getCreatureType()].m_name;
@@ -164,7 +166,7 @@ std::string TMonster::getTypeName() const
 void TMonster::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
-    std::string message = getMessage();
-    replace(message.begin(), message.end(), '\n', '\t');
+    utf8::Text message = getMessage();
+    replaceAll(message, "\n", "\t");
     *pOStream << kMessageStr << ':' << '\n' << message << '\n';
 }

@@ -348,7 +348,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, i32 version)
     if (version >= MAP_FORMAT_CUSTOM_HEROES) {
         u32 numCustomHeroes = readValue<u8>(stream);
         for (u32 i = 0; i < numCustomHeroes; i++) {
-            std::string name;
+            utf8::Text name;
             TPlayerMask availability;
             i32 heroID = readValue<u8>(stream);
             i32 portraitID = readValue<u8>(stream);

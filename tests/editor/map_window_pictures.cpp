@@ -117,7 +117,7 @@ i32 walk(Session& session, const T16bppBitmap& expected, const std::string& name
 // What is on SDL's screen is the window's picture, dot for dot.
 void checkScreen(Session& session, dialogs::WindowPainter& painter)
 {
-    const std::string path = platform::systemPathOf("screen.png");
+    const auto path = platform::systemPathOf("screen.png");
     check(painter.savePicture(path), "a picture of the screen");
     SDL_Surface* loaded = SDL_LoadPNG(path.c_str());
     SDL_Surface* screen = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_ABGR8888);

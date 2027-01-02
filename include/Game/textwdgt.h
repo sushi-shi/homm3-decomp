@@ -1,7 +1,7 @@
 #ifndef HOMM3_TEXTWDGT_H
 #define HOMM3_TEXTWDGT_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -13,20 +13,20 @@
 class textWidget : public widget {
 public:
     textWidget();
-    std::string Text;
+    utf8::Text Text;
     font* Font;
     font::TColor Color;
     i32 BackColor;
     u32 Justify;
     textWidget(i32 textWidgetX, i32 textWidgetY,
                i32 textWidgetWidth, i32 textWidgetHeight,
-               const char* textString, const char* textFontName,
+               utf8::View textString, utf8::View textFontName,
                font::TColor color, i32 textWidgetId,
                u32 justify, i32 back_color = 0,
                i32 textWidgetStyle = widget::TEXT_WIDGET);
     virtual ~textWidget();
     void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style,
-                    const char* _text, const char* _font, font::TColor _color,
+                    utf8::View _text, utf8::View _font, font::TColor _color,
                     u32 _justify);
     virtual i32 Main(message& msg);
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
@@ -38,11 +38,11 @@ public:
 
     void SetBackColor(i32 new_color);
 
-    virtual void SetText(const char* new_text) { Text = new_text; }
+    virtual void SetText(utf8::View new_text) { Text = new_text; }
 
     void SetJustification(u32 justify);
 
-    const char* GetText() { return Text.c_str(); }
+    utf8::View GetText() { return Text; }
 };
 
 inline void textWidget::SetColor(font::TColor new_color)
@@ -55,8 +55,8 @@ class CSprite;
 class iconBackedTextWidget : public textWidget {
 public:
     iconBackedTextWidget();
-    iconBackedTextWidget(i32 x, i32 y, i32 w, i32 h, const char* text,
-                         const char* font, const char* back,
+    iconBackedTextWidget(i32 x, i32 y, i32 w, i32 h, utf8::View text,
+                         utf8::View font, utf8::View back,
                          font::TColor color, i32 id, u32 justify,
                          i32 style);
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
@@ -76,8 +76,8 @@ class Bitmap16Bit;
 class bitmapBackedTextWidget : public textWidget {
 public:
     bitmapBackedTextWidget();
-    bitmapBackedTextWidget(i32 x, i32 y, i32 w, i32 h, const char* text,
-                           const char* font, const char* back,
+    bitmapBackedTextWidget(i32 x, i32 y, i32 w, i32 h, utf8::View text,
+                           utf8::View font, utf8::View back,
                            font::TColor color, i32 id, u32 justify,
                            i32 style);
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;

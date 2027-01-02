@@ -37,14 +37,14 @@ public:
     //     |  123    |   ->   | 2 |   turned up around the area's middle
     //     +---------+        | 1 |
     //                        +---+
-    void text(const Rect& rect, const std::string& text, u32 color, Turn turn) override
+    void text(const Rect& rect, const utf8::Text& text, u32 color, Turn turn) override
     {
         const Area area = placed(rect, m_origin);
         ImDrawList* list = ImGui::GetWindowDrawList();
         ImGui::PushClipRect(area.from, area.to, true);
         // A text that is too long is cut off at both ends.
         const ImVec2 middle((area.from.x + area.to.x) / 2, (area.from.y + area.to.y) / 2);
-        const float width = widthOf(toUtf8(text)) / 2 + 1;
+        const float width = widthOf(text) / 2 + 1;
         const float height = scaled(kFontHeight) / 2;
         if (turn == Turn::None) {
             drawLine({ { middle.x - width, middle.y - height }, { middle.x + width, middle.y + height } }, text, { color, 0.5f });
@@ -52,10 +52,9 @@ public:
             // The font leaves out the letters beyond a clip rectangle, and it
             // draws them where they are before the turn.
             const ImVec4 everywhere(-FLT_MAX, -FLT_MAX, FLT_MAX, FLT_MAX);
-            const std::string letters = toUtf8(text);
             const i32 first = list->VtxBuffer.Size;
             ImGui::GetFont()->RenderText(list, ImGui::GetFontSize(), { middle.x - width + 1, middle.y - height }, color,
-                                         everywhere, letters.data(), letters.data() + letters.size());
+                                         everywhere, text.c_str(), text.c_str() + text.size());
             for (i32 vertex = first; vertex < list->VtxBuffer.Size; ++vertex) {
                 ImVec2& place = list->VtxBuffer[vertex].pos;
                 place = { middle.x + (place.y - middle.y), middle.y - (place.x - middle.x) };
@@ -166,7 +165,7 @@ void ControlPainter::watchPointer(Canvas& canvas, const Area& client)
     // The pointer that a canvas has captured may have gone down elsewhere.
     const bool over = ImGui::IsItemHovered(captured ? ImGuiHoveredFlags_AllowWhenBlockedByActiveItem : ImGuiHoveredFlags_None);
     if (over && !canvas.tip().empty())
-        ImGui::SetItemTooltip("%s", toUtf8(canvas.tip()).c_str());
+        ImGui::SetItemTooltip("%s", canvas.tip().c_str());
     if (captured || (over && !desktop.captured()))
         m_cursor = &canvas.cursor();
 

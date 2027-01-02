@@ -1,6 +1,7 @@
 #ifndef HOMM3_CREATURETYPE_H
 #define HOMM3_CREATURETYPE_H
 
+#include "Platform/Utf8.h"
 #include <assert.h>
 
 #include "fixed_ints.h"
@@ -41,7 +42,7 @@ inline i32 classifyTownAlignment(TTownType townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(TCreatureType type, i32 count = CREATURE_NAME_PLURAL)
+inline utf8::View GetArmyName(TCreatureType type, i32 count = CREATURE_NAME_PLURAL)
 {
 #if HOMM3_FIX_BUGS
     if (type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)

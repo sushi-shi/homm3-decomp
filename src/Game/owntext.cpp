@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -5,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "Platform/Utf8.h"
 #include "owntext.h"
 
 #include "charset.h"
@@ -25,33 +27,33 @@ namespace language {
 namespace owntext {
 
 struct TRow {
-    std::vector<std::string> cells;
+    std::vector<utf8::Text> cells;
 };
 typedef std::vector<TRow> TRows;
 
 // The cells as the game's own reader makes them, of one language's file.
 const TRows& rowsOf(i32 language, const TTable& table)
 {
-    static std::map<std::string, TRows*> read;
+    static std::map<utf8::Text, TRows*> read;
     TRows*& rows = read[Code(language) + "\n" + table.file];
     if (rows)
         return *rows;
     rows = new TRows;
-    std::string data;
-    std::string archive = FileOf(language, "lang.lod");
+    utf8::Text data;
+    utf8::Text archive = FileOf(language, "lang.lod");
     // A pack leaves a file out that is the English one.
-    if ((archive.empty() || !ResourceManager::ReadTextOf(archive.c_str(), table.file, data))
+    if ((archive.empty() || !ResourceManager::ReadTextOf(archive, table.file, data))
             && !ResourceManager::ReadTextOf(NULL, table.file, data))
         return *rows;
     i32 i;
     if (table.column == NO_COLUMN) {
-        TTextResource text(table.file, data.size(), data.data());
+        TTextResource text(table.file, data);
         for (i = 0; i < text.GetNumberOfStrings(); ++i) {
             rows->push_back(TRow());
             rows->back().cells.push_back(text.GetText(i));
         }
     } else {
-        TSpreadsheetResource sheet(table.file, data.size(), data.data());
+        TSpreadsheetResource sheet(table.file, data);
         for (i = 0; i < sheet.GetNumberOfRows(); ++i) {
             rows->push_back(TRow());
             for (i32 j = 0; j < sheet.GetNumberOfColumns(i); ++j)
@@ -61,9 +63,9 @@ const TRows& rowsOf(i32 language, const TTable& table)
     return *rows;
 }
 
-const std::string& cellOf(i32 language, const TTable& table, i32 row)
+const utf8::Text& cellOf(i32 language, const TTable& table, i32 row)
 {
-    static const std::string none;
+    static const utf8::Text none;
     const TRows& rows = rowsOf(language, table);
     u32 column = table.column == NO_COLUMN ? 0 : table.column;
     if (row < 0 || row >= static_cast<i32>(rows.size()) || column >= rows[row].cells.size())
@@ -81,75 +83,37 @@ i32 languageAt(i32 place)
     return place <= current ? place - 1 : place;
 }
 
-// A copy that was cut may have lost the first byte of a character too.
-bool isCopy(const std::string& saved, const std::string& own, u32 kept)
+// A fixed-width copy ends at the last complete character that fits.
+bool isCopy(const utf8::Text& saved, const utf8::Text& own, u32 kept)
 {
     if (saved == own)
         return !own.empty();
-    return kept && own.size() > kept && saved.size() + 1 >= kept && saved.size() <= kept
-        && own.compare(0, saved.size(), saved) == 0;
+    return kept && own.size() > kept && saved.size() == utf8::fit(own.bytes(), kept)
+        && utf8::View(own).startsWith(saved);
 }
 
-struct TPiece {
-    std::string literal;    // before the conversion
-    i32 argument;           // from 0; -1 after the last conversion
-};
-
-// "The %s has 10%% of %2$d" is [("The ", 0), (" has 10% of ", 1), ("", -1)].
-std::vector<TPiece> piecesOf(const std::string& format)
-{
-    std::vector<TPiece> pieces;
-    TPiece piece;
-    i32 next = 0;
-    u32 i = 0;
-    while (i < format.size()) {
-        if (format[i] != '%') {
-            piece.literal += format[i++];
-            continue;
-        }
-        ++i;
-        if (i < format.size() && format[i] == '%') {
-            piece.literal += format[i++];
-            continue;
-        }
-        u32 digits = i;
-        while (digits < format.size() && format[digits] >= '0' && format[digits] <= '9')
-            ++digits;
-        piece.argument = digits > i && digits < format.size() && format[digits] == '$'
-            ? atoi(format.c_str() + i) - 1 : next++;
-        while (i < format.size() && !strchr("disuxXc", format[i]))
-            ++i;
-        ++i;
-        pieces.push_back(piece);
-        piece.literal.erase();
-    }
-    piece.argument = -1;
-    pieces.push_back(piece);
-    return pieces;
-}
-
-bool isMadeWith(const std::string& text, const std::string& format,
-                std::vector<std::string>* arguments)
+bool isMadeWith(const utf8::Text& text, const utf8::Text& format,
+                std::vector<utf8::Text>* arguments)
 {
     if (format.empty())
         return false;
-    std::vector<TPiece> pieces = piecesOf(format);
-    std::vector<std::string> found;
-    std::string::size_type at = pieces[0].literal.size();
-    if (text.compare(0, at, pieces[0].literal) != 0)
+    const auto pieces = formatPieces(format);
+    std::vector<utf8::Text> found;
+    size_t at = pieces[0].literal.size();
+    if (!utf8::View(text).startsWith(pieces[0].literal))
         return false;
     for (u32 i = 1; i < pieces.size(); ++i) {
-        const std::string& literal = pieces[i].literal;
-        std::string::size_type end;
+        const utf8::Text& literal = pieces[i].literal;
+        size_t end;
         if (pieces[i].argument >= 0) {
             end = text.find(literal, at);
-            if (end == std::string::npos)
+            if (end == utf8::Text::npos)
                 return false;
         } else {
             if (text.size() < at + literal.size())
                 return false;
             end = text.size() - literal.size();
-            if (text.compare(end, literal.size(), literal) != 0)
+            if (utf8::View(text).suffix(end) != literal)
                 return false;
         }
         u32 argument = pieces[i - 1].argument;
@@ -169,9 +133,9 @@ bool isMadeWith(const std::string& text, const std::string& format,
 
 using namespace owntext;
 
-i32 RowOf(const char* text, const TTable& table, i32 first, i32 last, u32 kept)
+i32 RowOf(utf8::View text, const TTable& table, i32 first, i32 last, u32 kept)
 {
-    std::string saved = text;
+    utf8::Text saved = text;
     if (saved.empty())
         return -1;
     for (i32 place = 0; place < Count(); ++place)
@@ -181,10 +145,10 @@ i32 RowOf(const char* text, const TTable& table, i32 first, i32 last, u32 kept)
     return -1;
 }
 
-bool MadeWith(const char* text, const TTable& table, i32 row,
-              std::vector<std::string>* arguments, bool* inSelected)
+bool MadeWith(utf8::View text, const TTable& table, i32 row,
+              std::vector<utf8::Text>* arguments, bool* inSelected)
 {
-    std::string saved = text;
+    utf8::Text saved = text;
     for (i32 place = 0; !saved.empty() && place < Count(); ++place) {
         if (isMadeWith(saved, cellOf(languageAt(place), table, row), arguments)) {
             if (inSelected)
@@ -195,35 +159,35 @@ bool MadeWith(const char* text, const TTable& table, i32 row,
     return false;
 }
 
-bool IsMessage(const char* text, const char* code)
+bool IsMessage(utf8::View text, utf8::View code)
 {
-    for (i32 language = 0; *text && language < Count(); ++language)
+    for (i32 language = 0; !text.empty() && language < Count(); ++language)
         if (compareIgnoringCase(text, MessageOf(language, code)) == 0)
             return true;
     return false;
 }
 
-bool MadeWithMessage(const char* text, const char* code, std::vector<std::string>& arguments)
+bool MadeWithMessage(utf8::View text, utf8::View code, std::vector<utf8::Text>& arguments)
 {
-    std::string saved = text;
+    utf8::Text saved = text;
     for (i32 place = 0; !saved.empty() && place < Count(); ++place)
         if (isMadeWith(saved, MessageOf(languageAt(place), code), &arguments))
             return true;
     return false;
 }
 
-const char* HeroName(const char* name, i32 id, const TMapOfText& from)
+utf8::View HeroName(utf8::View name, i32 id, const TMapOfText& from)
 {
-    const char* translated = Translated(name, MAP_TEXT_HERO_NAME, from);
-    const char* shown = translated ? translated : name;
+    utf8::View translated = Translated(name, MAP_TEXT_HERO_NAME, from);
+    utf8::View shown = translated ? translated : name;
     const TTable table = { "hotraits.txt", 0 };
     const i32 row = id + kFirstHeroTraitsRow;
-    if (id >= 0 && id < kNumHeroes && RowOf(shown, table, row, row, kMaxHeroNameLength) >= 0)
+    if (id >= 0 && id < kNumHeroes && RowOf(shown, table, row, row) >= 0)
         return akHeroTraits[id].m_name;
     return translated ? translated : Shown(name, MAP_TEXT_HERO_NAME, from);
 }
 
-const char* TownName(const char* name, i32 townType)
+utf8::View TownName(utf8::View name, i32 townType)
 {
     // The names of the town's own type first: one name is in two types, and a
     // type whose names are all in use takes those of another.
@@ -237,54 +201,46 @@ const char* TownName(const char* name, i32 townType)
     return row < 0 ? NULL : gTownNames[row / TOWN_NAMES_PER_FACTION][row % TOWN_NAMES_PER_FACTION];
 }
 
-bool IsDefaultPlayerName(const char* name, bool human)
+bool IsDefaultPlayerName(utf8::View name, bool human)
 {
     const TTable texts = { "genrltxt.txt", NO_COLUMN };
     const i32 row = GENERAL_TEXT_DEFAULT_PLAYER_NAME;
     return human ? IsMessage(name, "player.default_name") : RowOf(name, texts, row, row) >= 0;
 }
 
-const char* PlayerName(const char* name, bool human)
+utf8::View PlayerName(utf8::View name, bool human)
 {
     if (!IsDefaultPlayerName(name, human))
         return name;
     return human ? Tr("player.default_name") : (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME];
 }
 
-const char* ColorName(i32 color)
+utf8::View ColorName(i32 color)
 {
-    static std::string names[kNumPlayers];
-    names[color] = gColors[color];
-    names[color][0] = toupper(names[color][0]);
-    return names[color].c_str();
+    return gColors[color];
 }
 
-bool IsColorName(const char* name, i32 color)
+bool IsColorName(utf8::View name, i32 color)
 {
     const TTable colors = { "plcolors.txt", NO_COLUMN };
-    std::string lower = name;
-    if (lower.empty())
-        return false;
-    if (lower[0] >= 'A' && lower[0] <= 'Z')
-        lower[0] += 'a' - 'A';
     return RowOf(name, colors, color, color) >= 0
-        || RowOf(lower.c_str(), colors, color, color) >= 0;
+        || RowOf(utf8::Text::lowerAscii(name), colors, color, color) >= 0;
 }
 
 namespace owntext {
 
 // Whether text goes on at at with this message, which at then is behind.
-bool passes(const std::string& text, std::string::size_type& at, const char* message)
+bool passes(const utf8::Text& text, size_t& at, utf8::View message)
 {
-    const u32 length = strlen(message);
-    if (!length || text.compare(at, length, message) != 0)
+    const u32 length = message.size();
+    if (!length || !utf8::View(text).suffix(at).startsWith(message))
         return false;
     at += length;
     return true;
 }
 
-bool passesOneOf(const std::string& text, std::string::size_type& at, i32 language,
-                 const char* const codes[], i32 count, std::string& result)
+bool passesOneOf(const utf8::Text& text, size_t& at, i32 language,
+                 const utf8::View codes[], i32 count, utf8::Text& result)
 {
     for (i32 i = 0; i < count; ++i) {
         if (passes(text, at, MessageOf(language, codes[i]))) {
@@ -295,22 +251,22 @@ bool passesOneOf(const std::string& text, std::string::size_type& at, i32 langua
     return false;
 }
 
-const char* const kEditions[] = {
+const utf8::View kEditions[] = {
     HOMM3_CODE("random_map.edition.original"),
     HOMM3_CODE("random_map.edition.first_expansion"),
     HOMM3_CODE("random_map.edition.second_expansion")
 };
-const char* const kWaters[] = {
+const utf8::View kWaters[] = {
     HOMM3_CODE("random_map.water.none"), HOMM3_CODE("random_map.water.normal"),
     HOMM3_CODE("random_map.water.islands")
 };
-const char* const kColors[] = {
+const utf8::View kColors[] = {
     HOMM3_CODE("random_map.color.red"), HOMM3_CODE("random_map.color.blue"),
     HOMM3_CODE("random_map.color.tan"), HOMM3_CODE("random_map.color.green"),
     HOMM3_CODE("random_map.color.orange"), HOMM3_CODE("random_map.color.purple"),
     HOMM3_CODE("random_map.color.teal"), HOMM3_CODE("random_map.color.pink")
 };
-const char* const kTowns[] = {
+const utf8::View kTowns[] = {
     HOMM3_CODE("random_map.town.castle"), HOMM3_CODE("random_map.town.rampart"),
     HOMM3_CODE("random_map.town.tower"), HOMM3_CODE("random_map.town.inferno"),
     HOMM3_CODE("random_map.town.necropolis"), HOMM3_CODE("random_map.town.dungeon"),
@@ -329,31 +285,31 @@ enum {
 //
 // A map header keeps only its beginning, so the end may be missing; what is left
 // of a cut part is dropped.
-bool describe(const std::string& text, i32 language, std::string& result)
+bool describe(const utf8::Text& text, i32 language, utf8::Text& result)
 {
-    std::vector<std::string> arguments;
+    std::vector<utf8::Text> arguments;
     if (!isMadeWith(text, MessageOf(language, "random_map.description"), &arguments)
             || arguments.size() != DESCRIPTION_ARGUMENTS)
         return false;
-    std::string water;
-    std::string::size_type at = 0;
+    utf8::Text water;
+    size_t at = 0;
     if (!passesOneOf(arguments[WATER], at, language, kWaters, 3, water))
         return false;
-    result = format_string(Tr("random_map.description"), arguments[TEMPLATE].c_str(),
-                           atol(arguments[SEED].c_str()), atoi(arguments[SIZE].c_str()),
-                           atoi(arguments[LEVELS].c_str()), atoi(arguments[HUMANS].c_str()),
-                           atoi(arguments[COMPUTERS].c_str()), water.c_str(),
-                           atoi(arguments[MONSTERS_AND_REST].c_str()));
-    const std::string& rest = arguments[MONSTERS_AND_REST];
+    result = language::FormatText(Tr("random_map.description"), arguments[TEMPLATE],
+                           std::atol(arguments[SEED].c_str()), utf8::integer(arguments[SIZE]),
+                           utf8::integer(arguments[LEVELS]), utf8::integer(arguments[HUMANS]),
+                           utf8::integer(arguments[COMPUTERS]), water,
+                           utf8::integer(arguments[MONSTERS_AND_REST]));
+    const utf8::Text& rest = arguments[MONSTERS_AND_REST];
     at = 0;
-    while (at < rest.size() && ((rest[at] >= '0' && rest[at] <= '9') || rest[at] == '-'))
+    while (at < rest.size() && ((rest.bytes()[at] >= '0' && rest.bytes()[at] <= '9') || rest.bytes()[at] == '-'))
         ++at;
     if (at == 0)
         return false;
     if (at < rest.size())
         passesOneOf(rest, at, language, kEditions, 3, result);
     while (at < rest.size()) {
-        std::string part;
+        utf8::Text part;
         if (!passes(rest, at, ", ") || !passesOneOf(rest, at, language, kColors, 8, part))
             break;
         if (passes(rest, at, MessageOf(language, "random_map.player_is_human"))) {
@@ -367,20 +323,20 @@ bool describe(const std::string& text, i32 language, std::string& result)
         }
         result += ", " + part;
     }
-    return at == rest.size() || text.size() >= kKeptMapDescription;
+    return at == rest.size();
 }
 
 }
 
-const char* RandomMapText(const char* text)
+utf8::View RandomMapText(utf8::View text)
 {
     // The screens keep the pointer.
-    static std::map<std::string, std::string> found;
-    if (!*text)
+    static std::map<utf8::Text, utf8::Text> found;
+    if (text.empty())
         return NULL;
-    std::string& result = found[Code(Current()) + "\n" + text];
+    utf8::Text& result = found[Code(Current()) + "\n" + text];
     if (result.empty()) {
-        std::vector<std::string> none;
+        std::vector<utf8::Text> none;
         result = text;
         if (MadeWithMessage(text, "random_map.name", none))
             result = Tr("random_map.name");
@@ -389,19 +345,19 @@ const char* RandomMapText(const char* text)
                 if (describe(text, languageAt(place), result))
                     break;
     }
-    return result == text ? NULL : result.c_str();
+    return result == text ? utf8::View() : utf8::View(result);
 }
 
 namespace owntext {
 
 // The leading player, by the name of that day in a saved rumour.
-std::string leader(const std::string& name)
+utf8::Text leader(const utf8::Text& name)
 {
     for (i32 i = 0; i < kNumPlayers; ++i) {
         const playerData& player = gpGame->player[i];
         if (name == player.cName)
             return player.get_shown_name();
-        if (!player.has_typed_name() && IsColorName(name.c_str(), player.color))
+        if (!player.has_typed_name() && IsColorName(name, player.color))
             return ColorName(player.color);
     }
     return name;
@@ -409,24 +365,24 @@ std::string leader(const std::string& name)
 
 }
 
-std::string Rumour(const char* text)
+utf8::Text Rumour(utf8::View text)
 {
     i32 i;
     for (i = 0; i < static_cast<i32>(gpGame->MapRumours.size()); ++i)
         if (gpGame->MapRumours[i].RumourText.original() == text)
-            return std::string();
+            return utf8::Text();
     const TTable stock = { "randtvrn.txt", NO_COLUMN };
     const TTable formats = { "genrltxt.txt", NO_COLUMN };
     const TTable words = { "arraytxt.txt", NO_COLUMN };
     const i32 row = RowOf(text, stock, 0, RANDOM_TAVERN_RUMOUR_COUNT - 1);
     if (row >= 0)
         return cRandomTavernText[row];
-    std::vector<std::string> arguments;
+    std::vector<utf8::Text> arguments;
     for (i = 0; i < 4; ++i) {
         const i32 format = GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + i;
         if (MadeWith(text, formats, format, &arguments) && arguments.size() == 1
                 && !arguments[0].empty())
-            return format_string((*GameText)[format], leader(arguments[0]).c_str());
+            return language::FormatText((*GameText)[format], leader(arguments[0]));
     }
     const i32 grail[] = {
         GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT, GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT,
@@ -438,19 +394,19 @@ std::string Rumour(const char* text)
         const bool terrain = grail[i] == GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT;
         const i32 first = terrain ? ARRAY_TEXT_RUMOR_TERRAIN : ARRAY_TEXT_DIRECTION;
         const i32 last = first + (terrain ? kNumTerrainTypes : DIRECTION_TEXT_CENTER + 1) - 1;
-        const i32 word = RowOf(arguments[0].c_str(), words, first, last);
+        const i32 word = RowOf(arguments[0], words, first, last);
         if (word >= 0)
-            return format_string((*GameText)[grail[i]], terrain ? cRumourTerrainDescriptions[word - first]
+            return language::FormatText((*GameText)[grail[i]], terrain ? cRumourTerrainDescriptions[word - first]
                                                                 : cDirections[word - first]);
     }
-    return std::string();
+    return utf8::Text();
 }
 
-i32 HighScoreRow(const char* name, const char* land, i32 first, i32 rows)
+i32 HighScoreRow(utf8::View name, utf8::View land, i32 first, i32 rows)
 {
     const TTable names = { "camphigh.txt", 1 };
     const TTable lands = { "camphigh.txt", 2 };
-    const u32 kept = sizeof(gpHighScoreManager->m_highScores[0][0].m_land);
+    const u32 kept = sizeof(gpHighScoreManager->m_highScores[0][0].m_land) - 1;
     for (i32 row = first; row < first + rows; ++row)
         if (RowOf(name, names, row, row, kept) >= 0 && RowOf(land, lands, row, row, kept) >= 0)
             return row;

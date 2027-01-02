@@ -14,7 +14,7 @@
 #include "Platform/Input.h"
 
 // One sprite per pointer set, indexed by EPointerSet.
-static const char* const PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
+static const utf8::View PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     "crdeflt.DEF",
     "cradvntr.DEF",
     "crcombat.DEF",
@@ -98,7 +98,7 @@ mouseManager::mouseManager()
     Busy = 0;
     Set = INVALID_SET;
     status = STATUS_INACTIVE;
-    strcpy(cMgrName, "mouseManager");
+    cMgrName = "mouseManager";
     Frame = -1;
     Sprite = NULL;
     DisableCount = 0;

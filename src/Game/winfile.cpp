@@ -1,9 +1,3 @@
-// File wraps the platform's file handles. CTextFile reads and writes lines
-// through the C runtime.
-
-#include <string.h>
-#include <string>
-
 #include "winfile.h"
 
 #include "Platform/File.h"
@@ -36,12 +30,12 @@ bool File::Close()
     return true;
 }
 
-bool File::Exists(const char* sFilename)
+bool File::Exists(utf8::View sFilename)
 {
     return platform::fileExists(sFilename);
 }
 
-bool File::Delete(const char* sFilename)
+bool File::Delete(utf8::View sFilename)
 {
     if (!Exists(sFilename))
         return false;
@@ -53,7 +47,7 @@ bool File::Delete(const char* sFilename)
 
 // Reopening an existing file preserves its contents. A missing file
 // can be created only if the caller requested write access.
-bool File::Open(const char* sFilename, FileMode mode)
+bool File::Open(utf8::View sFilename, FileMode mode)
 {
     if (m_hFile) {
         platform::closeFile(m_hFile);
@@ -155,77 +149,4 @@ u32 File::GetLength()
     length = SeekEnd();
     Seek(savedPosition, 0);
     return length;
-}
-
-CTextFile::CTextFile()
-{
-    m_file = NULL;
-}
-
-CTextFile::~CTextFile()
-{
-    if (IsOpen())
-        Close();
-}
-
-// Existing text files open for append when writing.
-bool CTextFile::Open(const char* fileName, FileMode mode)
-{
-    if (mode == modeRead)
-        m_file = platform::openFile(fileName, "r");
-    else if (File::Exists(fileName))
-        m_file = platform::openFile(fileName, "a");
-    else
-        m_file = platform::openFile(fileName, "w");
-
-    return IsOpen();
-}
-
-bool CTextFile::Close()
-{
-    if (!IsOpen())
-        return false;
-
-    fclose(m_file);
-    m_file = NULL;
-    return true;
-}
-
-bool CTextFile::IsOpen()
-{
-    return m_file != NULL;
-}
-
-// Remove the trailing newline if fgets included it.
-bool CTextFile::ReadLine(char* buffer, i32 bufferSize)
-{
-    if (!IsOpen())
-        return false;
-
-    if (bufferSize == 0)
-        return false;
-
-    if (!fgets(buffer, bufferSize, m_file))
-        return false;
-
-    // Retail bug: an empty result, for example from a one-byte buffer,
-    // makes the newline check read before the start of the buffer.
-    i32 length = strlen(buffer);
-    if (buffer[length - 1] == '\n')
-        buffer[length - 1] = '\0';
-
-    return true;
-}
-
-// Success here means the stream was open. Neither write is checked.
-bool CTextFile::WriteLine(char* line)
-{
-    char newLine[] = "\n";
-
-    if (!IsOpen())
-        return false;
-
-    fwrite(line, strlen(line), 1, m_file);
-    fwrite(newLine, 1, 1, m_file);
-    return true;
 }

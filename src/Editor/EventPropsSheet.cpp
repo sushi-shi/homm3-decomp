@@ -6,11 +6,11 @@
 #include "objnames.h"
 #include "Editor/Event.h"
 #include "Editor/EventPropsSheet.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 
 TEventPropsSheet::TEventPropsSheet(TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[EVENT].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[EVENT].m_name)),
       _m_pEvent(pEvent),
       _m_generalPage(_m_pEvent, playersPresent, mapVersion),
       _m_guardiansPage(_m_pEvent, mapVersion),

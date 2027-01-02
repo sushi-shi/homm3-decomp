@@ -4,7 +4,7 @@
 #include "Editor/common.h"
 
 #include "Editor/AbandonedMinePropsDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 
@@ -77,7 +77,7 @@ i32 TAbandonedMinePropsDlg::run()
 
 void TAbandonedMinePropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pMine->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pMine->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_POTENTIAL_RESOURCES_GROUP).setText(SAbandonedMinePropsDlgText::kPotentialResourcesStaticStr);
