@@ -173,7 +173,8 @@ settings.toml:8: warning: Unknown setting 'game.autosvae'. Did you mean 'game.au
 ```
 
 Under `[map_code_pages]`, keys are filenames. Quote the full name and
-use `0` to return to automatic detection. An invalid override is ignored.
+use `0` to return to automatic detection. The other choices are `1250`,
+`1251`, `1252`, `936` and `950`. An invalid override is ignored.
 
 A TOML syntax error leaves the entire file untouched. Fix the line in the
 error message and restart to enable saving again. A successful rewrite

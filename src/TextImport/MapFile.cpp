@@ -11,12 +11,11 @@
 #include "Platform/File.h"
 #include "Platform/OpenFile.h"
 #include "Platform/Report.h"
-#include "Game/GameSettings.h"
 #include "Platform/Utf8.h"
 
-#include "TextImport/MapFile.h"
-
+#include "Game/GameSettings.h"
 #include "TextImport/Encoding.h"
+#include "TextImport/MapFile.h"
 
 namespace language {
 namespace maptext {
@@ -247,7 +246,7 @@ void TMapFile::readData(const std::string& data, const std::string& name)
         source = Source::Named;
     } else {
         if (!name.empty())
-            chosen = gameSettings().choices.get(lowerCase(name)).value_or(0);
+            chosen = gameSettings().mapImports.get(lowerCase(name)).value_or(0);
         std::string why;
         if (chosen) {
             page = chosen;
@@ -303,7 +302,7 @@ void TMapFile::selectNext(const std::string& name) const
         next = (next + 1) % std::size(choices);
     while (choices[next].page == page);
     auto& settings = gameSettings();
-    settings.choices.set(lowerCase(name), choices[next].page);
+    settings.mapImports.set(lowerCase(name), choices[next].page);
     settings.save();
 }
 
@@ -314,7 +313,7 @@ namespace textimport {
 
 MapSettings::MapSettings(const char* fileName)
     : Settings(fileName),
-      choices(numberTable("map_code_pages", "arrogance.h3m", codepage::CYRILLIC, [](i32 page) {
+      mapImports(numberTable("map_code_pages", "arrogance.h3m", codepage::CYRILLIC, [](i32 page) {
           return !page || (page != codepage::UTF8 && codepage::isKnown(page));
       }))
 {

@@ -120,7 +120,7 @@ static void readPlayerName(const GameSettings& settings)
 {
     const auto& setting = settings.playerName;
     auto name = setting.get();
-    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kNetworkNameReadBytes - 1;
+    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kMaxProfileNameBytes;
     if (name.size() > limit) {
 #if HOMM3_FIX_BUGS
         setting.warn("is too long. Shortening to at most " + std::to_string(limit) + " bytes.");

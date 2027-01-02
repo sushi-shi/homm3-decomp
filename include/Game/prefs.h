@@ -24,9 +24,9 @@ enum EScrollSpeed {
     SCROLL_SPEED_COUNT
 };
 
-// Both the network preferences and the edit control use this byte count.
+// The edit control counts the terminator. The profile limit counts text bytes.
 const i32 kNetworkNameBytes = kMaxPlayerNameLength + 1;
-const i32 kNetworkNameReadBytes = 31;
+const i32 kMaxProfileNameBytes = 30;
 
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
@@ -65,7 +65,7 @@ struct configStruct {
     char cCurRemoteSend[13];        // RMT%sSC.BIN
     // The original accepts a longer saved name than the edit control
     // can enter. HOMM3_FIX_BUGS limits both to kMaxPlayerNameLength.
-    char cNetName[kNetworkNameReadBytes + 1];
+    char cNetName[kMaxProfileNameBytes + 1];
 };
 
 extern configStruct gConfig;
