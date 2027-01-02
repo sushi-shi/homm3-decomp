@@ -2,7 +2,7 @@
 // run() stores the reward type and all three choices on OK.
 #include "Editor/common.h"
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
@@ -41,7 +41,7 @@ i32 TScholarPropsDlg::run()
 // enable the chosen kind's combo.
 void TScholarPropsDlg::onInit()
 {
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pScholar->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pScholar->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_REWARD_GROUP).setText(SScholarPropsDlgText::kRewardStaticStr);

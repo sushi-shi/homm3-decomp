@@ -781,7 +781,7 @@ void TMapDoc::setSpecialTileFrequency(u32 newFrequency)
 
 // List the document for autosaveAll. The document starts with no map and
 // nothing saved in the undo queue.
-TMapDoc::TMapDoc(const std::string& autosavePathName)
+TMapDoc::TMapDoc(const utf8::Text& autosavePathName)
     : _m_pView(NULL),
       _m_bModified(false),
       _m_pMap(NULL),
@@ -833,7 +833,7 @@ bool TMapDoc::offerAutosave()
 bool TMapDoc::OnNewDocument(type_progress_bar* pProgressBar)
 {
     DeleteContents();
-    _m_pathName.erase();
+    _m_pathName.clear();
     SetModifiedFlag(false);
     _m_bCreatingMap = true;
     _m_lastSaveTime = platform::milliseconds();
@@ -889,12 +889,12 @@ void TMapDoc::DeleteContents()
 }
 
 // Retail bug: The open map goes before the file has turned out to be a map.
-void TMapDoc::OnOpenDocument(const std::string& pathName)
+void TMapDoc::OnOpenDocument(const utf8::Text& pathName)
 {
     std::string data = readFile(pathName);
 #if !HOMM3_FIX_BUGS
     DeleteContents();
-    _m_pathName.erase();
+    _m_pathName.clear();
     SetModifiedFlag(false);
 #endif
     std::auto_ptr<TGameMap> pMap = unpackMap(this, data, pathName);
@@ -915,13 +915,13 @@ void TMapDoc::OnOpenDocument(const std::string& pathName)
 void TMapDoc::recoverAutosave()
 {
     OnOpenDocument(_m_autosavePathName);
-    _m_pathName.erase();
+    _m_pathName.clear();
 #if HOMM3_FIX_BUGS
     SetModifiedFlag(true);
 #endif
 }
 
-void TMapDoc::OnSaveDocument(const std::string& pathName)
+void TMapDoc::OnSaveDocument(const utf8::Text& pathName)
 {
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
@@ -1413,7 +1413,7 @@ void TMapDoc::_autosave()
 
 // Write the map's text form. Its lines end as Windows ends them, for the
 // translators' editors and for the original editor.
-void TMapDoc::exportText(const std::string& pathName) const
+void TMapDoc::exportText(const utf8::Text& pathName) const
 {
     std::ostringstream stream;
     _m_pMap->exportText(&stream);
@@ -1429,7 +1429,7 @@ void TMapDoc::exportText(const std::string& pathName) const
 
 // Read a text form into a copy of the map, so a failed import leaves the
 // map as it was; a good one is backed up for undo and replaces the map.
-void TMapDoc::importText(const std::string& pathName)
+void TMapDoc::importText(const utf8::Text& pathName)
 {
     std::string text = readFile(pathName);
     if (!utf8::valid(text.c_str()))

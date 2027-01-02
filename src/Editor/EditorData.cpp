@@ -38,24 +38,24 @@ namespace {
 // as the editor runs.
 class TResourceManagerSession {
 public:
-    TResourceManagerSession(const std::string& path);
+    TResourceManagerSession(const utf8::Text& path);
     ~TResourceManagerSession() { ResourceManager::Close(); }
 };
 
 // Open the resource manager over the Data directory and have it decode
 // images to the editor's 5:5:5 pixels.
-TResourceManagerSession::TResourceManagerSession(const std::string& path)
+TResourceManagerSession::TResourceManagerSession(const utf8::Text& path)
 {
-    ResourceManager::SetPath((path + "Data\\").c_str());
+    ResourceManager::SetPath(path + "Data\\");
     if (!ResourceManager::Open(true, true, NULL))
         throw TRuntimeError("Cannot open the game's archives in " + path + "Data");
     ResourceManager::SetPixelFormat(T16bppBitmap::redMask(), T16bppBitmap::greenMask(), T16bppBitmap::blueMask());
 }
 }  // namespace
 
-void openEditorData(const std::string& path)
+void openEditorData(const utf8::Text& path)
 {
-    detect_current_install_level(path.c_str());
+    detect_current_install_level(path);
     static TResourceManagerSession resourceManagerSession(path);
     SText::initialize();
 }

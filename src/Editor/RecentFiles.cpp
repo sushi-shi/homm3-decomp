@@ -20,18 +20,18 @@ TRecentFiles::TRecentFiles(EditorSettings& settings)
     }
 }
 
-std::string TRecentFiles::getDisplayName(i32 index, const std::string& folder) const
+utf8::Text TRecentFiles::getDisplayName(i32 index, const utf8::Text& folder) const
 {
     enum { kMaxLength = 30 };
-    const std::string& pathName = _m_files[index];
-    const size_t nameStart = pathName.find_last_of("\\/") + 1;
-    std::string shown = pathName.substr(nameStart);
-    if (!dialogs::Desktop::current().painter().isInPage() && pathName.compare(0, nameStart, folder) != 0) {
-        const std::string path = platform::systemPathOf(pathName);
+    const utf8::Text& pathName = _m_files[index];
+    const size_t nameStart = pathName.findLastOf("\\/") + 1;
+    utf8::Text shown = pathName.substr(nameStart);
+    if (!dialogs::Desktop::current().painter().isInPage() && pathName.substr(0, nameStart) != folder) {
+        const utf8::Text path = platform::systemPathOf(pathName);
         // The first folder, then as many of the last ones as there is room for.
         const size_t firstEnd = path.find('/', 1);
         size_t rest = path.rfind('/');
-        const std::string_view view(path);
+        const std::string_view view(path.bytes());
         const size_t firstLength = utf8::count(view.substr(0, firstEnd));
         while (rest > firstEnd) {
             const size_t previous = path.rfind('/', rest - 1);
@@ -39,31 +39,29 @@ std::string TRecentFiles::getDisplayName(i32 index, const std::string& folder) c
                 break;
             rest = previous;
         }
-        shown = utf8::count(path) <= kMaxLength || rest <= firstEnd
+        shown = path.characters() <= kMaxLength || rest <= firstEnd
             ? path : path.substr(0, firstEnd) + "/..." + path.substr(rest);
     }
     return dialogs::captionShowing(shown);
 }
 
-void TRecentFiles::showItem(i32 index, const std::string& folder, dialogs::CommandState& state) const
+void TRecentFiles::showItem(i32 index, const utf8::Text& folder, dialogs::CommandState& state) const
 {
     state.enabled = index < static_cast<i32>(_m_files.size());
     if (state.enabled)
-        state.text = "&" + std::to_string(index + 1) + " " + getDisplayName(index, folder);
+        state.text = "&" + utf8::Text::number(index + 1) + " " + getDisplayName(index, folder);
     else
         state.hidden = index > 0;
 }
 
-void TRecentFiles::_erase(const std::string& pathName)
+void TRecentFiles::_erase(const utf8::Text& pathName)
 {
-    const auto isIt = [&pathName](const std::string& file) { return platform::isSameFile(file.c_str(), pathName.c_str()); };
+    const auto isIt = [&pathName](const utf8::Text& file) { return platform::isSameFile(file.c_str(), pathName.c_str()); };
     _m_files.erase(std::remove_if(_m_files.begin(), _m_files.end(), isIt), _m_files.end());
 }
 
-void TRecentFiles::add(const std::string& pathName)
+void TRecentFiles::add(const utf8::Text& pathName)
 {
-    if (!utf8::valid(pathName.c_str()))
-        return;
     _erase(pathName);
     _m_files.insert(_m_files.begin(), pathName);
     if (_m_files.size() > kMaxFiles)
@@ -71,7 +69,7 @@ void TRecentFiles::add(const std::string& pathName)
     _write();
 }
 
-void TRecentFiles::remove(const std::string& pathName)
+void TRecentFiles::remove(const utf8::Text& pathName)
 {
     _erase(pathName);
     _write();

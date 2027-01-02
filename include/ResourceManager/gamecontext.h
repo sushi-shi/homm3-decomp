@@ -1,6 +1,7 @@
 #ifndef HOMM3_GAMECONTEXT_H
 #define HOMM3_GAMECONTEXT_H
 
+#include "Platform/Utf8.h"
 #include <bitset>
 
 #include "videogamestate.h"
@@ -14,6 +15,6 @@ struct t_install_level_traits : public std::bitset<GAME_CONTEXT_COUNT> {
 extern const t_install_level_traits g_gameContextFeatures[GAME_CONTEXT_COUNT];
 
 // Inspect the game directory for the installed expansion.
-void detect_current_install_level(const char* path);
+void detect_current_install_level(utf8::View path);
 
 #endif

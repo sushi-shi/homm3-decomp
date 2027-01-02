@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <string.h>
 
 #include "drawing.h"
@@ -39,12 +40,12 @@ i32 bGridWasShowing = 0;
 // give the sound helpers a turn that the original does not give them.
 static bool s_composingScene = false;
 
-static void get_creature_spell_message(char* buffer,
+static void get_creature_spell_message(utf8::Text& buffer,
                                        const army* current_army,
                                        i32 current_hex)
 {
     if (!combatManager::ValidHex(current_hex)) {
-        buffer[0] = 0;
+        buffer.clear();
         return;
     }
 
@@ -54,56 +55,56 @@ static void get_creature_spell_message(char* buffer,
     case eCreatureArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
             currentSide, current_hex, combatManager::eCasterCreature);
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
         break;
     case eCreatureCaliph:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT], targetArmy->GetName());
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT], targetArmy->GetName());
         break;
     case eCreaturePitFoe:
         targetArmy = gpCombatManager->find_demonic_resurrection_target(
             currentSide, current_hex);
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
         break;
     // A Faerie Dragon can target an empty hex.
     case eCreatureFaerieDragon:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT],
                     akSpellTraits[current_army->get_dragon_spell()].m_name);
         } else {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                     akSpellTraits[current_army->get_dragon_spell()].m_name,
                     targetArmy->GetName());
         }
         break;
     case eCreatureStormElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                 akSpellTraits[eSpellProtectionFromAir].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureIceElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                 akSpellTraits[eSpellProtectionFromWater].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureEnergyElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                 akSpellTraits[eSpellProtectionFromFire].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureMagmaElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                 akSpellTraits[eSpellProtectionFromEarth].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureOgreMage:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
+        buffer = language::FormatText((*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
                 akSpellTraits[eSpellBloodLust].m_name,
                 targetArmy->GetName());
         break;
@@ -114,10 +115,10 @@ static void get_creature_spell_message(char* buffer,
 }
 
 // The high end selects the precision for both ends of a damage range.
-static std::string format_rounded(i32 amount, i32 high)
+static utf8::Text format_rounded(i32 amount, i32 high)
 {
     if (high < 1000)
-        return format_string(
+        return language::FormatText(
             "%d",
             amount);
 
@@ -126,21 +127,21 @@ static std::string format_rounded(i32 amount, i32 high)
         i32 whole = amount / 10;
         i32 fraction = amount % 10;
         if (fraction == 0) {
-            return format_string(
+            return language::FormatText(
                 "%dk",
                 whole);
         }
-        return format_string(
+        return language::FormatText(
             "%d.%dk",
             whole, fraction);
     }
 
-    return format_string(
+    return language::FormatText(
         "%dk",
         (amount + 500) / 1000);
 }
 
-static std::string get_estimated_damage(const army* currArmy,
+static utf8::Text get_estimated_damage(const army* currArmy,
                                         army* target,
                                         bool ranged,
                                         i32 distance)
@@ -150,7 +151,7 @@ static std::string get_estimated_damage(const army* currArmy,
     // unless the stack is blessed or cursed.
     i32 low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
     i32 high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
-    std::string result;
+    utf8::Text result;
 
     if (currArmy->spellInfluence[eSpellBless]
         || currArmy->spellInfluence[eSpellCurse]) {
@@ -168,16 +169,16 @@ static std::string get_estimated_damage(const army* currArmy,
     if (low == high) {
         result = format_rounded(high, high);
     } else {
-        result = format_string(
+        result = language::FormatText(
             "%s-%s",
-            format_rounded(low, high).c_str(),
-            format_rounded(high, high).c_str());
+            format_rounded(low, high),
+            format_rounded(high, high));
     }
     return result;
 }
 
 bool combatManager::show_creature_spell_error(
-    char* buffer, const army* current_army)
+    utf8::Text& buffer, const army* current_army)
 {
     if (!ValidHex(lastCellIndex))
         return false;
@@ -222,28 +223,28 @@ bool combatManager::show_creature_spell_error(
 
     if (!current_army->sMonInfo.m_numSpells) {
         if (current_army->numTroops == 1) {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT],
                     current_army->GetName());
         } else {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT],
                     current_army->GetName());
         }
         return true;
     }
 
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
-        strcpy(buffer, (*GameText)[GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT]);
+        buffer = (*GameText)[GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT];
         return true;
     }
     if (OnAntiMagicGarrison) {
-        strcpy(buffer, (*GameText)[GENERAL_TEXT_GARRISON_ANTI_MAGIC]);
+        buffer = (*GameText)[GENERAL_TEXT_GARRISON_ANTI_MAGIC];
         return true;
     }
     for (i = 0; i < NUM_SIDES; i++) {
         if (Heroes[i]
                 && Heroes[i]->IsWieldingArtifact(
                     eArtifactOrbOfInhibition)) {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT],
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name);
             return true;
         }
@@ -253,7 +254,7 @@ bool combatManager::show_creature_spell_error(
     case eCreatureOgreMage:
         if (get_spell_work_chance(eSpellBloodLust,
                                   targetArmy->armyType, NULL, NULL) <= 0.0f) {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
                     targetArmy->GetName(CREATURE_NAME_PLURAL),
                     akSpellTraits[eSpellBloodLust].m_name);
             return true;
@@ -262,16 +263,16 @@ bool combatManager::show_creature_spell_error(
 
     case eCreaturePitFoe:
         if (!targetArmy->Is(creatureAlive)) {
-            sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
+            buffer = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
                     GetArmyName(eCreatureSingleHornedDemon));
             return true;
         }
         if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (targetArmy->numTroops == 1) {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT], targetArmy->GetName(),
+                buffer = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT], targetArmy->GetName(),
                         GetArmyName(eCreatureSingleHornedDemon));
             } else {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT], targetArmy->GetName(),
+                buffer = language::FormatText((*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT], targetArmy->GetName(),
                         GetArmyName(eCreatureSingleHornedDemon));
             }
             return true;
@@ -285,15 +286,15 @@ bool combatManager::show_creature_spell_error(
         if (targetArmy->origNumTroops <= targetArmy->numTroops)
             return false;
         if (!targetArmy->Is(creatureAlive)) {
-            strcpy(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY]);
+            buffer = (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY];
             return true;
         }
         if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (current_army->numTroops == 1) {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_ONE_FORMAT], current_army->GetName(),
+                buffer = language::FormatText((*GameText)[GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_ONE_FORMAT], current_army->GetName(),
                         targetArmy->GetName());
             } else {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_MANY_FORMAT], current_army->GetName(),
+                buffer = language::FormatText((*GameText)[GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_MANY_FORMAT], current_army->GetName(),
                         targetArmy->GetName());
             }
             return true;
@@ -308,6 +309,7 @@ bool combatManager::show_creature_spell_error(
 
 void combatManager::CombatMessage(i32 command)
 {
+    utf8::Text text;
     if (!bCombatShowIt)
         return;
     if (IsQuickCombat())
@@ -324,27 +326,27 @@ void combatManager::CombatMessage(i32 command)
     case SELECT_NULL:
         if (currentArmy->Is(creatureShootingArmy) && currentArmy->sMonInfo.numShots == 0
                 && targetArmy)
-            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT]);
+            text = (*GameText)[GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT];
         else
-            strcpy(gText, "");
+            text = "";
         break;
 
     case SELECT_MOVE:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT], currentArmy->GetName());
+        text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT], currentArmy->GetName());
         break;
 
     case SELECT_FLY:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT], currentArmy->GetName());
+        text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT], currentArmy->GetName());
         break;
 
     case SELECT_ATTACK:
         distance = get_distance(currentArmy->gridIndex, lastMoveToIndex);
         if (gConfig.iCombatViewArmy) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT], targetArmy->GetName(),
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT], targetArmy->GetName(),
                     get_estimated_damage(currentArmy, targetArmy, false,
-                                         distance).c_str());
+                                         distance));
         } else {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
         }
         highPriority = true;
         break;
@@ -354,31 +356,31 @@ void combatManager::CombatMessage(i32 command)
         i32 distance = get_distance(currentArmy->gridIndex,
                                     targetArmy->gridIndex);
         if (!gConfig.iCombatViewArmy) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
         } else if (currentArmy->sMonInfo.numShots == 1) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT], targetArmy->GetName(),
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT], targetArmy->GetName(),
                     get_estimated_damage(currentArmy, targetArmy, true,
-                                         distance).c_str());
+                                         distance));
         } else {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT], targetArmy->GetName(),
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT], targetArmy->GetName(),
                     currentArmy->sMonInfo.numShots,
                     get_estimated_damage(currentArmy, targetArmy, true,
-                                         distance).c_str());
+                                         distance));
         }
         highPriority = true;
         break;
     }
 
     case SELECT_TENT:
-        strcpy(gText, (*GameText)[GENERAL_TEXT_VIEW_HERO_STATS]);
+        text = (*GameText)[GENERAL_TEXT_VIEW_HERO_STATS];
         break;
 
     case SELECT_ENEMY_TENT:
-        strcpy(gText, (*GameText)[GENERAL_TEXT_VIEW_ENEMY_HERO_STATS]);
+        text = (*GameText)[GENERAL_TEXT_VIEW_ENEMY_HERO_STATS];
         break;
 
     case const_select_tower_info:
-        strcpy(gText, (*GameText)[GENERAL_TEXT_VIEW_ARROW_TOWER_INFO]);
+        text = (*GameText)[GENERAL_TEXT_VIEW_ARROW_TOWER_INFO];
         break;
 
     case SELECT_ARMY_INFO: {
@@ -386,10 +388,10 @@ void combatManager::CombatMessage(i32 command)
             break;
         army* viewedArmy = cell[lastCellIndex].get_army();
         if (viewedArmy)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT],
+            text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT],
                     viewedArmy->GetName(CREATURE_NAME_SINGULAR));
         else
-            gText[0] = 0;
+            text.clear();
         break;
     }
 
@@ -397,7 +399,7 @@ void combatManager::CombatMessage(i32 command)
         i32 wall;
         for (wall = 0; wall < kNumWallTargets; wall++) {
             if (currentArmy->indexToAttack == wallTargets[wall].target_hex) {
-                sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT],
                         akWallTraits[combatTown->townType]
                                     [wallTargets[wall].wall].name);
                 break;
@@ -407,17 +409,17 @@ void combatManager::CombatMessage(i32 command)
     }
 
     case SELECT_CREATURE_SPELL:
-        get_creature_spell_message(gText, currentArmy, lastCellIndex);
+        get_creature_spell_message(text, currentArmy, lastCellIndex);
         break;
 
     case SELECT_FIRST_AID:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT],
+        text = language::FormatText((*GameText)[GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT],
                 Armies[currArmyGroup]
                     [cell[lastCellIndex].armyIndex].GetName());
         break;
 
     default:
-        gText[0] = 0;
+        text.clear();
         break;
     }
 
@@ -425,10 +427,10 @@ void combatManager::CombatMessage(i32 command)
             || command == SELECT_MOVE
             || command == SELECT_FLY
             || command == SELECT_ARMY_INFO) {
-        if (show_creature_spell_error(gText, currentArmy))
+        if (show_creature_spell_error(text, currentArmy))
             highPriority = true;
     }
-    mainWindow->combat_message(gText, false, highPriority);
+    mainWindow->combat_message(text, false, highPriority);
 }
 
 void combatManager::ResetLimitCreature()

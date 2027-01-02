@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -18,7 +18,7 @@ public:
     //     |....|###########|......|     next pen = pen + advance()
     //     ^pen
     struct TSheet {
-        std::string font;
+        utf8::Text font;
         i32 rows;
         i32 cellWidth;
         i32 left;
@@ -42,7 +42,7 @@ public:
     i32 fromUnicode(u32 character) const;
 
     // The sheet for a font of the game, or NULL.
-    const TSheet* sheet(const char* font) const;
+    const TSheet* sheet(utf8::View font) const;
     // The rows of a glyph, one 32-bit word each with the leftmost pixel in
     // bit 0; NULL when the release drew none for this character.
     const u32* glyph(const TSheet& sheet, i32 code) const;

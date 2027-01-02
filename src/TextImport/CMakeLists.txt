@@ -8,4 +8,4 @@ add_custom_command(OUTPUT "${tables}"
 add_library(TextImport STATIC Encoding.cpp MapFile.cpp "${tables}")
 homm3_game_cpp(TextImport)
 target_include_directories(TextImport PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(TextImport PRIVATE Platform zlib)
+target_link_libraries(TextImport PRIVATE Platform MapText)

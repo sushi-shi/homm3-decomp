@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-#include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 // Encodings used by original distribution files and older maps.
 namespace codepage {
@@ -20,7 +20,7 @@ enum {
 };
 
 // Decode a field whose source encoding is known. A broken byte becomes U+FFFD.
-std::string decode(std::string_view bytes, i32 page);
+utf8::Text decode(std::string_view bytes, i32 page);
 
 i32 systemDefault();
 bool isKnown(i32 codePage);

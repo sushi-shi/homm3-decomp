@@ -220,50 +220,29 @@ bool InitializeArtifactTraitsTable()
             return false;
         }
 
-        u32 stringBytes = 0;
-        i32 id;
-        for (id = 0; id < kNumArtifacts; ++id) {
-            stringBytes += strlen(traitsSheet->GetSpreadsheet(
-                id + kFirstArtifactRow, kNameColumn))
-                + strlen(traitsSheet->GetSpreadsheet(
-                    id + kFirstArtifactRow, kDescriptionColumn)) + 2;
-        }
-
-        // The text lives as long as the game. A language switch loads
-        // it again into a new buffer; tables may still point at the old.
-        char* destination = new char[stringBytes];
-        for (id = 0; id < kNumArtifacts; ++id) {
+        for (i32 id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& resource =
                 traitsSheet->GetRow(id + kFirstArtifactRow);
             assert(id >= 0 && id < kNumArtifacts);
             assert(resource.size() >= kDescriptionColumn + 1);
             TArtifactTraits& traits = aArtifactTraitsImp[id];
-            const char* source = resource[kNameColumn];
-            i32 length = strlen(source) + 1;
-            memcpy(destination, source, length);
-            traits.m_name = destination;
-            destination += length;
+            traits.m_name = ResourceManager::KeepText(resource[kNameColumn]);
+            traits.m_description = ResourceManager::KeepText(resource[kDescriptionColumn]);
 
-            source = resource[kDescriptionColumn];
-            length = strlen(source) + 1;
-            memcpy(destination, source, length);
-            traits.m_description = destination;
-            destination += length;
-
-            traits.m_cost = atoi(resource[kCostColumn]);
+            traits.m_cost = utf8::integer(resource[kCostColumn]);
             std::bitset<kNumArtifactSlots> allowableSlots;
             for (i32 column = 0; column < kNumSlotColumns; ++column) {
                 i32 resourceColumn = column + kFirstSlotColumn;
                 i32 bit = g_artifactSlotColumnBits[column];
-                allowableSlots[bit] = resource[resourceColumn][0] != 0
-                    && resource[resourceColumn][0] != ' ';
+                allowableSlots[bit] = !resource[resourceColumn].empty()
+                    && resource[resourceColumn].bytes().front() != ' ';
             }
             i32 mask;
             for (mask = 0; true; ++mask)
                 if (allowableSlots == aArtifactSlotMasks[mask])
                     break;
             traits.m_allowableSlotMask = mask;
-            char artifactClass = *resource[kClassColumn];
+            char artifactClass = resource[kClassColumn].bytes().front();
             if (artifactClass == 'R')
                 traits.m_class = ArtifactClassRelic;
             else if (artifactClass == 'J')
@@ -273,7 +252,7 @@ bool InitializeArtifactTraitsTable()
             else if (artifactClass == 'T')
                 traits.m_class = ArtifactClassTreasure;
             else {
-                assert(*resource[kClassColumn] == 'S');
+                assert(resource[kClassColumn].bytes().front() == 'S');
                 traits.m_class = ArtifactClassSpecial;
             }
             traits.m_comboType = NO_ARTIFACT_COMBINATION;
@@ -323,20 +302,9 @@ bool InitializeArtifactTraitsTable()
             return false;
         }
 
-        u32 stringBytes = 0;
-        i32 slot;
-        for (slot = 0; slot < kNumArtifactSlots; ++slot)
-            stringBytes += strlen(slotsSheet->GetSpreadsheet(slot, 0)) + 1;
-
-        // The text lives as long as the game. A language switch loads
-        // it again into a new buffer; tables may still point at the old.
-        char* destination = new char[stringBytes];
-        for (slot = 0; slot < kNumArtifactSlots; ++slot) {
-            const char* source = slotsSheet->GetSpreadsheet(slot, 0);
-            i32 length = strlen(source) + 1;
-            memcpy(destination, source, length);
-            aArtifactSlotTraitsImp[slot].m_name = destination;
-            destination += length;
+        for (i32 slot = 0; slot < kNumArtifactSlots; ++slot) {
+            aArtifactSlotTraitsImp[slot].m_name =
+                ResourceManager::KeepText(slotsSheet->GetSpreadsheet(slot, 0));
 
             i32 mask;
             for (mask = 0; true; ++mask)

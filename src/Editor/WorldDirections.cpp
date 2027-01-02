@@ -3,7 +3,6 @@
 
 #include <string.h>
 
-#include "autoarrayptr.h"
 #include "exceptions.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -11,10 +10,10 @@
 #include "Editor/WorldDirections.h"
 
 namespace {
-const char* aWorldDirectionNamesImp[kNumWorldDirections];
+utf8::View aWorldDirectionNamesImp[kNumWorldDirections];
 }
 
-const char** akWorldDirectionNames = aWorldDirectionNamesImp;
+utf8::View* akWorldDirectionNames = aWorldDirectionNamesImp;
 
 // Copies the nine names that follow the cDirections line of ArrayTxt.txt
 // into one buffer.
@@ -27,26 +26,11 @@ void InitializeWorldDirectionNamesTable()
     for (first = 0;; first++) {
         if (first >= pTextResource->GetNumberOfStrings())
             throw TRuntimeError();
-        if (strcmp(pTextResource->GetText(first), "cDirections") == 0)
+        if (pTextResource->GetText(first) == "cDirections")
             break;
     }
-    first++;
-    i32 last = first + kNumWorldDirections;
-    u32 namesSize = 0;
-    i32 i;
-    for (i = first; i < last; i++)
-        namesSize += strlen(pTextResource->GetText(i)) + 1;
-    static TAutoArrayPtr<char> apNames(new char[namesSize]);
-    if (!apNames.get())
-        throw TAllocationFailure();
-    char* pName = apNames.get();
-    for (i = first; i < last; i++) {
-        const char* pText = pTextResource->GetText(i);
-        size_t len = strlen(pText) + 1;
-        memcpy(pName, pText, len);
-        aWorldDirectionNamesImp[i - first] = pName;
-        pName += len;
-    }
+    for (i32 i = 0; i < kNumWorldDirections; ++i)
+        aWorldDirectionNamesImp[i] = ResourceManager::KeepText(pTextResource->GetText(first + 1 + i));
 }
 
 // The part of the map a location lies in, by thirds across and down. The

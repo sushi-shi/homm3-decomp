@@ -23,7 +23,7 @@ fullscreen = false
 show_intro = false
 
 [network]
-player_name = "Grün夏🍎"
+player_name = "Grün夏🍎Александр水火風地界"
 system_id = "T42"
 ''', encoding='utf-8')
     replay = user / 'input.replay'
@@ -67,7 +67,7 @@ system_id = "T42"
     assert options['audio']['music_volume'] == 0
     assert options['audio']['sound_volume'] == defaults['audio']['sound_volume']
     assert options['adventure']['hero_speed'] == defaults['adventure']['hero_speed']
-    assert options['network']['player_name'] == 'Grün夏🍎'
+    assert options['network']['player_name'] == 'Grün夏🍎Александр水火風地界'
     assert options['network']['system_id'] == 'T42'
     replay.write_text('4000 exit 0\n', encoding='ascii')
     os.utime(path, (1000000000, 1000000000))
@@ -78,7 +78,7 @@ system_id = "T42"
 
     # A warning must not make an unattended run fail. Zero is a valid map
     # encoding choice and asks the game to detect the encoding again.
-    long_name = 'x' * (19 if fixes else 29) + '猫'
+    long_name = '猫' * (20 if fixes else 30) + '🍎'
     path.write_text('[game]\nfirst_run = false\nautosvae = false\nlanguage = "missing-test-pack"\n'
                     '[audio]\nmusic_volume = 99\n[network]\nsystem_id = "!"\n'
                     f'player_name = "{long_name}"\n'
@@ -90,7 +90,7 @@ system_id = "T42"
     assert 'settings.toml:4: warning: game.language' in warnings
     assert 'settings.toml:6: warning: audio.music_volume' in warnings
     assert 'settings.toml:8: warning: network.system_id' in warnings
-    action = 'Shortening to at most 20 bytes.' if fixes else "The limit is 30 bytes. Using 'Player'."
+    action = 'Shortening to 20 characters.' if fixes else "The limit is 30 characters. Using 'Player'."
     assert warnings.count('network.player_name') == 1
     assert f'settings.toml:9: warning: network.player_name is too long. {action}' in warnings
     assert 'settings.toml:13: warning: map_code_pages."bad.h3m"' in warnings

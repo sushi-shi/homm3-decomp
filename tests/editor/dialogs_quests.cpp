@@ -49,7 +49,7 @@ const TSeersHut* hutAt(const TGameMap& map, const TMapObjectRef& ref)
 std::string nameOf(const TGameMap& map, const TMapObjectRef& ref)
 {
     const TTilePoint place = map.getObjectLoc(ref);
-    return map.getPObject(ref)->getTypeName() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
+    return map.getPObject(ref)->getTypeName().bytes() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
         + "," + std::to_string(ref.getBSecondLayer());
 }
 
@@ -126,7 +126,7 @@ class Player : public Script {
 public:
     explicit Player(WindowPainter* window = nullptr) : m_window(window) {}
 
-    i32 textWidth(const std::string& text) override
+    i32 textWidth(const utf8::Text& text) override
     {
         return m_window ? m_window->textWidth(text) : Script::textWidth(text);
     }
@@ -383,7 +383,7 @@ void captions()
         ++looks;
         for (const Misfit& misfit : misfits(front))
             found.insert(std::to_string(misfit.control->parent() ? misfit.control->parent()->id() : 0) + " "
-                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text + "\" needs "
+                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text.bytes() + "\" needs "
                          + std::to_string(misfit.needed) + " and has " + std::to_string(misfit.room));
     });
     forEachMap([&](const std::string&, TGameMap& map) {
@@ -406,9 +406,9 @@ void pictures(const std::string& folder)
     std::set<std::string> taken;
     std::string where;
     const Walk::Look take = [&](Dialog& front, bool own) {
-        std::string name = kMapEditorResources.dialog(front.id()).name;
+        std::string name = std::string(kMapEditorResources.dialog(front.id()).name.bytes());
         if (front.find(IDC_QUEST_EDIT)) {
-            const std::string text = front.control(IDC_QUEST_EDIT).text();
+            const std::string text = front.control(IDC_QUEST_EDIT).text().bytes();
             i32 lines = 1;
             for (const char character : text)
                 lines += character == '\n';
@@ -426,7 +426,7 @@ void pictures(const std::string& folder)
         // Dear ImGui is done with a new window after a few pictures.
         for (i32 picture = 0; picture < 4; ++picture)
             window->paint(desktop, false);
-        check(window->savePicture(folder + "/" + name + ".png", &front), name + " is written");
+        check(window->savePicture(utf8::Text::fromBytes(folder + "/" + name + ".png"), &front), name + " is written");
         std::printf("%s: %s\n", name.c_str(), where.c_str());
     };
     Walk walk(script, take);

@@ -12,7 +12,7 @@ type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
 const type_quest_text_set* g_seerHutQuestText = g_seerHutTextColumns;
 const type_quest_text_set* g_questGuardText = g_questGuardColumns;
 
-std::vector<std::string> g_seerHutNames;
+std::vector<utf8::Text> g_seerHutNames;
 
 // Rows and columns of seerhut.txt, using the indices passed to GetRow.
 //
@@ -49,7 +49,7 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
         kFirstQuestTextRow + (kNumQuestTypes - 1) * kNumQuestTextRows)[col];
 }
 
-const std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
+const std::vector<utf8::Text>& g_seerHutNameList = g_seerHutNames;
 
 bool InitializeSeerHutText()
 {
@@ -74,9 +74,9 @@ bool InitializeSeerHutText()
     // A language switch reads the names again.
     g_seerHutNames.clear();
     for (i = 50; i < sheet->GetNumberOfRows(); i++) {
-        const char* name = sheet->GetRow(i)[0];
-        if (name[0] && name[0] != ' ')
-            g_seerHutNames.push_back(std::string(name));
+        utf8::View name = sheet->GetRow(i)[0];
+        if (!name.empty() && !name.startsWith(" "))
+            g_seerHutNames.push_back(utf8::Text(name));
     }
 
     ResourceManager::Dispose(sheet);

@@ -529,23 +529,6 @@ bool InitializeCreatureTypeTraitsTable()
     return true;
 }
 
-namespace {
-// Keep each string alive after the traits sheet is released.
-class TAutoStrPtr {
-public:
-
-    TAutoStrPtr() : m_string(NULL) {}
-
-    ~TAutoStrPtr() { delete[] m_string; }
-
-    void set(char* pStr) { m_string = pStr; }
-
-    char* get() const { return m_string; }
-
-private:
-    char* m_string;
-};
-}
 
 // Copy the two creature names and the special ability text. The columns
 // between them give the cost, combat statistics and wandering group size.
@@ -556,45 +539,33 @@ static void InitializeCreatureTypeTraits(i32 id,
     assert(resource.size() >= 24);
     TCreatureTypeTraits& traits = g_creatureTypeTraitsStorage[id];
 
-    static TAutoStrPtr aNameAutoStrs[kNumCreatureAndSiegeWeaponTypes];
+    traits.m_name = ResourceManager::KeepText(resource[0]);
 
-    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(aNameAutoStrs[id].get(), resource[0]);
-    traits.m_name = aNameAutoStrs[id].get();
+    traits.m_plural_name = ResourceManager::KeepText(resource[1]);
 
-    static TAutoStrPtr aPluralAutoStrs[kNumCreatureAndSiegeWeaponTypes];
+    traits.cost[WOOD] = utf8::integer(resource[2]);
+    traits.cost[MERCURY] = utf8::integer(resource[3]);
+    traits.cost[ORE] = utf8::integer(resource[4]);
+    traits.cost[SULFUR] = utf8::integer(resource[5]);
+    traits.cost[CRYSTAL] = utf8::integer(resource[6]);
+    traits.cost[GEMS] = utf8::integer(resource[7]);
+    traits.cost[GOLD] = utf8::integer(resource[8]);
+    traits.baseFightValue = utf8::integer(resource[9]);
+    traits.AI_value = utf8::integer(resource[10]);
+    traits.growthRate = utf8::integer(resource[11]);
+    traits.horde_growth_rate = utf8::integer(resource[12]);
+    traits.hitPoints = utf8::integer(resource[13]);
+    traits.speed = utf8::integer(resource[14]);
+    traits.attackSkill = utf8::integer(resource[15]);
+    traits.defenseSkill = utf8::integer(resource[16]);
+    traits.damageLowBound = utf8::integer(resource[17]);
+    traits.damageHighBound = utf8::integer(resource[18]);
+    traits.numShots = utf8::integer(resource[19]);
+    traits.m_numSpells = utf8::integer(resource[20]);
+    traits.wanderingLow = utf8::integer(resource[21]);
+    traits.wanderingHigh = utf8::integer(resource[22]);
 
-    aPluralAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
-    strcpy(aPluralAutoStrs[id].get(), resource[1]);
-    traits.m_plural_name = aPluralAutoStrs[id].get();
-
-    traits.cost[WOOD] = atoi(resource[2]);
-    traits.cost[MERCURY] = atoi(resource[3]);
-    traits.cost[ORE] = atoi(resource[4]);
-    traits.cost[SULFUR] = atoi(resource[5]);
-    traits.cost[CRYSTAL] = atoi(resource[6]);
-    traits.cost[GEMS] = atoi(resource[7]);
-    traits.cost[GOLD] = atoi(resource[8]);
-    traits.baseFightValue = atoi(resource[9]);
-    traits.AI_value = atoi(resource[10]);
-    traits.growthRate = atoi(resource[11]);
-    traits.horde_growth_rate = atoi(resource[12]);
-    traits.hitPoints = atoi(resource[13]);
-    traits.speed = atoi(resource[14]);
-    traits.attackSkill = atoi(resource[15]);
-    traits.defenseSkill = atoi(resource[16]);
-    traits.damageLowBound = atoi(resource[17]);
-    traits.damageHighBound = atoi(resource[18]);
-    traits.numShots = atoi(resource[19]);
-    traits.m_numSpells = atoi(resource[20]);
-    traits.wanderingLow = atoi(resource[21]);
-    traits.wanderingHigh = atoi(resource[22]);
-
-    static TAutoStrPtr special_ability_strings[kNumCreatureAndSiegeWeaponTypes];
-
-    special_ability_strings[id].set(new char[strlen(resource[23]) + 1]);
-    strcpy(special_ability_strings[id].get(), resource[23]);
-    traits.special_ability = special_ability_strings[id].get();
+    traits.special_ability = ResourceManager::KeepText(resource[23]);
 }
 
 // A language switch loads the names and the ability texts again. Every number stays

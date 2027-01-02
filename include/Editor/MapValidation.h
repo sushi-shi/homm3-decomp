@@ -6,7 +6,7 @@
 #ifndef HOMM3_EDITOR_MAPVALIDATION_H
 #define HOMM3_EDITOR_MAPVALIDATION_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "artifact_type.h"
@@ -21,7 +21,7 @@ class TMapValidationFunc : private TVictoryCondition::TVisitor, private TLossCon
 public:
     TMapValidationFunc(const TGameMap& gameMap);
 
-    std::string operator()();
+    utf8::Text operator()();
 
     virtual void visit(const TVCAquireArtifact& vc);
     virtual void visit(const TVCAccumulateCreature& vc);
@@ -47,15 +47,15 @@ private:
                 count += army[i].getQuantity();
         return count;
     }
-    static std::string _createTeamStr(u32 teamNum);
+    static utf8::Text _createTeamStr(u32 teamNum);
 
-    void _addNote(const std::string& note);
+    void _addNote(const utf8::Text& note);
     bool _isArtifactOnMap(TArtifact whichArtifact, const TSeersHut* pExcludedHut = NULL) const;
     bool _playerMayBeHuman(TPlayer whichPlayer) const;
     void _checkForUnreachableObjects();
 
     const TGameMap& _m_map;
-    std::string _m_notes;
+    utf8::Text _m_notes;
     u32 _m_numNotes;
 };
 

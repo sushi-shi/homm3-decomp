@@ -19,7 +19,7 @@ CSprite::CSprite()
 // Retail bug: If GetNumSeqs returns zero, the destructor tests an
 // uninitialized validSeqMask pointer. No sprite in the game's archives
 // has a type without sequences.
-CSprite::CSprite(const char* name, i32 sprtype, i32 w, i32 h)
+CSprite::CSprite(utf8::View name, i32 sprtype, i32 w, i32 h)
     : resource(name, (EResourceType)sprtype),
       s(NULL), p(NULL), p24(NULL), numSequences(0), Width(w), Height(h)
 {
@@ -84,12 +84,12 @@ void CSprite::AllocateSeq(i32 seqnum, i32 numFrames)
     validSeqMask[seqnum] = 1;
 }
 
-void CSprite::AddFrame(i32 seqnum, const char* name)
+void CSprite::AddFrame(i32 seqnum, utf8::View name)
 {
     s[seqnum]->AddFrame(name);
 }
 
-i32 CSprite::AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+i32 CSprite::AddFrame(i32 seqnum, utf8::View name, i32 w, i32 h,
                       u8* data, i32 csize, TEncodingMethod encoding,
                       i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY)
 {
@@ -97,7 +97,7 @@ i32 CSprite::AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
                                 CroppedWidth, CroppedHeight, CroppedX, CroppedY);
 }
 
-i32 CSprite::AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+i32 CSprite::AddFrame(i32 seqnum, utf8::View name, i32 w, i32 h,
                       u8* data, i32 csize, TEncodingMethod encoding)
 {
     return s[seqnum]->AddFrame(name, w, h, data, csize, encoding);
@@ -376,7 +376,7 @@ void CSprite::DrawTileScaled25(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
-i32 CSprite::GetSpriteType(const char* name)
+i32 CSprite::GetSpriteType(utf8::View name)
 {
     if (!compareIgnoringCase(name, "sprite"))
         return RType_sprite;
@@ -397,7 +397,7 @@ i32 CSprite::GetSpriteType(const char* name)
     return RType_invalid;
 }
 
-const char* CSprite::GetSpriteTypeName(const i32 type)
+utf8::View CSprite::GetSpriteTypeName(const i32 type)
 {
     switch (type) {
     case RType_sprite: return "Sprite";
@@ -442,7 +442,7 @@ i32 CSprite::GetNumSeqs(i32 type)
 }
 
 // The animation names are specific to the sprite type.
-i32 CSprite::GetSequenceID(i32 type, const char* name)
+i32 CSprite::GetSequenceID(i32 type, utf8::View name)
 {
     switch (type) {
     case RType_creature:
@@ -511,7 +511,7 @@ i32 CSprite::GetSequenceID(i32 type, const char* name)
     return -1;
 }
 
-const char* CSprite::GetSequenceName(i32 type, i32 num)
+utf8::View CSprite::GetSequenceName(i32 type, i32 num)
 {
     switch (type) {
     case RType_creature:

@@ -58,8 +58,8 @@ void selection(Session& session, Edit& edit)
     session.command(ID_TOOLS_OBJECTS_TREASURES).drag({ kAxis }).then([&] {
         check(session.edit().getSelectedObjectID() == objectAt(session.doc(), kAxis),
               "a click selects the object under the pointer");
-        const std::string name = session.app().getMainFrame().statusBar().panes()[1].text;
-        check(name == "Star Axis", "the status bar names it: " + name);
+        const auto name = session.app().getMainFrame().statusBar().panes()[1].text;
+        check(name == "Star Axis", "the status bar names it: " + name.bytes());
         check(session.edit().tip() == name, "and so does the tip");
         check(!session.doc().canUndo(), "a click changes nothing");
     });
@@ -166,7 +166,7 @@ void copying(Session& session, Edit& edit)
     // The text of an object that lost its end on the way.
     session.then([&] {
         dialogs::Painter& painter = session.desktop().painter();
-        const std::string text = painter.clipboard();
+        const auto text = painter.clipboard();
         painter.setClipboard(text.substr(0, text.size() - 20));
     });
     session.command(ID_EDIT_PASTE).then([&] { check(!session.doc().canUndo(), "half an object cannot be pasted"); });
@@ -233,11 +233,11 @@ void contextMenu(Session& session, Edit& edit)
                          check(menu != nullptr, "the right button opens a menu");
                          if (!menu)
                              return;
-                         std::string commands;
+                         utf8::Text commands;
                          for (const dialogs::MenuItem& item : menu->items())
                              commands += item.kind == dialogs::MenuItemKind::Separator ? "-" : " " + item.text.substr(0, item.text.find('\t'));
                          check(commands.find("&Delete") != std::string::npos && commands.find("Undo") == std::string::npos,
-                               "the menu has what can be done now:" + commands);
+                               "the menu has what can be done now:" + commands.bytes());
                          session.hand().save("context_menu");
                          session.desktop().chooseFromContextMenu(ID_EDIT_DELETE);
                      });
@@ -263,7 +263,7 @@ void withoutProperties(Session& session)
 
 void map_window::objects(dialogs::WindowPainter& window)
 {
-    const std::string path = map_test::mapPath("Arrogance.h3m");
+    const auto path = map_test::mapPath("Arrogance.h3m");
     Session session(window, path);
     Edit edit(session, path);
     selection(session, edit);

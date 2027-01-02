@@ -26,9 +26,9 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
 {
     g_townGatewayScreen = this;
 
-    const char* title = adventure_spell
+    utf8::View title = adventure_spell
         ? akSpellTraits[eSpellPortal].m_name : NULL;
-    const char* selectTown = adventure_spell
+    utf8::View selectTown = adventure_spell
         ? (*GameText)[GENERAL_TEXT_SELECT_DESTINATION] : NULL;
 
     Towns.reserve(playerData::TOWN_SLOT_COUNT * gpGame->GetNumAllies(giCurPlayer));
@@ -128,6 +128,7 @@ void TTownGateWindow::AddTown(i32 new_town)
 
 void TTownGateWindow::UpdateTownLocator(i32 i)
 {
+    utf8::Text messageText;
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = TOWN_0_ID + i;
@@ -139,9 +140,9 @@ void TTownGateWindow::UpdateTownLocator(i32 i)
         msg.codeX = widget::WIDGET_SET_STATUS;
         BroadcastMessage(msg);
 
-        strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
+        messageText = gpGame->GetTownName(Towns[topTown + i]);
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
+        msg.text = messageText;
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;

@@ -95,7 +95,7 @@ inline void take(Hand& hand, const std::string& line)
         hand.then([&hand, rest] { hand.save(rest.c_str()); });
     else if (what == "open") {
         // In the page it comes into the same folder.
-        const std::string path = platform::playersFolder("Maps") + "/" + rest;
+        const std::string path = platform::playersFolder("Maps").bytes() + "/" + rest;
         hand.then([&hand] { pressKey(hand, "Ctrl+O"); });
         hand.then([&hand, path] { hand.text(path); });
         hand.then([&hand] { pressKey(hand, "Return"); });

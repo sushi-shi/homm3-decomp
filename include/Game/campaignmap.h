@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNMAP_H
 #define HOMM3_CAMPAIGNMAP_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -32,16 +33,16 @@ enum {
 // three states (enabled, selected and conquered).
 struct TCampaignMapTraits {
     struct TRegionTraits {
-        const char* m_name;
+        utf8::View m_name;
         i32 m_offsetX;
         i32 m_offsetY;
-        const char* m_enabledImageName[kNumPlayers];
-        const char* m_selectedImageName[kNumPlayers];
-        const char* m_conqueredImageName[kNumPlayers];
+        utf8::View m_enabledImageName[kNumPlayers];
+        utf8::View m_selectedImageName[kNumPlayers];
+        utf8::View m_conqueredImageName[kNumPlayers];
     };
 
-    const char* m_name;
-    const char* m_imageName;
+    utf8::View m_name;
+    utf8::View m_imageName;
     i32 m_numRegions;
     const TRegionTraits* m_akRegionTraits;
 };

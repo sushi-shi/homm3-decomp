@@ -41,17 +41,11 @@ widget::widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
     priority = -1;
     style = widgetStyle;
-    RollOver = NULL;
-    RightClick = NULL;
-    freeText = false;
 }
 
 widget::widget()
     : m_sleepCount(0)
 {
-    RollOver = NULL;
-    RightClick = NULL;
-    freeText = false;
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
 }
 
@@ -59,12 +53,7 @@ widget::~widget()
 {
     if (last_hover_widget == this)
         last_hover_widget = NULL;
-    if (freeText) {
-        if (RightClick)
-            delete[] RightClick;
-        if (RollOver)
-            delete[] RollOver;
-    }
+
 }
 
 void widget::initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style)
@@ -211,41 +200,35 @@ i32 widget::send_message(widget::ECommands command, intptr_t extra)
     return Main(msg);
 }
 
+void widget::send_text(utf8::View text)
+{
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = WIDGET_SET_TEXT;
+    msg.codeY = id;
+    msg.text = text;
+    msg.window = parentWindow;
+    Main(msg);
+}
+
 void widget::Dim() const
 {
     gpWindowManager->screenBitmap->Darken(
         parentWindow->x + x, parentWindow->y + y, width, height);
 }
 
-// The two help strings share one ownership flag. Either copy both or
-// keep pointers to text that the caller owns.
-void widget::set_help_text(const char* text, const char* rclick, bool copyText)
+void widget::set_help_text(utf8::View text, utf8::View rclick, bool copyText)
 {
-    if (RollOver) {
-        if (freeText)
-            delete[] RollOver;
-        RollOver = NULL;
+    if (copyText && text) {
+        ownedRollOver = text;
+        text = ownedRollOver;
     }
-    if (RightClick) {
-        if (freeText)
-            delete[] RightClick;
-        RightClick = NULL;
+    if (copyText && rclick) {
+        ownedRightClick = rclick;
+        rclick = ownedRightClick;
     }
-    if (copyText) {
-        freeText = true;
-        if (text) {
-            RollOver = new char[strlen(text) + 1];
-            strcpy(RollOver, text);
-        }
-        if (rclick) {
-            RightClick = new char[strlen(rclick) + 1];
-            strcpy(RightClick, rclick);
-        }
-    } else {
-        freeText = false;
-        RollOver = const_cast<char*>(text);
-        RightClick = const_cast<char*>(rclick);
-    }
+    RollOver = text;
+    RightClick = rclick;
 }
 
 void widget::process_hover()

@@ -4,7 +4,7 @@
 
 #include "genericresource.h"
 
-TGenericResource::TGenericResource(const char* name, i32 s, const void* d)
+TGenericResource::TGenericResource(utf8::View name, i32 s, const void* d)
     : resource(name, RType_data), Size(s)
 {
     Data = new char[s];

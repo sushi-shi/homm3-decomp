@@ -64,7 +64,7 @@ void TMonsterPropsGeneralPage::onInit()
     _m_quantityEdit.setLimit(TDigits<TMonster::s_kMaxQuantity>::getDigits());
     _m_quantitySpin.setRange(1, TMonster::s_kMaxQuantity);
     if (_m_quantityChoice) {
-        _m_quantityEdit.setText(to_string(i32(_m_quantity)));
+        _m_quantityEdit.setText(utf8::Text::number(i32(_m_quantity)));
     } else {
         _m_quantityEdit.setText("");
         _m_quantitySpin.enable(false);
@@ -81,8 +81,7 @@ void TMonsterPropsGeneralPage::onOK()
     Page::onOK();
     replaceAll(_m_message, "\r\n", "\n");
     if (_m_quantityChoice) {
-        i32 value = 0;
-        sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
+        i32 value = utf8::integer(_m_quantityEdit.text());
         _m_quantity = ::clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
@@ -100,8 +99,7 @@ void TMonsterPropsGeneralPage::onOK()
 // last change between a random and a custom quantity, is lost.
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
-    i32 value = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
+    i32 value = utf8::integer(_m_quantityEdit.text());
     if (value == 0) {
 #if HOMM3_FIX_BUGS
         // The other fields keep what was typed.
@@ -113,7 +111,7 @@ void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
         _m_quantitySpin.enable(false);
         _m_quantityEdit.enable(false);
     } else if (value > TMonster::s_kMaxQuantity) {
-        _m_quantityEdit.setText(to_string(TMonster::s_kMaxQuantity));
+        _m_quantityEdit.setText(utf8::Text::number(TMonster::s_kMaxQuantity));
     }
 }
 

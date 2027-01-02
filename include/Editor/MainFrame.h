@@ -6,7 +6,7 @@
 #define HOMM3_EDITOR_MAINFRAME_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -28,19 +28,19 @@ public:
     // The document must have a map.
     void createView(TMapDoc* pDocument);
     TMapView* getPView() { return _m_pView.get(); }
-    void showDocumentName(const std::string& name);
+    void showDocumentName(const utf8::Text& name);
 
-    std::string prompt(i32 command) const override;
-    std::string tip(i32 command) const override;
+    utf8::Text prompt(i32 command) const override;
+    utf8::Text tip(i32 command) const override;
     bool onClose() override;
     i32 onIdle() override;
-    void onFileDropped(const std::string& name) override;
+    void onFileDropped(const utf8::Text& name) override;
     bool hasChanges() const override;
 
 private:
     void showObjectName() override;
     void hideObjectName() override;
-    void setObjectName(const std::string& name) override;
+    void setObjectName(const utf8::Text& name) override;
     void setCurPlayer(TPlayer player) override;
     void setMapSize(u32 width, u32 height, bool bTwoLayer) override;
 

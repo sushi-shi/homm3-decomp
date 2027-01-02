@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "abstractfile.h"
+#include "Platform/Utf8.h"
 #include <bitset>
 #include <algorithm>
 #include <string>
@@ -120,30 +121,38 @@ inline bool write_bitset(TAbstractFile* outfile, const std::bitset<N>& bits)
     return outfile->write(packed, sizeof(packed)) == sizeof(packed);
 }
 
-// Header and object readers share the same import for each text field.
-// A length always describes the bytes on disk, before conversion.
-inline bool read_map_text(TAbstractFile* infile, u32 length, std::string& value)
+// Lengths describe bytes on disk. A map reader supplies its own importer.
+inline i32 read_bytes32(TAbstractFile* infile, std::string& bytes)
 {
-    std::string bytes(length, '\0');
-    if (length && infile->read(bytes.data(), length) != length)
-        return false;
-    value = infile->text.decode(std::move(bytes));
-    return true;
+    i32 size;
+    if (infile->read(&size, sizeof(size)) != sizeof(size) || size < 0)
+        return -1;
+    bytes.resize(size);
+    if (size && infile->read(bytes.data(), size) != size)
+        return -1;
+    return size;
 }
 
-inline std::string read_string32(TAbstractFile* infile)
+inline i32 read_string32(TAbstractFile* infile, utf8::Text& text)
 {
-    std::string value;
-    read_map_text(infile, read_ulong(infile), value);
-    return value;
+    std::string bytes;
+    const i32 size = read_bytes32(infile, bytes);
+    if (size >= 0)
+        text = utf8::Text::fromBytes(std::move(bytes));
+    return size;
 }
 
-// The return value covers the string contents only. A failed length
-// write goes unnoticed if the contents are written in full.
-inline bool write_string32(TAbstractFile* outfile, const std::string& text)
+inline utf8::Text read_string32(TAbstractFile* infile)
 {
-    write_ulong(outfile, text.size());
-    return outfile->write(text.c_str(), text.size()) == text.size();
+    utf8::Text text;
+    read_string32(infile, text);
+    return text;
+}
+
+inline bool write_string32(TAbstractFile* outfile, utf8::View text)
+{
+    return write_ulong(outfile, text.size())
+        && (text.empty() || outfile->write(text.c_str(), text.size()) == text.size());
 }
 
 #endif

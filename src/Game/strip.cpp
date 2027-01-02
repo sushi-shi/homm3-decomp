@@ -6,6 +6,7 @@
 //
 // A selection of -2 hides every selector.
 
+#include "messages.h"
 #include <stdio.h>
 
 #include "strip.h"
@@ -61,7 +62,6 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
             TCreatureType type = m_group->armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
                 DrawMonster(i, type + CREATURE_PORTRAIT_FIRST_FRAME);
-                sprintf(gText, "%d", m_group->numTroops[i]);
                 DrawNumber(i);
                 if (divide_creature == type && i != m_current)
                     DrawSelector(i + 1);
@@ -80,16 +80,9 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
 
 void strip::DrawNumber(i32 i)
 {
-    message msg;
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID
-                             : i + STRIP_BOTTOM_NUMBER_ID;
-    msg.extra = reinterpret_cast<intptr_t>(gText);
-    m_win->BroadcastMessage(msg);
-    msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.extra = widget::WIDGET_DRAWN;
-    m_win->BroadcastMessage(msg);
+    const i32 id = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID : i + STRIP_BOTTOM_NUMBER_ID;
+    m_win->WidgetSetText(id, utf8::Text::number(m_group->numTroops[i]));
+    m_win->WidgetSetStatus(id, widget::WIDGET_DRAWN);
 }
 
 void strip::DrawOwner(i32 frame)
@@ -119,7 +112,7 @@ void strip::DrawOwner(i32 frame)
         } else {
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             msg.codeX = widget::WIDGET_SET_IMAGE;
-            msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
+            msg.text = akHeroTraits[frame].m_large_portrait_name;
             m_win->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -142,7 +135,7 @@ void strip::DrawOwner(i32 frame)
         m_win->BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_IMAGE;
-        msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
+        msg.text = akHeroTraits[frame].m_large_portrait_name;
         m_win->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;

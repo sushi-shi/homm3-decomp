@@ -426,7 +426,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
-| `utf8` | imports a scenario from the installed campaign, checks original and translated titles, then edits a UTF-8 filename in the game. It needs no separate map or pack |
+| `utf8` | imports a scenario from the installed campaign, checks original and translated titles, edits a UTF-8 filename, and checks hero names and a long rumour across a save, reload and second save. It needs no separate map or pack |
 | `language_maps` | the [texts of maps](map-texts.md) with the same packs: in the map, beside it and in the pack, after a switch and a load, and in each code page; skipped without packs |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -1448,8 +1448,9 @@ Windows path needs it; each keeps the Windows behaviour.
   open their descriptors through `platform::openDescriptor`.
 - `gzinflatebuf.cpp` includes `<string.h>`, which VC6's `<string>` gave
   it.
-- `THeroRecord` (`hero.h`), the hero of two network messages, also has the
-  original's 1170 bytes with the string of the host's library.
+- `THeroRecord` (`hero.h`) in the trade and hero update messages holds a
+  twelve-character UTF-8 name. [The network layout](formats/network.md)
+  takes 1190 bytes per hero on every target.
 - `castle.cpp` writes its 64-bit numbers with the standard suffix `LL`.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`).

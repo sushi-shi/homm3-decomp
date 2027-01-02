@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -102,6 +103,7 @@ static void UpdateBackpack(i32 iSlot);
 //      37       4         5         6
 void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 {
+    utf8::Text text;
     i32 row;
     i32 item;
     i32 backpackCount;
@@ -186,9 +188,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            strcpy(gText, currTown->get_name());
+            text = currTown->get_name();
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                96, row * g_rowHeight + 32, 132, 19, gText, "smalfont.fnt",
+                96, row * g_rowHeight + 32, 132, 19, text, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 3, font::LEFT_JUSTIFIED);
             overWin->AddWidget(
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
@@ -238,9 +240,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            sprintf(gText, "%d", currTown->get_gold_income(true));
+            text = utf8::Text::number(currTown->get_gold_income(true));
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                180, row * g_rowHeight + 77, 62, 20, gText, "smalfont.fnt",
+                180, row * g_rowHeight + 77, 62, 20, text, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 68, font::CENTER_JUSTIFIED);
             overWin->AddWidget(
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
@@ -283,12 +285,11 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d",
-                            currTown->get_army().numTroops[item]);
+                    text = utf8::Text::number(currTown->get_army().numTroops[item]);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                         monsterX[item] + 347,
                         monsterY[item] + 48 + row * g_rowHeight,
-                        20, 11, gText, "tiny.fnt", font::PRIMARY,
+                        20, 11, text, "tiny.fnt", font::PRIMARY,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED);
                     overWin->AddWidget(
@@ -335,12 +336,11 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                             APPEND_PRIORITY);
                         curIcon++;
 
-                        sprintf(gText, "%d",
-                                occupyingHero->heroArmy.numTroops[item]);
+                        text = utf8::Text::number(occupyingHero->heroArmy.numTroops[item]);
                         (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                             monsterX[item] + 571,
                             monsterY[item] + 48 + row * g_rowHeight,
-                            28, 11, gText, "tiny.fnt", font::PRIMARY,
+                            28, 11, text, "tiny.fnt", font::PRIMARY,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID,
                             font::RIGHT_JUSTIFIED);
                         overWin->AddWidget(
@@ -393,11 +393,11 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                     APPEND_PRIORITY);
                 curIcon++;
 
-                sprintf(gText, "+%d",
+                text = language::FormatText("+%d",
                         currTown->get_growth_rate(dwellingIndex));
                 textWidgetDynamic[row * g_rowSlots + iCurText] = new textWidget(
                     iOffsetToMon * 37 + 81, row * g_rowHeight + 123,
-                    28, 11, gText, "tiny.fnt", font::PRIMARY,
+                    28, 11, text, "tiny.fnt", font::PRIMARY,
                     rowWidgetId + dwellingIndex + OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID,
                     font::RIGHT_JUSTIFIED);
                 overWin->AddWidget(
@@ -417,10 +417,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                     APPEND_PRIORITY);
                 curIcon++;
 
-                sprintf(gText, "%d", currTown->population[dwellingIndex]);
+                text = utf8::Text::number(currTown->population[dwellingIndex]);
                 (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                     iOffsetToMon * 37 + 434, row * g_rowHeight + 123,
-                    28, 11, gText, "tiny.fnt", font::PRIMARY,
+                    28, 11, text, "tiny.fnt", font::PRIMARY,
                     rowWidgetId + dwellingIndex + OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID,
                     font::RIGHT_JUSTIFIED);
                 overWin->AddWidget(
@@ -471,10 +471,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d", currTown->summoningPopulation);
+                    text = utf8::Text::number(currTown->summoningPopulation);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                         iOffsetToMon * 37 + 434, row * g_rowHeight + 123,
-                        28, 11, gText, "tiny.fnt", font::PRIMARY,
+                        28, 11, text, "tiny.fnt", font::PRIMARY,
                         rowWidgetId + OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID,
                         font::RIGHT_JUSTIFIED);
                     overWin->AddWidget(
@@ -500,9 +500,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 
             // This label gets offset 186. The click and hover cases for
             // the hero's name still test 104.
-            strcpy(gText, currHero->get_name());
+            text = currHero->get_name();
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                97, row * g_rowHeight + 31, 185, 20, gText, "smalfont.fnt",
+                97, row * g_rowHeight + 31, 185, 20, text, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 186, font::LEFT_JUSTIFIED);
             overWin->AddWidget(
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
@@ -521,10 +521,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
             curIcon++;
 
             for (item = 0; item < kNumPrimarySkills; item++) {
-                sprintf(gText, "%d", currHero->GetPrimarySkill(item));
+                text = utf8::Text::number(currHero->GetPrimarySkill(item));
                 (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                     item * 36 + 102, row * g_rowHeight + 82,
-                    30, 20, gText, "smalfont.fnt", font::PRIMARY,
+                    30, 20, text, "smalfont.fnt", font::PRIMARY,
                     rowWidgetId + item + 154, font::CENTER_JUSTIFIED);
                 overWin->AddWidget(
                     (textWidgetDynamic + row * g_rowSlots)[iCurText],
@@ -590,10 +590,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d", currHero->heroArmy.numTroops[item]);
+                    text = utf8::Text::number(currHero->heroArmy.numTroops[item]);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                         iOffsetToMon * 36 + 39, row * g_rowHeight + 122,
-                        20, 11, gText, "tiny.fnt", font::PRIMARY,
+                        20, 11, text, "tiny.fnt", font::PRIMARY,
                         rowWidgetId + item + OVERVIEW_HERO_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED);
                     overWin->AddWidget(
@@ -627,11 +627,11 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 
             if (currHero->experience
                     < hero::HERO_EXPERIENCE_ABBREVIATION_THRESHOLD)
-                sprintf(gText, "%d", currHero->experience);
+                text = utf8::Text::number(currHero->experience);
             else
-                sprintf(gText, "%dk", currHero->experience / 1000);
+                text = language::FormatText("%dk", currHero->experience / 1000);
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                346, row * g_rowHeight + 49, 48, 20, gText, "tiny.fnt",
+                346, row * g_rowHeight + 49, 48, 20, text, "tiny.fnt",
                 font::PRIMARY, rowWidgetId + 190, font::CENTER_JUSTIFIED);
             overWin->AddWidget(
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
@@ -647,10 +647,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            sprintf(gText, "%d/%d", currHero->mana,
+            text = language::FormatText("%d/%d", currHero->mana,
                     currHero->GetMaxMana());
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                294, row * g_rowHeight + 49, 48, 20, gText, "tiny.fnt",
+                294, row * g_rowHeight + 49, 48, 20, text, "tiny.fnt",
                 font::PRIMARY, rowWidgetId + 192, font::CENTER_JUSTIFIED);
             overWin->AddWidget(
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
@@ -836,6 +836,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 // with one position even if all the items fit.
 void game::SetupNewOverviewType(i32 iWhichType, bool bUpdate)
 {
+    utf8::Text text;
     giOverviewType = iWhichType;
     iOverviewItems = giOverviewType == OVERVIEW_HEROES
         ? gpGame->GetLocalPlayer()->numHeroes
@@ -885,20 +886,20 @@ void game::SetupNewOverviewType(i32 iWhichType, bool bUpdate)
 
     if (giOverviewType == OVERVIEW_HEROES) {
         for (title = 0; title < 2; title++) {
-            strcpy(gText, cOverviewText[title]);
+            text = cOverviewText[title];
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
-                titleWidths[giOverviewType][title], 20, gText,
+                titleWidths[giOverviewType][title], 20, text,
                 "medfont.fnt",
                 font::PRIMARY, title + 110, font::CENTER_JUSTIFIED);
             overWin->AddWidget(textWidgetTitle[title], APPEND_PRIORITY);
         }
     } else {
         for (title = 0; title < g_titleSlots; title++) {
-            strcpy(gText, cOverviewText[title + 3]);
+            text = cOverviewText[title + 3];
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
-                titleWidths[giOverviewType][title], 20, gText,
+                titleWidths[giOverviewType][title], 20, text,
                 "medfont.fnt",
                 font::PRIMARY, title + 110, font::CENTER_JUSTIFIED);
             overWin->AddWidget(textWidgetTitle[title], APPEND_PRIORITY);
@@ -932,9 +933,9 @@ void TOverviewWindow::UpdateFlaggableIcon(i32 i)
         BroadcastMessage(msg);
 
         m_flaggableCountWidgets[i]->SetText(
-            format_string(
+            language::FormatText(
                 "%i",
-                m_flaggableItems[g_overviewItemTopIndex + i].m_count).c_str());
+                m_flaggableItems[g_overviewItemTopIndex + i].m_count));
         m_flaggableCountWidgets[i]->show();
     }
 }
@@ -1063,24 +1064,13 @@ void game::Overview()
             res[minePool[item].type]++;
     }
 
-    for (item = 0; item < NUM_RESOURCES; item++) {
-        msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
-        sprintf(gText, "%d",
-                res[item]);
-        msg.codeY = item + OVERVIEW_MINE_COUNT_FIRST_ID;
-        overWin->BroadcastMessage(msg);
-    }
+    for (item = 0; item < NUM_RESOURCES; item++)
+        overWin->WidgetSetText(item + OVERVIEW_MINE_COUNT_FIRST_ID, utf8::Text::number(res[item]));
 
     g_overviewItemTopIndex = 0;
     overWin->UpdateFlaggableIcons();
-
-    msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = OVERVIEW_DAILY_INCOME_TEXT_ID;
-    msg.extra = reinterpret_cast<intptr_t>(gText);
-    sprintf(gText, "%d",
-            ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
-    overWin->BroadcastMessage(msg);
+    overWin->WidgetSetText(OVERVIEW_DAILY_INCOME_TEXT_ID,
+        utf8::Text::number(ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true)));
 
     SetupNewOverviewType(giOverviewType, false);
     overWin->DoModal(true);
@@ -1216,7 +1206,7 @@ static void show_artifact(hero* currHero,
         spell_book_window.DoModal(false);
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
-            artifact.get_description().c_str(),
+            artifact.get_description(),
             right_mouse ? NORMAL_DIALOG_POPUP
                         : NORMAL_DIALOG_DEFAULT,
             DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
@@ -1227,6 +1217,7 @@ static void show_artifact(hero* currHero,
 // through to the same actions as the icons above them.
 i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 {
+    utf8::Text text;
     i32 iSlot;
     hero* currHero;
     town* currTown;
@@ -1380,30 +1371,29 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_EXPERIENCE_ID: {
                 i32 level = currHero->Level;
-                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
+                text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::GetExperience(level + 1),
                         currHero->experience);
                 NormalDialog(
-                    gText,
+                    text,
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
                 break;
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->get_name(),
+                text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->get_name(),
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
-                    gText,
+                    text,
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                strcpy(gText,
-                       akHeroSpecificAbilities[currHero->id].m_longText);
+                text = akHeroSpecificAbilities[currHero->id].m_longText;
                 NormalDialog(
-                    gText,
+                    text,
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
                 break;
@@ -1592,14 +1582,13 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
         case TResourceDisplay::CRYSTAL_ICON_ID:
         case TResourceDisplay::GEMS_ICON_ID:
         case TResourceDisplay::GOLD_ICON_ID:
-            strcpy(gText,
-                   gAdventureWindowHelp[
+            text = gAdventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
+                           codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick;
             if (bRightMouse)
-                NormalDialog(gText, NORMAL_DIALOG_POPUP);
+                NormalDialog(text, NORMAL_DIALOG_POPUP);
             else
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             break;
 
         case TResourceDisplay::WOOD_ID:
@@ -1610,14 +1599,13 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
         case TResourceDisplay::GEMS_ID:
         case TResourceDisplay::GOLD_ID:
         case TResourceDisplay::DAY_ID:
-            strcpy(gText,
-                   gAdventureWindowHelp[
+            text = gAdventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - TResourceDisplay::WOOD_ID]].RightClick);
+                           codeY - TResourceDisplay::WOOD_ID]].RightClick;
             if (bRightMouse)
-                NormalDialog(gText, NORMAL_DIALOG_POPUP);
+                NormalDialog(text, NORMAL_DIALOG_POPUP);
             else
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                NormalDialog(text, NORMAL_DIALOG_DEFAULT);
             break;
         }
     }
@@ -1859,13 +1847,13 @@ void TOverviewWindow::ClearButtons(i32 slot)
                      widget::WIDGET_HIGHLIGHTED);
 }
 
-void TOverviewWindow::UpdateRollover(char* cText)
+void TOverviewWindow::UpdateRollover(utf8::View cText)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_ROLLOVER_TEXT_ID;
-    msg.extra = reinterpret_cast<intptr_t>(cText);
+    msg.text = cText;
     overWin->BroadcastMessage(msg);
 
     overWin->DrawWindow(true, OVERVIEW_ROLLOVER_BACK_ID,
@@ -1876,6 +1864,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
 // column, daily income and resource help use fixed IDs.
 void TOverviewWindow::DoRollover(i32 codeY)
 {
+    utf8::Text text;
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
         i32 iSlot;
         i32 index;
@@ -1893,19 +1882,18 @@ void TOverviewWindow::DoRollover(i32 codeY)
 
             switch (codeY) {
             case OVERVIEW_HERO_EQUIPPED_PAGE_ID:
-                strcpy(gText, cOverviewText[13]);
+                text = cOverviewText[13];
                 break;
             case OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
-                strcpy(gText, cOverviewText[14]);
+                text = cOverviewText[14];
                 break;
             case OVERVIEW_HERO_BACKPACK_PAGE_ID:
-                strcpy(gText, cOverviewText[15]);
+                text = cOverviewText[15];
                 break;
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                sprintf(gText,
-                        (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                         currHero->get_name(), currHero->get_class_name());
                 break;
 
@@ -1917,7 +1905,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 index = codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(currHero->heroArmy.armies[index]));
                 break;
 
@@ -1929,7 +1917,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(currHero->heroArmy.armies[index]));
                 break;
 
@@ -1937,37 +1925,37 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 1:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 2:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         gStatNames[
                             codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID]);
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
                 if (currHero->GetMorale(NULL, false, true) > 0)
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_MORALE]);
+                    text = cHeroScreen[HERO_TEXT_GOOD_MORALE];
                 else if (currHero->GetMorale(NULL, false, true) == 0)
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_MORALE]);
+                    text = cHeroScreen[HERO_TEXT_NEUTRAL_MORALE];
                 else
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_MORALE]);
+                    text = cHeroScreen[HERO_TEXT_BAD_MORALE];
                 break;
 
             case OVERVIEW_HERO_LUCK_ID:
                 if (currHero->GetLuck(NULL, false, true) > 0)
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_GOOD_LUCK]);
+                    text = cHeroScreen[HERO_TEXT_GOOD_LUCK];
                 else if (currHero->GetLuck(NULL, false, true) == 0)
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_NEUTRAL_LUCK]);
+                    text = cHeroScreen[HERO_TEXT_NEUTRAL_LUCK];
                 else
-                    sprintf(gText, "%s", cHeroScreen[HERO_TEXT_BAD_LUCK]);
+                    text = cHeroScreen[HERO_TEXT_BAD_LUCK];
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_SPECIALTY]);
+                text = cHeroScreen[HERO_TEXT_SPECIALTY];
                 break;
             case OVERVIEW_HERO_EXPERIENCE_ID:
-                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_EXPERIENCE]);
+                text = cHeroScreen[HERO_TEXT_EXPERIENCE];
                 break;
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, "%s", cHeroScreen[HERO_TEXT_MANA]);
+                text = cHeroScreen[HERO_TEXT_MANA];
                 break;
 
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID:
@@ -1981,7 +1969,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                 i32 nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
                 if (nth < currHero->numSSs) {
                     i32 skill = currHero->GetNthSS(nth);
-                    sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
+                    text = language::FormatText(cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
                             gSecondarySkillLevels[currHero->SSLevel[skill] - 1],
                             akSSkillTraits[skill].m_name);
                 }
@@ -2004,7 +1992,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                      + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
                     % kNumRoEArtifactSlots;
                 currHero->get_artifact(TArtifactSlot(artifactSlot))
-                    .get_rollover_text(gText);
+                    .get_rollover_text(text);
                 break;
             }
 
@@ -2019,33 +2007,32 @@ void TOverviewWindow::DoRollover(i32 codeY)
                 i32 heroNumber = giOverviewTop[giOverviewType] + iSlot;
                 i32 backpackCount = get_last_backpack_index(heroNumber) + 1;
                 if (!backpackCount) {
-                    strcpy(gText, "");
+                    text = "";
                     break;
                 }
                 i32 backpackSlot = (g_overviewBackpackStarts[heroNumber]
                                     + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
                                    % backpackCount;
-                currHero->get_backpack(backpackSlot).get_rollover_text(gText);
+                currHero->get_backpack(backpackSlot).get_rollover_text(text);
                 break;
             }
 
             default:
-                strcpy(gText, "");
+                text = "";
                 break;
             }
         } else {
             town* currTown = gpGame->GetTown(
                 gpGame->GetLocalPlayer()->towns[
                     giOverviewTop[giOverviewType] + iSlot]);
-            strcpy(gText, "");
+            text = "";
 
             switch (codeY) {
             case OVERVIEW_TOWN_VISITING_HERO_ID:
             case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
                 if (currTown->occupyingHero >= 0) {
                     currHero = gpGame->GetHero(currTown->occupyingHero);
-                    sprintf(gText,
-                            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->get_name(),
                             currHero->get_class_name());
                 }
@@ -2054,8 +2041,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_GARRISON_HERO_ID:
                 if (currTown->garrisonHero >= 0) {
                     currHero = gpGame->GetHero(currTown->garrisonHero);
-                    sprintf(gText,
-                            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    text = language::FormatText((*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->get_name(),
                             currHero->get_class_name());
                 }
@@ -2069,7 +2055,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(currTown->get_army().armies[index]));
                 break;
 
@@ -2081,7 +2067,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(currTown->get_army().armies[index]));
                 break;
 
@@ -2095,7 +2081,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                 index = codeY - OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID;
                 if (currTown->occupyingHero >= 0) {
                     currHero = gpGame->GetHero(currTown->occupyingHero);
-                    sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                    text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                             GetArmyName(currHero->heroArmy.armies[index]));
                 }
                 break;
@@ -2110,7 +2096,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                 index = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
                 if (currTown->occupyingHero >= 0) {
                     currHero = gpGame->GetHero(currTown->occupyingHero);
-                    sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                    text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                             GetArmyName(currHero->heroArmy.armies[index]));
                 }
                 break;
@@ -2130,7 +2116,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
                 index = codeY - OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][index],
                                     CREATURE_NAME_SINGULAR));
                 break;
@@ -2150,7 +2136,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13:
                 index = codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID;
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][index],
                                     CREATURE_NAME_SINGULAR));
                 break;
@@ -2170,7 +2156,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 13:
                 index = codeY - OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID;
-                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][index],
                                     CREATURE_NAME_SINGULAR));
                 break;
@@ -2190,37 +2176,37 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 13:
                 index = codeY - OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID;
-                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(gDwellingType[currTown->townType][index],
                                     CREATURE_NAME_SINGULAR));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_GROWTH_TEXT_ID:
-                sprintf(gText, (*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
+                text = language::FormatText((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT],
                         GetArmyName(currTown->summoningType,
                                     CREATURE_NAME_SINGULAR));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
-                sprintf(gText, cHeroScreen[HERO_TEXT_VIEW_FORMAT],
+                text = language::FormatText(cHeroScreen[HERO_TEXT_VIEW_FORMAT],
                         GetArmyName(currTown->summoningType,
                                     CREATURE_NAME_SINGULAR));
                 break;
 
             default:
-                strcpy(gText, "");
+                text = "";
                 break;
             }
         }
     } else {
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
-            strcpy(gText, cOverviewText[11]);
+            text = cOverviewText[11];
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
-            strcpy(gText, cOverviewText[12]);
+            text = cOverviewText[12];
             break;
 
         case OVERVIEW_MINE_FIRST_ID + WOOD:
@@ -2230,8 +2216,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
         case OVERVIEW_MINE_FIRST_ID + CRYSTAL:
         case OVERVIEW_MINE_FIRST_ID + GEMS:
         case OVERVIEW_MINE_FIRST_ID + GOLD:
-            strcpy(gText,
-                   gMineDescriptions[codeY - OVERVIEW_MINE_FIRST_ID]);
+            text = gMineDescriptions[codeY - OVERVIEW_MINE_FIRST_ID];
             break;
 
         case OVERVIEW_FLAGGABLE_FIRST_ID:
@@ -2248,44 +2233,43 @@ void TOverviewWindow::DoRollover(i32 codeY)
                 itemType = m_flaggableItems[item].m_itemType;
                 if (itemType < CREATURE_GENERATOR_1_TYPE_COUNT) {
                     TCreatureType creature = gCreatureGenerator1Types[itemType];
-                    strcpy(gText,
-                           akCreatureTypeTraits[creature].m_plural_name);
+                    text = akCreatureTypeTraits[creature].m_plural_name;
                 } else {
                     switch (itemType) {
                     case OVERVIEW_LIGHTHOUSE_FRAME:
-                        strcpy(gText, gSpecialBuildingNames[eTownCastle]
-                            [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);
+                        text = gSpecialBuildingNames[eTownCastle]
+                            [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID];
                         break;
                     case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
-                        strcpy(gText, language::Tr("kingdom.elementals"));
+                        text = language::Tr("kingdom.elementals");
                         break;
                     case OVERVIEW_GOLEM_FACTORY_FRAME:
-                        strcpy(gText, language::Tr("kingdom.golems"));
+                        text = language::Tr("kingdom.golems");
                         break;
                     case OVERVIEW_GARRISON_FRAME:
                     case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:
-                        strcpy(gText, gQuickViewText[GARRISON]);
+                        text = gQuickViewText[GARRISON];
                         break;
                     case OVERVIEW_ABANDONED_MINE_FRAME:
-                        strcpy(gText, gMineDescriptions[ABANDONED]);
+                        text = gMineDescriptions[ABANDONED];
                         break;
                     case OVERVIEW_SHIPYARD_FRAME:
-                        strcpy(gText, gSpecialBuildingNames[eTownCastle]
-                            [DOCK_WITH_BOAT_ID - SPECIAL_BUILDING_ID]);
+                        text = gSpecialBuildingNames[eTownCastle]
+                            [DOCK_WITH_BOAT_ID - SPECIAL_BUILDING_ID];
                         break;
                     default:
-                        gText[0] = 0;
+                        text.clear();
                         break;
                     }
                 }
             } else {
-                strcpy(gText, "");
+                text = "";
             }
             break;
         }
 
         case OVERVIEW_DAILY_INCOME_ID:
-            strcpy(gText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
+            text = (*GameText)[GENERAL_TEXT_DAILY_INCOME];
             break;
 
         case TResourceDisplay::WOOD_ICON_ID:
@@ -2295,10 +2279,9 @@ void TOverviewWindow::DoRollover(i32 codeY)
         case TResourceDisplay::CRYSTAL_ICON_ID:
         case TResourceDisplay::GEMS_ICON_ID:
         case TResourceDisplay::GOLD_ICON_ID:
-            strcpy(gText,
-                   gAdventureWindowHelp[
+            text = gAdventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
+                           codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover;
             break;
 
         case TResourceDisplay::WOOD_ID:
@@ -2309,19 +2292,18 @@ void TOverviewWindow::DoRollover(i32 codeY)
         case TResourceDisplay::GEMS_ID:
         case TResourceDisplay::GOLD_ID:
         case TResourceDisplay::DAY_ID:
-            strcpy(gText,
-                   gAdventureWindowHelp[
+            text = gAdventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - TResourceDisplay::WOOD_ID]].Rollover);
+                           codeY - TResourceDisplay::WOOD_ID]].Rollover;
             break;
 
         default:
-            strcpy(gText, "");
+            text = "";
             break;
         }
     }
 
-    UpdateRollover(gText);
+    UpdateRollover(text);
 }
 
 // The second argument is the row's first widget ID. The older handler

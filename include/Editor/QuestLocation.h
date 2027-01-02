@@ -5,7 +5,7 @@
 #define HOMM3_EDITOR_QUESTLOCATION_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "Editor/Array.h"
@@ -35,8 +35,8 @@ public:
     void clearQuest();
     i32 getDeadline() const { return _m_deadline; }
     void setDeadline(i32 newDeadline);
-    const std::string& getMessage(u32 i) const;
-    void setMessage(u32 i, const std::string& newMessage);
+    const utf8::Text& getMessage(u32 i) const;
+    void setMessage(u32 i, const utf8::Text& newMessage);
 
 protected:
     void read(TRawIStream* pIStream, i32 version);
@@ -44,7 +44,7 @@ protected:
 private:
     std::auto_ptr<TQuest> _m_pQuest;
     i32 _m_deadline;
-    TArray<std::string, s_kNumMessages> _m_aMessage;
+    TArray<utf8::Text, s_kNumMessages> _m_aMessage;
 };
 
 #endif

@@ -2,7 +2,7 @@
 #include "CampaignEditor/common.h"
 
 #include "campaignmap.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
@@ -47,7 +47,7 @@ void TEditCrossoverScenarioOptionDlg::onInit()
         if (_m_abScenarioAllowed[scenario]) {
             const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
             i32 item = _m_scenarioCombo.add(
-                TFormattedStdString("%s - %s", pMap->m_name.c_str(),
+                language::FormatText("%s - %s", pMap->m_name,
                                     _m_pCampaign->getMapTraits().m_akRegionTraits[scenario].m_name));
             _m_scenarioCombo.setItemData(item, scenario);
         }

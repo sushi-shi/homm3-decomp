@@ -4,7 +4,7 @@
 #define HOMM3_EXCEPTIONS_H
 
 #include <stdexcept>
-#include <string>
+#include "Platform/Utf8.h"
 
 // Both errors can also be caught as TDebugBreak.
 class TDebugBreak {
@@ -14,16 +14,13 @@ public:
 
 class TRuntimeError : public TDebugBreak, public std::runtime_error {
 public:
-    TRuntimeError() : std::runtime_error(std::string()) {}
-    TRuntimeError(const char* text);
-    TRuntimeError(const std::string& text);
+    TRuntimeError() : std::runtime_error("") {}
+    explicit TRuntimeError(utf8::View text);
 };
 
 class TAllocationFailure : public TRuntimeError {
 public:
-    static const char _s_kMessage[];
-
-    TAllocationFailure() : TRuntimeError(_s_kMessage) {}
+    TAllocationFailure() : TRuntimeError("Allocation failure.") {}
 };
 
 #endif

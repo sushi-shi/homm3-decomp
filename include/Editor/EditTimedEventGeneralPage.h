@@ -5,7 +5,7 @@
 #ifndef HOMM3_EDITOR_EDITTIMEDEVENTGENERALPAGE_H
 #define HOMM3_EDITOR_EDITTIMEDEVENTGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -31,8 +31,8 @@ public:
                                const TPlayerMask& playersPresent, EGameVersion mapVersion);
 
     bool wasModified() const { return _m_bModified; }
-    std::string getName() const { return _m_name; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getName() const { return _m_name; }
+    utf8::Text getMessage() const { return _m_message; }
     bool getBApplyToPlayer(TPlayer player) const;
     bool getBApplyToHuman() const { return _m_bApplyToHuman != 0; }
     bool getBApplyToComputer() const { return _m_bApplyToComputer != 0; }
@@ -45,8 +45,8 @@ public:
     dialogs::Spin& _m_firstOccurenceSpin = get<dialogs::Spin>(IDC_EVENT_FIRST_OCCURENCE_SPIN);
     dialogs::Edit& _m_firstOccurenceEdit = get<dialogs::Edit>(IDC_EVENT_FIRST_OCCURENCE_EDIT);
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_name;
-    std::string _m_message;
+    utf8::Text _m_name;
+    utf8::Text _m_message;
     i32 _m_bApplyToComputer;
     i32 _m_bApplyToHuman;
 

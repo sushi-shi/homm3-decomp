@@ -4,6 +4,8 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_TOWN_H
 #define HOMM3_CAMPAIGN_EDITOR_TOWN_H
 
+#include "Platform/Utf8.h"
+
 #include "town_type.h"
 
 // The 41 building slots of a town.
@@ -56,8 +58,8 @@ enum TBuilding {
 // The creatures one of a town type's generators makes.
 class TTownGeneratorTraits {
 public:
-    virtual const char* getBaseCreatureName() const = 0;
-    virtual const char* getUpgradeCreatureName() const = 0;
+    virtual utf8::View getBaseCreatureName() const = 0;
+    virtual utf8::View getUpgradeCreatureName() const = 0;
 };
 
 class TTown {
@@ -73,8 +75,8 @@ public:
 
         bool isDisallowed() const { return m_pName == NULL; }
 
-        const char* m_pName;
-        const char* m_pDescription;
+        utf8::View m_pName;
+        utf8::View m_pDescription;
         TBuilding m_building;
     };
 
@@ -86,7 +88,7 @@ public:
                     const TGeneratorTraitsTable& apGeneratorTraits)
             : m_akBuildingTraits(akBuildingTraits), m_apGeneratorTraits(apGeneratorTraits) {}
 
-        const char* m_pName;
+        utf8::View m_pName;
         const TBuildingTraits (&m_akBuildingTraits)[s_kNumBuildings];
         const TTownGeneratorTraits* const (&m_apGeneratorTraits)[s_kNumGeneratorTypes];
     };

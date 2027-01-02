@@ -1,6 +1,7 @@
 #ifndef HOMM3_PREFS_H
 #define HOMM3_PREFS_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -23,10 +24,6 @@ enum EScrollSpeed {
     SCROLL_SPEED_FAST,
     SCROLL_SPEED_COUNT
 };
-
-// The edit control counts the terminator. The profile limit counts text bytes.
-const i32 kNetworkNameBytes = kMaxPlayerNameLength + 1;
-const i32 kMaxProfileNameBytes = 30;
 
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
@@ -58,14 +55,12 @@ struct configStruct {
 
     // A three-character machine ID forms the middle of the three names
     // below. RC receives a save, SC sends a save and RD receives a diff.
-    char cUniqueSystemID[4];
+    utf8::Text cUniqueSystemID;
     i32 iCombatSpeed;
-    char cCurRemoteReceive[13];     // RMT%sRC.BIN
-    char cRemoteReceiveDiff[13];     // RMT%sRD.BIN
-    char cCurRemoteSend[13];        // RMT%sSC.BIN
-    // The original accepts a longer saved name than the edit control
-    // can enter. HOMM3_FIX_BUGS limits both to kMaxPlayerNameLength.
-    char cNetName[kMaxProfileNameBytes + 1];
+    utf8::Text cCurRemoteReceive;     // RMT%sRC.BIN
+    utf8::Text cRemoteReceiveDiff;     // RMT%sRD.BIN
+    utf8::Text cCurRemoteSend;        // RMT%sSC.BIN
+    utf8::Text cNetName;
 };
 
 extern configStruct gConfig;

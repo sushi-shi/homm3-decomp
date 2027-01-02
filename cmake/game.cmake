@@ -112,6 +112,7 @@ function(homm3_licences target)
 endfunction()
 
 add_subdirectory(src/Platform Platform)
+add_subdirectory(src/MapText MapText)
 add_subdirectory(src/TextImport TextImport)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)

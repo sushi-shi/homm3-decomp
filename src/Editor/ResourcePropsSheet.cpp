@@ -2,13 +2,13 @@
 #include "Editor/common.h"
 
 #include "objnames.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ResourcePropsSheet.h"
 
 TResourcePropsSheet::TResourcePropsSheet(TGameResource* pResource, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RESOURCE].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RESOURCE].m_name)),
       _m_pResource(pResource),
       _m_generalPage(_m_pResource, mapVersion),
       _m_guardiansPage(_m_pResource, mapVersion)

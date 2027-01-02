@@ -11,7 +11,7 @@
 #include <iosfwd>
 #include <memory>
 #include <set>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -86,9 +86,9 @@ public:
 
     TRumor() {}
 
-    const std::string& getName() const { return _m_name; }
-    const std::string& getText() const { return _m_text; }
-    void setNameAndText(const std::string& newName, const std::string& newText);
+    const utf8::Text& getName() const { return _m_name; }
+    const utf8::Text& getText() const { return _m_text; }
+    void setNameAndText(const utf8::Text& newName, const utf8::Text& newText);
     // The map text's rumor entry.
     void importText(std::istream* pIStream, EGameVersion version);
     void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -99,8 +99,8 @@ public:
     }
 
 private:
-    std::string _m_name;
-    std::string _m_text;
+    utf8::Text _m_name;
+    utf8::Text _m_text;
 };
 
 // A rumor in the map file: its name and text.
@@ -373,8 +373,8 @@ public:
     // that know which pass bool bSecondLayer.
     TLayer* getPLayer(u32 num);
     TLayer* getPLayer(bool bSecondLayer) { return getPLayer(bSecondLayer ? 1U : 0U); }
-    void setName(const std::string& newName);
-    void setDesc(const std::string& newDesc);
+    void setName(const utf8::Text& newName);
+    void setDesc(const utf8::Text& newDesc);
     void setDifficulty(TDifficulty newDifficulty);
     void setMaxHeroLevel(u32 newMaxHeroLevel);
     void setPlayers(const TArray<TPlayerInfo, kNumPlayers>& newPlayers);
@@ -442,8 +442,8 @@ public:
     std::set<THeroID> getAvailableHeroesInClass(THeroClass heroClass) const;
     const TLayer* getPLayer(u32 num) const;
     const TLayer* getPLayer(bool bSecondLayer) const { return getPLayer(bSecondLayer ? 1U : 0U); }
-    const std::string& getName() const;
-    const std::string& getDesc() const;
+    const utf8::Text& getName() const;
+    const utf8::Text& getDesc() const;
     TDifficulty getDifficulty() const;
     u32 getMaxHeroLevel() const;
     const TArray<TPlayerInfo, kNumPlayers>& getPlayers() const;

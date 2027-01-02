@@ -1,6 +1,7 @@
 #ifndef HOMM3_HILLFORTWINDOW_H
 #define HOMM3_HILLFORTWINDOW_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "armygrp.h"
 #include "window.h"
@@ -89,9 +90,9 @@ public:
 
     // Each row holds the creature count and the two costs as display text.
     struct TUpgradeSlot {
-        char m_countText[10];
-        char m_goldCost[10];
-        char m_resourceCost[12];
+        utf8::Text m_countText;
+        utf8::Text m_goldCost;
+        utf8::Text m_resourceCost;
         i32 m_cost[NUM_RESOURCES];
         i32 m_resourceIndex;
         TCreatureType m_type;

@@ -3,7 +3,7 @@
 #ifndef HOMM3_EDITOR_ARTIFACTPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_ARTIFACTPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "gameversion.h"
 #include "Dialogs/Dialog.h"
@@ -16,12 +16,12 @@ public:
     TArtifactPropsGeneralPage(TGameArtifact* pArtifact, EGameVersion mapVersion);
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return _m_message; }
+    utf8::Text getMessage() const { return _m_message; }
 
     enum { IDD = IDD_ARTIFACT_PROPS_GENERAL };
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
-    std::string _m_typeName;
-    std::string _m_message;
+    utf8::Text _m_typeName;
+    utf8::Text _m_message;
 
     void onInit() override;
     void onOK() override;

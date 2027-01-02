@@ -30,10 +30,10 @@ TGameObject::~TGameObject()
 
 // The name of the object's type, from the adventure object traits; the
 // props dialogs' captions show it.
-std::string TGameObject::getTypeName() const
+utf8::Text TGameObject::getTypeName() const
 {
     assert(getType() >= 0 && getType() < ADVENTURE_OBJECT_TRAIT_COUNT);
-    return std::string(akAdvObjectTypeTraits[getType()].m_name);
+    return utf8::Text(akAdvObjectTypeTraits[getType()].m_name);
 }
 
 TGameObject& TGameObject::operator=(const TGameObject& other)

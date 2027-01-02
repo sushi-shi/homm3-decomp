@@ -94,7 +94,7 @@ void TTownPropsSpellsPage::onInit()
     Page::onInit();
     for (level = 0; level < s_kNumSpellLevels; level++) {
         if (typeTraits.hasMageGuildLevel(level)) {
-            i32 index = _m_levelCombo.add(to_string(level + 1));
+            i32 index = _m_levelCombo.add(utf8::Text::number(level + 1));
             _m_levelCombo.setItemData(index, level);
         }
     }

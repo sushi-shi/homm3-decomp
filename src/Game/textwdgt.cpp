@@ -23,7 +23,7 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 // style passed by the caller.
 textWidget::textWidget(i32 textWidgetX, i32 textWidgetY,
                        i32 textWidgetWidth, i32 textWidgetHeight,
-                       const char* textString, const char* textFontName,
+                       utf8::View textString, utf8::View textFontName,
                        font::TColor color, i32 textWidgetId,
                        u32 justify, i32 back_color, i32 textWidgetStyle)
     : widget(static_cast<i16>(textWidgetX), static_cast<i16>(textWidgetY),
@@ -45,7 +45,7 @@ textWidget::~textWidget()
 }
 
 void textWidget::initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style,
-                             const char* _text, const char* _font,
+                             utf8::View _text, utf8::View _font,
                              font::TColor _color, u32 _justify)
 {
     widget::initialize(x, y, w, h, id, style);
@@ -81,7 +81,7 @@ i32 textWidget::Main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_TEXT:
             if (msg.codeY == id) {
-                SetText(reinterpret_cast<const char*>(msg.extra));
+                SetText(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
@@ -164,7 +164,7 @@ void textWidget::Draw() const
         colorScheme = Color + font::DIM_COLOR_OFFSET;
     else
         colorScheme = Color;
-    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+    Font->DrawBoundedString(Text, gpWindowManager->screenBitmap,
                             drawX, drawY, width, height,
                             font::TColor(colorScheme), Justify);
 }
@@ -179,8 +179,8 @@ iconBackedTextWidget::iconBackedTextWidget()
 }
 
 iconBackedTextWidget::iconBackedTextWidget(
-    i32 x, i32 y, i32 w, i32 h, const char* text, const char* font,
-    const char* back, font::TColor color, i32 id, u32 justify,
+    i32 x, i32 y, i32 w, i32 h, utf8::View text, utf8::View font,
+    utf8::View back, font::TColor color, i32 id, u32 justify,
     i32 style)
     : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {
@@ -203,8 +203,8 @@ void iconBackedTextWidget::Draw() const
 bitmapBackedTextWidget::bitmapBackedTextWidget() : Background(NULL) {}
 
 bitmapBackedTextWidget::bitmapBackedTextWidget(
-    i32 x, i32 y, i32 w, i32 h, const char* text, const char* font,
-    const char* back, font::TColor color, i32 id, u32 justify,
+    i32 x, i32 y, i32 w, i32 h, utf8::View text, utf8::View font,
+    utf8::View back, font::TColor color, i32 id, u32 justify,
     i32 style)
     : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {

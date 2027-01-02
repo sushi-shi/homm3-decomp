@@ -92,26 +92,26 @@ TMainFrame::TMainFrame(TClient* pClient, TCampaignDoc* pDocument, const dialogs:
     statusBar().addPane(kScenarioPaneWidth);
 }
 
-string TMainFrame::title() const
+utf8::Text TMainFrame::title() const
 {
     return _m_pDocument->GetTitle() + " - " + kAppTitleStr;
 }
 
-void TMainFrame::setScenarioName(const string& name)
+void TMainFrame::setScenarioName(const utf8::Text& name)
 {
     statusBar().setText(1, name);
 }
 
-string TMainFrame::prompt(i32 id) const
+utf8::Text TMainFrame::prompt(i32 id) const
 {
     const auto it = _m_commandTexts.find(id);
-    return it != _m_commandTexts.end() ? it->second.first : string();
+    return it != _m_commandTexts.end() ? it->second.first : utf8::Text();
 }
 
-string TMainFrame::tip(i32 id) const
+utf8::Text TMainFrame::tip(i32 id) const
 {
     const auto it = _m_commandTexts.find(id);
-    return it != _m_commandTexts.end() ? it->second.second : string();
+    return it != _m_commandTexts.end() ? it->second.second : utf8::Text();
 }
 
 bool TMainFrame::onClose()
@@ -119,9 +119,9 @@ bool TMainFrame::onClose()
     return _m_pDocument->SaveModified();
 }
 
-void TMainFrame::onFileDropped(const string& path)
+void TMainFrame::onFileDropped(const utf8::Text& path)
 {
-    if (const optional<string> pathName = dialogs::ownFile(path, platform::playersFolder("Maps")))
+    if (const optional<utf8::Text> pathName = dialogs::ownFile(path, platform::playersFolder("Maps")))
         _m_pClient->OpenDocumentFile(platform::gamePathOf(*pathName));
 }
 

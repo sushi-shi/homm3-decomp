@@ -4,10 +4,12 @@
 #define HOMM3_QUEST_H
 
 #include "fixed_ints.h"
+
+struct TMapInput;
 #include "abstractfile.h"
 #include "seerhuttext.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "heroid.h"
 #include "maptext.h"
@@ -48,8 +50,8 @@ public:
 
     // The quest log uses the short goal. Map popups and hover text
     // use the longer description.
-    virtual std::string get_goal_text() const = 0;
-    virtual std::string get_rollover_text() const = 0;
+    virtual utf8::Text get_goal_text() const = 0;
+    virtual utf8::Text get_rollover_text() const = 0;
     virtual type_quest_type get_type() const = 0;
 
     // Only the two target quests need to act on defeat notifications.
@@ -68,7 +70,7 @@ public:
     // precedes the proposal, progress and completion strings, each
     // prefixed by a four-byte length.
     virtual void read(TAbstractFile* file, i32 version);
-    virtual void read_definition(TAbstractFile* file);
+    virtual void read_definition(TMapInput input);
     virtual void save(TAbstractFile* file);
 
     // Fill missing messages from the selected defaults, preserving
@@ -88,22 +90,22 @@ public:
         return get_text().m_quest[get_type()];
     }
 protected:
-    std::string get_progress_text() const;
-    std::string get_proposal_text() const;
+    utf8::Text get_progress_text() const;
+    utf8::Text get_proposal_text() const;
 
 public:
-    std::string get_completion_text() const { return shown_text(MAP_TEXT_COMPLETION); }
+    utf8::Text get_completion_text() const { return shown_text(MAP_TEXT_COMPLETION); }
 
 protected:
     // One of the formats of seerhut.txt with what this quest asks for.
-    virtual std::string fill(const std::string& format) const = 0;
+    virtual utf8::Text fill(const utf8::Text& format) const = 0;
     // The proposal, progress or completion on the screen: the author's, or
     // the default in the selected language, although the saved game holds it in
     // that of the game's start.
-    std::string shown_text(EMapText kind) const;
+    utf8::Text shown_text(EMapText kind) const;
 
     // Suffix giving the number of days left to finish the quest.
-    std::string get_deadline_text() const;
+    utf8::Text get_deadline_text() const;
 };
 
 #endif

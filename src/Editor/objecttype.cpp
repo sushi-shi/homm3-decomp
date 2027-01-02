@@ -62,9 +62,9 @@ public:
     TSlotCategory m_category;
 };
 
-TUniqueSet<std::string>& getImageNameSet()
+TUniqueSet<utf8::Text>& getImageNameSet()
 {
-    static TUniqueSet<std::string> imageNameSet;
+    static TUniqueSet<utf8::Text> imageNameSet;
     return imageNameSet;
 }
 } // namespace
@@ -136,10 +136,10 @@ inline std::vector<TObjectType::_TImageInfo>& TObjectType::_getAImageInfo()
 
 // The image ID indexes both the name set and the cached masks. Load the
 // masks only when the name has just been added.
-TObjectType& TObjectType::setImageName(const std::string& newImageName)
+TObjectType& TObjectType::setImageName(const utf8::Text& newImageName)
 {
     assert(!newImageName.empty());
-    TUniqueSet<std::string>& imageNameSet = getImageNameSet();
+    TUniqueSet<utf8::Text>& imageNameSet = getImageNameSet();
 
     u32 setSize = imageNameSet.numItems();
     _m_imageNum = imageNameSet.add(newImageName);
@@ -152,17 +152,8 @@ TObjectType& TObjectType::setImageName(const std::string& newImageName)
         aImageInfo.push_back(_TImageInfo());
         _TImageInfo& imageInfo = aImageInfo[setSize];
 
-        static const char maskExtension[] = ".msk";
-        std::string maskName = newImageName;
-        std::string::size_type dotPos = maskName.find_last_of('.');
-        if (dotPos != std::string::npos) {
-            maskName.replace(dotPos, maskName.size() - dotPos, maskExtension);
-        } else {
-            maskName.append(maskExtension);
-        }
-
-        LODFile* maskFile =
-            ResourceManager::PointToSpriteResource(maskName.c_str());
+        auto maskName = newImageName.substr(0, newImageName.rfind('.')) + ".msk";
+        LODFile* maskFile = ResourceManager::PointToSpriteResource(maskName);
         if (maskFile != NULL
             || (maskFile = ResourceManager::PointToSpriteResource("default.msk")) != NULL) {
             char width;
@@ -208,10 +199,10 @@ TObjectSlotTraits* const apObjectSlotTraits[kNumObjectSlots] = {
     &kSlotTreasuresTraits
 };
 
-const std::string& TObjectType::getImageName() const
+const utf8::Text& TObjectType::getImageName() const
 {
-    static const std::string kEmptyName;
-    TUniqueSet<std::string>& imageNameSet = getImageNameSet();
+    static const utf8::Text kEmptyName;
+    TUniqueSet<utf8::Text>& imageNameSet = getImageNameSet();
 
     return _m_imageNum < imageNameSet.numItems()
         ? imageNameSet.get(_m_imageNum) : kEmptyName;
@@ -298,7 +289,7 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
 // The text format omits the rock bit from both terrain masks.
 std::ostream& operator<<(std::ostream& os, const TObjectType& objectType)
 {
-    os << objectType.getImageName()
+    os << objectType.getImageName().bytes()
        << ' ' << objectType._m_passableMask
        << ' ' << objectType._m_triggerMask
        << ' ' << std::bitset<kNumTerrainTypes - 1>(objectType._m_terrainMask.to_ulong())
@@ -327,7 +318,7 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
     is >> imageName >> passable >> trigger >> terrainRead >> recommendedRead
         >> typeRead >> subtype >> slotCategory >> underlay;
 
-    objectType.setImageName(imageName)._setPassableMask(passable)
+    objectType.setImageName(utf8::Text::fromBytes(std::move(imageName)))._setPassableMask(passable)
         ._setTriggerMask(trigger).setTerrainMask(terrainRead.to_ulong())
         .setRecommendedTerrainMask(recommendedRead.to_ulong())
         .setType(typeRead).setExtra(subtype)
@@ -356,7 +347,7 @@ TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)
 
 TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
 {
-    std::string imageName;
+    utf8::Text imageName;
     std::bitset<OBJECT_MASK_CELLS> passableMask;
     std::bitset<OBJECT_MASK_CELLS> triggerMask;
     std::bitset<kNumTerrainTypes - 1> terrainMask;
@@ -443,7 +434,7 @@ bool operator<(const TObjectType& lhs, const TObjectType& rhs)
 
 // The first row supplies the object count. Release the text resource
 // even if allocating a template or reading a later row fails.
-void TObjectTypeTable::load(const char* fileName)
+void TObjectTypeTable::load(utf8::View fileName)
 {
     assert(fileName != NULL);
     TTextResource* pTextResource = ResourceManager::GetText(fileName);
@@ -452,11 +443,11 @@ void TObjectTypeTable::load(const char* fileName)
 
     try {
         assert(pTextResource->GetNumberOfStrings() >= 1);
-        i32 numElements = atoi(pTextResource->GetText(OBJECT_TYPE_TEXT_COUNT));
+        i32 numElements = utf8::integer(pTextResource->GetText(OBJECT_TYPE_TEXT_COUNT));
         assert(pTextResource->GetNumberOfStrings() >= numElements + 1);
         m_objectTypes.resize(numElements);
         for (i32 i = 0; i < numElements; ++i) {
-            std::istringstream row(pTextResource->GetText(i + 1));
+            std::istringstream row(std::string(pTextResource->GetText(i + 1).bytes()));
             row >> m_objectTypes[i];
         }
     } catch (...) {

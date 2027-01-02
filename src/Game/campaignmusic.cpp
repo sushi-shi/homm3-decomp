@@ -6,7 +6,6 @@
 
 #include "campaignmusic.h"
 
-#include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -73,22 +72,7 @@ bool InitializeCampaignMusicTraitsTable()
     if (!textResource.get())
         return false;
 
-    u32 strSize = 0;
-    u32 cue;
-    for (cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue)
-        strSize += strlen(textResource->GetText(cue)) + 1;
-
-    static TAutoArrayPtr<char> pAutoTextBuf(new char[strSize]);
-    if (!pAutoTextBuf.get())
-        return false;
-
-    char* destination = pAutoTextBuf.get();
-    for (cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue) {
-        const char* source = textResource->GetText(cue);
-        u32 length = strlen(source) + 1;
-        memcpy(destination, source, length);
-        g_campaignMusicCues[cue].m_track = destination;
-        destination += length;
-    }
+    for (u32 cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue)
+        g_campaignMusicCues[cue].m_track = ResourceManager::KeepText(textResource->GetText(cue));
     return true;
 }

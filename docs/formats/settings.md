@@ -5,33 +5,29 @@
 ## HiScore.dat
 
 [The score manager](../../src/Game/hiscore.cpp) initializes the lists
-from [CampHigh.txt](text.md), then overlays the bytes it can read from
-`Data\HiScore.dat`. A short file leaves the remaining defaults in
-place. The writer emits the full array in one call.
+from [CampHigh.txt](text.md). A complete `Data\HiScore.dat` replaces
+both lists. [Each record](../../include/Game/hiscore.h) reserves enough
+bytes for 40 Unicode scalar values in the player name and 60 in the
+map or campaign name. The UTF-8 strings end in a zero byte.
 
 ```text
-   file offset     0                  1100                 2200
+   file offset     0                  4620                 9240
                    | campaign[11]     | standard[11]        |
                    +------------------+---------------------+
 
    record         offset    length
-   player name       0        41
-   land name        41        41    campaign or map
-   padding          82         2
-   score            84         4    i32
-   days             88         4    i32
-   rating           92         4    i32
-   cheated          96         1
-   padding          97         3
-   end             100
+   player name       0       161
+   land name       161       241    campaign or map
+   padding         402         2
+   score           404         4    i32
+   days            408         4    i32
+   rating          412         4    i32
+   cheated         416         1
+   padding         417         3
+   end             420
 ```
 
-[HighScoreRec](../../include/Game/hiscore.h) uses Windows structure
-alignment. There is no signature or count before the records. The
-first standard score is at 1100 + 84 = 1184. The last record begins
-at 2100.
-
-The eleventh entry explains the extra 100 bytes per list. A qualifying
+A qualifying
 score pushes tenth place down to that row. A score outside the top ten
 goes directly there, as does a result marked as cheated. Equal scores
 stay in their earlier order. A score of -1 marks an empty place.
@@ -131,15 +127,17 @@ For `combat.army_info` use 0 for none, 1 for verbose or 2 for compact.
 `game.language` names a [language pack](../localization.md). An empty
 string selects English. The first run tests video playback and saves
 its result. The `network` table holds the player's name and system ID.
-The default name is `Player` in all languages. A name longer than 30
-UTF-8 bytes uses that default for this run. With `HOMM3_FIX_BUGS`
-the game keeps as many whole characters as fit in 20 bytes instead.
+The profile default is `Player` in all languages. A name longer than 30
+Unicode scalar values uses that default for this run. With `HOMM3_FIX_BUGS`
+the game keeps the first 20 characters, matching the network name box.
 Both builds log a warning and keep the original spelling in the file
 until the player edits the name.
 
 The [map importer](../map-texts.md#the-code-page-of-a-map) reads overrides
-by filename for the game and both editors. Valid UTF-8 fields always pass
-through unchanged. Quote the filename so the dot stays part of the key.
+by filename for the game and both editors. A page selected here applies
+to every field unless the map declares its own encoding. In automatic
+mode, valid UTF-8 fields pass through unchanged. Quote the filename so the
+dot stays part of the key.
 
 ```toml
 [map_code_pages]

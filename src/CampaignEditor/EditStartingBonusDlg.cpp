@@ -16,7 +16,7 @@
 #include "Editor/Array.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameResource.h"
 #include "CampaignEditor/Hero.h"
 #include "CampaignEditor/Town.h"
@@ -283,7 +283,7 @@ void TStartingHeroBonusDlg::onInit()
     const TCampaignScenarioMap::TPlayerInfo& info = _m_pMap->getPlayer(_m_player);
     if (info.getBGenerateHeroAtMainTown())
         _m_heroCombo.setItemData(_m_heroCombo.add(kGeneratedHeroStr), kGeneratedHero);
-    for (map<i32, string>::const_iterator it = info.getHeroes().begin(); it != info.getHeroes().end(); ++it)
+    for (map<i32, utf8::Text>::const_iterator it = info.getHeroes().begin(); it != info.getHeroes().end(); ++it)
         _m_heroCombo.setItemData(_m_heroCombo.add(it->second), it->first);
     _m_heroCombo.select(_m_heroCombo.itemWith(_m_hero));
 }
@@ -372,7 +372,7 @@ void TStartingBonusCreatureDlg::setBonus(const TScenarioBonusCreature& bonus)
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_stack = bonus.getStack();
     _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_stack.getCreatureType()));
-    _m_quantityEdit.setText(to_string(_m_stack.getQuantity()));
+    _m_quantityEdit.setText(utf8::Text::number(_m_stack.getQuantity()));
 }
 
 std::auto_ptr<TScenarioStartingBonus> TStartingBonusCreatureDlg::getBonus() const
@@ -401,18 +401,16 @@ void TStartingBonusCreatureDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
     _m_stack.setCreatureType(TCreatureType(_m_creatureCombo.selectedData(_m_stack.getCreatureType())));
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     _m_stack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TStartingBonusCreatureDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
-        _m_quantityEdit.setText(to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }
 
@@ -613,7 +611,7 @@ void TStartingBonusPrimarySkillDlg::setBonus(const TScenarioBonusPrimarySkill& b
     _m_numSkills = 0;
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_skills[skill] = bonus.getSkills()[skill];
-        _m_apSkillEdits[skill]->setText(to_string(_m_skills[skill]));
+        _m_apSkillEdits[skill]->setText(utf8::Text::number(_m_skills[skill]));
         if (_m_skills[skill] > 0)
             _m_numSkills++;
     }
@@ -628,8 +626,7 @@ std::auto_ptr<TScenarioStartingBonus> TStartingBonusPrimarySkillDlg::getBonus() 
 
 void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(u32 skill)
 {
-    i32 value = 0;
-    sscanf(_m_apSkillEdits[skill]->text().c_str(), "%d", &value);
+    i32 value = utf8::integer(_m_apSkillEdits[skill]->text());
     value = ::clamp(0, value, i32(s_kMaxSkill));
     i32 oldValue = _m_skills[skill];
     _m_skills[skill] = value;
@@ -644,11 +641,10 @@ void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(u32 skill)
 void TStartingBonusPrimarySkillDlg::_onKillFocusSkillEdit(u32 skill)
 {
     dialogs::Edit& edit = *_m_apSkillEdits[skill];
-    i32 value = 0;
-    sscanf(edit.text().c_str(), "%d", &value);
+    i32 value = utf8::integer(edit.text());
     if (value < 0 || value > s_kMaxSkill) {
         value = ::clamp(0, value, i32(s_kMaxSkill));
-        edit.setText(to_string(value));
+        edit.setText(utf8::Text::number(value));
     }
 }
 
@@ -662,7 +658,7 @@ void TStartingBonusPrimarySkillDlg::onInit()
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_apSkillEdits[skill]->setLimit(TDigits<s_kMaxSkill>::getDigits());
         get<dialogs::Spin>(g_bonusSkillControlIds[skill][1]).setRange(0, s_kMaxSkill);
-        _m_apSkillEdits[skill]->setText(to_string(_m_skills[skill]));
+        _m_apSkillEdits[skill]->setText(utf8::Text::number(_m_skills[skill]));
     }
     setBValid(_m_numSkills > 0);
 }
@@ -720,7 +716,7 @@ void TStartingBonusResourceDlg::setBonus(const TScenarioBonusResource& bonus)
     _m_resource = bonus.getResource();
     _m_amount = bonus.getAmount();
     _m_resourceCombo.select(_m_resourceCombo.itemWith(_m_resource));
-    _m_amountEdit.setText(to_string(_m_amount));
+    _m_amountEdit.setText(utf8::Text::number(_m_amount));
 }
 
 std::auto_ptr<TScenarioStartingBonus> TStartingBonusResourceDlg::getBonus() const
@@ -737,12 +733,12 @@ void TStartingBonusResourceDlg::onInit()
     for (u32 resource = 0; resource < kNumGameResourceTypes; resource++)
         _m_resourceCombo.setItemData(_m_resourceCombo.add(akGameResourceTypeTraits[resource].m_name), resource);
     {
-        TFormattedStdString name("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
+        auto name = language::FormatText("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
                               akGameResourceTypeTraits[eResourceOre].m_name);
         _m_resourceCombo.setItemData(_m_resourceCombo.add(name), kWoodAndOre);
     }
     {
-        TFormattedStdString name("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
+        auto name = language::FormatText("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
                               akGameResourceTypeTraits[eResourceSulfur].m_name,
                               akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
                               akGameResourceTypeTraits[eResourceGems].m_name);
@@ -751,25 +747,23 @@ void TStartingBonusResourceDlg::onInit()
     _m_resourceCombo.select(_m_resourceCombo.itemWith(_m_resource));
     _m_amountEdit.setLimit(TDigits<s_kMaxAmount>::getDigits());
     _m_amountSpin.setRange(1, s_kMaxSpin);
-    _m_amountEdit.setText(to_string(_m_amount));
+    _m_amountEdit.setText(utf8::Text::number(_m_amount));
 }
 
 void TStartingBonusResourceDlg::onOK()
 {
     TStartingBonusTypeDlg::onOK();
     _m_resource = _m_resourceCombo.selectedData(_m_resource);
-    i32 amount = 0;
-    sscanf(_m_amountEdit.text().c_str(), "%d", &amount);
+    i32 amount = utf8::integer(_m_amountEdit.text());
     _m_amount = ::clamp(1, amount, i32(s_kMaxAmount));
 }
 
 void TStartingBonusResourceDlg::OnKillFocusAmountEdit()
 {
-    i32 amount = 0;
-    sscanf(_m_amountEdit.text().c_str(), "%d", &amount);
+    i32 amount = utf8::integer(_m_amountEdit.text());
     if (amount < 1 || amount > s_kMaxAmount) {
         amount = ::clamp(1, amount, i32(s_kMaxAmount));
-        _m_amountEdit.setText(to_string(amount));
+        _m_amountEdit.setText(utf8::Text::number(amount));
     }
 }
 

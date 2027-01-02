@@ -4,7 +4,7 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "CampaignEditor/CampaignDoc.h"
@@ -44,7 +44,7 @@ public:
 
     // Opens a campaign by its game path (Platform/File.h). False if the player
     // keeps the one that is open.
-    bool OpenDocumentFile(const std::string& pathName) override;
+    bool OpenDocumentFile(const utf8::Text& pathName) override;
     void Run() { _m_mainFrame.run(); }
 
 protected:

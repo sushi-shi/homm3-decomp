@@ -5,6 +5,7 @@
 
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
+#include "Platform/Utf8.h"
 
 // Games with other computers. The program has one connection at a time and
 // plays in one session on it, which a host opened and the others joined:
@@ -23,7 +24,7 @@ enum ConnectionKind { connectionTcpIp, connectionIpx, connectionModem, connectio
 
 struct NetworkSession {
     u32 id;
-    char name[128];
+    utf8::Text name;
     i32 playerCount;
     // Takes another player, who may need a password.
     bool open;
@@ -33,7 +34,7 @@ struct NetworkSession {
 struct NetworkPlayer {
     // Never 0 in a session.
     u32 id;
-    char name[24];
+    utf8::Text name;
     // The release of the game that the player has installed.
     i32 installLevel;
 };

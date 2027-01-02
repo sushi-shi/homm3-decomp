@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_TOOLKITBASE_H
 #define HOMM3_EDITOR_TOOLKITBASE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -25,7 +25,7 @@ public:
 protected:
     // The next of the stack: a label of the dialog's template, or a new tool
     // bar.
-    void _addLabel(i32 id, const std::string& text);
+    void _addLabel(i32 id, const utf8::Text& text);
     void _addToolBar(i32 id);
 
 private:

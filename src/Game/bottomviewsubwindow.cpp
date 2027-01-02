@@ -1,7 +1,7 @@
+#include "messages.h"
 #include "game.h"
 #include "Platform/Rect.h"
 
-#include <sstream>
 #include <stdio.h>
 #include <string.h>
 
@@ -62,19 +62,19 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
 
     m_frame = 0;
 
-    std::string text;
-    static const char* const names[WEEKS_PER_MONTH] = {
+    utf8::Text text;
+    static const utf8::View names[WEEKS_PER_MONTH] = {
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
     };
-    const char* iconName;
+    utf8::View iconName;
     if (gpGame->day == DAY_OF_WEEK_MONDAY
         && !(gpGame->week == 1 && gpGame->month == 1)) {
         iconName = names[static_cast<u16>(gpGame->week) - 1];
-        text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
+        text = language::FormatText("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
             static_cast<u16>(gpGame->week));
     } else {
         iconName = "NewDay.def";
-        text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
+        text = language::FormatText("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<u16>(gpGame->day));
         // Retail bug: the panel starts the sound each time it is built. The
         // start of a turn builds it, and selecting the first hero or town
@@ -91,7 +91,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     Widgets.push_back(m_icon);
 
     m_frameDelay = 100;
-    m_caption = new textWidget(10, 10, 148, 146, text.c_str(), "medfont.fnt",
+    m_caption = new textWidget(10, 10, 148, 146, text, "medfont.fnt",
         font::WHITE, id++, font::CENTER_JUSTIFIED);
     Widgets.push_back(m_caption);
 
@@ -123,7 +123,7 @@ void TBottomViewNewTurn::animate()
 // at y=50 and place the measured quantity five pixels below its bottom.
 TBottomViewResourceMessage::TBottomViewResourceMessage(
     heroWindow* parent, i32 res, i32 quantity,
-    const std::string& message)
+    const utf8::Text& message)
     : type_bottom_view_window(parent)
 {
     Widgets.reserve(5);
@@ -131,7 +131,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(10, 10, 156, 146,
-        message.c_str(), "smalfont.fnt", font::WHITE, BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
+        message, "smalfont.fnt", font::WHITE, BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
 
     if (res >= 0) {
         CSprite* sprite = ResourceManager::GetSprite("resour82.def");
@@ -140,15 +140,14 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
             sprite->GetWidth(), sprite->GetHeight(),
             BOTTOM_VIEW_RESOURCE_ICON_ID, "resour82.def", res));
 
-        std::ostringstream quantityText;
-        quantityText << quantity;
+        const auto quantityText = utf8::Text::number(quantity);
 
-        i32 textWidth = smallFont->LineWidth(quantityText.str().c_str());
+        i32 textWidth = smallFont->LineWidth(quantityText);
         i32 fontHeight = smallFont->fs.height;
 
         Widgets.push_back(new textWidget((Width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
-            quantityText.str().c_str(), "smalfont.fnt", font::PRIMARY,
+            quantityText, "smalfont.fnt", font::PRIMARY,
             BOTTOM_VIEW_RESOURCE_QUANTITY_ID, font::CENTER_JUSTIFIED));
 
         ResourceManager::Dispose(sprite);
@@ -161,7 +160,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
 }
 
 TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
-                                       const std::string& message)
+                                       const utf8::Text& message)
     : type_bottom_view_window(parent)
 {
     Widgets.reserve(2);
@@ -169,7 +168,7 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
-        10, 10, 148, 146, message.c_str(), "smalfont.fnt", font::WHITE,
+        10, 10, 148, 146, message, "smalfont.fnt", font::WHITE,
         BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -188,6 +187,7 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
+    utf8::Text text;
     // Primary skills run across the right side of the portrait.
     static POINT primary_loc[kNumPrimarySkills] = {
         { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
@@ -215,15 +215,15 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     i32 id = TQuickHeroWindow::ATTACK_ID;
     for (i = 0; i < kNumPrimarySkills; i++) {
-        sprintf(gText, "%d", who->GetPrimarySkill(i));
+        text = utf8::Text::number(who->GetPrimarySkill(i));
         Widgets.push_back(new textWidget(primary_loc[i].x,
-            primary_loc[i].y, 23, 16, gText, "smalfont.fnt",
+            primary_loc[i].y, 23, 16, text, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED));
         id++;
     }
 
-    sprintf(gText, "%d", who->mana);
-    Widgets.push_back(new textWidget(145, 93, 27, 14, gText, "tiny.fnt",
+    text = utf8::Text::number(who->mana);
+    Widgets.push_back(new textWidget(145, 93, 27, 14, text, "tiny.fnt",
         font::WHITE, TQuickHeroWindow::SPELL_POINTS_ID, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new iconWidget(5, 74, 22, 12,
@@ -253,15 +253,11 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                 id++, "cprsmall.def",
                 type + CREATURE_PORTRAIT_FIRST_FRAME));
 
-            std::string quantity_text;
-            if (who->heroArmy.numTroops[i] < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                quantity_text = format_string("%d", who->heroArmy.numTroops[i]);
-            else
-                quantity_text = format_string("%dk", who->heroArmy.numTroops[i] / 1000);
+            const auto quantity_text = armyGroup::stackCount(who->heroArmy.numTroops[i]);
 
             Widgets.push_back(new textWidget(army_pos[pos][0],
                 army_pos[pos][1] + SMALL_STACK_COUNT_OFFSET,
-                SMALL_STACK_ICON_SIZE, 13, quantity_text.c_str(),
+                SMALL_STACK_ICON_SIZE, 13, quantity_text,
                 "tiny.fnt", font::WHITE, id++, font::CENTER_JUSTIFIED));
             pos++;
         }
@@ -309,7 +305,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     // Never read.
     // The panel constructs the hall name but only displays the icon.
-    std::string town_size_name = gTownSizeNames[level];
+    utf8::Text town_size_name = gTownSizeNames[level];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34,
         TQuickTownWindow::HALL_LEVEL_ID, "itmtls.def", level));
@@ -357,8 +353,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
     }
 
-    sprintf(gText, "%d", which->get_gold_income(true));
-    Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
+    utf8::Text text = utf8::Text::number(which->get_gold_income(true));
+    Widgets.push_back(new textWidget(144, 54, 28, 12, text, "tiny.fnt",
         font::WHITE, TQuickTownWindow::GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED));
 
     i32 numArmies = which->get_army().GetNumArmies();
@@ -376,16 +372,12 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, id++, "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
-            std::ostringstream quantityText;
-            if (which->get_army().numTroops[i] < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                quantityText << which->get_army().numTroops[i];
-            else
-                quantityText << which->get_army().numTroops[i] / 1000 << "k";
+            const auto quantityText = armyGroup::stackCount(which->get_army().numTroops[i]);
 
             Widgets.push_back(new textWidget(army_pos[displaySlot][0],
                 army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                 SMALL_STACK_ICON_SIZE, 13,
-                quantityText.str().c_str(), "tiny.fnt",
+                quantityText, "tiny.fnt",
                 font::WHITE, id++, font::CENTER_JUSTIFIED));
 
             ++displaySlot;
@@ -425,22 +417,22 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
             town_count[HALL_FRAME_VILLAGE]++;
     }
 
-    std::string text;
+    utf8::Text text;
 
     for (i = 0; i < HALL_FRAME_COUNT; i++) {
         Widgets.push_back(new iconWidget(42 * i + 6, 11, 38, 38, id++,
             "itmtl.def", i));
         if (town_count[i] > 0)
             Widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
-                format_string("%d", town_count[i]).c_str(), "smalfont.fnt",
+                utf8::Text::number(town_count[i]), "smalfont.fnt",
                 font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     }
 
-    text = format_string("%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
-    Widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
+    Widgets.push_back(new textWidget(10, 103, 57, 20, text,
         "smalfont.fnt", font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
-    text = format_string("%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
-    Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
+    text = language::FormatText("%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
+    Widgets.push_back(new textWidget(10, 134, 57, 20, text,
         "smalfont.fnt", font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
 
     i32 enemies = 0;

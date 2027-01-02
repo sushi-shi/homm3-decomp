@@ -4,8 +4,7 @@
 //     a sign's text  --->  fingerprint  --->  fr: object.12.40.0.sign.text
 //                                             "Vers le chateau"
 //
-// so it also serves a game that was saved before the map had it, and one that
-// the original program saved. For a map the game asks, one after the other
+// For a map the game asks, one after the other
 //
 //     1. the section at the end of the map's own file
 //     2. NAME.lang beside the map, the form in which authors work
@@ -14,6 +13,7 @@
 // first for the selected language, then in all three for English, and shows the
 // map's own text where none has the original. Each text is chosen by itself.
 // tools/map_texts.py and tools/map_catalog.py write all three.
+#include "messages.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,11 +31,10 @@
 #include "maptext.h"
 
 #include "campaignwindow.h"
-#include "TextImport/MapFile.h"
+#include "MapText/MapFile.h"
 #include "game.h"
 #include "language.h"
 #include "owntext.h"
-#include "resourcemanager.h"
 #include "text_compare.h"
 
 namespace language {
@@ -44,13 +43,13 @@ namespace language {
 namespace maptext {
 
 struct TTranslation {
-    std::string code;
+    utf8::Text code;
     EMapText kind;
     i32 scenario;
     // Of an object or town; x is -1 for the other texts.
     i32 x, y, z;
     TMark mark;
-    std::string text;
+    utf8::Text text;
 };
 
 // scenario.2.town.12.40.0.event.1.message: the numbers say where, the words
@@ -58,7 +57,7 @@ struct TTranslation {
 void readCode(TTranslation& entry)
 {
     static const struct {
-        const char* words;
+        utf8::View words;
         EMapText kind;
     } kinds[] = {
         { "map.name", MAP_TEXT_NAME },
@@ -90,26 +89,28 @@ void readCode(TTranslation& entry)
         { "epilogue", MAP_TEXT_EPILOGUE }
     };
 
-    std::string words;
+    utf8::Text words;
     i32 numbers[3];
     i32 count = 0;
     entry.scenario = 0;
     entry.kind = MAP_TEXT_UNKNOWN;
     entry.x = entry.y = entry.z = -1;
-    std::string rest = entry.code.substr(0, entry.code.find('#'));
+    utf8::Text rest = entry.code.substr(0, entry.code.find('#'));
     while (!rest.empty()) {
-        std::string::size_type dot = rest.find('.');
-        std::string part = rest.substr(0, dot);
-        rest = dot == std::string::npos ? std::string() : rest.substr(dot + 1);
-        if (part[0] >= '0' && part[0] <= '9') {
+        size_t dot = rest.find('.');
+        utf8::Text part = rest.substr(0, dot);
+        rest = dot == utf8::Text::npos ? utf8::Text() : rest.substr(dot + 1);
+        if (part.bytes()[0] >= '0' && part.bytes()[0] <= '9') {
             if (words == "scenario") {
-                entry.scenario = atoi(part.c_str());
-                words.erase();
+                entry.scenario = utf8::integer(part);
+                words.clear();
             } else if (count < 3) {
-                numbers[count++] = atoi(part.c_str());
+                numbers[count++] = utf8::integer(part);
             }
         } else {
-            words += (words.empty() ? "" : ".") + part;
+            if (!words.empty())
+                words += ".";
+            words += part;
         }
     }
     if (count == 3) {
@@ -122,74 +123,76 @@ void readCode(TTranslation& entry)
         if (words == kinds[i].words)
             entry.kind = kinds[i].kind;
     // Every other object of a map has a message.
-    if (entry.kind == MAP_TEXT_UNKNOWN && startsWith(words, "object.") && words.size() > 8
-            && words.compare(words.size() - 8, 8, ".message") == 0)
+    if (entry.kind == MAP_TEXT_UNKNOWN && utf8::View(words).startsWith("object.") && words.size() > 8
+            && utf8::View(words).suffix(words.size() - 8) == ".message")
         entry.kind = MAP_TEXT_MESSAGE;
 }
 
 // One language of a .lang text (tools/map_catalog.py describes it).
 class TCatalog {
 public:
-    std::string name;           // for reports
-    std::string language;       // of the map itself
+    utf8::Text name;           // for reports
+    utf8::Text language;       // of the map itself
     bool hasHeader = false;
     std::vector<TTranslation> texts;
     // Of all languages in the text: their names, and the texts they have.
-    std::vector<std::string> languages;
-    std::set<std::string> codes;
+    std::vector<utf8::Text> languages;
+    std::set<utf8::Text> codes;
 
     bool there() const { return hasHeader; }
     // wanted may be missing in the text; then there are no translations.
-    void read(const std::string& from, const std::string& data, const std::string& wanted);
+    void read(const utf8::Text& from, const utf8::Text& data, const utf8::Text& wanted);
     // Drops the translations of other originals than these; their codes.
-    std::vector<std::string> keepOnly(const std::map<TMark, TMark>& originals);
+    std::vector<utf8::Text> keepOnly(const std::map<TMark, TMark>& originals);
     const TTranslation* find(TMark mark, EMapText kind, i32 scenario,
                              i32 x, i32 y, i32 z) const;
-    // The map's own name or description.
-    const TTranslation* findOnly(EMapText kind) const;
 
 private:
     std::map<TMark, std::vector<i32> > m_byMark;
 
-    bool readTranslation(const std::string& line);
-    bool decode(const std::string& text, std::string& result);
+    bool readTranslation(const utf8::Text& line);
+    bool decode(const utf8::Text& text, utf8::Text& result);
 };
 
-bool TCatalog::decode(const std::string& text, std::string& result)
+bool TCatalog::decode(const utf8::Text& text, utf8::Text& result)
 {
-    const char* at = text.c_str();
-    while (*at) {
-        i32 character = utf8::next(at);
+    utf8::View input = text;
+    size_t at = 0;
+    while (at < text.size()) {
+        u32 character = input.nextCharacter(at);
         if (character == '\\') {
-            char escaped = *at++;
-            if (escaped != 'n' && escaped != 't' && escaped != 'r' && escaped != '\\')
+            if (at == text.size())
                 return false;
-            result += escaped == 'n' ? '\n' : escaped == 't' ? '\t' : escaped == 'r' ? '\r' : '\\';
-            continue;
-        }
-        if (character < 0 || (character < ' ' && character != '\t'))
+            switch (input.nextCharacter(at)) {
+            case 'n': character = '\n'; break;
+            case 't': character = '\t'; break;
+            case 'r': character = '\r'; break;
+            case '\\': break;
+            default: return false;
+            }
+        } else if (character < ' ' && character != '\t') {
             return false;
-        utf8::append(result, character);
+        }
+        result.append(character);
     }
     return true;
 }
 
 // code<TAB>16 hexadecimal digits<TAB>text
-bool TCatalog::readTranslation(const std::string& line)
+bool TCatalog::readTranslation(const utf8::Text& line)
 {
-    std::string::size_type first = line.find('\t');
-    if (first == std::string::npos || line.size() < first + 18 || line[first + 17] != '\t')
+    size_t first = line.find('\t');
+    if (first == utf8::Text::npos || line.size() < first + 18 || line.bytes()[first + 17] != '\t')
         return false;
     TTranslation entry;
     entry.code = line.substr(0, first);
     entry.mark = 0;
     for (u32 i = 1; i <= 16; ++i) {
-        char digit = line[first + i];
-        const char* digits = "0123456789abcdef";
-        const char* found = strchr(digits, digit);
-        if (!found || !digit)
+        constexpr std::string_view digits = "0123456789abcdef";
+        auto digit = digits.find(line.bytes()[first + i]);
+        if (digit == std::string_view::npos)
             return false;
-        entry.mark = entry.mark << 4 | static_cast<TMark>(found - digits);
+        entry.mark = entry.mark << 4 | digit;
     }
     if (!decode(line.substr(first + 18), entry.text))
         return false;
@@ -199,32 +202,32 @@ bool TCatalog::readTranslation(const std::string& line)
     return true;
 }
 
-void TCatalog::read(const std::string& from, const std::string& data, const std::string& wanted)
+void TCatalog::read(const utf8::Text& from, const utf8::Text& data, const utf8::Text& wanted)
 {
     name = from;
     bool mine = false;
     bool good = true;
     i32 number = 0;
-    std::string::size_type start = 0;
+    size_t start = 0;
     while (good && start < data.size()) {
-        std::string::size_type end = data.find('\n', start);
-        if (end == std::string::npos)
+        size_t end = data.find('\n', start);
+        if (end == utf8::Text::npos)
             end = data.size();
-        std::string line = data.substr(start, end - start);
+        utf8::Text line = data.substr(start, end - start);
         start = end + 1;
-        if (!line.empty() && line[line.size() - 1] == '\r')
-            line.resize(line.size() - 1);
+        if (!line.empty() && line.bytes()[line.size() - 1] == '\r')
+            line.popBack();
         if (++number == 1) {
-            if (startsWith(line, "\xef\xbb\xbf"))
-                line.erase(0, 3);
+            if (utf8::View(line).startsWith("\xef\xbb\xbf"))
+                line = line.substr(3);
             good = line == "HOMM3 MAP TEXTS 1";
             continue;
         }
-        if (line.empty() || line[0] == '#')
+        if (line.empty() || line.bytes()[0] == '#')
             continue;
-        if (startsWith(line, "map\t")) {
+        if (utf8::View(line).startsWith("map\t")) {
             good = hasHeader = readMapLine(line, language);
-        } else if (startsWith(line, "language\t")) {
+        } else if (utf8::View(line).startsWith("language\t")) {
             languages.push_back(line.substr(9));
             mine = languages.back() == wanted;
         } else {
@@ -235,17 +238,16 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
     }
     if (good && there())
         return;
-    char where[80];
-    sprintf(where, ": line %d cannot be read; its translations are not used", number);
+    auto where = language::FormatText(": line %d cannot be read; its translations are not used", number);
     platform::reportProblem(name.c_str(), (name + where).c_str());
     hasHeader = false;
     texts.clear();
     m_byMark.clear();
 }
 
-std::vector<std::string> TCatalog::keepOnly(const std::map<TMark, TMark>& originals)
+std::vector<utf8::Text> TCatalog::keepOnly(const std::map<TMark, TMark>& originals)
 {
-    std::vector<std::string> dropped;
+    std::vector<utf8::Text> dropped;
     std::vector<TTranslation> kept;
     m_byMark.clear();
     for (u32 i = 0; i < texts.size(); ++i) {
@@ -260,14 +262,6 @@ std::vector<std::string> TCatalog::keepOnly(const std::map<TMark, TMark>& origin
     }
     texts.swap(kept);
     return dropped;
-}
-
-const TTranslation* TCatalog::findOnly(EMapText kind) const
-{
-    for (u32 i = 0; i < texts.size(); ++i)
-        if (texts[i].kind == kind && texts[i].scenario == 0)
-            return &texts[i];
-    return NULL;
 }
 
 // Several texts can have one original. The same kind of text is a condition:
@@ -300,20 +294,20 @@ const TTranslation* TCatalog::find(TMark mark, EMapText kind, i32 scenario,
 
 struct TShownMap {
     TMapOfText map;
-    TMapFile file;
+    std::shared_ptr<const TMapFile> file;
     i32 language;
     // In the order in which they are asked: the selected language, English.
     std::vector<TCatalog> catalogs;
     std::vector<TCatalog> english;
     void read(const TMapOfText& of);
-    void add(const std::string& name, const std::string& data, bool ofPack);
-    bool addLanguage(const std::string& name, const std::string& data, bool ofPack,
-                     const std::string& wanted, std::vector<TCatalog>& to);
+    void add(const utf8::Text& name, const utf8::Text& data, bool ofPack);
+    bool addLanguage(const utf8::Text& name, const utf8::Text& data, bool ofPack,
+                     const utf8::Text& wanted, std::vector<TCatalog>& to);
     void watch(const std::vector<TCatalog>& from, bool inEnglish);
     void tellLanguages() const;
 };
 
-typedef std::map<std::string, TShownMap*> TShownMaps;
+typedef std::map<utf8::Text, TShownMap*> TShownMaps;
 
 // What was shown stays, since the game holds pointers to it.
 TShownMaps g_shownMaps;
@@ -322,7 +316,7 @@ std::vector<TShownMap*> g_earlierMaps;
 // The translations that exist, by their originals, to find one of these on the
 // screen; for each language.
 struct TWatched {
-    std::string file;
+    utf8::Text file;
     const TTranslation* translation;
     bool inEnglish;
 };
@@ -330,9 +324,9 @@ struct TWatched {
 struct TWatchedTexts : std::map<TMark, std::vector<TWatched> > {};
 std::map<i32, TWatchedTexts> g_watched;
 
-const char* const kEnglish = "en";
+const utf8::View kEnglish = "en";
 
-void TShownMap::add(const std::string& name, const std::string& data, bool ofPack)
+void TShownMap::add(const utf8::Text& name, const utf8::Text& data, bool ofPack)
 {
     if (data.empty() || !addLanguage(name, data, ofPack, Code(Current()), catalogs))
         return;
@@ -342,18 +336,18 @@ void TShownMap::add(const std::string& name, const std::string& data, bool ofPac
         addLanguage(name, data, ofPack, kEnglish, english);
 }
 
-bool TShownMap::addLanguage(const std::string& name, const std::string& data, bool ofPack,
-                            const std::string& wanted, std::vector<TCatalog>& to)
+bool TShownMap::addLanguage(const utf8::Text& name, const utf8::Text& data, bool ofPack,
+                            const utf8::Text& wanted, std::vector<TCatalog>& to)
 {
     TCatalog catalog;
     catalog.read(name, data, wanted);
     if (!catalog.there())
         return false;
     // An entry whose original the map does not have is for another text.
-    std::vector<std::string> strange;
-    if (file.there) {
+    std::vector<utf8::Text> strange;
+    if (file->there) {
         u32 count = catalog.texts.size();
-        strange = catalog.keepOnly(file.originals);
+        strange = catalog.keepOnly(file->originals);
         if (ofPack && strange.size() * 2 > count) {
             platform::noteOnce(name.c_str(), (name + ": is for another copy of the map; the map's"
                                               " own texts are shown").c_str());
@@ -361,7 +355,7 @@ bool TShownMap::addLanguage(const std::string& name, const std::string& data, bo
         }
     }
     for (u32 i = 0; i < strange.size(); ++i) {
-        std::string text = name + ": " + strange[i];
+        utf8::Text text = name + ": " + strange[i];
         platform::reportProblem(text.c_str(), (text + ": the map has another text there now; the"
                                                " translation is not used").c_str());
     }
@@ -372,15 +366,15 @@ bool TShownMap::addLanguage(const std::string& name, const std::string& data, bo
 // A map that brings translations says in the log which language is shown.
 void TShownMap::tellLanguages() const
 {
-    std::set<std::string> texts, mine, others, languages;
-    std::string own;
+    std::set<utf8::Text> texts, mine, others, languages;
+    utf8::Text own;
     u32 i, j;
     for (i = 0; i < catalogs.size(); ++i) {
         const TCatalog& catalog = catalogs[i];
         own = own.empty() ? catalog.language : own;
         for (j = 0; j < catalog.languages.size(); ++j)
             languages.insert(catalog.languages[j]);
-        std::set<std::string>::const_iterator code = catalog.codes.begin();
+        std::set<utf8::Text>::const_iterator code = catalog.codes.begin();
         for (; code != catalog.codes.end(); ++code)
             texts.insert(*code);
         for (j = 0; j < catalog.texts.size(); ++j)
@@ -391,18 +385,16 @@ void TShownMap::tellLanguages() const
             if (!mine.count(english[i].texts[j].code))
                 others.insert(english[i].texts[j].code);
     languages.erase(own);
-    if (texts.empty() || own == Code(Current()) || (file.section.empty() && file.beside.empty()))
+    if (texts.empty() || own == Code(Current()) || (file->section.empty() && file->beside.empty()))
         return;
-    std::string line = map.file + ": the map is in " + own;
-    for (std::set<std::string>::const_iterator at = languages.begin(); at != languages.end(); ++at)
-        line += (at == languages.begin() ? " and has " : ", ") + *at;
-    char counts[160];
-    sprintf(counts, "; of its %u translated texts, %u are shown in %.20s, %u in en and %u in %.20s",
+    utf8::Text line = map.file + ": the map is in " + own;
+    for (std::set<utf8::Text>::const_iterator at = languages.begin(); at != languages.end(); ++at)
+        line += (at == languages.begin() ? utf8::View(" and has ") : utf8::View(", ")) + *at;
+    line += language::FormatText("; of its %u translated texts, %u are shown in %.20s, %u in en and %u in %.20s",
             static_cast<u32>(texts.size()), static_cast<u32>(mine.size()),
-            Code(Current()).c_str(),
+            Code(Current()),
             static_cast<u32>(others.size()),
-            static_cast<u32>(texts.size() - mine.size() - others.size()), own.c_str());
-    line += counts;
+            static_cast<u32>(texts.size() - mine.size() - others.size()), own);
     platform::noteOnce(line.c_str(), line.c_str());
 }
 
@@ -410,22 +402,13 @@ void TShownMap::read(const TMapOfText& of)
 {
     map = of;
     language = Current();
-    file.read(map.folder + "\\" + map.file, map.file);
-    if (!file.there) {
-        // Built-in campaigns live in the game's bitmap archives.
-        if (LODFile* archive = ResourceManager::PointToBitmapResource(map.file.c_str())) {
-            std::string bytes(ResourceManager::GetBitmapResourceSize(map.file.c_str()), '\0');
-            ResourceManager::ReadFromResource(archive, bytes.data(), bytes.size());
-            file.readData(bytes, map.file);
-            file.there = true;
-        }
-    }
-    add(map.file, file.section, false);
-    add(file.besidePath, file.beside, false);
-    std::string packed = PackFile("maps\\" + lowerCase(map.file) + ".lang");
-    std::string data;
+    file = catalogFile(map);
+    add(map.file, file->section, false);
+    add(file->besidePath, file->beside, false);
+    utf8::Text packed = PackFile("maps\\" + utf8::Text::lowerAscii(map.file) + ".lang");
+    utf8::Text data;
     if (!packed.empty())
-        readWhole(packed, data);
+        readCatalog(packed, data);
     add(packed, data, true);
     tellLanguages();
     watch(catalogs, false);
@@ -438,7 +421,7 @@ void TShownMap::watch(const std::vector<TCatalog>& from, bool inEnglish)
     for (u32 i = 0; i < from.size(); ++i) {
         for (u32 j = 0; j < from[i].texts.size(); ++j) {
             TWatched watched;
-            watched.file = lowerCase(map.file);
+            watched.file = utf8::Text::lowerAscii(map.file);
             watched.translation = &from[i].texts[j];
             watched.inEnglish = inEnglish;
             watchedTexts[watched.translation->mark].push_back(watched);
@@ -448,7 +431,7 @@ void TShownMap::watch(const std::vector<TCatalog>& from, bool inEnglish)
 
 TShownMap& shownMap(const TMapOfText& map)
 {
-    std::string key = lowerCase(map.folder + "\\" + map.file) + "\n" + Code(Current());
+    utf8::Text key = utf8::Text::lowerAscii(map.folder + "\\" + map.file) + "\n" + Code(Current());
     TShownMap*& shown = g_shownMaps[key];
     if (!shown) {
         shown = new TShownMap;
@@ -459,58 +442,52 @@ TShownMap& shownMap(const TMapOfText& map)
 
 // A text whose map is not known, as in the list of high scores: a name that
 // any map of the language pack has.
-const char* shownOfAnyMap(TMark mark, const char* original, EMapText kind)
+utf8::View shownOfAnyMap(TMark mark, utf8::View original, EMapText kind)
 {
-    static std::map<std::string, std::vector<TCatalog>*> read;
+    static std::map<utf8::Text, std::vector<TCatalog>*> read;
     std::vector<TCatalog>*& catalogs = read[Code(Current())];
     if (!catalogs) {
         catalogs = new std::vector<TCatalog>;
-        std::vector<std::string> files = PackMaps();
+        std::vector<utf8::Text> files = PackMaps();
         catalogs->resize(files.size());
         for (u32 i = 0; i < files.size(); ++i) {
-            std::string data;
-            if (readWhole(files[i], data))
+            utf8::Text data;
+            if (readCatalog(files[i], data))
                 (*catalogs)[i].read(files[i], data, Code(Current()));
         }
     }
     for (u32 i = 0; i < catalogs->size(); ++i) {
         const TTranslation* found = (*catalogs)[i].find(mark, kind, 0, -1, -1, -1);
         if (found)
-            return found->text.c_str();
+            return found->text;
     }
     return NULL;
 }
 
-const char* translatedAt(const char* original, EMapText kind, const TMapOfText& map,
+utf8::View translatedAt(utf8::View original, EMapText kind, const TMapOfText& map,
                          i32 x, i32 y, i32 z)
 {
-    if (!original || !*original)
+    if (original.empty())
         return NULL;
-    TMark mark = markOf(original, strlen(original));
+    TMark mark = markOf(original);
     if (map.file.empty())
         return shownOfAnyMap(mark, original, kind);
     TShownMap& shown = shownMap(map);
-    // A game keeps 60 bytes of a scenario's name and 300 of its description.
-    u32 length = strlen(original);
-    bool cut = (kind == MAP_TEXT_NAME && length >= kKeptMapName)
-        || (kind == MAP_TEXT_DESCRIPTION && length >= kKeptMapDescription);
     for (i32 choice = 0; choice < 2; ++choice) {
         const std::vector<TCatalog>& catalogs = choice == 0 ? shown.catalogs : shown.english;
         for (u32 i = 0; i < catalogs.size(); ++i) {
             const TTranslation* found = catalogs[i].find(mark, kind, map.scenario, x, y, z);
-            if (!found && cut && !map.scenario && !shown.file.originals.count(mark))
-                found = catalogs[i].findOnly(kind);
             if (found)
-                return found->text.c_str();
+                return found->text;
         }
     }
     return NULL;
 }
 
-const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
+utf8::View shownAt(utf8::View original, EMapText kind, const TMapOfText& map,
                     i32 x, i32 y, i32 z)
 {
-    const char* translated = translatedAt(original, kind, map, x, y, z);
+    utf8::View translated = translatedAt(original, kind, map, x, y, z);
     if (!translated && original && (kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION))
         translated = RandomMapText(original);
     return translated ? translated : original;
@@ -520,19 +497,20 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
 
 using namespace maptext;
 
-TMapOfText MapOfFile(const char* folder, const char* file)
+TMapOfText MapOfFile(utf8::View folder, utf8::View file)
 {
-    const char* extension = strrchr(file, '.');
+    const auto dot = file.rfind('.');
+    utf8::View extension = dot == utf8::Text::npos ? utf8::View() : file.suffix(dot);
     if (!extension
         || (compareIgnoringCase(extension, ".h3m") != 0
             && compareIgnoringCase(extension, ".tut") != 0))
         return TMapOfText();
-    return TMapOfText(folder && *folder ? folder : "maps", file);
+    return TMapOfText(folder.empty() ? "maps" : folder, file);
 }
 
 TMapOfText MapOfCampaign(const t_campaign_state& campaign)
 {
-    std::string file = campaign.CampaignFilename;
+    utf8::Text file = campaign.CampaignFilename;
     if (file.empty() && campaign.iCurrentCampaign >= 0
             && campaign.iCurrentCampaign < CAMPAIGN_CUSTOM)
         file = campaignMapNames[campaign.iCurrentCampaign];
@@ -546,74 +524,54 @@ TMapOfText RunningMap()
     return MapOfFile(gpGame->sSetup.m_path, gpGame->sSetup.cFilename);
 }
 
-const char* Shown(const char* original, EMapText kind, const TMapOfText& map)
+utf8::View Shown(utf8::View original, EMapText kind, const TMapOfText& map)
 {
     return shownAt(original, kind, map, -1, -1, -1);
 }
 
-const char* Shown(const char* original, EMapText kind)
+utf8::View Shown(utf8::View original, EMapText kind)
 {
     return shownAt(original, kind, RunningMap(), -1, -1, -1);
 }
 
-const char* Shown(const char* original, EMapText kind, const type_point& place)
+utf8::View Shown(utf8::View original, EMapText kind, const type_point& place)
 {
     return shownAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
-const char* Translated(const char* original, EMapText kind, const TMapOfText& map)
+utf8::View Translated(utf8::View original, EMapText kind, const TMapOfText& map)
 {
     return translatedAt(original, kind, map, -1, -1, -1);
 }
 
-const char* Translated(const char* original, EMapText kind)
+utf8::View Translated(utf8::View original, EMapText kind)
 {
     return translatedAt(original, kind, RunningMap(), -1, -1, -1);
 }
 
-const char* Translated(const char* original, EMapText kind, const type_point& place)
+utf8::View Translated(utf8::View original, EMapText kind, const type_point& place)
 {
     return translatedAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
-std::string ImportLabel(const TMapOfText& map)
+void maptext::forget(const utf8::Text& file)
 {
-    return map.file.empty() ? std::string() : shownMap(map).file.importLabel();
-}
-
-void SelectNextImport(const TMapOfText& map)
-{
-    if (map.file.empty())
-        return;
-    shownMap(map).file.selectNext(map.file);
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
-        if (shown && compareIgnoringCase(shown->map.file.c_str(), map.file.c_str()) == 0) {
+        if (shown && compareIgnoringCase(shown->map.file, file) == 0) {
             g_earlierMaps.push_back(shown);
             shown = NULL;
         }
     }
 }
 
-void MapsMayHaveChanged()
-{
-    for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
-        TShownMap*& shown = i->second;
-        if (shown && shown->file.stamp
-                != stampOf(shown->file.path) + stampOf(shown->file.besidePath)) {
-            g_earlierMaps.push_back(shown);
-            shown = NULL;
-        }
-    }
-}
-
-void WatchMapText(const char* text)
+void WatchMapText(utf8::View text)
 {
     const TWatchedTexts& texts = g_watched[Current()];
-    TWatchedTexts::const_iterator found = texts.find(markOf(text, strlen(text)));
+    TWatchedTexts::const_iterator found = texts.find(markOf(text));
     if (found == texts.end())
         return;
-    std::string running = lowerCase(RunningMap().file);
+    utf8::Text running = utf8::Text::lowerAscii(RunningMap().file);
     for (u32 i = 0; i < found->second.size(); ++i) {
         const TWatched& watched = found->second[i];
         const TTranslation& entry = *watched.translation;
@@ -621,8 +579,8 @@ void WatchMapText(const char* text)
             return;
         if (watched.file == running || entry.kind == MAP_TEXT_NAME
                 || entry.kind == MAP_TEXT_DESCRIPTION) {
-            std::string line = watched.file + ": " + entry.code
-                + (watched.inEnglish ? ": shown in the map's language, but it has an English text: "
+            utf8::Text line = watched.file + ": " + entry.code
+                + (watched.inEnglish ? utf8::View(": shown in the map's language, but it has an English text: ")
                                      : ": shown in the map's language, but it has a translation: ");
             platform::reportProblem(line.c_str(), (line + text).c_str());
             return;

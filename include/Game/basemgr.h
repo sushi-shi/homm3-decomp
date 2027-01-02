@@ -1,6 +1,7 @@
 #ifndef HOMM3_BASEMGR_H
 #define HOMM3_BASEMGR_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 
 // Concrete managers are destroyed through their own types. Keep the
@@ -18,7 +19,7 @@ public:
     baseManager* prevManager;
     i32 id;
     i32 priority;
-    char cMgrName[32];
+    utf8::View cMgrName;
     i32 status;
 
     baseManager();

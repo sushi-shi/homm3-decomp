@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/SecondarySkillsDlg.h"
 
@@ -227,14 +227,14 @@ void TSecondarySkillsDlg::onInit()
 {
     control(IDC_TYPE_STATIC).setText(SHeroPropsSecSkillsPageText::kTypeStaticStr);
     control(IDC_MASTERY_STATIC).setText(SHeroPropsSecSkillsPageText::kMasteryStaticStr);
-    control(IDC_SLOT1_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 1));
-    control(IDC_SLOT2_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 2));
-    control(IDC_SLOT3_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 3));
-    control(IDC_SLOT4_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 4));
-    control(IDC_SLOT5_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 5));
-    control(IDC_SLOT6_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 6));
-    control(IDC_SLOT7_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 7));
-    control(IDC_SLOT8_SKILL_STATIC).setText(TFormattedStdString(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 8));
+    control(IDC_SLOT1_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 1));
+    control(IDC_SLOT2_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 2));
+    control(IDC_SLOT3_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 3));
+    control(IDC_SLOT4_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 4));
+    control(IDC_SLOT5_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 5));
+    control(IDC_SLOT6_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 6));
+    control(IDC_SLOT7_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 7));
+    control(IDC_SLOT8_SKILL_STATIC).setText(language::FormatText(SHeroPropsSecSkillsPageText::kSkillStaticFmtStr, 8));
     std::fill(_m_aSlots.begin(), _m_aSlots.end(), _TSlot());
     Dialog::onInit();
     for (u32 slot = 0; slot < s_kNumSlots; slot++) {

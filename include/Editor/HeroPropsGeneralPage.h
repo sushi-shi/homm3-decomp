@@ -9,7 +9,7 @@
 #ifndef HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "gameversion.h"
@@ -159,7 +159,7 @@ public:
 
 private:
     THeroID _m_heroID;
-    std::string _m_name;
+    utf8::Text _m_name;
     i32 _m_portrait;
     bool _m_bNameIsSpace;
     i32 _m_gender;
@@ -192,7 +192,7 @@ private:
 
 public:
     dialogs::Combo& _m_ownerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
-    std::string _m_className;
+    utf8::Text _m_className;
 };
 
 class TPrisonPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {

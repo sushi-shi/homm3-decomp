@@ -10,7 +10,7 @@ namespace {
 
 dialogs::MainWindow* g_window = nullptr;
 // SDL's event of a dropped file keeps no copy of the path.
-std::string g_chosenFile;
+utf8::Text g_chosenFile;
 
 }
 
@@ -23,7 +23,7 @@ EMSCRIPTEN_KEEPALIVE i32 homm3_page_has_changes()
 
 EMSCRIPTEN_KEEPALIVE void homm3_page_file_chosen(const char* path)
 {
-    g_chosenFile = path;
+    g_chosenFile = utf8::Text::fromBytes(path);
     SDL_Event event{};
     event.type = SDL_EVENT_DROP_FILE;
     event.drop.data = g_chosenFile.c_str();
@@ -111,8 +111,8 @@ public:
     }
 
     void show(MainWindow* window) override { g_window = window; }
-    void askForFile(const std::string& extension) override { homm3_page_ask_for_file(extension.c_str()); }
-    void download(const std::string& path) override { homm3_page_download(path.c_str()); }
+    void askForFile(const utf8::Text& extension) override { homm3_page_ask_for_file(extension.c_str()); }
+    void download(const utf8::Text& path) override { homm3_page_download(path.c_str()); }
     void copyClipboard() override
     {
         char* text = SDL_GetClipboardText();

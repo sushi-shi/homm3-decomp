@@ -18,7 +18,7 @@
 
 #include <deque>
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 #include <utility>
 
 #include "fixed_ints.h"
@@ -120,7 +120,7 @@ public:
     static void setSpecialTileFrequency(u32 newFrequency);
     static u32 getSpecialTileFrequency() { return _s_specialTileFrequency; }
 
-    explicit TMapDoc(const std::string& autosavePathName);
+    explicit TMapDoc(const utf8::Text& autosavePathName);
     virtual ~TMapDoc();
 
     // The document has one view at most; null for none.
@@ -136,12 +136,12 @@ public:
     void recoverAutosave();
     // Nothing needs to be recovered any more. Another document's file stays.
     void deleteAutosave();
-    const std::string& getAutosavePathName() const { return _m_autosavePathName; }
+    const utf8::Text& getAutosavePathName() const { return _m_autosavePathName; }
 
     bool IsModified() const { return _m_bModified; }
     void SetModifiedFlag(bool bModified) { _m_bModified = bModified; }
     // The file the map was opened from or saved to, empty for a new map.
-    const std::string& getPathName() const { return _m_pathName; }
+    const utf8::Text& getPathName() const { return _m_pathName; }
 
     // A new map as setNewMapParams describes it. Only a random map moves the
     // progress bar. False when no random map could be made; the map is an
@@ -149,13 +149,13 @@ public:
     bool OnNewDocument(type_progress_bar* pProgressBar);
     // Both throw a failure of MapFile.h. A file that is no map leaves the
     // document without one; the editor makes a new map then.
-    void OnOpenDocument(const std::string& pathName);
-    void OnSaveDocument(const std::string& pathName);
+    void OnOpenDocument(const utf8::Text& pathName);
+    void OnSaveDocument(const utf8::Text& pathName);
     void DeleteContents();
     // The map's text form. The import throws TGameMap::TImportTextFailure
     // when the text does not belong to the map, which stays as it was.
-    void exportText(const std::string& pathName) const;
-    void importText(const std::string& pathName);
+    void exportText(const utf8::Text& pathName) const;
+    void importText(const utf8::Text& pathName);
     void OnToolsRepaintMap();
     // Fill the area that the obstacle tool has painted.
     void placeObstacles(const TGameMapMask& mask);
@@ -251,7 +251,7 @@ private:
     void _autosave();
 
     TView* _m_pView;
-    std::string _m_pathName;
+    utf8::Text _m_pathName;
     bool _m_bModified;
     TGameMap* _m_pMap;
     u32 _m_revision;
@@ -269,7 +269,7 @@ private:
     _TRoadEraseOp* _m_pRoadEraseOp;
     bool _m_bEraseUnderground;
     bool _m_bOwnsAutosave;
-    std::string _m_autosavePathName;
+    utf8::Text _m_autosavePathName;
     u32 _m_lastSaveTime;
 };
 

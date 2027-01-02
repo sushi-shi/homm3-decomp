@@ -1,210 +1,209 @@
-// The campaign editor's text strings. The loader reads CmpEditr.txt once:
-// the general strings, then one group per dialog, page and menu, each after
-// its heading line. Every string is exported as a reference to its loaded
-// pointer, as the map editor's text is (MapEditorText.h).
+// Each entry refers to its slot in the text table loaded from CmpEditr.txt.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 
+#include "Platform/Utf8.h"
+
 enum { kNumGeneralStrings = 50 };
-extern const char* const& kAppTitleStr;
-extern const char* const& kCopyrightStr;
-extern const char* const& kVersionFmtStr;
-extern const char* const& kCampaignFileFilterStr;
-extern const char* const& kCampaignFileRegNameStr;
-extern const char* const& kDisplayBitDepthErrorStr;
-extern const char* const& kDebugBuildStr;
-extern const char* const& kReleaseBuildStr;
-extern const char* const& kOKStr;
-extern const char* const& kAboutBoxCaptionStr;
-extern const char* const& kPlayerNameFmtStr;
-extern const char* const& kRandomTownStr;
-extern const char* const& kMapBadFmtStr;
-extern const char* const& kScenarioNoHumanPlayerFmtStr;
-extern const char* const& kMapInvalidVersionFmtStr;
-extern const char* const& kOlderVersionFmtStr;
-extern const char* const& kInvalidCampaignVersionFmtStr;
-extern const char* const& kInvalidCampaignFileStr;
-extern const char* const& kFileExistsFmtStr;
-extern const char* const& kPropertiesStr;
-extern const char* const& kMostPowerfulHeroStr;
-extern const char* const& kGeneratedHeroStr;
-extern const char* const& kAndStr;
-extern const char* const& kRandomHeroStr;
-extern const char* const& kNoneStr;
-extern const char* const& kEasyDifficultyStr;
-extern const char* const& kNormalDifficultyStr;
-extern const char* const& kToughDifficultyStr;
-extern const char* const& kExpertDifficultyStr;
-extern const char* const& kImpossibleDifficultyStr;
-extern const char* const& kMapFileFilterStr;
-extern const char* const& kProloguePageTitleStr;
-extern const char* const& kWithPrologueStr;
-extern const char* const& kEpiloguePageTitleStr;
-extern const char* const& kWithEpiloguePresentStr;
-extern const char* const& kScenarioPropsSheetCaptionStr;
-extern const char* const& kBonusSpellFmtStr;
-extern const char* const& kGiveBonusToFormatStr;
-extern const char* const& kBuildingBonusFmtStr;
-extern const char* const& kRecipientBonusFmtStr;
-extern const char* const& kCancelStr;
-extern const char* const& kHelpStr;
-extern const char* const& kTextFileFilterStr;
-extern const char* const& kImportFailFmtStr;
-extern const char* const& kTextImportDoneFormatStr;
-extern const char* const& kNameStr;
-extern const char* const& kDescriptionStr;
-extern const char* const& kRightClickTextStr;
-extern const char* const& kPrologueStr;
-extern const char* const& kEpilogueStr;
+extern const utf8::Text& kAppTitleStr;
+extern const utf8::Text& kCopyrightStr;
+extern const utf8::Text& kVersionFmtStr;
+extern const utf8::Text& kCampaignFileFilterStr;
+extern const utf8::Text& kCampaignFileRegNameStr;
+extern const utf8::Text& kDisplayBitDepthErrorStr;
+extern const utf8::Text& kDebugBuildStr;
+extern const utf8::Text& kReleaseBuildStr;
+extern const utf8::Text& kOKStr;
+extern const utf8::Text& kAboutBoxCaptionStr;
+extern const utf8::Text& kPlayerNameFmtStr;
+extern const utf8::Text& kRandomTownStr;
+extern const utf8::Text& kMapBadFmtStr;
+extern const utf8::Text& kScenarioNoHumanPlayerFmtStr;
+extern const utf8::Text& kMapInvalidVersionFmtStr;
+extern const utf8::Text& kOlderVersionFmtStr;
+extern const utf8::Text& kInvalidCampaignVersionFmtStr;
+extern const utf8::Text& kInvalidCampaignFileStr;
+extern const utf8::Text& kFileExistsFmtStr;
+extern const utf8::Text& kPropertiesStr;
+extern const utf8::Text& kMostPowerfulHeroStr;
+extern const utf8::Text& kGeneratedHeroStr;
+extern const utf8::Text& kAndStr;
+extern const utf8::Text& kRandomHeroStr;
+extern const utf8::Text& kNoneStr;
+extern const utf8::Text& kEasyDifficultyStr;
+extern const utf8::Text& kNormalDifficultyStr;
+extern const utf8::Text& kToughDifficultyStr;
+extern const utf8::Text& kExpertDifficultyStr;
+extern const utf8::Text& kImpossibleDifficultyStr;
+extern const utf8::Text& kMapFileFilterStr;
+extern const utf8::Text& kProloguePageTitleStr;
+extern const utf8::Text& kWithPrologueStr;
+extern const utf8::Text& kEpiloguePageTitleStr;
+extern const utf8::Text& kWithEpiloguePresentStr;
+extern const utf8::Text& kScenarioPropsSheetCaptionStr;
+extern const utf8::Text& kBonusSpellFmtStr;
+extern const utf8::Text& kGiveBonusToFormatStr;
+extern const utf8::Text& kBuildingBonusFmtStr;
+extern const utf8::Text& kRecipientBonusFmtStr;
+extern const utf8::Text& kCancelStr;
+extern const utf8::Text& kHelpStr;
+extern const utf8::Text& kTextFileFilterStr;
+extern const utf8::Text& kImportFailFmtStr;
+extern const utf8::Text& kTextImportDoneFormatStr;
+extern const utf8::Text& kNameStr;
+extern const utf8::Text& kDescriptionStr;
+extern const utf8::Text& kRightClickTextStr;
+extern const utf8::Text& kPrologueStr;
+extern const utf8::Text& kEpilogueStr;
 
 namespace SCampaignPropsDlgText {
 enum { kNumStrings = 9 };
-extern const char* const& kCaptionStr;
-extern const char* const& kRegionMapStaticStr;
-extern const char* const& kNameStaticStr;
-extern const char* const& kDescriptionStaticStr;
-extern const char* const& kAllowDifficultyChoiceCheckStr;
-extern const char* const& kSoundtrackStaticStr;
-extern const char* const& kVersionGroupStr;
-extern const char* const& kABVersionButtonStr;
-extern const char* const& kSoDVersionButtonStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kRegionMapStaticStr;
+extern const utf8::Text& kNameStaticStr;
+extern const utf8::Text& kDescriptionStaticStr;
+extern const utf8::Text& kAllowDifficultyChoiceCheckStr;
+extern const utf8::Text& kSoundtrackStaticStr;
+extern const utf8::Text& kVersionGroupStr;
+extern const utf8::Text& kABVersionButtonStr;
+extern const utf8::Text& kSoDVersionButtonStr;
 }
 
 namespace SEditCrossoverScenarioOptionDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kCaptionStr;
-extern const char* const& kScenarioStaticStr;
-extern const char* const& kHumanPlayerStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kScenarioStaticStr;
+extern const utf8::Text& kHumanPlayerStaticStr;
 }
 
 namespace SAddStartingBonusDlgText {
 enum { kNumStrings = 23 };
-extern const char* const& kCaptionStr;
-extern const char* const& kSelectBonusTypeStaticStr;
-extern const char* const& kSpellRadioStr;
-extern const char* const& kCreatureRadioStr;
-extern const char* const& kBuildingRadioStr;
-extern const char* const& kArtifactRadioStr;
-extern const char* const& kSpellScrollRadioStr;
-extern const char* const& kPriSkillRadioStr;
-extern const char* const& kSecSkillRadioStr;
-extern const char* const& kResourceRadioStr;
-extern const char* const& kRecipientHeroStaticStr;
-extern const char* const& kSelectArtifactsStaticStr;
-extern const char* const& kHeroCreaturesStaticStr;
-extern const char* const& kNumCreaturesStaticStr;
-extern const char* const& kTownBuildingStr;
-extern const char* const& kSpellStaticStr;
-extern const char* const& kStartingAttackSkillStaticStr;
-extern const char* const& kStartingDefenseSkillStaticStr;
-extern const char* const& kStartingSpellPowerSkillStr;
-extern const char* const& kStartingKnowledgeStaticStr;
-extern const char* const& kSecondarySkillStr;
-extern const char* const& kSkillMasteryStaticStr;
-extern const char* const& kResourceStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kSelectBonusTypeStaticStr;
+extern const utf8::Text& kSpellRadioStr;
+extern const utf8::Text& kCreatureRadioStr;
+extern const utf8::Text& kBuildingRadioStr;
+extern const utf8::Text& kArtifactRadioStr;
+extern const utf8::Text& kSpellScrollRadioStr;
+extern const utf8::Text& kPriSkillRadioStr;
+extern const utf8::Text& kSecSkillRadioStr;
+extern const utf8::Text& kResourceRadioStr;
+extern const utf8::Text& kRecipientHeroStaticStr;
+extern const utf8::Text& kSelectArtifactsStaticStr;
+extern const utf8::Text& kHeroCreaturesStaticStr;
+extern const utf8::Text& kNumCreaturesStaticStr;
+extern const utf8::Text& kTownBuildingStr;
+extern const utf8::Text& kSpellStaticStr;
+extern const utf8::Text& kStartingAttackSkillStaticStr;
+extern const utf8::Text& kStartingDefenseSkillStaticStr;
+extern const utf8::Text& kStartingSpellPowerSkillStr;
+extern const utf8::Text& kStartingKnowledgeStaticStr;
+extern const utf8::Text& kSecondarySkillStr;
+extern const utf8::Text& kSkillMasteryStaticStr;
+extern const utf8::Text& kResourceStaticStr;
 }
 
 namespace SEditStartingHeroOptionDlgText {
 enum { kNumStrings = 3 };
-extern const char* const& kCaptionStr;
-extern const char* const& kStartingHeroNameStaticStr;
-extern const char* const& kHumanPlayerStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kStartingHeroNameStaticStr;
+extern const utf8::Text& kHumanPlayerStaticStr;
 }
 
 namespace SNewCampaignDlgText {
 enum { kNumStrings = 5 };
-extern const char* const& kCaptionStr;
-extern const char* const& kMapStaticStr;
-extern const char* const& kVersionGroupStr;
-extern const char* const& kABVersionButtonStr;
-extern const char* const& kSoDVersionButtonStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kMapStaticStr;
+extern const utf8::Text& kVersionGroupStr;
+extern const utf8::Text& kABVersionButtonStr;
+extern const utf8::Text& kSoDVersionButtonStr;
 }
 
 namespace SScenarioPropsCrossoverPageText {
 enum { kNumStrings = 11 };
-extern const char* const& kCaptionStr;
-extern const char* const& kKeepStaticStr;
-extern const char* const& kExperienceCheckStr;
-extern const char* const& kPriSkillsCheckStr;
-extern const char* const& kSecSkillsCheckStr;
-extern const char* const& kSpellsCheckStr;
-extern const char* const& kArtifactsCheckStr;
-extern const char* const& kCreaturesStaticStr;
-extern const char* const& kAllCreaturesButtonStr;
-extern const char* const& kNoCreaturesButtonStr;
-extern const char* const& kKeepArtifactsStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kKeepStaticStr;
+extern const utf8::Text& kExperienceCheckStr;
+extern const utf8::Text& kPriSkillsCheckStr;
+extern const utf8::Text& kSecSkillsCheckStr;
+extern const utf8::Text& kSpellsCheckStr;
+extern const utf8::Text& kArtifactsCheckStr;
+extern const utf8::Text& kCreaturesStaticStr;
+extern const utf8::Text& kAllCreaturesButtonStr;
+extern const utf8::Text& kNoCreaturesButtonStr;
+extern const utf8::Text& kKeepArtifactsStaticStr;
 }
 
 namespace SScenarioPropsGeneralPageText {
 enum { kNumStrings = 12 };
-extern const char* const& kCaptionStr;
-extern const char* const& kMapRegionNameStr;
-extern const char* const& kRegionFlagColorLabelStr;
-extern const char* const& kNameStaticStr;
-extern const char* const& kMapFileStaticStr;
-extern const char* const& kImportMapFileButtonStr;
-extern const char* const& kRefreshMapFileButtonStr;
-extern const char* const& kExportMapFileButtonStr;
-extern const char* const& kRemoveMapFileButtonStr;
-extern const char* const& kDifficultyTextStr;
-extern const char* const& kPrereqsStaticStr;
-extern const char* const& kRegionTextStaticStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kMapRegionNameStr;
+extern const utf8::Text& kRegionFlagColorLabelStr;
+extern const utf8::Text& kNameStaticStr;
+extern const utf8::Text& kMapFileStaticStr;
+extern const utf8::Text& kImportMapFileButtonStr;
+extern const utf8::Text& kRefreshMapFileButtonStr;
+extern const utf8::Text& kExportMapFileButtonStr;
+extern const utf8::Text& kRemoveMapFileButtonStr;
+extern const utf8::Text& kDifficultyTextStr;
+extern const utf8::Text& kPrereqsStaticStr;
+extern const utf8::Text& kRegionTextStaticStr;
 }
 
 namespace SScenarioPropsProloguePageText {
 enum { kNumStrings = 3 };
-extern const char* const& kMoviesStaticStr;
-extern const char* const& kSoundtrackStaticStr;
-extern const char* const& kMessageStaticStr;
+extern const utf8::Text& kMoviesStaticStr;
+extern const utf8::Text& kSoundtrackStaticStr;
+extern const utf8::Text& kMessageStaticStr;
 }
 
 namespace SScenarioPropsStartingOptionsPageText {
 enum { kNumStrings = 12 };
-extern const char* const& kCaptionStr;
-extern const char* const& kTypeStaticStr;
-extern const char* const& kBonusRadioStr;
-extern const char* const& kCrossoverRadioStr;
-extern const char* const& kStartingHeroRadioStr;
-extern const char* const& kHumanPlayerStaticStr;
-extern const char* const& kBonusOptionsStaticStr;
-extern const char* const& kAddButtonStr;
-extern const char* const& kEditButtonStr;
-extern const char* const& kRemoveButtonStr;
-extern const char* const& kSourceScenarioStr;
-extern const char* const& kHeroColumnStr;
+extern const utf8::Text& kCaptionStr;
+extern const utf8::Text& kTypeStaticStr;
+extern const utf8::Text& kBonusRadioStr;
+extern const utf8::Text& kCrossoverRadioStr;
+extern const utf8::Text& kStartingHeroRadioStr;
+extern const utf8::Text& kHumanPlayerStaticStr;
+extern const utf8::Text& kBonusOptionsStaticStr;
+extern const utf8::Text& kAddButtonStr;
+extern const utf8::Text& kEditButtonStr;
+extern const utf8::Text& kRemoveButtonStr;
+extern const utf8::Text& kSourceScenarioStr;
+extern const utf8::Text& kHeroColumnStr;
 }
 
 namespace SMainMenuText {
 enum { kNumStrings = 3 };
-extern const char* const& kFileStr;
-extern const char* const& kEditStr;
-extern const char* const& kHelpStr;
+extern const utf8::Text& kFileStr;
+extern const utf8::Text& kEditStr;
+extern const utf8::Text& kHelpStr;
 }
 
 namespace SFileMenuText {
 enum { kNumStrings = 10 };
-extern const char* const& kNewStr;
-extern const char* const& kOpenStr;
-extern const char* const& kSaveStr;
-extern const char* const& kSaveAsStr;
-extern const char* const& kExportTextStr;
-extern const char* const& kImportTextStr;
-extern const char* const& kRefreshMapsStr;
-extern const char* const& kExportScenarioMapsStr;
-extern const char* const& kRecentFileStr;
-extern const char* const& kExitStr;
+extern const utf8::Text& kNewStr;
+extern const utf8::Text& kOpenStr;
+extern const utf8::Text& kSaveStr;
+extern const utf8::Text& kSaveAsStr;
+extern const utf8::Text& kExportTextStr;
+extern const utf8::Text& kImportTextStr;
+extern const utf8::Text& kRefreshMapsStr;
+extern const utf8::Text& kExportScenarioMapsStr;
+extern const utf8::Text& kRecentFileStr;
+extern const utf8::Text& kExitStr;
 }
 
 namespace SEditMenuText {
 enum { kNumStrings = 2 };
-extern const char* const& kCampaignPropertiesStr;
-extern const char* const& kScenarioPropertiesStr;
+extern const utf8::Text& kCampaignPropertiesStr;
+extern const utf8::Text& kScenarioPropertiesStr;
 }
 
 namespace SHelpMenuText {
 enum { kNumStrings = 2 };
-extern const char* const& kHelpTopicsStr;
-extern const char* const& kAboutCampaignEditorStr;
+extern const utf8::Text& kHelpTopicsStr;
+extern const utf8::Text& kAboutCampaignEditorStr;
 }
 
 namespace SText {

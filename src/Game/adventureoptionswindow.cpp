@@ -152,7 +152,7 @@ i32 TAdventureOptionsWindow::WindowHandler(message& msg)
         i32 hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
-            const char* rollover = "";
+            utf8::View rollover = "";
             if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);

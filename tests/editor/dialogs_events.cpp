@@ -91,7 +91,7 @@ std::vector<TMapObjectRef> objectsOf(const TGameMap& map)
 std::string nameOf(const TGameMap& map, const TMapObjectRef& ref)
 {
     const TTilePoint place = map.getObjectLoc(ref);
-    return map.getPObject(ref)->getTypeName() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
+    return map.getPObject(ref)->getTypeName().bytes() + " at " + std::to_string(place.x()) + "," + std::to_string(place.y())
         + "," + std::to_string(ref.getBSecondLayer());
 }
 
@@ -139,7 +139,7 @@ class Player : public Script {
 public:
     explicit Player(WindowPainter* window = nullptr) : m_window(window) {}
 
-    i32 textWidth(const std::string& text) override
+    i32 textWidth(const utf8::Text& text) override
     {
         return m_window ? m_window->textWidth(text) : Script::textWidth(text);
     }
@@ -212,14 +212,14 @@ private:
     {
         const auto& list = panel.get<List>(contents.list);
         for (i32 index = 0; index < list.count(); ++index) {
-            const std::string text = list.itemText(index);
+            const std::string text = list.itemText(index).bytes();
             choose(panel, contents.list, index);
             m_script.then([this](Dialog& front) {
                 m_look(front, front);
                 press(front, IDOK);
             });
             press(panel, contents.editButton);
-            check(list.selected() == index && list.itemText(index) == text, text + " stays in its place");
+            check(list.selected() == index && list.itemText(index).bytes() == text, text + " stays in its place");
             ++m_opened[contents.name];
         }
     }
@@ -280,8 +280,8 @@ public:
 
     void type(const Place& place, i32 id, const std::string& text)
     {
-        const std::string old = at(place).control(id).text();
-        dialogs::type(at(place), id, text);
+        const auto old = at(place).control(id).text();
+        dialogs::type(at(place), id, utf8::Text::fromBytes(text));
         m_undo.push_back([=](Dialog& sheet) { dialogs::type(at(sheet, place), id, old); });
     }
 
@@ -407,7 +407,7 @@ private:
             const auto& types = panel.get<Combo>(IDC_TYPE_COMBO1);
             army[0].setCreatureType(TCreatureType(types.itemData(types.selected())));
         }
-        const std::string old = panel.control(IDC_QTY_EDIT1).text();
+        const auto old = panel.control(IDC_QTY_EDIT1).text();
         type(panel, IDC_QTY_EDIT1, "250");
         m_hand.undoWith(inArmy([old](Dialog& dialog) { type(dialog, IDC_QTY_EDIT1, old); }));
         army[0].setQuantity(250);
@@ -445,7 +445,7 @@ private:
         contents.setLuckBonus(kBonuses[m_hand.nextRadio({ kContents, kLuck }, IDC_NONE_RADIO)]);
 
         Dialog& resources = m_hand.at({ kContents, kResources }).get<Dialog>(IDD_RESOURCE_QUANTITIES);
-        const std::string gems = resources.control(IDC_RESOURCE6_EDIT).text();
+        const auto gems = resources.control(IDC_RESOURCE6_EDIT).text();
         type(resources, IDC_RESOURCE6_EDIT, "44");
         m_hand.undoWith([gems](Dialog& sheet) {
             type(Hand::at(sheet, { kContents, kResources }).get<Dialog>(IDD_RESOURCE_QUANTITIES), IDC_RESOURCE6_EDIT, gems);
@@ -578,7 +578,7 @@ void captions()
         ++looks;
         for (const Misfit& misfit : misfits(front))
             found.insert(std::to_string(misfit.control->parent() ? misfit.control->parent()->id() : 0) + " "
-                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text + "\" needs "
+                         + std::to_string(misfit.control->id()) + ": \"" + misfit.text.bytes() + "\" needs "
                          + std::to_string(misfit.needed) + " and has " + std::to_string(misfit.room));
     });
     forEachMap([&](const std::string&, TGameMap& map) {
@@ -646,7 +646,7 @@ void pictures(const std::string& folder)
     std::map<std::string, std::string> places;
     std::string where;
     Walk walk(script, [&](Dialog& front, Dialog& part) {
-        const std::string name = kMapEditorResources.dialog(part.id()).name;
+        const std::string name = std::string(kMapEditorResources.dialog(part.id()).name.bytes());
         const size_t contents = contentsOf(part);
         const auto shown = most.find(name);
         if (shown != most.end() && shown->second >= contents)
@@ -656,7 +656,7 @@ void pictures(const std::string& folder)
         // Dear ImGui is done with a new window after a few pictures.
         for (i32 picture = 0; picture < 4; ++picture)
             window->paint(desktop, false);
-        check(window->savePicture(folder + "/" + name + ".png", &front), name + " is written");
+        check(window->savePicture(utf8::Text::fromBytes(folder + "/" + name + ".png"), &front), name + " is written");
     });
     forEachMap([&](const std::string& name, TGameMap& map) {
         for (const TMapObjectRef& ref : objectsOf(map)) {

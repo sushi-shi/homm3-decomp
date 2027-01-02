@@ -83,7 +83,7 @@ void showSheet(const Show& show, const std::string& name, Sheet& sheet)
     sheet.open();
     for (Page* page : sheet.pages()) {
         sheet.setActivePage(*page);
-        show(name + "_" + page->text(), sheet);
+        show(name + "_" + page->text().bytes(), sheet);
     }
     sheet.close(IDCANCEL);
 }
@@ -204,6 +204,6 @@ void heroes_test::pictures(const std::string& folder)
         for (char& letter : file)
             if (letter == ' ')
                 letter = '_';
-        map_test::check(painter->savePicture(folder + "/" + file + ".png", &dialog), "a picture of " + name);
+        map_test::check(painter->savePicture(utf8::Text::fromBytes(folder + "/" + file + ".png"), &dialog), "a picture of " + name);
     });
 }

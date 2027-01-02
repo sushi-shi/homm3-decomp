@@ -243,6 +243,16 @@ i32 heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
+i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, utf8::View text)
+{
+    message msg;
+    msg.id = id;
+    msg.codeX = codeX;
+    msg.codeY = codeY;
+    msg.text = text;
+    return BroadcastMessage(msg);
+}
+
 i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
@@ -251,6 +261,11 @@ i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
     msg.codeY = codeY;
     msg.extra = extra;
     return BroadcastMessage(msg);
+}
+
+i32 heroWindow::WidgetSetText(i32 id, utf8::View text)
+{
+    return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, id, text);
 }
 
 i32 heroWindow::WidgetSetStatus(i32 id, i32 status)
@@ -557,7 +572,7 @@ bool CHeroWindowEx::ProcessHover(i32 mouseX, i32 mouseY)
         id = hit->id;
     if (id != m_lastIMHoverID) {
         m_lastIMHoverID = id;
-        const char* text = "";
+        utf8::View text = "";
         if (hit) {
             text = hit->get_help_text();
             if (!text)
@@ -581,10 +596,10 @@ bool CHeroWindowEx::ProcessRightSelect(i32 id)
     widget* current = GetWidget(id);
     if (!current)
         return false;
-    const char* text = current->get_rclick_text();
+    utf8::View text = current->get_rclick_text();
     if (!text)
         return false;
-    if (strlen(text) == 0)
+    if (text.empty())
         return false;
     NormalDialog(text, NORMAL_DIALOG_POPUP);
     return true;
@@ -713,7 +728,7 @@ void SetWinText(heroWindow* win, i32 winId)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.extra = reinterpret_cast<intptr_t>(gWinSetup[i].m_text);
+            msg.text = gWinSetup[i].m_text;
             win->BroadcastMessage(msg);
         }
     }

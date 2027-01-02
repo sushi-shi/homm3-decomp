@@ -3,7 +3,7 @@
 #define HOMM3_SAVEGAME_H
 
 #include <bitset>
-#include <string>
+#include "Platform/Utf8.h"
 #include <string.h>
 #include <vector>
 
@@ -25,11 +25,8 @@ enum EGamePathSize {
 // The save version covers the player, hero and campaign records.
 // The embedded map has its own format number.
 //
-//   version    16..18   19..24   25..30       31..39        40..42
-//   product     RoE      gap       AB     Shadow of Death   in file
-//
-// The header reader and the file list both reject versions 19 through 24.
-// Some revisions change several independent records at once.
+// Only current saves are read. Version 43 stores UTF-8 hero names
+// with a byte length. The numbers below describe earlier record layouts.
 #define SAVE_FORMAT_FIRST_ROE 16
 #define SAVE_FORMAT_LAST_ROE 18
 
@@ -137,8 +134,8 @@ public:
     i32 NumMapRegions;
     i8 m_crossoverArrayIndex;
     i32 briefing_choice;
-    std::string CampaignFilename;
-    std::string get_file_name() const { return CampaignFilename; }
+    utf8::Text CampaignFilename;
+    utf8::View get_file_name() const { return CampaignFilename; }
     bool bCampaignCompleted[CAMPAIGN_CUSTOM + 1];
     bool isCampaignCompleted(i32 campaign) const
     {
@@ -197,7 +194,7 @@ public:
         assigned_carryover.push_back(heroId);
     }
     t_campaign_state();
-    void selectCampaign(i32 campaignIndex, const char* filename);
+    void selectCampaign(i32 campaignIndex, utf8::View filename);
     void show_prolog(t_campaign_header& header);
     // oldmain records the win before saving and shows the epilogue after.
     void set_won(const t_campaign_header& header);

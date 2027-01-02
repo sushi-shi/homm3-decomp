@@ -12,7 +12,7 @@
 #include "CampaignEditor/ScenarioPropsProloguePage.h"
 
 TScenarioPropsProloguePageBase::TScenarioPropsProloguePageBase(const TScenario& oldScenario, TScenario& newScenario,
-                                                               i32 campaignVersion, const std::string& caption)
+                                                               i32 campaignVersion, const utf8::Text& caption)
     : Page(TScenarioPropsProloguePageBase::IDD),
       _m_oldScenario(oldScenario),
       _m_newScenario(newScenario),
@@ -154,7 +154,7 @@ TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScena
 {
 }
 
-std::string TScenarioPropsProloguePage::getCheckText() const
+utf8::Text TScenarioPropsProloguePage::getCheckText() const
 {
     return kWithPrologueStr;
 }
@@ -180,7 +180,7 @@ TScenarioPropsEpiloguePage::TScenarioPropsEpiloguePage(const TScenario& oldScena
 {
 }
 
-std::string TScenarioPropsEpiloguePage::getCheckText() const
+utf8::Text TScenarioPropsEpiloguePage::getCheckText() const
 {
     return kWithEpiloguePresentStr;
 }

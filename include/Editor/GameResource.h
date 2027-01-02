@@ -2,6 +2,8 @@
 #ifndef HOMM3_EDITOR_GAMERESOURCE_H
 #define HOMM3_EDITOR_GAMERESOURCE_H
 
+#include "Platform/Utf8.h"
+
 #include "fixed_ints.h"
 
 enum TGameResourceType {
@@ -20,7 +22,7 @@ const i32 kMaxMapResourceQuantity = 99999;
 
 // One row per resource type: its name.
 struct TGameResourceTypeTraits {
-    const char* m_name;
+    utf8::View m_name;
 };
 
 // The rows, one per resource type.

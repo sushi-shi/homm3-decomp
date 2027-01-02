@@ -6,12 +6,12 @@
 
 #include "adventureobjecttype.h"
 #include "objnames.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsSheet.h"
 
 TTownPropsSheet::TTownPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[TOWN].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[TOWN].m_name)),
       _m_pMap(pMap),
       _m_newMap(*pMap),
       _m_generalPage(this, *pMap, _m_newMap, bSecondLayer, objID),

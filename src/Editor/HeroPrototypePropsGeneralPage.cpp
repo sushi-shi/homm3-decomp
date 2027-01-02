@@ -9,7 +9,7 @@
 
 #include "herotraits.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/HeroPortrait.h"
 #include "Editor/HeroPrototypePropsGeneralPage.h"
 #include "Editor/MapEditorText.h"
@@ -137,21 +137,21 @@ void THeroPrototypePropsGeneralPage::onInit()
     control(IDC_FEMALE_RADIO).setText(SHeroPropsGeneralPageText::kFemaleRadioStr);
     control(IDC_MAY_BE_HIRED_BY_STATIC).setText(SHeroPrototypePropsGeneralPageText::kMayBeHiredByStaticStr);
     control(IDC_EVENT_PLAYER1_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 1));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 1));
     control(IDC_EVENT_PLAYER2_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 2));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 2));
     control(IDC_EVENT_PLAYER3_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 3));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 3));
     control(IDC_EVENT_PLAYER4_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 4));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 4));
     control(IDC_EVENT_PLAYER5_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 5));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 5));
     control(IDC_EVENT_PLAYER6_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 6));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 6));
     control(IDC_EVENT_PLAYER7_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 7));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 7));
     control(IDC_EVENT_PLAYER8_CHECK).setText(
-        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 8));
+        language::FormatText(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 8));
     _m_bModified = false;
     _m_className = THero::s_akClassTraits[THero::s_akTraits[_m_heroID].m_class].m_name;
     _m_portrait = _m_pNewPrototype->getPortrait();
@@ -164,10 +164,10 @@ void THeroPrototypePropsGeneralPage::onInit()
     for (const i32* pExperience = akLevelExperience;
          pExperience < akLevelExperience + sizeof(akLevelExperience) / sizeof(akLevelExperience[0]);
          pExperience++)
-        _m_experienceCombo.add(std::to_string(*pExperience));
+        _m_experienceCombo.add(utf8::Text::number(*pExperience));
     _m_experienceCombo.setDigitsOnly(true);
     _m_experienceCombo.setLimit(TDigits<s_kMaxExperience>::getDigits());
-    _m_experienceCombo.setText(std::to_string(_m_pNewPrototype->getExperience()));
+    _m_experienceCombo.setText(utf8::Text::number(_m_pNewPrototype->getExperience()));
     widenPortrait(_m_portraitStatic, _m_portraitSpin);
     _setPortrait();
     _m_portraitSpin.setRange(0, kNumHeroPortraits - 1);
@@ -193,16 +193,14 @@ void THeroPrototypePropsGeneralPage::onInit()
 void THeroPrototypePropsGeneralPage::onOK()
 {
     {
-        std::string name = _m_nameEdit.text();
+        utf8::Text name = _m_nameEdit.text();
         if (name != _m_pNewPrototype->getName()) {
             _m_bModified = true;
             _m_pNewPrototype->setName(name);
         }
     }
     {
-        i32 experience = 0;
-        std::string text = _m_experienceCombo.text();
-        sscanf(text.c_str(), "%d", &experience);
+        i32 experience = utf8::integer(_m_experienceCombo.text());
         if (experience != _m_pNewPrototype->getExperience()) {
             _m_bModified = true;
             _m_pNewPrototype->setExperience(experience);

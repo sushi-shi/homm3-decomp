@@ -77,7 +77,7 @@ void TResourceQuantitiesDlg::onInit()
         i32 quantity = _m_resourceQuantities.get(TGameResourceType(type));
         if (quantity < 0)
             quantity = -quantity;
-        _m_aControls[type].m_pEdit->setText(to_string(quantity));
+        _m_aControls[type].m_pEdit->setText(utf8::Text::number(quantity));
         _m_aControls[type].m_pSpin->setRange(0, kMaxSpinQuantity);
     }
 }
@@ -87,8 +87,7 @@ void TResourceQuantitiesDlg::onOK()
 {
     Dialog::onOK();
     for (u32 type = 0; type < kNumGameResourceTypes; type++) {
-        i32 quantity = 0;
-        sscanf(_m_aControls[type].m_pEdit->text().c_str(), "%d", &quantity);
+        i32 quantity = utf8::integer(_m_aControls[type].m_pEdit->text());
         if (_m_aControls[type].m_take)
             quantity = -quantity;
         _m_resourceQuantities.set(TGameResourceType(type), quantity);

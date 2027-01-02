@@ -278,6 +278,15 @@ class AuthorsTool(unittest.TestCase):
             self.assertIn('nothing was written', self.run_tool('insert', self.map, po, fails=True))
             po.unlink()
 
+    def test_explicit_codepage_applies_to_bytes_that_also_form_utf8(self):
+        title = '魔'
+        data = member(MapWriter(words={'map.name': title}, codepage='cp936').out)
+        self.map.write_bytes(data)
+        self.assertEqual(map_texts.Map(self.map).originals['map.name'], 'ħ')
+        self.assertEqual(map_texts.Map(self.map, codepage=936).originals['map.name'], title)
+        self.map.write_bytes(map_catalog.with_catalog(data, map_catalog.Catalog('zh', 936)))
+        self.assertEqual(map_texts.Map(self.map).originals['map.name'], title)
+
     def test_utf8_map_and_translation_with_mixed_scripts(self):
         title = 'Łódź 世界 😃'
         words = {'map.name': title}

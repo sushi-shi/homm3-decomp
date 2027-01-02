@@ -287,7 +287,7 @@ TRewardExperienceDlg::TRewardExperienceDlg() : TRewardTypeDlg(TRewardExperienceD
 
 void TRewardExperienceDlg::setReward(const TSeersHut::TRewardExperience& reward)
 {
-    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
+    _m_bonusEdit.setText(utf8::Text::number(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardExperienceDlg::getReward() const
@@ -308,18 +308,16 @@ void TRewardExperienceDlg::onInit()
 void TRewardExperienceDlg::onOK()
 {
     Dialog::onOK();
-    _m_bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
+    _m_bonus = utf8::integer(_m_bonusEdit.text());
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardExperienceDlg::OnKillFocusBonusEdit()
 {
-    i32 bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
+    i32 bonus = utf8::integer(_m_bonusEdit.text());
     if (bonus < 1 || bonus >= s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        _m_bonusEdit.setText(std::to_string(bonus));
+        _m_bonusEdit.setText(utf8::Text::number(bonus));
     }
 }
 
@@ -330,7 +328,7 @@ TRewardManaDlg::TRewardManaDlg() : TRewardTypeDlg(TRewardManaDlg::IDD)
 
 void TRewardManaDlg::setReward(const TSeersHut::TRewardMana& reward)
 {
-    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
+    _m_bonusEdit.setText(utf8::Text::number(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardManaDlg::getReward() const
@@ -350,18 +348,16 @@ void TRewardManaDlg::onInit()
 void TRewardManaDlg::onOK()
 {
     Dialog::onOK();
-    _m_bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
+    _m_bonus = utf8::integer(_m_bonusEdit.text());
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardManaDlg::OnKillFocusBonusEdit()
 {
-    i32 bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
+    i32 bonus = utf8::integer(_m_bonusEdit.text());
     if (bonus < 1 || bonus >= s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        _m_bonusEdit.setText(std::to_string(bonus));
+        _m_bonusEdit.setText(utf8::Text::number(bonus));
     }
 }
 
@@ -449,7 +445,7 @@ void TRewardResourceDlg::setReward(const TSeersHut::TRewardResource& reward)
 {
     _m_type = reward.getType();
     _m_typeCombo.select(_m_typeCombo.itemWith(_m_type));
-    _m_quantityEdit.setText(std::to_string(i32(reward.getQuantity())));
+    _m_quantityEdit.setText(utf8::Text::number(i32(reward.getQuantity())));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardResourceDlg::getReward() const
@@ -475,18 +471,16 @@ void TRewardResourceDlg::onOK()
 {
     Dialog::onOK();
     _m_type = TGameResourceType(_m_typeCombo.selectedData(_m_type));
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     _m_quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
 }
 
 void TRewardResourceDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity < 1 || quantity > TSeersHut::TRewardResource::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
-        _m_quantityEdit.setText(std::to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }
 
@@ -499,7 +493,7 @@ void TRewardPrimarySkillDlg::setReward(const TSeersHut::TRewardPrimarySkill& rew
 {
     _m_skill = reward.getSkill();
     _m_skillCombo.select(_m_skillCombo.itemWith(_m_skill));
-    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
+    _m_bonusEdit.setText(utf8::Text::number(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardPrimarySkillDlg::getReward() const
@@ -525,18 +519,16 @@ void TRewardPrimarySkillDlg::onOK()
 {
     Dialog::onOK();
     _m_skill = TPrimarySkill(_m_skillCombo.selectedData(_m_skill));
-    _m_bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
+    _m_bonus = utf8::integer(_m_bonusEdit.text());
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
 {
-    i32 bonus = 0;
-    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
+    i32 bonus = utf8::integer(_m_bonusEdit.text());
     if (bonus < 1 || bonus > s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        _m_bonusEdit.setText(std::to_string(bonus));
+        _m_bonusEdit.setText(utf8::Text::number(bonus));
     }
 }
 
@@ -663,7 +655,7 @@ void TRewardCreatureDlg::setReward(const TSeersHut::TRewardCreature& reward)
 {
     _m_creatureStack = reward.getCreatureStack();
     _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureStack.getCreatureType()));
-    _m_quantityEdit.setText(std::to_string(i32(_m_creatureStack.getQuantity())));
+    _m_quantityEdit.setText(utf8::Text::number(i32(_m_creatureStack.getQuantity())));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardCreatureDlg::getReward() const
@@ -692,18 +684,16 @@ void TRewardCreatureDlg::onOK()
     Dialog::onOK();
     _m_creatureStack.setCreatureType(
         TCreatureType(_m_creatureCombo.selectedData(_m_creatureStack.getCreatureType())));
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     _m_creatureStack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TRewardCreatureDlg::OnKillFocusQuantityEdit()
 {
-    i32 quantity = 0;
-    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    i32 quantity = utf8::integer(_m_quantityEdit.text());
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
-        _m_quantityEdit.setText(std::to_string(quantity));
+        _m_quantityEdit.setText(utf8::Text::number(quantity));
     }
 }
 

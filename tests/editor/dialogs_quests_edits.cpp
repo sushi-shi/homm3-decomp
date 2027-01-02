@@ -139,7 +139,7 @@ private:
 
 // --- The player -------------------------------------------------------------
 
-std::string textOf(const Dialog& dialog, i32 id) { return dialog.control(id).text(); }
+std::string textOf(const Dialog& dialog, i32 id) { return dialog.control(id).text().bytes(); }
 bool isUsable(const Dialog& dialog, i32 id) { return dialog.control(id).isUsable(); }
 bool isChecked(const Dialog& dialog, i32 id) { return dialog.get<Button>(id).check() != 0; }
 
@@ -165,7 +165,7 @@ intptr_t chosen(const Dialog& dialog, i32 id)
 bool cannotType(Dialog& dialog, i32 id, const std::string& text)
 {
     try {
-        type(dialog, id, text);
+        type(dialog, id, utf8::Text::fromBytes(text));
     } catch (const std::logic_error&) {
         return true;
     }
@@ -244,7 +244,7 @@ void bringResources(Dialog& front, Script&)
     } typed[] = { { IDC_RESOURCE1_EDIT, "1" },   { IDC_RESOURCE2_EDIT, "22" }, { IDC_RESOURCE3_EDIT, "333" },
                   { IDC_RESOURCE4_EDIT, "4444" }, { IDC_RESOURCE5_EDIT, "5" },  { IDC_RESOURCE6_EDIT, "66" } };
     for (const auto& resource : typed) {
-        type(page, resource.edit, resource.text);
+        type(page, resource.edit, utf8::View::parse(resource.text));
         check(isUsable(front, IDOK), "one resource is enough");
     }
     type(page, IDC_RESOURCE1_EDIT, "");
@@ -278,12 +278,12 @@ void bringArtifacts(Dialog& front, Script& script, std::multiset<TArtifact>& art
     check(list.count() == 0 && !isUsable(front, IDOK), "all are removed");
     for (i32 index = 0; index < 5; ++index)
         pick(IDC_QUEST_ADD_BUTTON, index);
-    const std::string second = list.itemText(1);
+    const std::string second = list.itemText(1).bytes();
     choose(page, IDC_ARTIFACT_LIST, 1);
     pick(IDC_QUEST_EDIT_BUTTON, 10, IDCANCEL);
-    checkEqual(list.itemText(1), second, "Cancel keeps the artifact");
+    checkEqual(list.itemText(1).bytes(), second, "Cancel keeps the artifact");
     pick(IDC_QUEST_EDIT_BUTTON, 10);
-    check(list.itemText(1) != second && list.selected() == 1, "another artifact in its place");
+    check(list.itemText(1).bytes() != second && list.selected() == 1, "another artifact in its place");
     script.then([](Dialog& picker) {
         choose(picker, IDC_ARTIFACT_LIST, 11);
         press(picker, IDOK);
@@ -306,7 +306,7 @@ void bringCreatures(Dialog& front, Script& script)
     const auto stack = [&](i32 button, TCreatureType creature, const char* quantity, i32 answer = IDOK) {
         const Step enter = [&](Dialog& editor) {
             chooseWith(editor, IDC_TYPE_COMBO, creature);
-            type(editor, IDC_STACK_QUANTITY_EDIT, quantity);
+            type(editor, IDC_STACK_QUANTITY_EDIT, utf8::View::parse(quantity));
         };
         open(script, page, button, enter, answer);
     };
@@ -324,7 +324,7 @@ void bringCreatures(Dialog& front, Script& script)
     choose(page, IDC_QUEST_CREATURE_LIST, 2);
     front.pressKey({ Key::Delete });
     stack(IDC_QUEST_ADD_BUTTON, eCreatureGriffin, "0");
-    check(list.count() == 3 && list.itemText(1) == std::string(akCreatureTypeTraits[eCreatureAngel].m_name) + "\t9999",
+    check(list.count() == 3 && list.itemText(1).bytes() == std::string(akCreatureTypeTraits[eCreatureAngel].m_name.bytes()) + "\t9999",
           "the creatures and their numbers are listed");
     for (const TCreatureType creature :
          { eCreatureLightCrossbowman, eCreatureSwordsman, eCreatureMonk, eCreatureCavalier }) {
@@ -349,7 +349,7 @@ void quests(Site& site)
     const auto chooseTarget = [&](Dialog& page, i32 combo, i32 index) {
         choose(page, combo, index);
         link = static_cast<u32>(chosen(page, combo));
-        target = page.control(combo).text();
+        target = page.control(combo).text().bytes();
     };
     const auto defeatHero = [&](i32 index) {
         return [&, index](Dialog& front, Script&) {
@@ -365,7 +365,7 @@ void quests(Site& site)
             chooseTarget(page, IDC_MONSTER_COMBO, index);
         };
     };
-    const auto words = [](std::string text) { return [text] { return text; }; };
+    const auto words = [](utf8::Text text) { return [text] { return text.bytes(); }; };
     const auto heroQuest = [&] { return new TQuestDefeatHero(link); };
     const auto monsterQuest = [&] { return new TQuestDefeatMonster(link); };
     const auto targetWords = [&] { return target; };
@@ -388,7 +388,7 @@ void quests(Site& site)
         { "artifacts", IDC_BRING_ARTIFACTS_RADIO,
           [&](Dialog& front, Script& script) { bringArtifacts(front, script, artifacts); },
           [&] { return new TQuestBringArtifacts(artifacts); },
-          [&] { return std::string(akArtifactTraits[*artifacts.rbegin()].m_name); } },
+          [&] { return std::string(akArtifactTraits[*artifacts.rbegin()].m_name.bytes()); } },
         { "creatures", IDC_BRING_CREATURES_RADIO, bringCreatures,
           [] {
               TQuestBringCreatures::TCreatures creatures;
@@ -417,7 +417,7 @@ void quests(Site& site)
               check(THero::s_akTraits[hero].m_class == eClassWitch, "the hero is of the class");
           },
           [&] { return new TQuestBeASpecificHero(hero); },
-          [&] { return site.map.getHeroPrototype(THeroID(hero)).getName(); } },
+          [&] { return site.map.getHeroPrototype(THeroID(hero)).getName().bytes(); } },
         { "a player", IDC_BELONG_TO_A_SPECIFIC_PLAYER_RADIO,
           [](Dialog& front, Script&) {
               choose(panel(front, IDD_QUEST_BELONG_TO_A_SPECIFIC_PLAYER), IDC_PLAYER_COMBO, 6);
@@ -443,9 +443,9 @@ void quests(Site& site)
                       "it has a text that cannot be changed");
                 if (!isChecked(front, IDC_DEADLINE_CHECK))
                     press(front, IDC_DEADLINE_CHECK);
-                type(front, IDC_MONTH_EDIT, month);
-                type(front, IDC_WEEK_EDIT, week);
-                type(front, IDC_DAY_EDIT, day);
+                type(front, IDC_MONTH_EDIT, utf8::Text::fromBytes(month));
+                type(front, IDC_WEEK_EDIT, utf8::Text::fromBytes(week));
+                type(front, IDC_DAY_EDIT, utf8::Text::fromBytes(day));
             });
             const TQuestLocation& location = locationAt(site.map, ref);
             const std::unique_ptr<TQuest> expected(quest.expected());
@@ -477,7 +477,7 @@ void enterNumber(Dialog& page, i32 edit, i32 spin, const std::string& highest)
     leave(page);
     checkEqual(textOf(page, edit), "1", "a reward is at least 1");
     check(cannotType(page, edit, highest + "9"), "a reward has " + std::to_string(highest.size()) + " digits");
-    type(page, edit, highest);
+    type(page, edit, utf8::Text::fromBytes(highest));
     leave(page);
     checkEqual(textOf(page, edit), highest, "a reward is at most " + highest);
     type(page, edit, "50");
@@ -498,7 +498,7 @@ void rewards(Site& site)
             second(front, script);
         };
     };
-    const auto words = [](std::string text) { return [text] { return text; }; };
+    const auto words = [](utf8::Text text) { return [text] { return text.bytes(); }; };
     const std::vector<RewardCase> cases = {
         { "experience", IDC_EXPERIENCE_RADIO,
           number(IDD_REWARD_EXPERIENCE, IDC_EXPERIENCE_BONUS_EDIT, IDC_EXPERIENCE_BONUS_SPIN, "99999999"),
@@ -515,12 +515,12 @@ void rewards(Site& site)
           both(number(IDD_REWARD_RESOURCE, IDC_REWARD_QUANTITY_EDIT, IDC_REWARD_QUANTITY_SPIN, "99999"),
                item(IDD_REWARD_RESOURCE, IDC_RESOURCE_COMBO, eResourceGems)),
           [] { return new TSeersHut::TRewardResource(eResourceGems, 55); },
-          words(std::string("55 ") + akGameResourceTypeTraits[eResourceGems].m_name) },
+          words("55 " + akGameResourceTypeTraits[eResourceGems].m_name) },
         { "a primary skill", IDC_PRIMARY_SKILL_RADIO,
           both(number(IDD_REWARD_PRIMARY_SKILL, IDC_REWARD_BONUS_EDIT, IDC_REWARD_BONUS_SPIN, "99"),
                item(IDD_REWARD_PRIMARY_SKILL, IDC_REWARD_PRIMARY_SKILL_COMBO, ePriSkillKnowledge)),
           [] { return new TSeersHut::TRewardPrimarySkill(ePriSkillKnowledge, 55); },
-          words(std::string("+55 ") + THero::s_akPrimarySkillTraits[ePriSkillKnowledge].m_name) },
+          words("+55 " + THero::s_akPrimarySkillTraits[ePriSkillKnowledge].m_name) },
         { "a secondary skill", IDC_SECONDARY_SKILL_RADIO,
           both(item(IDD_REWARD_SECONDARY_SKILL, IDC_REWARD_SECONDARY_SKILL_COMBO, eSecSkillLuck),
                item(IDD_REWARD_SECONDARY_SKILL, IDC_REWARD_MASTERY_COMBO, eMasteryExpert)),
@@ -535,7 +535,7 @@ void rewards(Site& site)
           both(number(IDD_REWARD_CREATURE, IDC_STACK_QUANTITY_EDIT, IDC_STACK_QUANTITY_SPIN, "9999"),
                item(IDD_REWARD_CREATURE, IDC_CREATURE_COMBO, eCreaturePixie)),
           [] { return new TSeersHut::TRewardCreature(TCreatureStack(eCreaturePixie, 55)); },
-          words(std::string("55 ") + GetArmyName(eCreaturePixie, 55)) },
+          words("55 " + GetArmyName(eCreaturePixie, 55)) },
     };
     i32 deadline = locationAt(site.map, site.hut).getDeadline();
     for (const RewardCase& reward : cases) {
@@ -548,9 +548,9 @@ void rewards(Site& site)
             });
             check(contains(textOf(front, IDC_QUEST_REWARD_STATIC), reward.words()),
                   "the reward is described: " + textOf(front, IDC_QUEST_REWARD_STATIC));
-            type(front, IDC_WEEK_EDIT, std::to_string(deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1));
-            type(front, IDC_MONTH_EDIT, std::to_string(deadline / kNumDaysPerMonth + 1));
-            type(front, IDC_DAY_EDIT, day);
+            type(front, IDC_WEEK_EDIT, utf8::Text::number(deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1));
+            type(front, IDC_MONTH_EDIT, utf8::Text::number(deadline / kNumDaysPerMonth + 1));
+            type(front, IDC_DAY_EDIT, utf8::Text::fromBytes(day));
         });
         const TSeersHut& hut = *hutAt(site.map, site.hut);
         const std::unique_ptr<TSeersHut::TReward> expected(reward.expected());
@@ -567,7 +567,7 @@ void rewards(Site& site)
     // A reward by itself, and none.
     site.change(site.hut, "no reward", [](Dialog& front, Script& script) {
         open(script, front, IDC_EDIT_REWARD_BUTTON, [](Dialog& editor) { press(editor, IDC_NONE_RADIO); });
-        checkEqual(textOf(front, IDC_QUEST_REWARD_STATIC), kNoRewardStr, "no reward");
+        checkEqual(textOf(front, IDC_QUEST_REWARD_STATIC), kNoRewardStr.bytes(), "no reward");
     });
     check(!hutAt(site.map, site.hut)->getPQuestReward(), "the hut has no reward");
     site.change(site.hut, "a reward alone", [](Dialog& front, Script& script) {
@@ -615,8 +615,8 @@ void deadline(Site& site)
         const struct {
             i32 edit;
             i32 spin;
-            const char* tooMuch;
-            const char* highest;
+            utf8::View tooMuch;
+            utf8::View highest;
         } fields[] = { { IDC_MONTH_EDIT, IDC_MONTH_SPIN, nullptr, "99" },
                        { IDC_WEEK_EDIT, IDC_WEEK_SPIN, "5", "4" },
                        { IDC_DAY_EDIT, IDC_DAY_SPIN, "9", "7" } };
@@ -629,7 +629,7 @@ void deadline(Site& site)
             check(cannotType(front, field.edit, "100"), "no more digits than the highest number has");
             type(front, field.edit, field.tooMuch ? field.tooMuch : field.highest);
             leave(front);
-            checkEqual(textOf(front, field.edit), field.highest, "the highest number");
+            checkEqual(textOf(front, field.edit), std::string(field.highest.bytes()), "the highest number");
         }
     });
     check(days() == 98 * 28 + 3 * 7 + 6, "the last day");
@@ -640,12 +640,12 @@ void deadline(Site& site)
 void messages(Site& site)
 {
     const TMapObjectRef& ref = site.guard;
-    const std::string names[] = { kProposalMessageStr, kProgressMessageStr, kCompletionMessageStr };
+    const std::string names[] = { kProposalMessageStr.bytes(), kProgressMessageStr.bytes(), kCompletionMessageStr.bytes() };
     for (i32 message = 0; message < TQuestLocation::s_kNumMessages; ++message) {
         const std::string text = "Text " + std::to_string(message) + "\n\n100% of it";
         std::string shown = "Text " + std::to_string(message) + "\r\n\r\n100% of it";
         site.change(ref, "the text " + names[message], [&](Dialog& front, Script&) {
-            checkEqual(front.get<TabStrip>(IDC_MESSAGE_TAB).tabText(message), names[message], "the tab");
+            checkEqual(front.get<TabStrip>(IDC_MESSAGE_TAB).tabText(message).bytes(), names[message], "the tab");
             choose(front, IDC_MESSAGE_TAB, message);
             const std::string usual = textOf(front, IDC_MESSAGE_EDIT);
             press(front, IDC_CUSTOMIZE_MESSAGE_CHECK);
@@ -657,7 +657,7 @@ void messages(Site& site)
             press(front, IDC_CUSTOMIZE_MESSAGE_CHECK);
             type(front, IDC_MESSAGE_EDIT, "");
             check(!isUsable(front, IDOK), "no text holds OK off");
-            type(front, IDC_MESSAGE_EDIT, shown);
+            type(front, IDC_MESSAGE_EDIT, utf8::Text::fromBytes(shown));
             check(isUsable(front, IDOK), "a text does not");
             // The other texts have their own.
             choose(front, IDC_MESSAGE_TAB, (message + 1) % TQuestLocation::s_kNumMessages);
@@ -667,7 +667,7 @@ void messages(Site& site)
         for (i32 other = 0; other < TQuestLocation::s_kNumMessages; ++other)
             check(locationAt(site.map, ref).getMessage(static_cast<u32>(other)).empty() == (other > message),
                   "only the changed texts are in the map");
-        checkEqual(locationAt(site.map, ref).getMessage(static_cast<u32>(message)), text, "the text in the map");
+        checkEqual(locationAt(site.map, ref).getMessage(static_cast<u32>(message)).bytes(), text, "the text in the map");
     }
 
     // Two blank texts hold OK off until both are filled.
@@ -695,7 +695,7 @@ void messages(Site& site)
                 choose(panel(editor, IDD_QUEST_BELONG_TO_A_SPECIFIC_PLAYER), IDC_PLAYER_COMBO, player);
             });
             const std::string now = textOf(front, IDC_MESSAGE_EDIT);
-            check(now != before && contains(now, akPlayerTraits[player].m_pColorName),
+            check(now != before && contains(now, std::string(akPlayerTraits[player].m_pColorName.bytes())),
                   "the usual text follows the quest");
             before = now;
         }
@@ -720,14 +720,14 @@ void noQuest(Site& site)
             type(front, IDC_MESSAGE_EDIT, "");
             open(script, front, IDC_EDIT_QUEST_BUTTON, [](Dialog& editor) { press(editor, IDC_NONE_RADIO); });
             check(isUsable(front, IDOK), "OK can be pressed again");
-            checkEqual(textOf(front, IDC_QUEST_EDIT), kNoQuestStr, "no quest");
+            checkEqual(textOf(front, IDC_QUEST_EDIT), kNoQuestStr.bytes(), "no quest");
             check(textOf(front, IDC_MESSAGE_EDIT).empty() && textOf(front, IDC_MONTH_EDIT).empty(), "nothing is left");
             for (const i32 id : std::initializer_list<i32>{ IDC_DEADLINE_CHECK, IDC_MONTH_EDIT, IDC_MESSAGE_TAB,
                                                             IDC_CUSTOMIZE_MESSAGE_CHECK, IDC_MESSAGE_EDIT })
                 check(!isUsable(front, id), "nothing but the quest can be edited");
             if (front.find(IDC_EDIT_REWARD_BUTTON))
                 check(!isUsable(front, IDC_EDIT_REWARD_BUTTON)
-                          && textOf(front, IDC_QUEST_REWARD_STATIC) == kNoRewardStr,
+                          && textOf(front, IDC_QUEST_REWARD_STATIC) == kNoRewardStr.bytes(),
                       "the reward goes, too");
         });
         const TQuestLocation& location = locationAt(site.map, ref);
@@ -758,7 +758,7 @@ void offeredQuests(Site& site, const std::set<i32>& radios)
         open(script, front, IDC_EDIT_QUEST_BUTTON, [&radios](Dialog& editor) {
             for (const Button* radio : editor.get<Button>(IDC_NONE_RADIO).group())
                 check(radio->isUsable() == (radios.count(radio->id()) != 0),
-                      "whether the version has the quest \"" + radio->text() + "\"");
+                      "whether the version has the quest \"" + radio->text().bytes() + "\"");
         });
     });
 }
@@ -785,7 +785,7 @@ void firstGame()
         check(!isUsable(front, IDC_DEADLINE_CHECK) && !isUsable(front, IDC_CUSTOMIZE_MESSAGE_CHECK),
               "the first game has no deadline and no other texts");
         choose(front, IDC_MESSAGE_TAB, 1);
-        check(contains(textOf(front, IDC_MESSAGE_EDIT), akArtifactTraits[artifact].m_name)
+        check(contains(textOf(front, IDC_MESSAGE_EDIT), std::string(akArtifactTraits[artifact].m_name.bytes()))
                   && !isUsable(front, IDC_MESSAGE_EDIT) && !isUsable(front, IDC_CUSTOMIZE_MESSAGE_CHECK),
               "its texts can be read");
         open(script, front, IDC_EDIT_REWARD_BUTTON, [](Dialog& editor) {

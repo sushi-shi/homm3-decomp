@@ -10,7 +10,7 @@
 #define HOMM3_EDITOR_QUESTLOCATIONPROPSDLG_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "Dialogs/Dialog.h"
@@ -53,14 +53,14 @@ private:
     enum { _s_kMaxDeadlineMonths = 99 };
 
     struct _TMessage {
-        std::string m_text;
+        utf8::Text m_text;
         bool m_bCustomized;
         bool m_bBlank;
     };
 
     void _addBlankMessage();
     void _removeBlankMessage();
-    std::string _getDefaultMessage(const TQuest* pQuest, u32 message) const;
+    utf8::Text _getDefaultMessage(const TQuest* pQuest, u32 message) const;
 
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;

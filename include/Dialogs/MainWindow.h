@@ -12,6 +12,8 @@
 #ifndef HOMM3_DIALOGS_MAINWINDOW_H
 #define HOMM3_DIALOGS_MAINWINDOW_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/Desktop.h"
 
 namespace dialogs {
@@ -24,7 +26,7 @@ struct CommandState {
     // The mark is a dot, one of several that exclude each other.
     bool isChoice = false;
     // Instead of the menu item's text, if not empty.
-    std::string text;
+    utf8::Text text;
     // Leaves the item out of the menu for now.
     bool hidden = false;
 };
@@ -83,7 +85,7 @@ struct MenuItem {
     MenuItemKind kind = MenuItemKind::Command;
     i32 command = 0;
     // As in the text files: "&Save\tCtrl+S".
-    std::string text;
+    utf8::Text text;
     std::unique_ptr<Menu> submenu;
 };
 
@@ -96,7 +98,7 @@ public:
     // The menu of the submenu item at a place, as the text files count them.
     Menu& submenu(i32 index);
     // Gives the items their texts from the first on, past the separators.
-    void setTexts(const std::vector<std::string>& texts);
+    void setTexts(const std::vector<utf8::Text>& texts);
 
 private:
     std::vector<MenuItem> m_items;
@@ -120,7 +122,7 @@ public:
     void setPictures(Image pictures);
     u32 version() const { return m_version; }
     // The words of a button without a picture.
-    std::string label(i32 command) const;
+    utf8::Text label(i32 command) const;
 
     // Where the buttons are when the toolbar can be so wide, from its corner:
     //
@@ -150,7 +152,7 @@ private:
 class StatusBar {
 public:
     struct Pane {
-        std::string text;
+        utf8::Text text;
         i32 width = 0; // in pixels; 0 hides it
     };
 
@@ -159,7 +161,7 @@ public:
     std::vector<Pane>& panes() { return m_panes; }
     // A pane at the right end; returns its place.
     i32 addPane(i32 width);
-    void setText(i32 pane, const std::string& text) { m_panes.at(static_cast<size_t>(pane)).text = text; }
+    void setText(i32 pane, const utf8::Text& text) { m_panes.at(static_cast<size_t>(pane)).text = text; }
     void show(bool visible = true) { m_visible = visible; }
     bool isVisible() const { return m_visible; }
 
@@ -170,7 +172,7 @@ private:
 
 class MainWindow : public CommandTarget {
 public:
-    MainWindow(const std::string& title, i32 menuId, i32 shortcutsId);
+    MainWindow(const utf8::Text& title, i32 menuId, i32 shortcutsId);
     ~MainWindow() override;
     MainWindow(const MainWindow&) = delete;
     MainWindow& operator=(const MainWindow&) = delete;
@@ -180,8 +182,8 @@ public:
     void close() { m_open = false; }
 
     // Shown as it is at the moment.
-    virtual std::string title() const { return m_title; }
-    void setTitle(const std::string& title) { m_title = title; }
+    virtual utf8::Text title() const { return m_title; }
+    void setTitle(const utf8::Text& title) { m_title = title; }
     Menu& menu() { return m_menu; }
     Toolbar& addToolbar(i32 id);
     const std::vector<std::unique_ptr<Toolbar>>& toolbars() const { return m_toolbars; }
@@ -203,8 +205,8 @@ public:
     CommandState state(i32 id) const;
 
     // The line of the status bar and the tip for a command.
-    virtual std::string prompt(i32) const { return {}; }
-    virtual std::string tip(i32) const { return {}; }
+    virtual utf8::Text prompt(i32) const { return {}; }
+    virtual utf8::Text tip(i32) const { return {}; }
     // Whether the window may close: a chance to save.
     virtual bool onClose() { return true; }
     // Whether there is something that onClose would offer to save. A page asks
@@ -215,7 +217,7 @@ public:
     // happens, Desktop::kLongestPause at most.
     virtual i32 onIdle() { return Desktop::kLongestPause; }
     // The player's: a file let go over the window, by its path (Dialogs/FileDialog.h).
-    virtual void onFileDropped(const std::string&) {}
+    virtual void onFileDropped(const utf8::Text&) {}
 
     // The player's: a shortcut of the program.
     void pressKey(KeyPress press);
@@ -223,7 +225,7 @@ public:
 private:
     std::vector<const CommandTarget*> targets() const;
 
-    std::string m_title;
+    utf8::Text m_title;
     Menu m_menu;
     const ShortcutsTemplate& m_shortcuts;
     std::vector<std::unique_ptr<Toolbar>> m_toolbars;

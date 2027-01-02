@@ -19,12 +19,12 @@ float fontHeight()
     return scaled(kFontHeight);
 }
 
-void drawAt(ImVec2 at, const std::string& utf8, const TextStyle& style, float right)
+void drawAt(ImVec2 at, const utf8::Text& utf8, const TextStyle& style, float right)
 {
     const ImVec4 clip(at.x - fontHeight(), at.y - fontHeight(), right, at.y + 2 * fontHeight());
     ImDrawList* list = ImGui::GetWindowDrawList();
     const auto draw = [&](float x) {
-        list->AddText(ImGui::GetFont(), fontHeight(), { x, at.y }, style.color, utf8.data(), utf8.data() + utf8.size(),
+        list->AddText(ImGui::GetFont(), fontHeight(), { x, at.y }, style.color, utf8.c_str(), utf8.c_str() + utf8.size(),
                       0, &clip);
     };
     draw(at.x);
@@ -46,7 +46,7 @@ std::string withLF(std::string text)
     return text;
 }
 
-std::string withCRLF(const std::string& text)
+utf8::Text withCRLF(const std::string& text)
 {
     std::string lines;
     for (char byte : text) {
@@ -54,15 +54,15 @@ std::string withCRLF(const std::string& text)
             lines += '\r';
         lines += byte;
     }
-    return lines;
+    return utf8::Text::fromBytes(std::move(lines));
 }
 
-float widthOf(const std::string& utf8)
+float widthOf(const utf8::Text& utf8)
 {
-    return ImGui::GetFont()->CalcTextSizeA(fontHeight(), FLT_MAX, 0, utf8.data(), utf8.data() + utf8.size()).x;
+    return ImGui::GetFont()->CalcTextSizeA(fontHeight(), FLT_MAX, 0, utf8.c_str(), utf8.c_str() + utf8.size()).x;
 }
 
-void drawLine(const Area& area, const std::string& text, const TextStyle& style, i32 underlined)
+void drawLine(const Area& area, const utf8::Text& text, const TextStyle& style, i32 underlined)
 {
     const float x = area.from.x + std::max(0.0f, (area.width() - widthOf(text)) * style.align);
     const float y = area.from.y + (area.height() - fontHeight()) / 2;
@@ -71,24 +71,24 @@ void drawLine(const Area& area, const std::string& text, const TextStyle& style,
         return;
     const size_t place = static_cast<size_t>(underlined);
     const float left = x + widthOf(text.substr(0, place));
-    const float right = left + widthOf(text.substr(place, utf8::length(text.c_str() + place)));
+    const float right = left + widthOf(text.substr(place, text.nextIndex(place) - place));
     const float bottom = std::floor(y + fontHeight() * 0.86f);
     ImGui::GetWindowDrawList()->AddLine({ left, bottom }, { right, bottom }, style.color, g_scale);
 }
 
-void drawCaption(const Area& area, const std::string& bytes, const TextStyle& style)
+void drawCaption(const Area& area, const utf8::Text& bytes, const TextStyle& style)
 {
     const Caption caption = captionOf(bytes);
     drawLine(area, caption.text, style, caption.underlined);
 }
 
-void drawLines(const Area& area, const std::string& bytes, const TextStyle& style)
+void drawLines(const Area& area, const utf8::Text& bytes, const TextStyle& style)
 {
     const Caption caption = captionOf(bytes);
-    const std::vector<std::string> lines = breakLines(caption.text, static_cast<i32>(area.width() / g_scale));
+    const std::vector<utf8::Text> lines = breakLines(caption.text, static_cast<i32>(area.width() / g_scale));
     i32 underlined = caption.underlined;
     Area line = area;
-    for (const std::string& text : lines) {
+    for (const utf8::Text& text : lines) {
         line.to.y = line.from.y + scaled(kLineHeight);
         const i32 length = static_cast<i32>(text.size());
         drawLine(line, text, style, underlined < length ? underlined : -1);

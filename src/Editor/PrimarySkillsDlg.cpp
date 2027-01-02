@@ -52,7 +52,7 @@ TPrimarySkillsDlg::TPrimarySkillsDlg(dialogs::Dialog& parent)
 void TPrimarySkillsDlg::setPrimarySkills(const TArray<u32, kNumPrimarySkills>& skills)
 {
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++)
-        _m_aSkillControls[skill].m_edit.setText(std::to_string(skills[skill]));
+        _m_aSkillControls[skill].m_edit.setText(utf8::Text::number(skills[skill]));
 }
 
 // The typed skills, each clamped to 0..s_kMaxSkill.
@@ -60,9 +60,7 @@ TArray<u32, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
 {
     TArray<u32, kNumPrimarySkills> skills(0);
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
-        std::string text = _m_aSkillControls[skill].m_edit.text();
-        i32 value = 0;
-        sscanf(text.c_str(), "%d", &value);
+        i32 value = utf8::integer(_m_aSkillControls[skill].m_edit.text());
         value = ::clamp(0, value, i32(s_kMaxSkill));
         skills[skill] = value;
     }
@@ -72,12 +70,10 @@ TArray<u32, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
 void TPrimarySkillsDlg::_onKillFocusSkillEdit(u32 skill)
 {
     dialogs::Edit& edit = _m_aSkillControls[skill].m_edit;
-    std::string text = edit.text();
-    i32 value = 0;
-    sscanf(text.c_str(), "%d", &value);
+    i32 value = utf8::integer(edit.text());
     if (value < 0 || value > s_kMaxSkill) {
         value = ::clamp(0, value, i32(s_kMaxSkill));
-        edit.setText(std::to_string(value));
+        edit.setText(utf8::Text::number(value));
     }
 }
 

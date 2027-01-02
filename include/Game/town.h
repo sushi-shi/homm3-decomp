@@ -5,7 +5,7 @@
 #include "town_type.h"
 
 #include <bitset>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "armygrp.h"
@@ -273,7 +273,7 @@ enum type_building_id {
 #define MAGIC_UNIVERSITY_ID EXTRA_0_ID
 #define SPELLBOOK_GOLD_COST 500
 
-extern const char* townBuildingSpriteNames[kNumTownTypes];
+extern utf8::View townBuildingSpriteNames[kNumTownTypes];
 
 struct type_dialog_resource {
 public:
@@ -399,8 +399,8 @@ public:
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
     // The name on the screen. cName holds the map's bytes.
-    const char* get_name() const;
-    const char* GetTypeName() const;
+    utf8::View get_name() const;
+    utf8::View GetTypeName() const;
     TTownType GetTownType() const { return TTownType(townType); }
     TTerrainType GetNativeTerrain() const;
     void remove_garrison_hero();
@@ -463,8 +463,8 @@ inline bool town::IsCapitol() const
     return HasBuilding(HALL_CAPITOL_ID, false);
 }
 
-extern const char* gTownSizeNames[HALL_FRAME_COUNT];
-extern const char* gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
+extern utf8::View gTownSizeNames[HALL_FRAME_COUNT];
+extern utf8::View gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
 
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 

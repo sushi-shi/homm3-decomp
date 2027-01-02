@@ -7,12 +7,12 @@ namespace dialogs {
 namespace {
 
 template <class Row>
-const Row& find(const Rows<Row>& rows, i32 id, const char* what)
+const Row& find(const Rows<Row>& rows, i32 id, utf8::View what)
 {
     for (const Row& row : rows)
         if (row.id == id)
             return row;
-    throw std::out_of_range("there is no " + std::string(what) + " " + std::to_string(id));
+    throw std::out_of_range(("there is no " + what + " " + utf8::Text::number(id)).bytes());
 }
 
 }
@@ -37,7 +37,7 @@ const ToolbarTemplate& Resources::toolbar(i32 id) const
     return find(toolbars, id, "toolbar");
 }
 
-const char* Resources::string(i32 id) const
+utf8::View Resources::string(i32 id) const
 {
     return find(strings, id, "string").text;
 }

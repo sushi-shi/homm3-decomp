@@ -2,12 +2,13 @@
 #ifndef HOMM3_GENERICRESOURCE_H
 #define HOMM3_GENERICRESOURCE_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resrce.h"
 
 class TGenericResource : public resource {
 public:
-    TGenericResource(const char* name, i32 s, const void* d);
+    TGenericResource(utf8::View name, i32 s, const void* d);
     virtual ~TGenericResource();
 
     i32 get_Size() const { return Size; }

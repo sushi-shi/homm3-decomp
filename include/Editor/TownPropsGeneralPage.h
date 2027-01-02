@@ -6,7 +6,7 @@
 #define HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 
 #include <memory>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "Dialogs/Dialog.h"
@@ -41,11 +41,11 @@ public:
     dialogs::Button& _m_removeHeroButton = get<dialogs::Button>(IDC_REMOVE_HERO_BUTTON);
     dialogs::Button& _m_editHeroButton = get<dialogs::Button>(IDC_EDIT_HERO_BUTTON);
     dialogs::Button& _m_addHeroButton = get<dialogs::Button>(IDC_ADD_HERO_BUTTON);
-    std::string _m_townType;
-    std::string _m_visitingHeroClass;
-    std::string _m_visitingHeroName;
+    utf8::Text _m_townType;
+    utf8::Text _m_visitingHeroClass;
+    utf8::Text _m_visitingHeroName;
     i32 _m_bCustomName;
-    std::string _m_name;
+    utf8::Text _m_name;
 
     void onInit() override;
     void onOK() override;
@@ -74,7 +74,7 @@ private:
     // visiting hero from this page.
     bool _m_bIsMainTown;
     bool _m_bNameIsSpace;
-    std::string _m_customName;
+    utf8::Text _m_customName;
     bool _m_bModified;
     bool _m_bVisitingHeroModified;
 };

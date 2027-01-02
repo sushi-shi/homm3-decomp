@@ -4,7 +4,7 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "CampaignEditor/CampaignMapWnd.h"
@@ -16,7 +16,7 @@ public:
     // The status bar, which the main frame implements.
     class TStatusUI {
     public:
-        virtual void setScenarioName(const std::string& name) = 0;
+        virtual void setScenarioName(const utf8::Text& name) = 0;
     };
 
     TCampaignView(TCampaignDoc* pDocument, TStatusUI* pStatusUI);

@@ -9,6 +9,7 @@
 #include <memory>
 #include <set>
 #include <sstream>
+#include "Platform/Utf8Stream.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,33 +66,29 @@ public:
 // ignores case. Resources of different types share this namespace.
 class t_resource_name {
 public:
-    resource::TResourceName name;
-    t_resource_name(const char* n)
-    {
-        strncpy(name, n, sizeof(name) - 1);
-        name[sizeof(name) - 1] = 0;
-    }
-    operator const char*() const { return name; }
+    utf8::Field<sizeof(resource::TResourceName)> name;
+    t_resource_name(utf8::View n) { name = n; }
+    operator utf8::View() const { return name; }
 };
 
 bool operator<(const t_resource_name& x, const t_resource_name& y);
 
 typedef std::map<t_resource_name, resource*> TCacheMap;
 
-resource* get_from_cache(const char* name);
+resource* get_from_cache(utf8::View name);
 void add_to_cache(resource* r);
-TGenericResource* find_and_load_generic_resource(const char* name);
-TGenericResource* load_generic_resource(const char* name, TAbstractFile& stream,
+TGenericResource* find_and_load_generic_resource(utf8::View name);
+TGenericResource* load_generic_resource(utf8::View name, TAbstractFile& stream,
                                         i32 fileSize);
-Bitmap16Bit* find_and_load_bitmap16(const char* name);
-TPalette16* find_and_load_palette(const char* name);
-TPalette16* load_palette(const char* name, TAbstractFile& stream);
-TPalette24* load_palette24(const char* name, TAbstractFile& stream);
-font* find_and_load_font(const char* name);
-font* load_font(const char* name, TAbstractFile& stream, i32 fileSize);
-TTextResource* find_and_load_text(const char* name);
-TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
+Bitmap16Bit* find_and_load_bitmap16(utf8::View name);
+TPalette16* find_and_load_palette(utf8::View name);
+TPalette16* load_palette(utf8::View name, TAbstractFile& stream);
+TPalette24* load_palette24(utf8::View name, TAbstractFile& stream);
+font* find_and_load_font(utf8::View name);
+font* load_font(utf8::View name, TAbstractFile& stream, i32 fileSize);
+TTextResource* find_and_load_text(utf8::View name);
+TSpreadsheetResource* find_and_load_spreadsheet(utf8::View name);
+CSprite* load_sprite(utf8::View name, LODFile* lodFile, bool shared);
 }  // namespace
 }
 
@@ -125,31 +122,31 @@ enum t_lod_id {
 
 // Each archive keeps its file open between resource requests.
 struct t_lod_traits {
-    const char* m_archiveName;
+    utf8::View m_archiveName;
     LODFile m_file;
 
-    t_lod_traits(const char* name)
+    t_lod_traits(utf8::View name)
         : m_archiveName(name)
     {
     }
 };
 
 t_lod_traits g_resourceLodArchives[lodCount] = {
-    "h3bitmap.lod",
-    "h3sprite.lod",
-    "h3ab_bmp.lod",
-    "h3ab_spr.lod",
-    "h3pbitma.lod",
-    "h3psprit.lod",
-    "h3abp_bm.lod",
-    "h3abp_sp.lod"
+    { "h3bitmap.lod" },
+    { "h3sprite.lod" },
+    { "h3ab_bmp.lod" },
+    { "h3ab_spr.lod" },
+    { "h3pbitma.lod" },
+    { "h3psprit.lod" },
+    { "h3abp_bm.lod" },
+    { "h3abp_sp.lod" }
 };
 }
 }
 
 namespace ResourceManager {
 namespace {
-static std::string LODPath;
+static utf8::Text LODPath;
 }
 }
 
@@ -256,7 +253,7 @@ std::set<const resource*> g_cachedSprites;
 // A cache hit gives the caller another reference to the resource.
 namespace ResourceManager {
 namespace {
-resource* get_from_cache(const char* name)
+resource* get_from_cache(utf8::View name)
 {
     TCacheMap::iterator i = g_resourceCacheMap.find(name);
     if (i == g_resourceCacheMap.end())
@@ -277,9 +274,9 @@ void add_to_cache(resource* r)
 
 bool open_lod(t_lod_id archiveIndex)
 {
-    const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
+    utf8::View archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
+    bool opened = file->open(LODPath + archiveName, 0) == 0;
     return opened;
 }
 
@@ -294,7 +291,7 @@ bool g_languageArchiveOpen = false;
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
 
 // The PointTo functions leave the file ready to read the selected entry.
-LODFile* lookup_sprite_resource(const char* name)
+LODFile* lookup_sprite_resource(utf8::View name)
 {
     if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
         return &g_languageArchive;
@@ -311,7 +308,7 @@ LODFile* lookup_sprite_resource(const char* name)
     return NULL;
 }
 
-LODFile* lookup_bitmap_resource(const char* name)
+LODFile* lookup_bitmap_resource(utf8::View name)
 {
     if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
         return &g_languageArchive;
@@ -347,23 +344,22 @@ bool SaturatedGraphicsEasterEgg = false;
 
 namespace ResourceManager {
 namespace {
-void report_missing_resource(const char* caller, const char* typeName,
-                             const char* resourceName)
+void report_missing_resource(utf8::View caller, utf8::View typeName,
+                             utf8::View resourceName)
 {
-    std::vector<char> message(1024 + strlen(caller) + strlen(typeName) + strlen(resourceName));
-    language::FormatText(&message[0], language::Tr("resource.error.missing"),
-                         caller, typeName, resourceName);
-    platform::showNotice(platform::activeWindow(), &message[0],
+    auto message = language::FormatText(language::Tr("resource.error.missing"),
+        caller, typeName, resourceName);
+    platform::showNotice(platform::activeWindow(), message.c_str(),
         "ResourceManager",
         platform::noticePlain);
 }
 
 // Report unknown bitmap archive types by their hexadecimal code.
-void report_missing_bitmap_resource(const char* caller,
+void report_missing_bitmap_resource(utf8::View caller,
                                     EResourceType resourceType,
-                                    const char* resourceName)
+                                    utf8::View resourceName)
 {
-    std::string typeName;
+    utf8::Text typeName;
     switch (resourceType) {
     case RType_null:
         typeName = "null";
@@ -402,24 +398,20 @@ void report_missing_bitmap_resource(const char* caller,
         typeName = "palette";
         break;
     default: {
-        std::ostringstream numericType;
-        numericType
-            << "0x"
-            << std::hex << resourceType;
-        typeName = numericType.str();
+        typeName = language::FormatText("0x%x", resourceType);
         break;
     }
     }
 
-    report_missing_resource(caller, typeName.c_str(), resourceName);
+    report_missing_resource(caller, typeName, resourceName);
 }
 
 // Sprite archives have their own set of type names.
-void report_missing_sprite_resource(const char* caller,
+void report_missing_sprite_resource(utf8::View caller,
                                     EResourceType resourceType,
-                                    const char* resourceName)
+                                    utf8::View resourceName)
 {
-    std::string typeName;
+    utf8::Text typeName;
     switch (resourceType) {
     case RType_sprite:
         typeName = "sprite";
@@ -455,16 +447,12 @@ void report_missing_sprite_resource(const char* caller,
         typeName = "advmask";
         break;
     default: {
-        std::ostringstream numericType;
-        numericType
-            << "0x"
-            << std::hex << resourceType;
-        typeName = numericType.str();
+        typeName = language::FormatText("0x%x", resourceType);
         break;
     }
     }
 
-    report_missing_resource(caller, typeName.c_str(), resourceName);
+    report_missing_resource(caller, typeName, resourceName);
 }
 }
 }
@@ -630,9 +618,9 @@ void ResourceManager::Close()
         g_resourceLodArchives[i].m_file.clear();
 }
 
-void ResourceManager::SetPath(const char* path)
+void ResourceManager::SetPath(utf8::View path)
 {
-    LODPath = platform::absolutePath(path);
+    LODPath = utf8::Text::fromBytes(platform::absolutePath(path.c_str()));
 }
 
 // A channel starts at the first set bit and spans the rest of the mask.
@@ -692,7 +680,7 @@ void ResourceManager::SetPixelFormat(u32 red_mask,
 //     Cache miss -> loose file -> bitmap archives -> report failure
 namespace ResourceManager {
 namespace {
-TGenericResource* load_generic_resource(const char* name,
+TGenericResource* load_generic_resource(utf8::View name,
                                         TAbstractFile& stream,
                                         i32 fileSize)
 {
@@ -701,7 +689,7 @@ TGenericResource* load_generic_resource(const char* name,
     return new TGenericResource(name, fileSize, data.get());
 }
 
-TGenericResource* find_and_load_generic_resource(const char* name)
+TGenericResource* find_and_load_generic_resource(utf8::View name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
@@ -736,7 +724,7 @@ TGenericResource* find_and_load_generic_resource(const char* name)
 }
 }
 
-TGenericResource* ResourceManager::GetResource(const char* name)
+TGenericResource* ResourceManager::GetResource(utf8::View name)
 {
     TGenericResource* cached = static_cast<TGenericResource*>(get_from_cache(name));
     if (cached)
@@ -756,7 +744,7 @@ TGenericResource* ResourceManager::GetResource(const char* name)
 //     size, width, height | palette indices    | R G B R G B ...
 //
 // Cache the fallback picture under the requested name.
-Bitmap816* ResourceManager::GetBitmap816(const char* name)
+Bitmap816* ResourceManager::GetBitmap816(utf8::View name)
 {
     Bitmap816* result = static_cast<Bitmap816*>(get_from_cache(name));
     if (result)
@@ -766,7 +754,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (file) {
         fclose(file);
         result = new Bitmap816(
-            name, LODPath.c_str(),
+            name, LODPath,
             RedBits, RedShift,
             GreenBits, GreenShift,
             BlueBits, BlueShift);
@@ -830,7 +818,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
 }
 
 // A 24-bit picture stores three bytes per pixel with no palette.
-Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
+Bitmap24Bit* ResourceManager::GetBitmap24(utf8::View name)
 {
     Bitmap24Bit* result = static_cast<Bitmap24Bit*>(get_from_cache(name));
     if (result)
@@ -839,7 +827,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         fclose(file);
-        result = new Bitmap24Bit(name, LODPath.c_str());
+        result = new Bitmap24Bit(name, LODPath);
         if (result)
             add_to_cache(result);
         return result;
@@ -874,7 +862,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 namespace ResourceManager {
 namespace {
 // Convert a 24-bit picture to display colors only after adjusting it.
-Bitmap16Bit* find_and_load_bitmap16(const char* name)
+Bitmap16Bit* find_and_load_bitmap16(utf8::View name)
 {
     Bitmap16Bit* result;
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
@@ -883,7 +871,7 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
         fclose(file);
 
         std::auto_ptr<Bitmap24Bit> source(
-            new Bitmap24Bit(name, LODPath.c_str()));
+            new Bitmap24Bit(name, LODPath));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -936,7 +924,7 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
 }
 }
 
-Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
+Bitmap16Bit* ResourceManager::GetBitmap16(utf8::View name)
 {
     Bitmap16Bit* result = static_cast<Bitmap16Bit*>(get_from_cache(name));
     if (result)
@@ -955,7 +943,7 @@ Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
 //          RIFF PAL   data header  R G B f ...      extra chunks
 namespace ResourceManager {
 namespace {
-TPalette16* load_palette(const char* name, TAbstractFile& stream)
+TPalette16* load_palette(utf8::View name, TAbstractFile& stream)
 {
     char header[24];
     TRGBA rgba[PALETTE_COLOR_COUNT];
@@ -970,7 +958,7 @@ TPalette16* load_palette(const char* name, TAbstractFile& stream)
         BlueBits, BlueShift);
 }
 
-TPalette16* find_and_load_palette(const char* name)
+TPalette16* find_and_load_palette(utf8::View name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
@@ -1012,7 +1000,7 @@ TPalette16* find_and_load_palette(const char* name)
 }
 }
 
-TPalette16* ResourceManager::GetPalette(const char* name)
+TPalette16* ResourceManager::GetPalette(utf8::View name)
 {
     TPalette16* result = static_cast<TPalette16*>(get_from_cache(name));
     if (result)
@@ -1026,7 +1014,7 @@ TPalette16* ResourceManager::GetPalette(const char* name)
 
 namespace ResourceManager {
 namespace {
-TPalette24* load_palette24(const char* name, TAbstractFile& stream)
+TPalette24* load_palette24(utf8::View name, TAbstractFile& stream)
 {
     char header[24];
     TRGBA rgba[PALETTE_COLOR_COUNT];
@@ -1043,7 +1031,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 
 // Each request for the full RGB palette returns a separate copy.
 // GetPalette can cache the 16-bit version under the same name.
-TPalette24* ResourceManager::GetPalette24(const char* name)
+TPalette24* ResourceManager::GetPalette24(utf8::View name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
@@ -1084,7 +1072,7 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 
 namespace ResourceManager {
 namespace {
-font* load_font(const char* name, TAbstractFile& stream, i32 fileSize)
+font* load_font(utf8::View name, TAbstractFile& stream, i32 fileSize)
 {
     font::TFontSpec fs;
     stream.read(&fs, sizeof(fs));
@@ -1117,7 +1105,7 @@ font* load_font(const char* name, TAbstractFile& stream, i32 fileSize)
 // Retail bug: If the requested font is missing and default.fnt exists,
 // the size lookup still uses the missing name and dereferences a null
 // directory entry.
-font* find_and_load_font(const char* name)
+font* find_and_load_font(utf8::View name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
@@ -1165,7 +1153,7 @@ font* find_and_load_font(const char* name)
 }
 }
 
-font* ResourceManager::GetFont(const char* name)
+font* ResourceManager::GetFont(utf8::View name)
 {
     font* result = static_cast<font*>(get_from_cache(name));
     if (result)
@@ -1182,15 +1170,14 @@ namespace {
 // Original English archives use the Western release encoding. Loose
 // overrides and generated language packs already contain UTF-8.
 template<class Resource>
-Resource* loadTable(const char* name, TAbstractFile& stream, i32 fileSize, bool original)
+Resource* loadTable(utf8::View name, TAbstractFile& stream, i32 fileSize, bool original)
 {
     std::string data(fileSize, '\0');
     stream.read(data.data(), fileSize);
-    data = textimport::table(name, std::move(data), original);
-    return new Resource(name, data.size(), data.data());
+    return new Resource(name, textimport::table(name, std::move(data), original));
 }
 
-TTextResource* find_and_load_text(const char* name)
+TTextResource* find_and_load_text(utf8::View name)
 {
     FILE* file = platform::openFile(
         (LODPath + name).c_str(),
@@ -1231,7 +1218,7 @@ TTextResource* find_and_load_text(const char* name)
 }
 }
 
-TTextResource* ResourceManager::GetText(const char* name)
+TTextResource* ResourceManager::GetText(utf8::View name)
 {
     TTextResource* result = static_cast<TTextResource*>(get_from_cache(name));
     if (result)
@@ -1245,7 +1232,7 @@ TTextResource* ResourceManager::GetText(const char* name)
 
 namespace ResourceManager {
 namespace {
-TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
+TSpreadsheetResource* find_and_load_spreadsheet(utf8::View name)
 {
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
@@ -1284,7 +1271,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 }
 }
 
-TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
+TSpreadsheetResource* ResourceManager::GetSpreadsheet(utf8::View name)
 {
     TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(get_from_cache(name));
     if (result)
@@ -1302,12 +1289,12 @@ namespace ResourceManager {
 namespace {
 // A sound directory stores the name without its extension. Search the
 // active archives in order and take the first match.
-bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& size)
+bool load_sample_data(utf8::View localName, TAutoArrayPtr<char>& data, i32& size)
 {
-    std::string soundName = localName;
-    std::string::size_type extension = soundName.find('.');
-    if (extension != std::string::npos)
-        soundName.erase(extension);
+    utf8::Text soundName = localName;
+    size_t extension = soundName.find('.');
+    if (extension != utf8::Text::npos)
+        soundName = soundName.substr(0, extension);
 
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
@@ -1335,15 +1322,15 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& siz
     return false;
 }
 
-sample* find_and_load_sample(const char* name);
+sample* find_and_load_sample(utf8::View name);
 
-inline void report_missing_sound_resource(const char* context, const char* name)
+inline void report_missing_sound_resource(utf8::View context, utf8::View name)
 {
     report_missing_resource(
         context, "sfx", name);
 }
 
-sample* find_and_load_sample(const char* name)
+sample* find_and_load_sample(utf8::View name)
 {
     FILE* file = platform::openFile(
         (LODPath + name).c_str(),
@@ -1387,7 +1374,7 @@ sample* find_and_load_sample(const char* name)
 }
 }
 
-sample* ResourceManager::GetSample(const char* name)
+sample* ResourceManager::GetSample(utf8::View name)
 {
     sample* result = static_cast<sample*>(get_from_cache(name));
     if (result)
@@ -1407,7 +1394,7 @@ sample* ResourceManager::GetSample(const char* name)
 //                     offset -> [pixels]
 //
 // Frames with the same name share a cache entry, even across sequences.
-CSprite* ResourceManager::GetSprite(const char* name)
+CSprite* ResourceManager::GetSprite(utf8::View name)
 {
     CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
     if (sprite)
@@ -1445,7 +1432,7 @@ namespace {
 // Build the sprite of the DEF the archive points at. A shared load takes
 // each frame from the cache by its name and caches the new ones. The
 // private copy that a language switch loads does neither.
-CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
+CSprite* load_sprite(utf8::View name, LODFile* lodFile, bool shared)
 {
     CSprite* sprite;
     LODEntry* entry = lodFile->getItemIndex(name);
@@ -1536,17 +1523,16 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                        sfHdr.DataSize);
             }
 
-            CSpriteFrame* frame = NULL;
+            auto frameName = utf8::View::parse(sequences[sequenceIndex].fname[frameIndex]);
+            CSpriteFrame* frame = nullptr;
             if (shared)
-                frame = static_cast<CSpriteFrame*>(get_from_cache(
-                    sequences[sequenceIndex].fname[frameIndex]));
-            const char* frameName = sequences[sequenceIndex].fname[frameIndex];
+                frame = static_cast<CSpriteFrame*>(get_from_cache(frameName));
             // Some sprites give their own pictures the names of another's
             // (scnrvict.def and scnrvl.def, the spell effects C01spW0.def
             // and c01spw.def). Keep a different picture under a name of its
             // own. Retail bug: the original draws whichever was loaded
             // first.
-            char ownName[16];
+            utf8::Text ownName;
             if (frame && !frame->IsImage(
                     CroppedsfHdr.EncodingMethod, CroppedsfHdr.Width, CroppedsfHdr.Height,
                     CroppedsfHdr.CroppedWidth, CroppedsfHdr.CroppedHeight,
@@ -1555,7 +1541,7 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                 static u32 ownNames = 0;
                 frame->Dispose();
                 frame = NULL;
-                sprintf(ownName, "#%u", ++ownNames);
+                ownName = language::FormatText("#%u", ++ownNames);
                 frameName = ownName;
             }
 
@@ -1623,7 +1609,7 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
 }
 }
 
-void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
+void ResourceManager::GetBackdrop(utf8::View resName, Bitmap16Bit* destBmap)
 {
     Bitmap816* source = GetBitmap816(resName);
     if (source) {
@@ -1639,7 +1625,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
 
 // Never called.
 // Draw a 24-bit background. The error message calls it an 8-bit bitmap.
-void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
+void ResourceManager::GetBackdrop24(utf8::View resName, Bitmap16Bit* destBmap)
 {
     Bitmap24Bit* source = GetBitmap24(resName);
     if (source) {
@@ -1651,12 +1637,12 @@ void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
     }
 }
 
-LODFile* ResourceManager::PointToSpriteResource(const char* name)
+LODFile* ResourceManager::PointToSpriteResource(utf8::View name)
 {
     return lookup_sprite_resource(name);
 }
 
-LODFile* ResourceManager::PointToBitmapResource(const char* name)
+LODFile* ResourceManager::PointToBitmapResource(utf8::View name)
 {
     return lookup_bitmap_resource(name);
 }
@@ -1664,7 +1650,7 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 // The caller must first locate the file with PointToBitmapResource, as both
 // callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
 // would take the search past the end of the archive list.
-i32 ResourceManager::GetBitmapResourceSize(const char* name)
+i32 ResourceManager::GetBitmapResourceSize(utf8::View name)
 {
     if (g_languageArchiveOpen) {
         LODEntry* localized = g_languageArchive.getItemIndex(name);
@@ -1706,17 +1692,17 @@ void ResourceManager::Expunge()
 // Never called.
 // Write one line per entry with the key, resource name, type and
 // reference count.
-bool ResourceManager::Report(const char* filename)
+bool ResourceManager::Report(utf8::View filename)
 {
-    FILE* file = platform::openFile(filename, "w");
+    FILE* file = platform::openFile(filename.c_str(), "w");
     if (!file)
         return false;
 
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", static_cast<const char*>(position->first),
-                value->get_Name(), value->get_resType(), value->GetReferenceCount());
+        fprintf(file, "%13s: %13s 0x%08x %d\n", position->first.name.c_str(),
+                value->get_Name().c_str(), value->get_resType(), value->GetReferenceCount());
     }
 
     fclose(file);
@@ -1797,18 +1783,18 @@ namespace ResourceManager {
 namespace {
 std::vector<resource*> g_replacedLanguageContents;
 
-void add_archive_names(const LODFile& archive, std::vector<std::string>& names)
+void add_archive_names(const LODFile& archive, std::vector<utf8::Text>& names)
 {
     for (i32 i = 0; i < archive.numEntries; ++i)
-        if (archive.subindex[i].name[0])
+        if (!archive.subindex[i].name.empty())
             names.push_back(archive.subindex[i].name);
 }
 
-bool listed(const std::vector<std::string>& names, const char* name)
+bool listed(const std::vector<utf8::Text>& names, utf8::View name)
 {
-    for (std::vector<std::string>::const_iterator i = names.begin();
+    for (std::vector<utf8::Text>::const_iterator i = names.begin();
          i != names.end(); ++i)
-        if (compareIgnoringCase(i->c_str(), name, sizeof(resource::TResourceName) - 1) == 0)
+        if (compareIgnoringCase(*i, name, sizeof(resource::TResourceName) - 1) == 0)
             return true;
     return false;
 }
@@ -1864,7 +1850,7 @@ void exchange(T* cached, T* fresh)
 
 void reload(resource& cached)
 {
-    const char* name = cached.get_Name();
+    utf8::View name = cached.get_Name();
     switch (cached.get_resType()) {
     case RType_text:
         if (g_cachedSpreadsheets.count(&cached))
@@ -1914,7 +1900,7 @@ void reload(resource& cached)
 
 // The archive that has the file: the one at path, which opened keeps, or for
 // NULL one of the game's own. NULL if none has it.
-LODFile* archive_with(const char* path, const char* name, LODFile& opened)
+LODFile* archive_with(utf8::View path, utf8::View name, LODFile& opened)
 {
     if (path)
         return opened.open(path, 1) == 0 && opened.pointAt(name) ? &opened : NULL;
@@ -1927,7 +1913,7 @@ LODFile* archive_with(const char* path, const char* name, LODFile& opened)
 }
 }
 
-font* ResourceManager::LoadFontOf(const char* path, const char* name)
+font* ResourceManager::LoadFontOf(utf8::View path, utf8::View name)
 {
     LODFile opened;
     LODFile* archive = archive_with(path, name, opened);
@@ -1938,22 +1924,22 @@ font* ResourceManager::LoadFontOf(const char* path, const char* name)
     return load_font(name, stream, size);
 }
 
-bool ResourceManager::ReadTextOf(const char* path, const char* name, std::string& data)
+bool ResourceManager::ReadTextOf(utf8::View path, utf8::View name, utf8::Text& data)
 {
     LODFile opened;
     LODFile* archive = archive_with(path, name, opened);
     if (!archive)
         return false;
-    data.resize(archive->getItemIndex(name)->size);
-    if (data.empty() || archive->read(data.data(), data.size()) != 0)
+    std::string bytes(archive->getItemIndex(name)->size, '\0');
+    if (bytes.empty() || archive->read(bytes.data(), bytes.size()) != 0)
         return false;
-    data = textimport::table(name, std::move(data), !path);
+    data = textimport::table(name, std::move(bytes), !path);
     return true;
 }
 
-bool ResourceManager::SelectLanguageArchive(const char* path)
+bool ResourceManager::SelectLanguageArchive(utf8::View path)
 {
-    std::vector<std::string> names;
+    std::vector<utf8::Text> names;
     if (g_languageArchiveOpen)
         add_archive_names(g_languageArchive, names);
 

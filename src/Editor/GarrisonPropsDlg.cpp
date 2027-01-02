@@ -4,7 +4,7 @@
 #include "Editor/common.h"
 
 #include "Editor/ArmyDlg.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GarrisonPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
@@ -41,27 +41,27 @@ i32 TGarrisonPropsDlg::run()
 void TGarrisonPropsDlg::onInit()
 {
     _m_pArmyDlg->create(*this);
-    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pGarrison->getTypeName().c_str()));
+    setText(language::FormatText(kObjectPropertiesCaptionFmtStr, _m_pGarrison->getTypeName()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
     control(IDC_OWNER_STATIC).setText(SGarrisonPropertiesDlgText::kOwnerStaticStr);
     control(IDC_NONE_RADIO).setText(SGarrisonPropertiesDlgText::kNoneRadioStr);
     control(IDC_OWNER_PLAYER1_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 1, akPlayerTraits[0].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 1, akPlayerTraits[0].m_pColorName));
     control(IDC_OWNER_PLAYER2_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 2, akPlayerTraits[1].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 2, akPlayerTraits[1].m_pColorName));
     control(IDC_OWNER_PLAYER3_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 3, akPlayerTraits[2].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 3, akPlayerTraits[2].m_pColorName));
     control(IDC_OWNER_PLAYER4_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 4, akPlayerTraits[3].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 4, akPlayerTraits[3].m_pColorName));
     control(IDC_OWNER_PLAYER5_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 5, akPlayerTraits[4].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 5, akPlayerTraits[4].m_pColorName));
     control(IDC_OWNER_PLAYER6_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 6, akPlayerTraits[5].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 6, akPlayerTraits[5].m_pColorName));
     control(IDC_OWNER_PLAYER7_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 7, akPlayerTraits[6].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 7, akPlayerTraits[6].m_pColorName));
     control(IDC_OWNER_PLAYER8_RADIO).setText(
-        TFormattedStdString(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 8, akPlayerTraits[7].m_pColorName));
+        language::FormatText(SGarrisonPropertiesDlgText::kPlayerRadioFmtStr, 8, akPlayerTraits[7].m_pColorName));
     control(IDC_CREATURES_STATIC).setText(SGarrisonPropertiesDlgText::kCreaturesStaticStr);
     control(IDC_REMOVABLE_CHECK).setText(SGarrisonPropertiesDlgText::kRemovableCheckStr);
     _m_bModified = false;

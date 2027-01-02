@@ -2,7 +2,6 @@
 // pass as a random map. The original objects already belong to the editor.
 // Only the new ones go back through the virtual place_object.
 #include <algorithm>
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <utility>
@@ -15,23 +14,6 @@
 #include "terrain.h"
 #include "rmg.h"
 #include "Editor/random_object_placer.h"
-
-// Debug only.
-// Send a formatted line to the debugger. This file has no callers.
-#ifdef _DEBUG
-namespace {
-void debug_out(const char* format, ...)
-{
-    va_list args;
-    char buffer[4096];
-    va_start(args, format);
-    vsprintf(buffer, format, args);
-    va_end(args);
-    OutputDebugString(buffer);
-    OutputDebugString("\n");
-}
-}  // namespace
-#endif
 
 namespace {
 static i32 getPreferredTerrain(const TObjectType& objType);

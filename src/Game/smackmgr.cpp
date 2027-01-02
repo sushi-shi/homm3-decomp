@@ -425,8 +425,8 @@ bool LoadAnimHeaders()
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         g_expansionVideoFile = platform::openForReading("data\\h3ab_ahd.vid");
         if (g_expansionVideoFile == platform::noFile) {
-            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
+            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR].c_str(),
+                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR].c_str(), platform::noticePlain);
             return false;
         }
         platform::readFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread);
@@ -436,8 +436,8 @@ bool LoadAnimHeaders()
 
     g_installedVideoFile = platform::openForReading("data\\Video.vid");
     if (g_installedVideoFile == platform::noFile) {
-        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
+        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR].c_str(),
+            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR].c_str(), platform::noticePlain);
         return false;
     }
     platform::readFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread);
@@ -464,8 +464,8 @@ bool LoadSoundHeaders()
 
     SoundFile = platform::openForReading("data\\heroes3.snd");
     if (SoundFile == platform::noFile) {
-        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
+        platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR].c_str(),
+            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR].c_str(), platform::noticePlain);
         return false;
     }
     platform::readFile(SoundFile, &numSound, sizeof(numSound), &nread);
@@ -476,8 +476,8 @@ bool LoadSoundHeaders()
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         SoundFileCD = platform::openForReading("data\\h3ab_ahd.snd");
         if (SoundFileCD == platform::noFile) {
-            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
+            platform::showNotice(NULL, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR].c_str(),
+                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR].c_str(), platform::noticePlain);
             return false;
         }
         platform::readFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread);
@@ -509,17 +509,14 @@ void DeleteSoundHeaders()
 }
 
 // Armageddon's Blade looks in its own archive first.
-platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
+platform::SmackerMovie GetSmackFilePtr(utf8::View filename, u32 options)
 {
     i32 i;
-    char name[40];
-
-    strcpy(name, filename);
-    strcat(name, ".smk");
+    const auto name = filename + ".smk";
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(utf8::View::parse(g_armageddonSmackIndex[i].filename), name) == 0) {
                 gpSoundManager->service_sounds();
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return platform::openSmacker(g_expansionVideoFile, options);
@@ -528,7 +525,7 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
     }
 
     for (i = 0; i < g_installedSmackCount; i++) {
-        if (compareIgnoringCase(g_installedSmackIndex[i].filename, name) == 0) {
+        if (compareIgnoringCase(utf8::View::parse(g_installedSmackIndex[i].filename), name) == 0) {
             gpSoundManager->service_sounds();
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             return platform::openSmacker(g_installedVideoFile, options);
@@ -537,7 +534,7 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(utf8::View::parse(g_armageddonSmackIndex[i].filename), name) == 0) {
                 gpSoundManager->service_sounds();
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return platform::openSmacker(g_expansionVideoFile, options);

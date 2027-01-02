@@ -26,17 +26,17 @@
 #include "fixed_ints.h"
 
 #include <optional>
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 namespace dialogs {
 
 struct FileFilter {
-    std::string text;
-    std::string extension; // "h3c", or "" for every file
+    utf8::Text text;
+    utf8::Text extension; // "h3c", or "" for every file
 };
 // The editors' texts have a filter in one piece: "Text Files (*.txt)\n.txt".
-FileFilter filterOf(const std::string& text);
+FileFilter filterOf(const utf8::Text& text);
 
 struct FileQuestion {
     // A file to open must be there. One to save gets the first filter's
@@ -44,43 +44,43 @@ struct FileQuestion {
     // replaces another.
     enum class Purpose : u8 { Open, Save };
     Purpose purpose = Purpose::Open;
-    std::string title;
+    utf8::Text title;
     std::vector<FileFilter> filters;
-    std::string folder;
+    utf8::Text folder;
     // The name of the file to begin with, as the system has it, "" for none.
-    std::string name;
+    utf8::Text name;
     // Folders that the library's dialog goes to at once, by their names. The
     // first is the player's own. In a page the files from the computer go there.
     struct Place {
-        std::string name;
-        std::string folder;
+        utf8::Text name;
+        utf8::Text folder;
     };
     std::vector<Place> places;
-    const std::string& ownFolder() const { return places.empty() ? folder : places.front().folder; }
+    const utf8::Text& ownFolder() const { return places.empty() ? folder : places.front().folder; }
 };
 
 // How the system's own dialog ended (Painter::showFileDialog).
 struct FileAnswer {
     enum class Result : u8 { Chosen, Cancelled, NoDialog };
     Result result = Result::NoDialog;
-    std::string path;
+    utf8::Text path;
 };
 
 // The path of the file, or nothing if the player gave up. Who asked for a file to
 // save says when it is written, for a player who wants to download it.
-std::optional<std::string> askForFile(const FileQuestion& question);
-void fileWritten(const std::string& path);
+std::optional<utf8::Text> askForFile(const FileQuestion& question);
+void fileWritten(const utf8::Text& path);
 
 // The path to open for a file that was let go over the window: its own, or in a
 // page that of its copy in the player's folder. Nothing if the player rather
 // keeps another file of this name.
-std::optional<std::string> ownFile(const std::string& path, const std::string& folder);
+std::optional<utf8::Text> ownFile(const utf8::Text& path, const utf8::Text& folder);
 // Whether a file of the computer has just taken the place of this one, so that a
 // program that has it open must read it again. True once.
-bool wasReplaced(const std::string& path);
+bool wasReplaced(const utf8::Text& path);
 
 // In the browser show the filename alone. Its folders belong to the page.
-std::string shownPath(const std::string& path);
+utf8::Text shownPath(const utf8::Text& path);
 
 }
 

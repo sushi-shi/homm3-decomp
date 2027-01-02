@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "includes.h"
 #include "Platform/Rect.h"
 
@@ -26,7 +27,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-const char* g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
+utf8::View g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
 i16 g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
     { { 8, 8, 8, 8, 8, 8, 17, 23, 71, 73, 102, 107, 107, 115, 127, 129, 153, 155, 158, 167, 186, 213, 215, 218, 236, 246, 267, 289, 299, 322, 347, 355, 356, 376, 383, 409, 409, 422, 423, 427, 437, 459, 487, 488, 518, 521, 525, 526 },
       { 8, 30, 102, 156, 202, 320, 8, 406, 301, 194, 332, 8, 31, 60, 329, 191, 347, 239, 429, 470, 127, 335, 191, 226, 147, 77, 384, 288, 8, 177, 67, 459, 397, 162, 255, 32, 111, 147, 466, 8, 238, 336, 8, 144, 145, 68, 234, 327 } },
@@ -106,8 +107,8 @@ i16 g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
 
 static Bitmap816* get_puzzle_bitmap(TTownType puzzle, i32 piece)
 {
-    char pieceName[40];
-    sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
+    utf8::Text pieceName;
+    pieceName = language::FormatText("puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 

@@ -108,7 +108,7 @@ i32 inputManager::Open(i32 kFilter)
     id = 4;
     priority = -1;
     status = STATUS_ACTIVE;
-    strcpy(cMgrName, "inputManager");
+    cMgrName = "inputManager";
     return 0;
 }
 

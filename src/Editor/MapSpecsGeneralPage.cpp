@@ -145,7 +145,7 @@ void TMapSpecsGeneralPage::onInit()
         _m_heroLevelEdit.setText("");
     } else {
         _m_limitHeroLevelCheck.setCheck(1);
-        _m_heroLevelEdit.setText(to_string(_m_newMap.getMaxHeroLevel()));
+        _m_heroLevelEdit.setText(utf8::Text::number(_m_newMap.getMaxHeroLevel()));
     }
     if (_m_newMap.getVersion() < GAME_VERSION_AB)
         _m_limitHeroLevelCheck.enable(false);
@@ -163,8 +163,7 @@ void TMapSpecsGeneralPage::onOK()
     _m_newMap.setName(_m_name);
     _m_newMap.setDesc(_m_description);
     if (_m_limitHeroLevelCheck.check()) {
-        i32 level = 0;
-        sscanf(_m_heroLevelEdit.text().c_str(), "%d", &level);
+        i32 level = utf8::integer(_m_heroLevelEdit.text());
         _m_newMap.setMaxHeroLevel(::clamp(1, level, i32(s_kMaxHeroLevel)));
     } else {
         _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
@@ -204,11 +203,10 @@ bool TMapSpecsGeneralPage::onApply()
 // that is not a number.
 void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
 {
-    i32 level = 0;
-    sscanf(_m_heroLevelEdit.text().c_str(), "%d", &level);
+    i32 level = utf8::integer(_m_heroLevelEdit.text());
     if (level < 1 || level > s_kMaxHeroLevel) {
         level = ::clamp(1, level, i32(s_kMaxHeroLevel));
-        _m_heroLevelEdit.setText(to_string(level));
+        _m_heroLevelEdit.setText(utf8::Text::number(level));
     }
 }
 

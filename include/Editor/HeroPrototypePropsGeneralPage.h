@@ -5,7 +5,7 @@
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -33,7 +33,7 @@ public:
     dialogs::Picture& _m_portraitStatic = get<dialogs::Picture>(IDC_PORTRAIT);
     dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_NAME_EDIT);
     dialogs::Combo& _m_experienceCombo = get<dialogs::Combo>(IDC_EXPERIENCE_COMBO);
-    std::string _m_className;
+    utf8::Text _m_className;
     i32 _m_gender;
 
     void onInit() override;

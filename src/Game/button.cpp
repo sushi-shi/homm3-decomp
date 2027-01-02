@@ -33,7 +33,7 @@ button::button()
     endDialog = false;
 }
 
-button::button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style)
+button::button(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style)
     : widget(x, y, w, h, id, style)
 {
     disabled_frame = eButtonDisabled;
@@ -58,7 +58,7 @@ button::~button()
     ResourceManager::Dispose(buttonIcon);
 }
 
-void button::SetPalette(const char* palette_name)
+void button::SetPalette(utf8::View palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
@@ -68,7 +68,7 @@ void button::SetPalette(const char* palette_name)
 }
 
 void button::initialize(i32 x, i32 y, i32 w, i32 h, i32 id,
-                        const char* image, i32 normal, i32 selected,
+                        utf8::View image, i32 normal, i32 selected,
                         bool end, i32 hotkey, i32 style)
 {
     widget::initialize(x, y, w, h, id, style);
@@ -106,15 +106,15 @@ i32 button::Main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case widget::WIDGET_SET_PALETTE:
-                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                SetPalette(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_ICON_NAME:
                 if (buttonIcon)
                     ResourceManager::Dispose(buttonIcon);
-                buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
+                buttonIcon = ResourceManager::GetSprite(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_TEXT:
-                SetText(reinterpret_cast<const char*>(msg.extra));
+                SetText(msg.text);
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);
@@ -319,7 +319,7 @@ textButton::textButton() : button(), m_arrowButtons(NULL)
 {
 }
 
-textButton::textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, const char* text_, const char* font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons)
+textButton::textButton(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image, utf8::View text_, utf8::View font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons)
     : button(), m_arrowButtons(arrowButtons)
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
@@ -351,7 +351,7 @@ void textButton::Draw() const
     button::Draw();
     bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
     font& size = m_arrowButtons ? m_arrowButtons->size(*Font) : *Font;
-    size.DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+    size.DrawBoundedString(Text, gpWindowManager->screenBitmap,
         (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
         (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
         width, height,
@@ -361,7 +361,7 @@ void textButton::Draw() const
 
 type_func_button::type_func_button(i32 _x, i32 _y, i32 _width,
                                    i32 _height, i32 _id,
-                                   const char* _image,
+                                   utf8::View _image,
                                    handler_type _handler,
                                    i32 _normal, i32 _selected)
     : button(_x, _y, _width, _height, _id, _image,

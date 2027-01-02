@@ -1,6 +1,7 @@
 #ifndef HOMM3_ARTIFACT_H
 #define HOMM3_ARTIFACT_H
 
+#include "Platform/Utf8.h"
 #include <assert.h>
 #include <bitset>
 
@@ -55,12 +56,12 @@ enum {
 };
 
 struct TArtifactTraits {
-    const char* m_name;
+    utf8::View m_name;
     i32 m_cost;
     // Index into the shared table of slot masks.
     i32 m_allowableSlotMask;
     i32 m_class;
-    const char* m_description;
+    utf8::View m_description;
     // An assembled artifact names its own recipe. A component names the
     // recipe it belongs to. A value of -1 means no recipe.
     i32 m_comboType;
@@ -75,7 +76,7 @@ struct TArtifactTraits {
 // ARTSLOTS.TXT names each equipment slot. Its type is the first
 // allowable-slot mask containing that position.
 struct TArtifactSlotTraits {
-    const char* m_name;
+    utf8::View m_name;
     i32 m_type;
 };
 

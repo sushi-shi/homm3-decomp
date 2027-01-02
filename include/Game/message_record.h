@@ -2,11 +2,11 @@
 #define HOMM3_MESSAGE_RECORD_H
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 class heroWindow;
 
-// The Windows record ends with the parent window. extra holds a number or,
-// for the messages that set or get text, a pointer to the string.
+// Widget messages borrow text only for the duration of dispatch.
 struct message {
     i32 id;
     i32 codeX;
@@ -15,6 +15,7 @@ struct message {
     i32 mouseX;
     i32 mouseY;
     intptr_t extra;
+    utf8::View text;
     heroWindow* window;
 
     // No implementation is known.

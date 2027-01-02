@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP16_H
 #define HOMM3_BITMAP16_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resource.h"
 
@@ -45,10 +46,10 @@ public:
     }
 
     Bitmap16Bit(i32 w, i32 h);
-    Bitmap16Bit(const char* name, i32 w, i32 h);
-    Bitmap16Bit(const char* name, i32 w, i32 h,
+    Bitmap16Bit(utf8::View name, i32 w, i32 h);
+    Bitmap16Bit(utf8::View name, i32 w, i32 h,
                 const u16* data, i32 size);
-    Bitmap16Bit(const char* name, const char* path);
+    Bitmap16Bit(utf8::View name, utf8::View path);
     void import(i32 w, i32 h, const u16* data, i32 size);
     void reference(i32 w, i32 h, i32 pitch, u16* data);
 
@@ -85,7 +86,7 @@ public:
     const u16* GetMap(i32 x, i32 y) const;
 
 private:
-    i32 importPCXFile(const char* filename);
+    i32 importPCXFile(utf8::View filename);
 };
 
 inline void Bitmap16Bit::SetPixelFormat(u32 red, u32 green, u32 blue)

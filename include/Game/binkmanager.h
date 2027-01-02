@@ -1,6 +1,7 @@
 #ifndef HOMM3_BINKMANAGER_H
 #define HOMM3_BINKMANAGER_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "Platform/Video.h"
 
@@ -28,7 +29,7 @@ namespace BinkManager {
     extern bool needsUpdate;
     extern u8 PlayingBink;
 
-    platform::BinkMovie GetBinkFilePtr(const char* filename, i32 binkOptions);
+    platform::BinkMovie GetBinkFilePtr(utf8::View filename, i32 binkOptions);
     void OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                   bool autoDraw);
     void DrawCurrentBinkFrame();

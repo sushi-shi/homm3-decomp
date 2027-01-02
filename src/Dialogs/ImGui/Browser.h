@@ -9,6 +9,8 @@
 #ifndef HOMM3_DIALOGS_IMGUI_BROWSER_H
 #define HOMM3_DIALOGS_IMGUI_BROWSER_H
 
+#include "Platform/Utf8.h"
+
 #include "Dialogs/MainWindow.h"
 
 namespace dialogs {
@@ -25,8 +27,8 @@ public:
     virtual void show(MainWindow* window) = 0;
     // A copy of the file that the player chooses comes as SDL's event of a
     // dropped file.
-    virtual void askForFile(const std::string& extension) = 0;
-    virtual void download(const std::string& path) = 0;
+    virtual void askForFile(const utf8::Text& extension) = 0;
+    virtual void download(const utf8::Text& path) = 0;
     // Gives the text of SDL's clipboard, which is the page's own, to the
     // computer's.
     virtual void copyClipboard() = 0;

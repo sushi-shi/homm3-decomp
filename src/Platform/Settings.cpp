@@ -261,7 +261,7 @@ Settings::NumberTable Settings::numberTable(const char* section, const char* exa
     if (const auto* table = data->tables[section].as_table()) {
         for (const auto& [key, value] : *table) {
             const std::string name(key.str());
-            if (entries.get(name))
+            if (entries.get(utf8::View::parse(name.c_str())))
                 continue;
             const std::string field = std::string(section) + ".\"" + name + "\"";
             if (value.is_table())
@@ -277,17 +277,17 @@ Settings::NumberTable Settings::numberTable(const char* section, const char* exa
     return entries;
 }
 
-std::optional<i32> Settings::NumberTable::get(const std::string& name) const
+std::optional<i32> Settings::NumberTable::get(utf8::View name) const
 {
-    const auto value = owner.number(section, name);
+    const auto value = owner.number(section, name.c_str());
     if (value && valid && !valid(*value))
         return std::nullopt;
     return value;
 }
 
-void Settings::NumberTable::set(const std::string& name, i32 value)
+void Settings::NumberTable::set(utf8::View name, i32 value)
 {
-    owner.data->set(section, name, value);
+    owner.data->set(section, name.c_str(), value);
 }
 
 std::optional<i32> Settings::number(const char* section, const std::string& name) const
@@ -311,21 +311,22 @@ bool Settings::read(const char* section, const char* name, bool fallback) const
     return data->tables[section][name].value_exact<bool>().value_or(fallback);
 }
 
-std::string Settings::read(const char* section, const char* name, const std::string& fallback) const
+utf8::Text Settings::read(const char* section, const char* name, const utf8::Text& fallback) const
 {
-    return data->tables[section][name].value_exact<std::string>().value_or(fallback);
+    auto value = data->tables[section][name].value_exact<std::string>();
+    return value ? utf8::Text::fromBytes(std::move(*value)) : fallback;
 }
 
-std::vector<std::string> Settings::read(const char* section, const char* name,
-                                        const std::vector<std::string>& fallback) const
+std::vector<utf8::Text> Settings::read(const char* section, const char* name,
+                                       const std::vector<utf8::Text>& fallback) const
 {
     const auto* array = data->tables[section][name].as_array();
     if (!array)
         return fallback;
-    std::vector<std::string> values;
+    std::vector<utf8::Text> values;
     for (const auto& entry : *array)
         if (auto value = entry.value_exact<std::string>())
-            values.push_back(std::move(*value));
+            values.push_back(utf8::Text::fromBytes(std::move(*value)));
     return values;
 }
 
@@ -349,15 +350,16 @@ void Settings::write(const char* section, const char* name, bool value)
     data->set(section, name, value);
 }
 
-void Settings::write(const char* section, const char* name, const std::string& value)
+void Settings::write(const char* section, const char* name, const utf8::Text& value)
 {
-    data->set(section, name, value);
+    data->set(section, name, value.bytes());
 }
 
-void Settings::write(const char* section, const char* name, const std::vector<std::string>& values)
+void Settings::write(const char* section, const char* name, const std::vector<utf8::Text>& values)
 {
     toml::array array;
-    array.insert(array.end(), values.begin(), values.end());
+    for (const auto& value : values)
+        array.push_back(value.bytes());
     data->set(section, name, std::move(array));
 }
 

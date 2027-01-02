@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP24_H
 #define HOMM3_BITMAP24_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "resource.h"
 
@@ -30,9 +31,9 @@ public:
     }
 
     Bitmap24Bit();
-    Bitmap24Bit(const char* name, i32 w, i32 h,
+    Bitmap24Bit(utf8::View name, i32 w, i32 h,
                 const u8* data, i32 size);
-    Bitmap24Bit(const char* name, const char* path);
+    Bitmap24Bit(utf8::View name, utf8::View path);
 
     void import(i32 w, i32 h, const u8* data, i32 size);
     void clear();
@@ -64,7 +65,7 @@ public:
     }
 
 private:
-    i32 importPCXFile(const char* filename);
+    i32 importPCXFile(utf8::View filename);
 };
 
 #endif

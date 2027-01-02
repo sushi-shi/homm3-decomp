@@ -1,7 +1,7 @@
 #ifndef HOMM3_RESOURCEMANAGER_H
 #define HOMM3_RESOURCEMANAGER_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "resource.h"
@@ -31,24 +31,24 @@ void SaturateGraphics();
 bool Open(bool open_sprites, bool open_bitmaps, t_open_errors* errorCode);
 void Close();
 void Expunge();
-bool Report(const char* filename);
-void SetPath(const char* path);
+bool Report(utf8::View filename);
+void SetPath(utf8::View path);
 void SetPixelFormat(u32 red_mask, u32 green_mask,
                     u32 blue_mask);
-TGenericResource* GetResource(const char* name);
-CSprite* GetSprite(const char* name);
-font* GetFont(const char* name);
+TGenericResource* GetResource(utf8::View name);
+CSprite* GetSprite(utf8::View name);
+font* GetFont(utf8::View name);
 // Windows looks up palettes by name.
-TPalette16* GetPalette(const char* name);
-TPalette24* GetPalette24(const char* name);
-::sample* GetSample(const char* name);
-Bitmap816* GetBitmap816(const char* name);
-Bitmap24Bit* GetBitmap24(const char* name);
-Bitmap16Bit* GetBitmap16(const char* name);
-void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
-void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
-TTextResource* GetText(const char* name);
-TSpreadsheetResource* GetSpreadsheet(const char* name);
+TPalette16* GetPalette(utf8::View name);
+TPalette24* GetPalette24(utf8::View name);
+::sample* GetSample(utf8::View name);
+Bitmap816* GetBitmap816(utf8::View name);
+Bitmap24Bit* GetBitmap24(utf8::View name);
+Bitmap16Bit* GetBitmap16(utf8::View name);
+void GetBackdrop(utf8::View resName, Bitmap16Bit* destBmap);
+void GetBackdrop24(utf8::View resName, Bitmap16Bit* destBmap);
+TTextResource* GetText(utf8::View name);
+TSpreadsheetResource* GetSpreadsheet(utf8::View name);
 
 // An optional resource can be absent. Check before virtual dispatch.
 inline void Dispose(resource* item)
@@ -61,20 +61,20 @@ inline void Dispose(resource* item)
 // language archive for NULL. Each cached resource that the previous or
 // the new archive holds is reloaded in place. False if path cannot be
 // opened; the selection then stays as it was.
-bool SelectLanguageArchive(const char* path);
+bool SelectLanguageArchive(utf8::View path);
 
 // A copy of a font of the language archive at path or, for NULL, of the
 // game's own archives, whatever language is selected. NULL if it is not there.
-font* LoadFontOf(const char* path, const char* name);
+font* LoadFontOf(utf8::View path, utf8::View name);
 // The same for the bytes of a text file. False if it is not there.
-bool ReadTextOf(const char* path, const char* name, std::string& data);
+bool ReadTextOf(utf8::View path, utf8::View name, utf8::Text& data);
 
-LODFile* PointToSpriteResource(const char* name);
-LODFile* PointToBitmapResource(const char* name);
+LODFile* PointToSpriteResource(utf8::View name);
+LODFile* PointToBitmapResource(utf8::View name);
 
 i32 ReadFromResource(LODFile* resource, void* data, i32 numBytes);
 // Return the uncompressed size from the current bitmap archives.
-i32 GetBitmapResourceSize(const char* name);
+i32 GetBitmapResourceSize(utf8::View name);
 }
 
 #endif

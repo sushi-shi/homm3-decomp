@@ -35,10 +35,10 @@ static i32 shownAdventureHelp()
     if (!gpAdvManager || !gpAdvManager->advWindow
             || !gpAdvManager->advWindow->RolloverWidget)
         return -1;
-    const char* shown = gpAdvManager->advWindow->RolloverWidget->GetText();
+    utf8::View shown = gpAdvManager->advWindow->RolloverWidget->GetText();
     for (i32 i = 0; i <= TAdventureMapWindow::HELP_ROLLOVER; i++) {
-        const char* text = gAdventureWindowHelp[i].Rollover;
-        if (text && strcmp(shown, text) == 0)
+        utf8::View text = gAdventureWindowHelp[i].Rollover;
+        if (text && shown == text)
             return i;
     }
     return -1;
@@ -287,7 +287,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
 // A text label of the window, kept to show another language.
 textWidget* TSystemOptionsWindow::label(i32 x, i32 y, i32 width, i32 height,
-                                        i32 text, const char* fontName,
+                                        i32 text, utf8::View fontName,
                                         font::TColor color, u32 justify)
 {
     textWidget* result = new textWidget(
@@ -306,7 +306,7 @@ void TSystemOptionsWindow::ShowLanguage()
         // The status line still has its text in the language before. A text
         // about something on the map returns when the pointer moves there.
         textWidget* rollover = gpAdvManager->advWindow->RolloverWidget;
-        const char* help = m_adventureHelp >= 0
+        utf8::View help = m_adventureHelp >= 0
             ? gAdventureWindowHelp[m_adventureHelp].Rollover : "";
         if (rollover)
             rollover->SetText(help);

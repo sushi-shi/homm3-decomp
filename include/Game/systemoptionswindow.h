@@ -1,6 +1,7 @@
 #ifndef HOMM3_SYSTEMOPTIONSWINDOW_H
 #define HOMM3_SYSTEMOPTIONSWINDOW_H
 
+#include "Platform/Utf8.h"
 #include <utility>
 #include <vector>
 
@@ -32,7 +33,7 @@ private:
     i32 quickCombatSave;
 
     textWidget* label(i32 x, i32 y, i32 width, i32 height, i32 text,
-                      const char* fontName, font::TColor color,
+                      utf8::View fontName, font::TColor color,
                       u32 justify);
     void ShowLanguage();
 

@@ -50,14 +50,14 @@ struct GameSettings final : textimport::MapSettings {
     Flag autosave = field("game", "autosave", true);
     Flag firstRun = field("game", "first_run", true, "Measure video performance at startup.");
     Flag showIntro = field("game", "show_intro", true);
-    Text language = field("game", "language", std::string{}, "Leave empty for English.");
+    Text language = field("game", "language", utf8::Text{}, "Leave empty for English.");
 
     Number decompress = field("benchmark", "decompress", 0);
     Number readTime = field("benchmark", "read", 0);
     Number blit = field("benchmark", "blit", 0);
 
-    Text playerName = field("network", "player_name", std::string("Player"));
-    Text systemId = field("network", "system_id", std::string{}, "Leave empty to generate a new ID.");
+    Text playerName = field("network", "player_name", utf8::Text("Player"));
+    Text systemId = field("network", "system_id", utf8::Text{}, "Leave empty to generate a new ID.");
 };
 
 inline GameSettings& gameSettings()

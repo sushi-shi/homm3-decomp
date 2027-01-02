@@ -104,7 +104,7 @@ void DrawAdvObjShadowScaled25(const CSprite* pSprite, u32 frameNum,
                                       x, y, width, height, pitch);
 }
 
-const char* const akGroundTilesetName[kNumTerrainTypes] = {
+const utf8::View akGroundTilesetName[kNumTerrainTypes] = {
     "dirttl.def",
     "sandtl.def",
     "grastl.def",
@@ -118,14 +118,14 @@ const char* const akGroundTilesetName[kNumTerrainTypes] = {
 };
 
 // Type zero means no river or road. Sprite index zero draws type one.
-const char* const akRiverTilesetName[kNumRiverTypes - 1] = {
+const utf8::View akRiverTilesetName[kNumRiverTypes - 1] = {
     "clrrvr.def",
     "icyrvr.def",
     "mudrvr.def",
     "lavrvr.def",
 };
 
-const char* const akRoadTilesetName[kNumRoadTypes - 1] = {
+const utf8::View akRoadTilesetName[kNumRoadTypes - 1] = {
     "dirtrd.def",
     "gravrd.def",
     "cobbrd.def",

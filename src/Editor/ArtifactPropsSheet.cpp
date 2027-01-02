@@ -6,12 +6,12 @@
 
 #include "objnames.h"
 #include "Editor/ArtifactPropsSheet.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 
 TArtifactPropsSheet::TArtifactPropsSheet(TGameArtifact* pArtifact, EGameVersion mapVersion)
-    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name)),
+    : Sheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name)),
       _m_pArtifact(pArtifact),
       _m_generalPage(_m_pArtifact, mapVersion),
       _m_guardiansPage(_m_pArtifact, mapVersion)

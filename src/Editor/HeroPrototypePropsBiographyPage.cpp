@@ -25,14 +25,14 @@ void THeroPrototypePropsBiographyPage::onInit()
 {
     _m_bModified = false;
     Page::onInit();
-    std::string biography = _m_pNewPrototype->getBiography();
+    utf8::Text biography = _m_pNewPrototype->getBiography();
     replaceAll(biography, "\n", "\r\n");
     _m_biographyEdit.setText(biography);
 }
 
 void THeroPrototypePropsBiographyPage::onOK()
 {
-    std::string biography = _m_biographyEdit.text();
+    utf8::Text biography = _m_biographyEdit.text();
     replaceAll(biography, "\r\n", "\n");
     if (biography != _m_pNewPrototype->getBiography()) {
         _m_bModified = true;

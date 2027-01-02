@@ -423,8 +423,8 @@ struct TestSettings final : platform::Settings {
     Number sound = range<0, 9, 5>("audio", "sound_volume");
     Flag fullscreen = field("display", "fullscreen", true);
     Flag subtitles = field("display", "subtitles", false);
-    Text player = field("network", "player_name", std::string{});
-    Strings recent = field("files", "recent", std::vector<std::string>{});
+    Text player = field("network", "player_name", utf8::Text{});
+    Strings recent = field("files", "recent", std::vector<utf8::Text>{});
     OptionalNumber left = optionalNumber("window", "left", 0);
     NumberTable pages = numberTable("map_code_pages", "sample.h3m", 1251,
                                     [](i32 page) { return page == 0 || page == 1251; });
@@ -441,7 +441,9 @@ static_assert(accepts<decltype(TestSettings::fullscreen), bool>);
 static_assert(!accepts<decltype(TestSettings::fullscreen), i32>);
 static_assert(accepts<decltype(TestSettings::music), i32>);
 static_assert(!accepts<decltype(TestSettings::music), bool>);
-static_assert(accepts<decltype(TestSettings::player), std::string>);
+static_assert(accepts<decltype(TestSettings::player), utf8::Text>);
+static_assert(!accepts<decltype(TestSettings::player), std::string>);
+static_assert(!accepts<decltype(TestSettings::player), const char*>);
 static_assert(!accepts<decltype(TestSettings::player), i32>);
 
 void checkSettingWarnings(const std::string& folder)
@@ -474,7 +476,7 @@ void checkSettingWarnings(const std::string& folder)
               "player_name = 'Terry'\n");
     TestSettings settings("warnings.toml");
     check(settings.music.get() == 5 && settings.fullscreen.get() && !settings.left.get()
-              && settings.recent.get() == std::vector<std::string>{ "Maps/Gem.h3m" }
+              && settings.recent.get() == std::vector<utf8::Text>{ "Maps/Gem.h3m" }
               && settings.pages.get("a.b.h3m") == 1251 && settings.pages.get("auto.h3m") == 0
               && !settings.pages.get("unknown.h3m"), "only invalid values fall back");
     settings.music.set(4);
@@ -559,7 +561,7 @@ void checkSettings(const std::string& folder)
     check(game.save() && TestSettings("settings.toml").music.get() == 9,
           "the next save retries a failed write");
 
-    const std::vector<std::string> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
+    const std::vector<utf8::Text> maps = { "Maps\\Gem.h3m", "/Maps/Grün \"1\".h3m" };
     errno = EACCES;  // A missing profile must be writable regardless of an earlier error.
     TestSettings editor("map-editor.toml");
     TestSettings campaign("campaign-editor.toml");
@@ -569,7 +571,7 @@ void checkSettings(const std::string& folder)
     check(editor.save() && campaign.save(), "each editor saves its own settings");
     TestSettings opened("map-editor.toml");
     check(opened.recent.get() == maps && opened.left.get() == -1200
-              && TestSettings("campaign-editor.toml").recent.get() == std::vector<std::string>{ "Maps/Queen.h3c" }
+              && TestSettings("campaign-editor.toml").recent.get() == std::vector<utf8::Text>{ "Maps/Queen.h3c" }
               && TestSettings("settings.toml").music.get() == 9,
           "both recent file lists and the game survive independent saves");
 
@@ -614,16 +616,16 @@ void checkEditorStart()
     check(platform::host::startup(platform::host::Program::Editor), "an editor starts");
     checkProfilePaths(root);
     // A system that finds a name in any case keeps the one it was asked for.
-    check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m"), root + "/game/Maps/Arrogance.h3m"),
+    check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m").bytes(), root + "/game/Maps/Arrogance.h3m"),
           "the system's name of an installed map");
-    check(platform::playersFolder("Maps") == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
+    check(platform::playersFolder("Maps").bytes() == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
           "the player's own folder is made");
-    check(platform::systemPathOf("Maps\\new.h3m") == root + "/player/Maps/new.h3m", "a new map goes there");
+    check(platform::systemPathOf("Maps\\new.h3m").bytes() == root + "/player/Maps/new.h3m", "a new map goes there");
     check(platform::gamePathOf("C:\\Maps\\Gem.h3c") == "/C:/Maps/Gem.h3c" && platform::gamePathOf("/maps/Gem.h3c") == "/maps/Gem.h3c",
           "the game path of a file that the system names");
     check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
     // On Windows this one has a drive.
-    const std::string map = platform::gamePathOf(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string());
+    const auto map = platform::gamePathOf(utf8::Text::fromBytes(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string()));
     FILE* file = platform::openFile(map.c_str(), "rb");
     check(file && fgetc(file) == 'M', "a file is read by its whole path");
     if (file)

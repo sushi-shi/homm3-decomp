@@ -9,13 +9,13 @@
 #include <string.h>
 #include <algorithm>
 
-#include "autoarrayptr.h"
+#include "Editor/TraitNames.h"
 #include "mapformat.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
 #include "Editor/BitsetIterator.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/Generator.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
@@ -44,48 +44,8 @@ const TGenerator::TGeneratorTypeTraits* TGenerator::s_akGenerator4TypeTraits = a
 
 void TGenerator::initializeTypeTraitsTables()
 {
-    {
-        static TAutoArrayPtr<char> apGenerator1Names;
-        TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("crgen1.txt"));
-        if (!pTextResource.get())
-            throw TRuntimeError();
-        u32 namesSize = 0;
-        u32 i;
-        for (i = 0; i < s_kNumGenerator1Types; ++i)
-            namesSize += strlen(pTextResource->GetText(i)) + 1;
-        apGenerator1Names = TAutoArrayPtr<char>(new char[namesSize]);
-        if (!apGenerator1Names.get())
-            throw TAllocationFailure();
-        char* pName = apGenerator1Names.get();
-        for (i = 0; i < s_kNumGenerator1Types; ++i) {
-            const char* pText = pTextResource->GetText(i);
-            size_t len = strlen(pText) + 1;
-            memcpy(pName, pText, len);
-            aGenerator1TypeTraitsImp[i].m_name = pName;
-            pName += len;
-        }
-    }
-    {
-        static TAutoArrayPtr<char> apGenerator4Names;
-        TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("crgen4.txt"));
-        if (!pTextResource.get())
-            throw TRuntimeError();
-        u32 namesSize = 0;
-        u32 i;
-        for (i = 0; i < s_kNumGenerator4Types; ++i)
-            namesSize += strlen(pTextResource->GetText(i)) + 1;
-        apGenerator4Names = TAutoArrayPtr<char>(new char[namesSize]);
-        if (!apGenerator4Names.get())
-            throw TAllocationFailure();
-        char* pName = apGenerator4Names.get();
-        for (i = 0; i < s_kNumGenerator4Types; ++i) {
-            const char* pText = pTextResource->GetText(i);
-            size_t len = strlen(pText) + 1;
-            memcpy(pName, pText, len);
-            aGenerator4TypeTraitsImp[i].m_name = pName;
-            pName += len;
-        }
-    }
+    loadTraitNames("crgen1.txt", aGenerator1TypeTraitsImp);
+    loadTraitNames("crgen4.txt", aGenerator4TypeTraitsImp);
 }
 
 TGenerator::TGenerator(const TObjectType& objType, TPlayer owner)
@@ -109,7 +69,7 @@ const TGenerator::TGeneratorTypeTraits& TGenerator::getGeneratorTypeTraits() con
     return s_akGenerator4TypeTraits[getGenerator4Type()];
 }
 
-std::string TGenerator::getTypeName() const
+utf8::Text TGenerator::getTypeName() const
 {
     return getGeneratorTypeTraits().m_name;
 }
@@ -166,21 +126,9 @@ const TRandomlyAlignedGenerator::TTypeTraits* TRandomlyAlignedGenerator::s_akTyp
 
 void TRandomlyAlignedGenerator::initializeTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> apAlignedNames;
-    u32 namesSize = 0;
-    i32 level;
-    for (level = 0; level < s_kNumTypes; ++level)
-        namesSize += TFormattedStdString(kRandomDwellingFmtStr, level + 1).length() + 1;
-    apAlignedNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apAlignedNames.get())
-        throw TAllocationFailure();
-    char* pName = apAlignedNames.get();
-    for (level = 0; level < s_kNumTypes; ++level) {
-        TFormattedStdString name(kRandomDwellingFmtStr, level + 1);
-        memcpy(pName, name.c_str(), name.length() + 1);
-        aRandomlyAlignedTypeTraitsImp[level].m_name = pName;
-        pName += name.length() + 1;
-    }
+    for (i32 level = 0; level < s_kNumTypes; ++level)
+        aRandomlyAlignedTypeTraitsImp[level].m_name =
+            ResourceManager::KeepText(language::FormatText(kRandomDwellingFmtStr, level + 1));
 }
 
 TRandomlyAlignedGenerator::TRandomlyAlignedGenerator(const TObjectType& objType, TPlayer owner)
@@ -250,21 +198,9 @@ const TRandomlyLeveledGenerator::TTypeTraits* TRandomlyLeveledGenerator::s_akTyp
 
 void TRandomlyLeveledGenerator::initializeTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> apLeveledNames;
-    u32 namesSize = 0;
-    i32 type;
-    for (type = 0; type < kNumTownTypes; ++type)
-        namesSize += TFormattedStdString(kRandomTownDwellingFmtStr, TTown::s_akTypeTraits[type].m_pName).length() + 1;
-    apLeveledNames = TAutoArrayPtr<char>(new char[namesSize]);
-    if (!apLeveledNames.get())
-        throw TAllocationFailure();
-    char* pName = apLeveledNames.get();
-    for (type = 0; type < kNumTownTypes; ++type) {
-        TFormattedStdString name(kRandomTownDwellingFmtStr, TTown::s_akTypeTraits[type].m_pName);
-        memcpy(pName, name.c_str(), name.length() + 1);
-        aRandomlyLeveledTypeTraitsImp[type].m_name = pName;
-        pName += name.length() + 1;
-    }
+    for (i32 type = 0; type < kNumTownTypes; ++type)
+        aRandomlyLeveledTypeTraitsImp[type].m_name =
+            ResourceManager::KeepText(language::FormatText(kRandomTownDwellingFmtStr, TTown::s_akTypeTraits[type].m_pName));
 }
 
 TRandomlyLeveledGenerator::TRandomlyLeveledGenerator(const TObjectType& objType, TPlayer owner)

@@ -1,3 +1,4 @@
+#include "messages.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,20 +48,19 @@ i32 Random(i32 min, i32 max)
     return result;
 }
 
-void GenerateUniqueSystemID()
+static utf8::Text generateSystemId()
 {
-    const i32 numCharacters = 36;
-    const char* characters =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-    memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    i32 value = 0;
+    constexpr auto alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    i32 value = Random(1, 999999) + GameTime::Get();
+    const auto third = alphabet[value % 36];
     value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
+    const auto second = alphabet[value % 36];
     value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[1] = characters[value % numCharacters];
-    value += Random(1, 999999) + GameTime::Get();
-    gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
+    utf8::Text id;
+    id.append('A' + value % 26);
+    id.append(second);
+    id.append(third);
+    return id;
 }
 
 // The original options dialogs work with integers, including for switches.
@@ -114,30 +114,31 @@ void SetDefaultCombatOptions()
 }
 
 // Keep a hand-written value in the profile until the player edits it.
-static std::string savedPlayerName;
+static utf8::Text savedPlayerName;
 
 static void readPlayerName(const GameSettings& settings)
 {
     const auto& setting = settings.playerName;
     auto name = setting.get();
-    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : kMaxProfileNameBytes;
-    if (name.size() > limit) {
+    // Complete allowed a longer profile name than its multiplayer name box.
+    constexpr size_t limit = HOMM3_FIX_BUGS ? kMaxPlayerNameLength : 30;
+    if (name.characters() > limit) {
 #if HOMM3_FIX_BUGS
-        setting.warn("is too long. Shortening to at most " + std::to_string(limit) + " bytes.");
-        name.resize(utf8::fit(name, limit));
+        setting.warn("is too long. Shortening to " + utf8::Text::number(limit) + " characters.");
+        name.truncate(limit);
 #else
-        setting.warn("is too long. The limit is " + std::to_string(limit)
-                     + " bytes. Using '" + setting.initial + "'.");
+        setting.warn("is too long. The limit is " + utf8::Text::number(limit)
+                     + " characters. Using '" + setting.initial + "'.");
         name = setting.initial;
 #endif
     }
-    strcpy(gConfig.cNetName, name.c_str());
+    gConfig.cNetName = std::move(name);
     savedPlayerName = gConfig.cNetName;
 }
 
 void ReadPrefs()
 {
-    memset(&gConfig, 0, sizeof(gConfig));
+    gConfig = {};
     auto& settings = gameSettings();
     preferences(settings, [](const auto& option, i32& current) { current = option.get(); });
 
@@ -148,20 +149,17 @@ void ReadPrefs()
     // /i overrides the intro for this run alone.
     giShowIntro = settings.showIntro.get();
 
-    const std::string id = settings.systemId.get();
-    if (id.size() == 3 && id[0] >= 'A' && id[0] <= 'Z'
-            && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos)
-        strcpy(gConfig.cUniqueSystemID, id.c_str());
-    else {
+    auto id = settings.systemId.get();
+    if (id.size() != 3 || id.bytes().front() < 'A' || id.bytes().front() > 'Z'
+            || id.findFirstNotOf("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != utf8::Text::npos) {
         if (!id.empty())
             settings.systemId.warn("must start with A-Z followed by two letters A-Z or digits. Generating a new ID.");
-        GenerateUniqueSystemID();
+        id = generateSystemId();
     }
-
-    // Name the three network transfer files using the local system ID.
-    sprintf(gConfig.cCurRemoteReceive, "RMT%sRC.BIN", gConfig.cUniqueSystemID);
-    sprintf(gConfig.cRemoteReceiveDiff, "RMT%sRD.BIN", gConfig.cUniqueSystemID);
-    sprintf(gConfig.cCurRemoteSend, "RMT%sSC.BIN", gConfig.cUniqueSystemID);
+    gConfig.cUniqueSystemID = id;
+    gConfig.cCurRemoteReceive = language::FormatText("RMT%sRC.BIN", id);
+    gConfig.cRemoteReceiveDiff = language::FormatText("RMT%sRD.BIN", id);
+    gConfig.cCurRemoteSend = language::FormatText("RMT%sSC.BIN", id);
 }
 
 std::string DefaultSettings()
@@ -175,7 +173,7 @@ void WritePrefs()
     preferences(settings, [](auto& option, i32 current) {
         option.set(static_cast<decltype(option.get())>(current));
     });
-    settings.systemId.set(std::string(gConfig.cUniqueSystemID));
+    settings.systemId.set(gConfig.cUniqueSystemID);
     if (gConfig.cNetName != savedPlayerName) {
         savedPlayerName = gConfig.cNetName;
         settings.playerName.set(savedPlayerName);
@@ -183,9 +181,9 @@ void WritePrefs()
     settings.save();
 }
 
-i32 FileSize(char* filename)
+i32 FileSize(utf8::View filename)
 {
-    FILE* stream = platform::openFile(filename, "r+b");
+    FILE* stream = platform::openFile(filename.c_str(), "r+b");
     if (!stream) {
         if (!stream)
             FileError(filename);
@@ -219,17 +217,6 @@ i32 SRandom(i32 iLower, i32 iUpper)
     i32 value = platform::msvcRand();
     i32 result = value % (iUpper - iLower + 1) + iLower;
     return result;
-}
-
-std::string format_string(const char* format, ...)
-{
-    // Retail bug: vsprintf does not check whether the result fits here.
-    static char buffer[512];
-    va_list marker;
-    va_start(marker, format);
-    language::FormatTextList(buffer, format, marker);
-    va_end(marker);
-    return std::string(buffer);
 }
 
 // Initially every number in the inclusive range is available.

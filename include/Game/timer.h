@@ -3,6 +3,7 @@
 #ifndef HOMM3_TIMER_H
 #define HOMM3_TIMER_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "Platform/Clock.h"
 
@@ -19,7 +20,7 @@ public:
         enabled = true;
     }
     void disable();
-    void display(void*, const char*) const;
+    void display(void*, utf8::View) const;
 
     CTimer(bool _enabled)
         : startTime(0), stopTime(0), elapsedTime(0),

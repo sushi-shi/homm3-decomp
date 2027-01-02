@@ -1,7 +1,7 @@
 #ifndef HOMM3_BUTTON_H
 #define HOMM3_BUTTON_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <string.h>
 #include <vector>
 
@@ -52,14 +52,14 @@ private:
     i32 m_highlightedFrame;
     bool endDialog;
     std::vector<i32> hotKeyCodes;
-    std::string Text;
+    utf8::Text Text;
 
 public:
     button();
-    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style);
-    void SetPalette(const char* palette_name);
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style);
+    void SetPalette(utf8::View palette_name);
     static sample* click_sample;
-    button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+    button(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image,
            i32 normal = eButtonNormal, i32 selected = eButtonSelected,
            bool end = false, i32 hotkey = 0, i32 style = widget::BUTTON);
     i32 Select(message& msg);
@@ -67,7 +67,7 @@ public:
 
     void set_disabled_frame(i32 frame);
 
-    void SetText(const char* new_text) { Text = new_text; }
+    void SetText(utf8::View new_text) { Text = new_text; }
     // The random map window sets the highlight frame independently.
     void set_highlighted_frame(i32 frame) { m_highlightedFrame = frame; }
     virtual i32 Main(message& msg);
@@ -144,18 +144,18 @@ class textButton : public button {
 public:
     textButton();
     // The window keeps the arrow buttons as long as it draws this one.
-    textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, const char* text_, const char* font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons = NULL);
+    textButton(i32 x, i32 y, i32 w, i32 h, i32 id, utf8::View image, utf8::View text_, utf8::View font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons = NULL);
 
     virtual void Draw() const;
 
     virtual ~textButton();
 
-    void SetText(const char* new_text) { Text = new_text; }
+    void SetText(utf8::View new_text) { Text = new_text; }
 
     // The first size from this one on that leaves the label a margin.
     font& sizeWithin(font& from, i32 margin) const
     {
-        return from.sizeWithin(Text.c_str(), width - 2 * margin);
+        return from.sizeWithin(Text, width - 2 * margin);
     }
 
 private:
@@ -172,7 +172,7 @@ public:
     typedef i32 (*handler_type)(message& msg);
     handler_type m_handler;
     type_func_button(i32 _x, i32 _y, i32 _width, i32 _height,
-                     i32 _id, const char* _image, handler_type _handler,
+                     i32 _id, utf8::View _image, handler_type _handler,
                      i32 _normal = eButtonNormal, i32 _selected = eButtonSelected);
     type_func_button(const type_icon_definition& def, i32 _id,
                      handler_type _handler);

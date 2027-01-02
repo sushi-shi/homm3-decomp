@@ -2,7 +2,7 @@
 #ifndef HOMM3_RMG_REQUEST_H
 #define HOMM3_RMG_REQUEST_H
 
-#include "fixed_ints.h"
+#include "Platform/Utf8.h"
 #include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;
@@ -96,7 +96,7 @@ public:
 
     // The file overload sets both player counts to one when their sum is
     // below two, even on later failure. Both borrow the progress sink.
-    type_map_generator_error make_map(const char* fileName, type_progress_bar* progress);
+    type_map_generator_error make_map(utf8::View fileName, type_progress_bar* progress);
     type_map_generator_error make_map(TAbstractFile* outfile, type_progress_bar* progress);
 };
 

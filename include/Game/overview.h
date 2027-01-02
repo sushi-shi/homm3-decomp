@@ -1,6 +1,7 @@
 #ifndef HOMM3_OVERVIEW_H
 #define HOMM3_OVERVIEW_H
 
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -124,7 +125,7 @@ private:
     void DoFlaggableButtons(i32 which);
     void artifact_mode_click(i32 row, i32 rowWidgetId, i32 pageId);
     void ClearButtons(i32 slot);
-    void UpdateRollover(char* cText);
+    void UpdateRollover(utf8::View cText);
     void DoRollover(i32 codeY);
 
     // Categories appear in the order the window first encounters them.

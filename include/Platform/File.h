@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "PlatformTypes.h"
 
@@ -42,8 +42,8 @@ std::string PLATFORM_CALL absolutePath(const char* path);
 //     gamePathOf("C:\Maps\Gem.h3c")       /C:/Maps/Gem.h3c
 //     gamePathOf("/home/gem/Gem.h3c")     the same
 //     systemPathOf("maps\gem.h3m")        <installed game>/Maps/Gem.h3m
-std::string PLATFORM_CALL gamePathOf(const std::string& systemPath);
-std::string PLATFORM_CALL systemPathOf(const std::string& gamePath);
+utf8::Text PLATFORM_CALL gamePathOf(const utf8::Text& systemPath);
+utf8::Text PLATFORM_CALL systemPathOf(utf8::View gamePath);
 
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);

@@ -5,7 +5,7 @@
 #include "armygrp.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
@@ -14,19 +14,19 @@
 #include "Editor/Town.h"
 
 namespace {
-std::string createObjectStr(const TGameMap& gameMap, const TMapObjectRef& ref, const std::string& name)
+utf8::Text createObjectStr(const TGameMap& gameMap, const TMapObjectRef& ref, const utf8::Text& name)
 {
     TTilePoint loc = gameMap.getObjectLoc(ref) - gameMap.getPObject(ref)->getTriggerLoc();
-    return TFormattedStdString(kObjectAtLocationFmtStr, name.c_str(), loc.x(), loc.y(), ref.getBSecondLayer());
+    return language::FormatText(kObjectAtLocationFmtStr, name, loc.x(), loc.y(), ref.getBSecondLayer());
 }
 
-std::string createNameAndClassStr(const std::string& name, const char* className)
+utf8::Text createNameAndClassStr(const utf8::Text& name, utf8::View className)
 {
-    return TFormattedStdString(kSpecificHeroAndClassFmtStr, name.c_str(), className);
+    return language::FormatText(kSpecificHeroAndClassFmtStr, name, className);
 }
 }
 
-std::string createTownStr(const TGameMap& gameMap, const TMapObjectRef& townRef)
+utf8::Text createTownStr(const TGameMap& gameMap, const TMapObjectRef& townRef)
 {
     const TTown* pTown = dynamic_cast<const TTown*>(gameMap.getPObject(townRef));
     return createObjectStr(gameMap, townRef, pTown->getTownTypeTraits().m_pName);
@@ -35,15 +35,15 @@ std::string createTownStr(const TGameMap& gameMap, const TMapObjectRef& townRef)
 // A specific hero goes by its own or its prototype's name and its class, a
 // placeholder by the hero it stands for (or as a placeholder), a random hero
 // by its custom name or as a random hero.
-std::string createHeroStr(const TGameMap& gameMap, const TMapObjectRef& heroRef)
+utf8::Text createHeroStr(const TGameMap& gameMap, const TMapObjectRef& heroRef)
 {
     const TGameObject* pObject = gameMap.getPObject(heroRef);
     const TBasicHero* pHero = dynamic_cast<const TBasicHero*>(pObject);
     if (pHero == NULL)
         pHero = dynamic_cast<const TTown*>(pObject)->getPVisitingHero();
-    std::string heroStr;
+    utf8::Text heroStr;
     if (const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(pHero)) {
-        const std::string& name = pIdentifiedHero->getBCustomName()
+        const utf8::Text& name = pIdentifiedHero->getBCustomName()
                                       ? pIdentifiedHero->getName()
                                       : gameMap.getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
         heroStr = createNameAndClassStr(name, pIdentifiedHero->getClassTraits().m_name);
@@ -65,10 +65,10 @@ std::string createHeroStr(const TGameMap& gameMap, const TMapObjectRef& heroRef)
 
 // A placed monster goes by its creature's name for its quantity, a random
 // one is a "random monster" or "random monsters".
-std::string createMonsterStr(const TGameMap& gameMap, const TMapObjectRef& monsterRef)
+utf8::Text createMonsterStr(const TGameMap& gameMap, const TMapObjectRef& monsterRef)
 {
     const TMonster* pMonster = dynamic_cast<const TMonster*>(gameMap.getPObject(monsterRef));
-    const char* monsterName;
+    utf8::View monsterName;
     if (pMonster->getType() == MONSTER)
         monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
     else

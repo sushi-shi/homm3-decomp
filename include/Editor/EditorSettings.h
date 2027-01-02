@@ -8,7 +8,7 @@
 
 struct EditorSettings : platform::Settings {
     using Settings::Settings;
-    Strings recentFiles = field("files", "recent", std::vector<std::string>{});
+    Strings recentFiles = field("files", "recent", std::vector<utf8::Text>{});
 };
 
 struct CampaignEditorSettings final : EditorSettings {

@@ -2,12 +2,14 @@
 #define HOMM3_MAPCELL_H
 
 #include "fixed_ints.h"
+
+struct TMapInput;
 #include "playercount.h"
 #include "terrainmask.h"
 #include "objectmask.h"
 #include "objnames.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "armygrp.h"
@@ -516,7 +518,7 @@ public:
     u16 FirstTime;
     u16 Interval;
     // Map and save versions gate the flag for human players separately.
-    i32 Read(TAbstractFile* infile, i32 mapVersion);
+    i32 Read(TMapInput input, i32 mapVersion);
     i32 Save(TAbstractFile* outfile);
     i32 Load(TAbstractFile* infile, i32 saveVersion);
 };
@@ -528,7 +530,7 @@ public:
     u16 generatorBonuses[kNumCreatureTypesPerTown];
 
     TTownEvent() { BuildBuildings = 0; }
-    i32 Read(TAbstractFile* infile, i32 mapVersion);
+    i32 Read(TMapInput input, i32 mapVersion);
     i32 Save(TAbstractFile* outfile);
     i32 Load(TAbstractFile* infile, i32 saveVersion);
 };
@@ -538,7 +540,7 @@ i32 Random(i32 min, i32 max);
 
 class CObjectType {
 public:
-    std::string ImageName;
+    utf8::Text ImageName;
     char Width;
     char Height;
     std::bitset<OBJECT_MASK_CELLS> PlacementMask;
@@ -766,11 +768,11 @@ public:
     i32 Load(TAbstractFile* infile, i32 size, bool two_layers,
              i32 saveVersion);
     i32 Save(TAbstractFile* outfile, i32 size, bool two_layers);
-    i32 Read(TAbstractFile* infile, i32 size, bool two_layers,
+    i32 Read(TMapInput input, i32 size, bool two_layers,
              i32 mapVersion);
 
 private:
-    i32 readMapObjects(TAbstractFile* infile, i32 mapVersion);
+    i32 readMapObjects(TMapInput input, i32 mapVersion);
     i32 loadMapObjects(TAbstractFile* infile);
     void update_shipyards();
 
@@ -781,7 +783,7 @@ public:
     // loading this map's object types.
     void set_base_type_ids();
     void update_random_generators();
-    i32 readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
+    i32 readObjectType(TMapInput input, CObjectType& tempObjectType);
     i32 saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
     i32 loadObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
     i32 saveObject(TAbstractFile* outfile, CObject& tempObject);
@@ -797,7 +799,7 @@ private:
                      i32 saveVersion);
 
 public:
-    i32 readTreasureData(TAbstractFile* infile, TreasureData* treasure);
+    i32 readTreasureData(TMapInput input, TreasureData* treasure);
     i32 saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox);
     i32 saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreasure);
     i32 saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster);
@@ -813,7 +815,7 @@ public:
     i32 LoadSeerList(TAbstractFile* infile, i32 saveVersion);
     i32 SaveSeerList(TAbstractFile* outfile);
     void save_quest_guards(TAbstractFile* outfile);
-    i32 readTimedEventList(TAbstractFile* infile, i32 mapVersion);
+    i32 readTimedEventList(TMapInput input, i32 mapVersion);
     i32 loadTimedEventList(TAbstractFile* infile, i32 saveVersion);
     i32 saveTimedEventList(TAbstractFile* outfile);
     i32 saveTownEventList(TAbstractFile* outfile);
@@ -823,39 +825,39 @@ public:
     i32 saveMonsterList(TAbstractFile* outfile);
     i32 loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster);
     i32 loadTownEventList(TAbstractFile* infile, i32 saveVersion);
-    i32 readArtifactData(TAbstractFile* infile, CObject* artifactObject);
-    i32 readResourceData(TAbstractFile* infile, CObject* resourceObject);
+    i32 readArtifactData(TMapInput input, CObject* artifactObject);
+    i32 readResourceData(TMapInput input, CObject* resourceObject);
     i32 readBoatData(TAbstractFile* infile, CObject* boatObject);
     i32 readGeneratorData(TAbstractFile* infile, CObject* generatorObject);
-    i32 readSpellScrollData(TAbstractFile* infile, CObject* scrollObject);
+    i32 readSpellScrollData(TMapInput input, CObject* scrollObject);
     i32 readHolyGrailData(TAbstractFile* infile, CObject* grailObject);
     i32 readShrineData(TAbstractFile* infile, CObject* shrineObject);
     i32 readShipyardData(TAbstractFile* infile, CObject* shipyardObject);
     // The map version determines the width of creature ids.
-    i32 readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
+    i32 readBlackBox(TMapInput input, BlackBoxData& thisBox,
                      i32 mapVersion);
-    i32 readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
+    i32 readBlackBoxData(TMapInput input, CObject* blackboxObject,
                          i32 mapVersion);
-    i32 readEventData(TAbstractFile* infile, CObject* eventObject,
+    i32 readEventData(TMapInput input, CObject* eventObject,
                       i32 mapVersion);
-    i32 readMonsterData(TAbstractFile* infile, CObject* monsterObject);
+    i32 readMonsterData(TMapInput input, CObject* monsterObject);
     i32 readScholarData(TAbstractFile* infile, CObject* scholarObject);
-    i32 readSeerData(TAbstractFile* infile, CObject* seerObject);
+    i32 readSeerData(TMapInput input, CObject* seerObject);
     void read_hero_placeholder(TAbstractFile* infile, CObject* tempObject);
     void read_random_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_aligned_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_leveled_generator(TAbstractFile* infile, CObject* object);
-    void read_quest_guard(TAbstractFile* infile, CObject* tempObject);
-    i32 readObject(TAbstractFile* infile, CObject& tempObject, i32 mapVersion);
-    i32 readTownData(TAbstractFile* infile, CObject* townObject,
+    void read_quest_guard(TMapInput input, CObject* tempObject);
+    i32 readObject(TMapInput input, CObject& tempObject, i32 mapVersion);
+    i32 readTownData(TMapInput input, CObject* townObject,
                      i32 mapVersion);
-    i32 readHeroData(TAbstractFile* infile, CObject* heroObject,
+    i32 readHeroData(TMapInput input, CObject* heroObject,
                      i32 mapVersion);
     i32 readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
                          i32 mapVersion);
     // Removing an object can expose another one on the same square.
     void CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo);
-    i32 readSignData(TAbstractFile* infile, CObject* signObject);
+    i32 readSignData(TMapInput input, CObject* signObject);
     i32 readMineData(TAbstractFile* infile, CObject* mineObject);
     i32 readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
     i32 loadTreasureList(TAbstractFile* infile);

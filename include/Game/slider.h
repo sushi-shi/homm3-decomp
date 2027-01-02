@@ -1,6 +1,7 @@
 #ifndef HOMM3_SLIDER_H
 #define HOMM3_SLIDER_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "widget.h"
 
@@ -85,7 +86,7 @@ public:
     void KeyAccel(i32 x1, i32 x2, i32 x3, i32 x4, i32 key);
 
 protected:
-    void initialize(const char* resource_name);
+    void initialize(utf8::View resource_name);
     void SetKnob(i32 inX);
 };
 

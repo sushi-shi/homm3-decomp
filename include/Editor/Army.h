@@ -6,6 +6,8 @@
 #ifndef HOMM3_EDITOR_ARMY_H
 #define HOMM3_EDITOR_ARMY_H
 
+#include "Platform/Utf8.h"
+
 #include "fixed_ints.h"
 #include "armygrp.h"
 #include "Editor/Array.h"
@@ -62,7 +64,7 @@ public:
 // The random creatures a stack may hold: name and creature type, from
 // crgenerc.txt.
 struct TRandomCreatureTraits {
-    const char* m_name;
+    utf8::View m_name;
     TCreatureType m_creatureType;
 };
 

@@ -1,5 +1,6 @@
 // The checker of partial redraws (redrawcheck.h).
 #include "redrawcheck.h"
+#include "messages.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -39,11 +40,11 @@ namespace {
 // Pictures are written for this many faults of a run.
 const i32 kPictures = 8;  // of each kind of check
 
-const std::string& folder()
+const utf8::Text& folder()
 {
-    static const std::string path = [] {
+    static const utf8::Text path = [] {
         const char* value = std::getenv("HOMM3_REDRAW_CHECK");
-        return std::string(value ? value : "");
+        return utf8::Text::fromBytes(value ? value : "");
     }();
     return path;
 }
@@ -56,7 +57,7 @@ struct Picture {
 };
 
 // The rows of both pictures, the screen left and the reference right.
-void writePicture(const std::string& path, const Picture& picture, const Picture& reference)
+void writePicture(const utf8::Text& path, const Picture& picture, const Picture& reference)
 {
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
@@ -118,9 +119,9 @@ std::FILE* reportFile()
 }
 
 // The checks made of each kind, for the summary of a run.
-std::map<std::string, i32>& counts()
+std::map<utf8::Text, i32>& counts()
 {
-    static std::map<std::string, i32> checks;
+    static std::map<utf8::Text, i32> checks;
     return checks;
 }
 
@@ -136,7 +137,7 @@ void writeSummary()
 
 // Compares the area of a picture with the reference. The pointer lies
 // over the player's screen only.
-void compare(const char* where, const SLimitData& area, const Picture& picture,
+void compare(utf8::View where, const SLimitData& area, const Picture& picture,
              const Picture& reference, bool leaveOutPointer)
 {
     static i32 checks = 0;
@@ -168,21 +169,19 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
     if (wrong) {
         ++faults;
         std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d at %u (fault %d, check %d)\n",
-                     where, wrong, bounds.iMinX, bounds.iMinY, bounds.iMaxX, bounds.iMaxY,
+                     where.c_str(), wrong, bounds.iMinX, bounds.iMinY, bounds.iMaxX, bounds.iMaxY,
                      static_cast<u32>(GameTime::Get()), faults, checks);
         // One picture for each place that goes wrong.
-        static std::map<std::string, i32> pictures;
-        static std::map<std::string, i32> kinds;
-        const std::string place = std::string(where) + std::to_string(bounds.iMinX) + ","
-            + std::to_string(bounds.iMinY);
+        static std::map<utf8::Text, i32> pictures;
+        static std::map<utf8::Text, i32> kinds;
+        const auto place = language::FormatText("%s%d,%d", where, bounds.iMinX, bounds.iMinY);
         if (kinds[where] < kPictures && !pictures[place]++) {
             ++kinds[where];
-            char name[32];
-            std::snprintf(name, sizeof(name), "/fault-%03d.ppm", faults);
+            const auto name = language::FormatText("/fault-%03d.ppm", faults);
             writePicture(folder() + name, picture, reference);
         }
         platform::host::report("redraw check", "%s: %d pixels differ from a complete redraw",
-                               where, wrong);
+                               where.c_str(), wrong);
     } else if (checks % 100 == 0) {
         std::fprintf(report, "%d checks, %d faults\n", checks, faults);
         writeSummary();
@@ -191,23 +190,23 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
 }
 
 // The name of a window's class, without the length in front.
-std::string className(const heroWindow& window)
+utf8::Text className(const heroWindow& window)
 {
-    std::string name = typeid(window).name();
-    return name.substr(name.find_first_not_of("0123456789"));
+    auto name = utf8::Text::fromBytes(typeid(window).name());
+    return name.substr(name.bytes().find_first_not_of("0123456789"));
 }
 
-void seeThroughTwice(const char* operation, i32 pixels, i32 left, i32 top, i32 right, i32 bottom)
+void seeThroughTwice(utf8::View operation, i32 pixels, i32 left, i32 top, i32 right, i32 bottom)
 {
     std::FILE* report = reportFile();
     if (!report)
         return;
     const heroWindow* window = gpWindowManager->GetTopWindow();
     std::fprintf(report, "%s drawn again over itself: %d pixels in %d,%d..%d,%d under %s\n",
-                 operation, pixels, left, top, right, bottom,
+                 operation.c_str(), pixels, left, top, right, bottom,
                  window ? className(*window).c_str() : "no window");
     platform::system::writeBacktrace(report);
-    platform::host::report("redraw check", "%s drawn again over itself: %d pixels", operation,
+    platform::host::report("redraw check", "%s drawn again over itself: %d pixels", operation.c_str(),
                            pixels);
 }
 
@@ -277,7 +276,7 @@ bool g_shown = false;
 
 // Windows that draw more than their widgets: a complete redraw of the
 // window is not what the player sees.
-bool drawsBeyondWidgets(const std::string& name)
+bool drawsBeyondWidgets(const utf8::Text& name)
 {
     return name == "TSingleSelectionWindow";
 }
@@ -334,7 +333,7 @@ void checkTown()
 
 namespace redraw_check {
 
-void combatScreen(const char* where, army* flier, i32 x, i32 y)
+void combatScreen(utf8::View where, army* flier, i32 x, i32 y)
 {
     if (folder().empty())
         return;
@@ -351,11 +350,11 @@ void combatScreen(const char* where, army* flier, i32 x, i32 y)
             { reference.GetMap(), reference.GetPitch() / 2 }, true);
 }
 
-void buffer(const char* where, bool battlefield)
+void buffer(utf8::View where, bool battlefield)
 {
     if (folder().empty() || gpWindowManager->isWaitingForFadeIn)
         return;
-    compare((std::string("buffer: ") + where).c_str(),
+    compare((utf8::Text("buffer: ") + where),
             battlefield ? combatManager::CombatAreaLimits : heroWindowManager::ScreenLimits,
             playersScreen(), gamesBuffer(), true);
 }
@@ -405,7 +404,7 @@ void idle()
         g_shown = false;
     else if (clip && window && !VideoNeedsUpdate()) {
         g_shown = false;
-        compare(("clip: " + className(*window)).c_str(), heroWindowManager::ScreenLimits,
+        compare(("clip: " + className(*window)), heroWindowManager::ScreenLimits,
                 playersScreen(), gamesBuffer(), true);
     }
     if (clip || clipShown)
@@ -413,7 +412,7 @@ void idle()
     g_shown = false;
     if (!window)
         return;
-    const std::string name = className(*window);
+    const utf8::Text name = className(*window);
     // Three windows show the chat. A new line of it waits for a frame.
     if (chatMan.ChatChanged()
         && (isMapWindow(window) || name == "TCombatWindow" || name == "TSwapWindow"))
@@ -426,7 +425,7 @@ void idle()
         compare("screen: resources", kMapResources, playersScreen(), gamesBuffer(), true);
         area.iMaxY = kMapArea.iMaxY;
     }
-    compare(("screen: " + name).c_str(), area, playersScreen(), gamesBuffer(), true);
+    compare(("screen: " + name), area, playersScreen(), gamesBuffer(), true);
     if (!isMapWindow(window))
         area = heroWindowManager::ScreenLimits;
 
@@ -441,7 +440,7 @@ void idle()
         return;
     Aside aside;
     window->DrawReference();
-    compare(("window: " + name).c_str(), area, view(aside.screen()),
+    compare(("window: " + name), area, view(aside.screen()),
             gamesBuffer(), false);
 }
 

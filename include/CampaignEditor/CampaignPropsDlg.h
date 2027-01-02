@@ -4,7 +4,7 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNPROPSDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNPROPSDLG_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "CampaignEditor/resource.h"
@@ -34,8 +34,8 @@ private:
     TCampaignDoc* _m_pDoc;
     bool _m_bChanged;
     i32 _m_version;
-    std::string _m_name;
-    std::string _m_description;
+    utf8::Text _m_name;
+    utf8::Text _m_description;
     bool _m_bDifficultyChoice;
     i32 _m_music;
     dialogs::Button& _m_armageddonsBladeRadio = get<dialogs::Button>(IDC_ARMAGEDDONS_BLADE_RADIO);

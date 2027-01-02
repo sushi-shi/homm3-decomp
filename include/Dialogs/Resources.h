@@ -5,7 +5,7 @@
 #define HOMM3_DIALOGS_RESOURCES_H
 
 #include "Dialogs/Key.h"
-#include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 namespace dialogs {
 
@@ -113,7 +113,7 @@ struct ControlTemplate {
     i32 id;
     Rect units;
     u32 style;
-    const char* text;
+    utf8::View text;
 };
 
 // Rows of a table.
@@ -133,11 +133,11 @@ struct Rows {
 
 struct DialogTemplate {
     i32 id;
-    const char* name;
+    utf8::View name;
     i32 width; // in dialog units, without the title
     i32 height;
     u32 style;
-    const char* text;
+    utf8::View text;
     Rows<ControlTemplate> controls;
 };
 
@@ -152,7 +152,7 @@ struct MenuItemTemplate {
 
 struct MenuTemplate {
     i32 id;
-    const char* name;
+    utf8::View name;
     Rows<MenuItemTemplate> items;
 };
 
@@ -163,14 +163,14 @@ struct ShortcutTemplate {
 
 struct ShortcutsTemplate {
     i32 id;
-    const char* name;
+    utf8::View name;
     Rows<ShortcutTemplate> shortcuts;
 };
 
 // A toolbar's commands, 0 for a gap, and the size of its pictures.
 struct ToolbarTemplate {
     i32 id;
-    const char* name;
+    utf8::View name;
     i32 pictureWidth;
     i32 pictureHeight;
     Rows<i32> commands;
@@ -178,7 +178,7 @@ struct ToolbarTemplate {
 
 struct StringTemplate {
     i32 id;
-    const char* text;
+    utf8::View text;
 };
 
 struct Resources {
@@ -193,7 +193,7 @@ struct Resources {
     const MenuTemplate& menu(i32 id) const;
     const ShortcutsTemplate& shortcutsOf(i32 id) const;
     const ToolbarTemplate& toolbar(i32 id) const;
-    const char* string(i32 id) const;
+    utf8::View string(i32 id) const;
 };
 
 }

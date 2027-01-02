@@ -9,7 +9,7 @@
 static std::vector<type_profile_marker*> g_profileMarkers;
 
 // Never called.
-type_profile_marker::type_profile_marker(const char* label)
+type_profile_marker::type_profile_marker(utf8::View label)
 {
     m_label = label;
     m_hits = 0;

@@ -2,6 +2,7 @@
 #define HOMM3_PLATFORM_SETTINGS_H
 
 #include "fixed_ints.h"
+#include "Platform/Utf8.h"
 
 #include <memory>
 #include <optional>
@@ -36,7 +37,7 @@ public:
         T get() const { return owner.read(section, name, initial); }
 
         // Report a problem only the consumer can detect, such as a missing language pack.
-        void warn(const std::string& reason) const { owner.warn(section, name, reason); }
+        void warn(const utf8::Text& reason) const { owner.warn(section, name, reason.bytes()); }
 
         void set(const T& value)
         {
@@ -58,9 +59,9 @@ public:
             : owner(profile), section(table), valid(validator) {}
 
     public:
-        std::optional<i32> get(const std::string& name) const;
-        void set(const std::string& name, i32 value);
-        template<class U> void set(const std::string&, U) = delete;
+        std::optional<i32> get(utf8::View name) const;
+        void set(utf8::View name, i32 value);
+        template<class U> void set(utf8::View, U) = delete;
     };
 
     std::string toToml() const;
@@ -71,16 +72,16 @@ public:
 protected:
     using Flag = Field<bool>;
     using Number = Field<i32>;
-    using Text = Field<std::string>;
-    using Strings = Field<std::vector<std::string>>;
+    using Text = Field<utf8::Text>;
+    using Strings = Field<std::vector<utf8::Text>>;
     using OptionalNumber = Field<std::optional<i32>>;
 
     template<class T>
     Field<T> field(const char* section, const char* name, T initial, const char* help = nullptr,
                    bool (*valid)(const T&) = nullptr)
     {
-        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, i32> || std::is_same_v<T, std::string>
-                      || std::is_same_v<T, std::vector<std::string>>, "unsupported settings field type");
+        static_assert(std::is_same_v<T, bool> || std::is_same_v<T, i32> || std::is_same_v<T, utf8::Text>
+                      || std::is_same_v<T, std::vector<utf8::Text>>, "unsupported settings field type");
         Field<T> option(*this, section, name, std::move(initial));
         option.valid = valid;
         // Fill missing or invalid values in memory. An older profile gains
@@ -119,13 +120,13 @@ private:
     std::optional<i32> number(const char* section, const std::string& name) const;
     i32 read(const char* section, const char* name, i32 fallback) const;
     bool read(const char* section, const char* name, bool fallback) const;
-    std::string read(const char* section, const char* name, const std::string& fallback) const;
-    std::vector<std::string> read(const char* section, const char* name, const std::vector<std::string>& fallback) const;
+    utf8::Text read(const char* section, const char* name, const utf8::Text& fallback) const;
+    std::vector<utf8::Text> read(const char* section, const char* name, const std::vector<utf8::Text>& fallback) const;
     std::optional<i32> read(const char* section, const char* name, std::optional<i32> fallback) const;
     void write(const char* section, const char* name, i32 value);
     void write(const char* section, const char* name, bool value);
-    void write(const char* section, const char* name, const std::string& value);
-    void write(const char* section, const char* name, const std::vector<std::string>& values);
+    void write(const char* section, const char* name, const utf8::Text& value);
+    void write(const char* section, const char* name, const std::vector<utf8::Text>& values);
     void write(const char* section, const char* name, std::optional<i32> value);
 };
 

@@ -4,7 +4,7 @@
 #include "fixed_ints.h"
 #include "includes.h"
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 i32 SafeRandom(i32 min, i32 max);
@@ -14,11 +14,10 @@ i32 SRandom(i32 iLower, i32 iUpper);
 void SetDefaultCombatOptions();
 void ReadPrefs();
 void WritePrefs();
-std::string format_string(const char* format, ...);
 u32 get_available_disk_space();
 
 extern i32 giShowIntro;
 
-i32 FileSize(char* filename);
+i32 FileSize(utf8::View filename);
 
 #endif

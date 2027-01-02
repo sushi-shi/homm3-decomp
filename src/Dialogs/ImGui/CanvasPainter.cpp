@@ -37,7 +37,7 @@ public:
     //     |  123    |   ->   | 2 |   turned up around the area's middle
     //     +---------+        | 1 |
     //                        +---+
-    void text(const Rect& rect, const std::string& text, u32 color, Turn turn) override
+    void text(const Rect& rect, const utf8::Text& text, u32 color, Turn turn) override
     {
         const Area area = placed(rect, m_origin);
         ImDrawList* list = ImGui::GetWindowDrawList();
@@ -54,7 +54,7 @@ public:
             const ImVec4 everywhere(-FLT_MAX, -FLT_MAX, FLT_MAX, FLT_MAX);
             const i32 first = list->VtxBuffer.Size;
             ImGui::GetFont()->RenderText(list, ImGui::GetFontSize(), { middle.x - width + 1, middle.y - height }, color,
-                                         everywhere, text.data(), text.data() + text.size());
+                                         everywhere, text.c_str(), text.c_str() + text.size());
             for (i32 vertex = first; vertex < list->VtxBuffer.Size; ++vertex) {
                 ImVec2& place = list->VtxBuffer[vertex].pos;
                 place = { middle.x + (place.y - middle.y), middle.y - (place.x - middle.x) };

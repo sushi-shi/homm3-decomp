@@ -1,6 +1,7 @@
 #ifndef HOMM3_BORDER_H
 #define HOMM3_BORDER_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "widget.h"
 
@@ -57,15 +58,15 @@ class bitmapBorder : public border {
 public:
     Bitmap816* borderBitmap;
     bitmapBorder(i32 x, i32 y, i32 w, i32 h, i32 id,
-                 const char* image, i32 style);
+                 utf8::View image, i32 style);
     virtual ~bitmapBorder();
     virtual void Draw() const;
     virtual i32 GetRealHeight() const;
     virtual i32 GetRealWidth() const;
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual i32 Main(message& msg);
-    void SetPalette(const char* palette_name);
-    void SetImage(const char* bitmap_name);
+    void SetPalette(utf8::View palette_name);
+    void SetImage(utf8::View bitmap_name);
     void SetPlayerPaletteColors(i32 whichPlayer);
 };
 
@@ -76,7 +77,7 @@ class bitmapBorder16 : public border {
 public:
     Bitmap16Bit* borderBitmap16;
     bitmapBorder16(i32 x, i32 y, i32 w, i32 h, i32 id,
-                   const char* image, i32 style);
+                   utf8::View image, i32 style);
     virtual ~bitmapBorder16();
     virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
@@ -84,7 +85,7 @@ public:
     virtual i32 GetRealWidth() const;
     virtual i32 GetRealHeight() const;
     virtual i32 Main(message& msg);
-    void SetImage(const char* bitmap_name);
+    void SetImage(utf8::View bitmap_name);
 };
 
 #endif

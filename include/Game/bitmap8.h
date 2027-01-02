@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP8_H
 #define HOMM3_BITMAP8_H
 
+#include "Platform/Utf8.h"
 #include "fixed_ints.h"
 #include "palette.h"
 #include "resource.h"
@@ -20,9 +21,9 @@ private:
 
 public:
     Bitmap8Bit();
-    Bitmap8Bit(const char* name, i32 w, i32 h, u8* data,
+    Bitmap8Bit(utf8::View name, i32 w, i32 h, u8* data,
                const TPalette24& p24, i32 csize);
-    Bitmap8Bit(const char* name, const char* path);
+    Bitmap8Bit(utf8::View name, utf8::View path);
     virtual ~Bitmap8Bit();
 
     void import(i32 w, i32 h, u8* data, const TPalette24& p24,
@@ -39,7 +40,7 @@ public:
     u8* GetMap(i32 x, i32 y) { return map + y * GetPitch() + x; }
 
 private:
-    i32 importPCXFile(const char* filename);
+    i32 importPCXFile(utf8::View filename);
 };
 
 #endif

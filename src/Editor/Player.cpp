@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "autoarrayptr.h"
+#include "messages.h"
 #include "resourceptr.h"
 #include "textresource.h"
 #include "Editor/MapEditorText.h"
@@ -20,27 +20,13 @@ const TPlayerTraits* akPlayerTraits = aPlayerTraitsImp;
 
 bool InitializePlayerTraitsTable()
 {
-    assert(kPlayerNameFmtStr != NULL);
-
-    static TAutoArrayPtr<char> aNames[kNumPlayers];
-    static TAutoArrayPtr<char> aColorNames[kNumPlayers];
-    TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("plcolors.txt"));
-    if (!pTextResource.get())
+    TResourcePtr<TTextResource> text(ResourceManager::GetText("plcolors.txt"));
+    if (!text.get())
         throw TRuntimeError();
-    assert(pTextResource->GetNumberOfStrings() >= kNumPlayers);
-    for (i32 i = 0; i < kNumPlayers; i++) {
-        aColorNames[i] = TAutoArrayPtr<char>(new char[strlen(pTextResource->GetText(i)) + 1]);
-        if (!aColorNames[i].get())
-            throw TAllocationFailure();
-        strcpy(aColorNames[i].get(), pTextResource->GetText(i));
-        aPlayerTraitsImp[i].m_pColorName = aColorNames[i].get();
-        char name[256];
-        sprintf(name, kPlayerNameFmtStr, i + 1, pTextResource->GetText(i));
-        aNames[i] = TAutoArrayPtr<char>(new char[strlen(name) + 1]);
-        if (!aNames[i].get())
-            throw TAllocationFailure();
-        strcpy(aNames[i].get(), name);
-        aPlayerTraitsImp[i].m_pName = aNames[i].get();
+    for (i32 i = 0; i < kNumPlayers; ++i) {
+        auto color = text->GetText(i);
+        aPlayerTraitsImp[i].m_pColorName = ResourceManager::KeepText(color);
+        aPlayerTraitsImp[i].m_pName = ResourceManager::KeepText(language::FormatText(kPlayerNameFmtStr, i + 1, color));
     }
     return true;
 }

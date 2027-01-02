@@ -54,10 +54,10 @@ void TTileHRuler::onPaint(dialogs::Drawing& drawing)
     for (i32 x = _m_startTileX; x < _m_range && (x - _m_startTileX) * tileWidth < width; ++x) {
         const i32 left = (x - _m_startTileX) * tileWidth;
         drawing.fill({ left + tileWidth - 1, 0, 1, height }, kWindowTextColor);
-        drawing.text({ left, 0, tileWidth - 1, height }, std::to_string(x), kWindowTextColor);
+        drawing.text({ left, 0, tileWidth - 1, height }, utf8::Text::number(x), kWindowTextColor);
     }
     if (_m_highlight < _m_range) {
-        const std::string text = std::to_string(_m_highlight);
+        const utf8::Text text = utf8::Text::number(_m_highlight);
         const i32 boxWidth = std::max(dialogs::Desktop::current().painter().textWidth(text) + 4, tileWidth);
         const dialogs::Rect box{ (_m_highlight - _m_startTileX) * tileWidth - (boxWidth - tileWidth) / 2, 0, boxWidth,
                                  height };

@@ -5,7 +5,7 @@
 
 #include "adventureobjecttype.h"
 #include "objnames.h"
-#include "Editor/FormattedStdString.h"
+#include "messages.h"
 #include "Editor/HeroPropsArtifactsPage.h"
 #include "Editor/HeroPropsBiographyPage.h"
 #include "Editor/HeroPropsPriSkillsPage.h"
@@ -15,7 +15,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Town.h"
 
-THeroPropsSheet::THeroPropsSheet(const std::string& caption, const TGameMap& oldMap, bool bSecondLayer, u32 objID)
+THeroPropsSheet::THeroPropsSheet(const utf8::Text& caption, const TGameMap& oldMap, bool bSecondLayer, u32 objID)
     : Sheet(caption),
       _m_map(oldMap),
       _m_bSecondLayer(bSecondLayer),
@@ -106,7 +106,7 @@ void THeroPropsSheet::onInit()
 }
 
 TRandomHeroPropsSheet::TRandomHeroPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner)
-    : THeroPropsSheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RANDOM_HERO].m_name),
+    : THeroPropsSheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RANDOM_HERO].m_name),
                       *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer)
@@ -142,7 +142,7 @@ void TRandomHeroPropsSheet::onInit()
 
 TNonRandomHeroPropsSheet::TNonRandomHeroPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID,
                                                    bool bAnyAvailableOwner)
-    : THeroPropsSheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[HERO].m_name),
+    : THeroPropsSheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[HERO].m_name),
                       *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),
@@ -198,7 +198,7 @@ i32 TNonRandomHeroPropsSheet::run()
 }
 
 TPrisonPropsSheet::TPrisonPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID)
-    : THeroPropsSheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[PRISON].m_name),
+    : THeroPropsSheet(language::FormatText(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[PRISON].m_name),
                       *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),

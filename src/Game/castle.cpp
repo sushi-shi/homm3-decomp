@@ -1,3 +1,4 @@
+#include "messages.h"
 #include "text.h"
 
 #include <stdio.h>
@@ -100,7 +101,7 @@ static const i32 g_hallHelpIndices[NUM_RESOURCES + 1] = {
     TResourceDisplay::HELP_GOLD, TResourceDisplay::HELP_DAY
 };
 
-const char* GetBuildingName(TTownType townType, i32 buildingId)
+utf8::View GetBuildingName(TTownType townType, i32 buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
@@ -278,8 +279,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
     msg.codeX = widget::WIDGET_SET_TEXT;
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
-        msg.extra =
-            reinterpret_cast<intptr_t>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
+        msg.text = GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]);
         casWin->BroadcastMessage(msg);
     }
 
@@ -323,6 +323,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
 // The Windows hall fits all eighteen building slots on one page.
 i32 THallWindow::WindowHandler(message& msg)
 {
+    utf8::Text messageText;
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -399,27 +400,27 @@ i32 THallWindow::WindowHandler(message& msg)
         case DWELLING_5_UPG_ID:
         case DWELLING_6_UPG_ID:
             if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
-                strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
+                messageText = (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN];
             } else if (gpTownManager->currTown->HasBuilding(building, false)) {
-                sprintf(gText, cHallInfo[4],
+                messageText = language::FormatText(cHallInfo[4],
                         GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                 if (building == HALL_CAPITOL_ID
                     && gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol())
-                    strcpy(gText, cHallInfo[0]);
+                    messageText = cHallInfo[0];
                 else if (building == DOCK_ID
                          && !gpTownManager->currTown->CanBuildDock())
-                    strcpy(gText, cHallInfo[1]);
+                    messageText = cHallInfo[1];
                 else if (!gpTownManager->currTown->can_ever_build((type_building_id) building))
-                    strcpy(gText, cHallInfo[2]);
+                    messageText = cHallInfo[2];
                 else
-                    sprintf(gText, cHallInfo[5],
+                    messageText = language::FormatText(cHallInfo[5],
                             GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
-                sprintf(gText, cHallInfo[6],
+                messageText = language::FormatText(cHallInfo[6],
                         GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             } else {
-                sprintf(gText, cHallInfo[7],
+                messageText = language::FormatText(cHallInfo[7],
                         GetBuildingName(gpTownManager->currTown->GetTownType(), building));
             }
             break;
@@ -433,8 +434,8 @@ i32 THallWindow::WindowHandler(message& msg)
             case TResourceDisplay::CRYSTAL_ICON_ID:
             case TResourceDisplay::GEMS_ICON_ID:
             case TResourceDisplay::GOLD_ICON_ID:
-                strcpy(gText, gAdventureWindowHelp[
-                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
+                messageText = gAdventureWindowHelp[
+                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover;
                 break;
             case TResourceDisplay::WOOD_ID:
             case TResourceDisplay::MERCURY_ID:
@@ -444,14 +445,14 @@ i32 THallWindow::WindowHandler(message& msg)
             case TResourceDisplay::GEMS_ID:
             case TResourceDisplay::GOLD_ID:
             case TResourceDisplay::DAY_ID:
-                strcpy(gText, gAdventureWindowHelp[
-                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
+                messageText = gAdventureWindowHelp[
+                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover;
                 break;
             case DIALOG_RETURN_CLOSE:
-                strcpy(gText, cHallInfo[8]);
+                messageText = cHallInfo[8];
                 break;
             default:
-                strcpy(gText, cHallInfo[9]);
+                messageText = cHallInfo[9];
                 break;
             }
             break;
@@ -460,7 +461,7 @@ i32 THallWindow::WindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
-        msg.extra = reinterpret_cast<intptr_t>(gText);
+        msg.text = messageText;
         gpTownManager->dialogWindow->BroadcastMessage(msg);
         gpTownManager->dialogWindow->DrawWindow(
             false, CASTLE_ROLLOVER_DRAW_FIRST_ID,
@@ -542,12 +543,12 @@ i32 THallWindow::WindowHandler(message& msg)
                 case TResourceDisplay::CRYSTAL_ICON_ID:
                 case TResourceDisplay::GEMS_ICON_ID:
                 case TResourceDisplay::GOLD_ICON_ID:
-                    strcpy(gText, gAdventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
+                    messageText = gAdventureWindowHelp[
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick;
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
+                        NormalDialog(messageText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                        NormalDialog(messageText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 case TResourceDisplay::WOOD_ID:
@@ -558,12 +559,12 @@ i32 THallWindow::WindowHandler(message& msg)
                 case TResourceDisplay::GEMS_ID:
                 case TResourceDisplay::GOLD_ID:
                 case TResourceDisplay::DAY_ID:
-                    strcpy(gText, gAdventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
+                    messageText = gAdventureWindowHelp[
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick;
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
+                        NormalDialog(messageText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+                        NormalDialog(messageText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 }

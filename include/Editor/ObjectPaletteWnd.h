@@ -10,7 +10,7 @@
 #ifndef HOMM3_EDITOR_OBJECTPALETTEWND_H
 #define HOMM3_EDITOR_OBJECTPALETTEWND_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "fixed_ints.h"
@@ -62,7 +62,7 @@ private:
     enum { _s_kNumColumns = 3, _s_kFrameSize = 66 };
 
     const TObjectType* _findObjectType(dialogs::Point point) const;
-    static std::string _getName(const TObjectType& objType);
+    static utf8::Text _getName(const TObjectType& objType);
     void _scrollTo(i32 scrollPos);
     void _drawTool(i32 tool);
     i32 _computeHeight() const

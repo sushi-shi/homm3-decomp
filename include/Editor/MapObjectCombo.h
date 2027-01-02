@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_MAPOBJECTCOMBO_H
 #define HOMM3_EDITOR_MAPOBJECTCOMBO_H
 
-#include <string>
+#include "Platform/Utf8.h"
 #include <vector>
 
 #include "Editor/MapObjectRef.h"
@@ -17,7 +17,7 @@ class Combo;
 
 // Lists the objects by the names that createStr gives them (MapObjectName.h).
 void fillObjectCombo(dialogs::Combo& combo, const TGameMap& gameMap, const std::vector<TMapObjectRef>& objects,
-                     std::string (*createStr)(const TGameMap&, const TMapObjectRef&));
+                     utf8::Text (*createStr)(const TGameMap&, const TMapObjectRef&));
 
 void selectObject(dialogs::Combo& combo, const std::vector<TMapObjectRef>& objects, const TMapObjectRef& ref);
 // No object if none is selected or if the item stands for none.

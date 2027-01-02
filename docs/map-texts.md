@@ -18,8 +18,9 @@ Playing a map leaves its file untouched. The importer converts the author's
 text to UTF-8 before play. [MapText](../include/Game/maptext.h) looks up
 translations when it shows the text, so players can change languages during
 a game and each player in a network game can read a different language.
-Saves and network messages carry the UTF-8 originals. Fixed-width fields
-such as hero names keep as many whole characters as fit.
+Saves and network messages carry the UTF-8 originals. A hero name holds
+up to twelve Unicode scalar values. All twelve fit in a save and in the
+network record, including names with four bytes per character.
 
 ```text
    the text of the map
@@ -155,21 +156,23 @@ and never look further. Tried on a map and a campaign with nine languages:
 
 ## The code page of a map
 
-New map and campaign text is UTF-8. The game and both editors share
-[TextImport](../src/TextImport/MapFile.cpp). It reads the byte length on
-disk and returns a UTF-8 string to the caller. A field that is already
-valid UTF-8 passes through unchanged, even if other fields need conversion.
-There is no way to distinguish a valid UTF-8 field from old bytes that
-happen to make the same sequence. UTF-8 wins in that case.
+New map and campaign text is UTF-8. Only the map and campaign readers in
+the game and both editors take a [TextImport](../src/TextImport/MapFile.cpp)
+importer. They read the field's byte count before converting its contents.
+The [catalog reader](../src/MapText/MapFile.cpp) and save readers read UTF-8
+directly.
 
-For a field that needs conversion, the importer uses the first available
-source in this order.
+A declaration or a player's choice covers the entire file. For example,
+the bytes `C4 A7` mean 魔 on page 936, even though they also spell ħ in
+UTF-8. In automatic mode each valid UTF-8 field passes through unchanged,
+even in a mixed file. The importer chooses the source in this order.
 
 1. The map's embedded catalog or adjacent `NAME.lang` can declare the
    original encoding. `65001` means UTF-8.
-2. The scenario list can offer a button for ambiguous maps. Each press
-   cycles the import choice and reloads the header. The choice is kept
-   by map filename in `[map_code_pages]` in `settings.toml`.
+2. The new game scenario list offers a button for ambiguous maps. Each
+   press cycles the choice, refreshes the header and repeats the selection
+   for all players. The choice is kept by map filename in `[map_code_pages]`
+   in `settings.toml`. The save and load lists never offer this button.
 3. [Encoding.cpp](../src/TextImport/Encoding.cpp) looks for Chinese
    character pairs, runs of Cyrillic letters, and distinctive letters of
    Central and Western European languages.

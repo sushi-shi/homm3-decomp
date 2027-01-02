@@ -63,7 +63,7 @@ const CSprite* TObjectSpritePtr::_lockSprite(const TObjectType& objType)
     if (imageNum >= apObjectSprite.size())
         apObjectSprite.resize(imageNum + 1, NULL);
     if (apObjectSprite[imageNum] == NULL) {
-        apObjectSprite[imageNum] = ResourceManager::GetSprite(objType.getImageName().c_str());
+        apObjectSprite[imageNum] = ResourceManager::GetSprite(objType.getImageName());
         if (apObjectSprite[imageNum] == NULL)
             throw TRuntimeError();
     }
@@ -81,7 +81,7 @@ void TObjectSpritePtr::_unlockSprite(const TObjectType& objType)
 const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 {
     assert(isPlayerColor(player));
-    static const char* const akFlagSpriteNames[kNumPlayers] = {
+    static const utf8::View akFlagSpriteNames[kNumPlayers] = {
         "af00e.def", "af01e.def", "af02e.def", "af03e.def",
         "af04e.def", "af05e.def", "af06e.def", "af07e.def"
     };

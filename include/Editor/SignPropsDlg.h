@@ -2,7 +2,7 @@
 #ifndef HOMM3_EDITOR_SIGNPROPSDLG_H
 #define HOMM3_EDITOR_SIGNPROPSDLG_H
 
-#include <string>
+#include "Platform/Utf8.h"
 
 #include "fixed_ints.h"
 #include "Dialogs/Dialog.h"
@@ -20,7 +20,7 @@ public:
 
     enum { IDD = IDD_SIGN_PROPS };
     dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_SIGN_MESSAGE_EDIT);
-    std::string _m_text;
+    utf8::Text _m_text;
 
 protected:
     void onInit() override;
