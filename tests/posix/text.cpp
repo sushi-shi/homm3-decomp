@@ -153,6 +153,8 @@ void codePages()
     texts.assign(1, "Bohaterze, zamek jest obl\xea\xbfony. Ruszaj do walki, wr\xf3g ju\xbf "
                     "nadci\xb9ga, a ja b\xea" "d\xea czeka\xe6.");
     check(codepage::detect(texts, why) == codepage::CENTRAL_EUROPE, "Polish");
+    texts.assign(1, "The hero\x92s turn");
+    check(codepage::detect(texts, why) == 0 && !why.empty(), "punctuation alone explains the fallback");
     texts.assign(1, "\xc6");
     check(codepage::detect(texts, why) == 0, "one letter is not enough");
     // "yingxiong, nide chengbao bei weigong le", in 936.
