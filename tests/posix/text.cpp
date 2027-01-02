@@ -311,6 +311,23 @@ void typedText()
     const CChatMsg shortLine("Ж");
     check(shortLine.m_size == sizeof(CNetMsg) + 3, "a short chat line omits unused capacity");
     check(!View::parse("\xff") && Text::fromBytes("\xff") == "�", "raw bytes enter explicitly");
+    check(Text::fromBytes("\xf0\x90X") == "��X", "invalid bytes leave the next character intact");
+
+    // Exercise all four-byte prefixes, including CJK Extension B (U+20000).
+    constexpr View nameExtension = "𠀀";
+    check(View::parse(nameExtension.c_str()) == nameExtension,
+          "literal and runtime decoding agree beyond the first two planes");
+    Text scalars;
+    for (u32 c = 1; c <= 0x10ffff; ++c)
+        if (c < 0xd800 || c > 0xdfff)
+            scalars.append(c);
+    size_t at = 0;
+    const auto all = View::parse(scalars.c_str());
+    bool matches = bool(all);
+    for (u32 c = 1; matches && c <= 0x10ffff; ++c)
+        if (c < 0xd800 || c > 0xdfff)
+            matches = all.nextCharacter(at) == c;
+    check(matches && at == scalars.size(), "every nonzero Unicode scalar round trips through text");
 }
 
 // U+00EE is the glyph at slot 238 of the original font. Its side

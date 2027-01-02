@@ -12,8 +12,37 @@
 
 namespace utf8 {
 
-// Advance one scalar value. Return -1 for an invalid sequence.
-i32 next(const char*& at);
+// Decode one scalar from a NUL-terminated string. On malformed input
+// consume just the leading byte, leaving the next character for the caller.
+// Literals, file input and glyph layout all use this decoder.
+constexpr i32 next(const char*& at)
+{
+    const auto first = static_cast<u8>(*at);
+    if (!first)
+        return 0;
+    ++at;
+    if (first < 0x80)
+        return first;
+    if (first < 0xc2 || first > 0xf4)
+        return -1;
+
+    const int trailing = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+    i32 scalar = first & (0x3f >> trailing);
+    const char* tail = at;
+    for (int i = 0; i < trailing; ++i) {
+        const auto byte = static_cast<u8>(*tail++);
+        if ((byte & 0xc0) != 0x80)
+            return -1;
+        scalar = (scalar << 6) | (byte & 0x3f);
+    }
+    // Reject overlong sequences, surrogates and values above U+10FFFF.
+    if ((trailing == 2 && scalar < 0x800) || (trailing == 3 && scalar < 0x10000)
+            || (scalar >= 0xd800 && scalar <= 0xdfff) || scalar > 0x10ffff)
+        return -1;
+    at = tail;
+    return scalar;
+}
+
 bool valid(const char* text);
 void append(std::string& text, u32 character);
 
@@ -29,32 +58,17 @@ size_t fit(std::string_view text, size_t capacity);
 
 // In C++17 a string literal and a buffer supplied as const char (&)[N]
 // have the same type. Clang's enable_if admits the conversion only for
-// constant, well-formed UTF-8. Runtime input goes through SDL in parse
-// or fromBytes. Neither may leave embedded NULs in a C string.
+// constant, well-formed UTF-8. Runtime input uses parse or fromBytes.
 namespace detail {
 template<size_t N>
 constexpr bool literalText(const char (&text)[N])
 {
     if (text[N - 1] != '\0')
         return false;
-    for (size_t i = 0; i < N - 1;) {
-        const auto first = static_cast<u8>(text[i++]);
-        if (!first)
+    const char* at = text;
+    while (at != text + N - 1)
+        if (next(at) <= 0)
             return false;
-        if (first < 0x80)
-            continue;
-        if (first < 0xc2 || first > 0xf4)
-            return false;
-        // Exclude overlong sequences, surrogates and values above U+10FFFF.
-        const auto second = static_cast<u8>(text[i]);
-        if ((first == 0xe0 && second < 0xa0) || (first == 0xed && second > 0x9f)
-                || (first == 0xf0 && second < 0x90) || (first == 0xf4 && second > 0x8f))
-            return false;
-        const int trailing = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
-        for (int n = 0; n < trailing; ++n)
-            if ((text[i++] & 0xc0) != 0x80)
-                return false;
-    }
     return true;
 }
 }
