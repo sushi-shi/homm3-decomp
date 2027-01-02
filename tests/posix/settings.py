@@ -47,7 +47,10 @@ system_id = "T42"
         finally:
             game.kill()
 
-    options = tomllib.loads(path.read_text(encoding='utf-8'))
+    # Nothing at shutdown is needed to read the new settings. A second
+    # startup on the complete file should not replace it.
+    before = path.read_bytes()
+    options = tomllib.loads(before.decode('utf-8'))
     # The template lists every preference the game wrote, including the
     # entries filled at startup. Map code pages have no fixed keys.
     template = subprocess.check_output([program, '--write-default-settings'], env=environment, timeout=15)
@@ -67,9 +70,11 @@ system_id = "T42"
     assert options['network']['player_name'] == 'Grün夏🍎Александр水火風地界'
     assert options['network']['system_id'] == 'T42'
     replay.write_text('4000 exit 0\n', encoding='ascii')
+    os.utime(path, (1000000000, 1000000000))
+    modified = path.stat().st_mtime_ns
     clean = subprocess.run(command, env=environment, timeout=45, check=True, stderr=subprocess.PIPE)
     assert b'.toml:' not in clean.stderr
-    assert tomllib.loads(path.read_text(encoding='utf-8')) == options
+    assert path.read_bytes() == before and path.stat().st_mtime_ns == modified
 
     # Reading text into the game must not rewrite a well-typed TOML string.
     # An escaped zero ends the name in the UI, but the file is still valid.
@@ -88,7 +93,7 @@ system_id = "T42"
                     encoding='utf-8')
     result = subprocess.run(command, env=environment, timeout=45, check=True, stderr=subprocess.PIPE)
     warnings = result.stderr.decode('utf-8', errors='replace')
-    assert "settings.toml:3: warning: Unknown setting 'game.autosvae'. Did you mean 'game.autosave'?" in warnings
+    assert warnings.count("settings.toml:3: warning: Unknown setting 'game.autosvae'. Did you mean 'game.autosave'?") == 1
     assert 'settings.toml:4: warning: game.language' in warnings
     assert 'settings.toml:6: warning: audio.music_volume' in warnings
     assert 'settings.toml:8: warning: network.system_id' in warnings

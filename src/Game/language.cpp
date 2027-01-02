@@ -612,7 +612,7 @@ bool Select(i32 index)
         return index == g_current;
     if (!selectPack(index))
         return false;
-    auto settings = gameSettings();
+    auto& settings = gameSettings();
     settings.language.set(index > 0 ? g_packs[index - 1].folder : utf8::Text());
     settings.save();
     return true;
@@ -623,8 +623,7 @@ void ReadSettings()
     findPacks();
     font::UseGlyphs(glyphOf);
     font::Watch(watchText);
-    const auto settings = gameSettings();
-    const auto& setting = settings.language;
+    const auto& setting = gameSettings().language;
     const auto saved = setting.get();
     if (saved.empty())
         return;
